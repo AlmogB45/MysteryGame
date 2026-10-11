@@ -3,9 +3,14 @@
 > A fresh session should be able to continue from here with no memory of earlier conversations.
 
 ## Current milestone
-**M7 — Act V + endings** (M0–M6 done and tagged)
+**M8 — Polish** (M0–M7 done and tagged)
 
 ## Last completed step
+M7: Act V sim (src/sim/act5/act5.ts: allies, Heron stamp, forgery checks, cart, leak, resolution with
+Oske fallback), Act V + epilogue content (act5.yaml, endings.yaml, allies.yaml), Reunion Registry RR-1 cases,
+scenes Plan, PlanDialogue, Forgery, Infiltration, Reunion, Epilogue, Credits. tests/unit/act5.test.ts plays
+Acts I–V + epilogue on every route and the fallback.
+
 M6: Acts III–IV (content/acts/act3.yaml, act4.yaml), chapters 3 and 4a–4f, songs + Collection scene,
 Wall scene (Remembrance night), seed requisition with hand beat, family file + Oske's hand, plaque photo,
 Oske confrontation, Brannock's Four Bells (Heron 4910). Headless clerk reaches day 32 certain for 1–3 children.
@@ -38,22 +43,17 @@ Ledger view with amendments, analyzer (truth), case generator (validated against
 shift engine, story director (day scripts + procedural), idempotent day planning.
 
 ## Exact next step
-M7 (Act V, days 32–36, + epilogue day 37 + credits) per docs/STORY_BIBLE.md:
-1. Sim `src/sim/act5/` : allies (fisk: Nell's Heron record known + relationship; wynn: Bel's record +
-   helpedTeo; tale: metTale + ≥4 songs; quill: ≥2 recovered/pinned deleted posts and not exposed her;
-   pim: protectedPim + pimFound; oske: oskeAsked/silent + shown Liesl's record), Heron stamp acquisition,
-   forgery scoring (form H-2 Rev 4, Vale Pica, verdigris, G.16 date after 21 March, Carrow signature trace,
-   Heron stamp), cart plan (Thursday or 6.IV after the Address, long crate, one warden, Fisk), exposure
-   (leak ≥3 evidence items on 5.IV with Quill or desk empty), resolution + fallback (Oske opens Gate Nine),
-   `resolveEnding()` → exposure / oskeFate / allies / familiesReunited / certainty.
-2. Content `content/acts/act5.yaml`, `content/endings/` (reunion variants by child count, public reunion,
-   epilogue lines), Act V dialogues.
-3. Scenes: `Plan` (route board), `Forgery` (typewriter mini-game on bg.typewriter_desk), `Infiltration`
-   (cart night / leak kiosk / gate), `Reunion` (bg.seed_room → bg.orchard_square, music.reunion),
-   `Epilogue` (Reunion Registry desk shift with RR-1 matching cases, amended Wall + headstone RETURNED,
-   map rev13), `Credits`. Replace stubs in src/main.ts.
-4. Full play-through test on every route (paper, cart, exposure, combos, fallback).
-Then M8 polish (plaque photo caption overflow, juice, audio, accessibility, balancing, packaging).
+M8 polish:
+1. Fix known visual issues: plaque photo caption overflow (doc.photo body), forgery checklist hints,
+   map label overlaps, tutorial card placement.
+2. Juice/audio pass: music per act (strings_tense from Act II), radio motif broken in Act III, desk sfx review.
+3. Accessibility pass: verify text scale/readable font/high contrast in Desk + Pinboard; keyboard path
+   through Plan/Forgery; reduced motion.
+4. Balancing: run the headless clerk with mistakes (accuracy 0.7) across 36 days; tune pay/costs.
+5. Performance: population generation time, Murmur feed caching.
+6. Desktop packaging (Electron; no Rust toolchain) — `desktop/` + npm script.
+7. Playwright full UI walkthrough of key moments into screenshots/ (keep existing specs).
+8. Final README "how to run/build", summary for the user.
 
 ## Work in progress
 None.

@@ -268,6 +268,8 @@ export const DaySchema = z.object({
   quota: z.number().int().default(6),
   /** The bell rings early (minutes after midnight), e.g. Remembrance Day. */
   shiftEnd: z.number().int().optional(),
+  /** No shift today even though it is a weekday (Act V's last morning). */
+  noShift: z.boolean().default(false),
   /** Evening takes place somewhere other than the flat (scene key, e.g. 'Wall'). */
   eveningScene: z.string().optional(),
   newspaper: z.object({ paper: z.string(), headline: z.string(), sub: z.string().optional(), stories: z.array(z.string()).default([]) }).optional(),

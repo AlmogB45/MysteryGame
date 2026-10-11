@@ -64,7 +64,7 @@ export class StoryDirector {
   plan(day: number, seed: string, act: number, env: ConditionEnv | null = null): DayPlan {
     const date = dayToDate(day);
     const script = this.script(day);
-    const rest = this.isRestDay(day);
+    const rest = this.isRestDay(day) || !!script?.noShift;
     const rng = new Rng(seed).fork(`day${day}`);
     const event = this.pickEvent(day, seed, script, env);
     const mods = event?.shift ?? {};

@@ -1,0 +1,82 @@
+# The morning of 6.IV.388: how he went up, the reunion (intimate first, public second), and the epilogue.
+dialogues:
+  # ---------------------------------------------------------------- how he went up
+  - id: end.way.paper
+    lines:
+      - { who: narrator, text: "Gate Nine at four bells. Nine steps up, and the gate is green." }
+      - { who: narrator, text: "The warden read the transfer order by lantern-light. Heronmark Bond. Verdigris. The fourth of April, G.16. The Warden's own signature, and the heron." }
+      - { who: narrator, text: "He read it twice. Then he stood aside, and said, 'Welcome to the Garden, sir. Mind the step.'" }
+      - { who: narrator, text: "There were only nine." }
+
+  - id: end.way.cart
+    lines:
+      - { who: narrator, text: "The long crate smelled of starch and lye. Fisk did not speak the whole way up the Rise Road, and neither did he." }
+      - { who: narrator, text: "At the top, one warden, half asleep. The cart stopped. Fisk said 'Linen,' and the warden said 'Linen,' and the gate opened." }
+      - { who: fisk, text: "Linen store's on the left. Tell her her dad says — no. I'll tell her. I'll tell her myself, today. You go on." }
+
+  - id: end.way.exposure
+    lines:
+      - { who: narrator, text: "By the time the newspapers woke, the Murmur had been awake all night." }
+      - { who: narrator, text: "The Selection Order. The St. Ide's list beside the school register. Mabry Toll's pay slip. The sand in the coffins. A photograph of a plaque, in colour." }
+      - { who: narrator, text: "At seven Ostrel began to walk up the Rise Road, with lanterns in the daylight, and nobody at the chained gate could think of a reason to stop four thousand people." }
+
+  - id: end.way.fallback
+    lines:
+      - { who: narrator, text: "At four bells there was a lamp already lit at the chained gate on the Rise Road." }
+      - { who: oske, text: "I thought you might come this way. I've had the key fifteen years. I never once used it." }
+      - { who: oske, text: "Go on. Nine steps. I'll be along. I've someone to see, too." }
+
+  - id: end.notes
+    lines:
+      - { who: narrator, text: "Not everything went as he'd planned. Very little ever does." }
+
+  # ---------------------------------------------------------------- the reunion (intimate)
+  - id: end.reunion
+    lines:
+      - { who: narrator, text: "The Seed Room smells of dust and paper and something green that hasn't happened yet." }
+      - { who: narrator, text: "{spouse} is at the drawers with her back to the door, counting quince stock into bundles of seven." }
+      - { who: narrator, text: "She hears the door. She does not turn round straight away. She finishes the bundle." }
+      - { who: narrator, text: "Then she turns." }
+      - { who: spouse, text: "Moth." }
+      - { who: narrator, text: "That is all either of them says for some time." }
+      - { who: narrator, text: "{eldest} comes in from the orchard with a bunch of daffodils for the plaque, because it is the morning {eldest.he} always takes them, and stops in the doorway." }
+      - { who: narrator, text: "{eldest.He} is {eldest.age}. {eldest.He} was {?children>1}the eldest, the one who went first at the fever test to show the others{:}seven, and very brave about the nurse's cold hands{/}." }
+      - { who: child1, text: "You're on the plaque. I put flowers on you every year." }
+      - { who: protagonist, text: "I know. I've seen them." }
+      - { who: narrator, text: "{?child2}{child2} hangs back by the seed drawers. {child2.He} doesn't remember him. {child2.He} remembers a lamp, and someone reading.{/}", if: "children>=2" }
+      - { who: narrator, text: "{?child3}{child3}, who was a baby, asks {spouse} who he is.{/}", if: "children>=3" }
+      - { who: spouse, text: "That's your father. He's been reading.", if: "children>=3" }
+      - { who: narrator, text: "{eldest} puts the daffodils down on the counter, among the seed packets. They will not go to the plaque this year." }
+
+  # ---------------------------------------------------------------- the reunion (public)
+  - id: end.public.exposed
+    lines:
+      - { who: narrator, text: "By noon the Garden was full of Ostrel. People stood in Orchard Square holding each other and the wrong names, and the heron in the fountain stood in the water and never drank." }
+      - { who: narrator, text: "Fisk found Nell at the linen store. Wynn found Bel among the quince rows. Edda Marrow heard the choir before she saw it, and knew the voice that sang it badly." }
+      - { who: narrator, text: "Up on the Rise, at nine o'clock, the cracked bell rang, and nobody shut the gate." }
+
+  - id: end.public.quiet
+    lines:
+      - { who: narrator, text: "The gates did not open that day. They opened in the autumn, after the hearings, after the newspapers, after a long letter in Halvard Oske's careful upright hand." }
+      - { who: narrator, text: "But they opened. And when they did, Ostrel walked up the Rise Road with lanterns in the daylight, and he was at the top, waiting, with his family." }
+
+  # ---------------------------------------------------------------- epilogue lines
+  - id: epi.wall
+    lines:
+      - { who: narrator, text: "On the towpath the masons work along the Memorial Wall with fine chisels, cutting a small word beside each name: RETURNED." }
+      - { who: narrator, text: "They began, by request, with a headstone in the Ostrel cemetery. It reads, now: {spouse} {surname} — RETURNED. {children} — RETURNED." }
+      - { who: narrator, text: "In the window of the Corrow Standard's Ostrel office there is a new map of Anselbury. Above the Rise, in green, where for fifteen years there was nothing: UPPER OSTREL." }
+      - { who: narrator, text: "Not everyone came back. The fever had been real; the famine had been real. Some of the names on the Wall stay as they are, and the masons leave them be." }
+      - { who: narrator, text: "Ostrel is learning to live with having been saved and broken by the same decision. It is not easy. Nobody pretends it is." }
+      - { who: narrator, text: "The full truth is in the newspapers: the Order, the staging, the corrupted lists. There will be an inquiry for years.", if: "flag:endingExposure=full" }
+      - { who: narrator, text: "Most of the truth came out. Some of it is still in the Crimson cabinet, and Mother Brannock says that's where it will stay until she's dead, thank you.", if: "flag:endingExposure=partial" }
+      - { who: narrator, text: "The truth came out slowly, the way paper does, one amended record at a time.", if: "flag:endingExposure=none" }
+      - { who: narrator, text: "Pim Aldercott runs the Heron Office's half of the Registry, and still eats fish paste.", if: "ally:pim" }
+      - { who: narrator, text: "Dorran Fisk still drives the dawn cart. Nell rides up front.", if: "ally:fisk" }
+      - { who: narrator, text: "Wynn Harrowgate made Bel a coat for the wedding. Teo's cough is better in the clean air above.", if: "ally:wynn" }
+      - { who: narrator, text: "The Widowers' Choir has had to change its name.", if: "ally:tale" }
+      - { who: narrator, text: "Sefa Quill kept a file of everything she ever deleted. It is evidence now. She is, she says, very tired, and quite proud.", if: "ally:quill" }
+      - { who: narrator, text: "Halvard Oske lives in Bell Lane with his wife, and walks Liesl to the school every morning, though she is twenty-three and teaches there.", if: "flag:oskeFate=helped" }
+      - { who: narrator, text: "Halvard Oske gave evidence for nine days. Then he went up the Rise Road with his hat in his hand.", if: "flag:oskeFate=redeemed" }
+      - { who: narrator, text: "Halvard Oske is waiting for his trial in Corrow. Liesl visits him on Sundays.", if: "flag:oskeFate=exposed" }
+      - { who: narrator, text: "{protagonist} {surname} still keeps a lamp lit late. {spouse} still wakes at two and finds him at it. Now she gets up, and sits with him." }

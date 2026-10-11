@@ -32,7 +32,12 @@ export class EveningScene extends RoomScene {
     this.hotspot(286, 182, 100, 16, 'The household book (budget)', () => this.openBudget());
     this.hotspot(386, 170, 48, 22, 'The biscuit tin (her letters)', () => openLetters(this, 'tin'));
     if (sim.state.collections.some((c) => c.startsWith('mail:'))) this.hotspot(566, 238, 60, 26, 'The post', () => openLetters(this, 'post'));
-    if (sim.hasTool('pinboard')) this.hotspot(196, 40, 140, 110, 'The Private Ledger (cork board)', () => this.goto('Pinboard', undefined, 400));
+    if (sim.act >= 5 && sim.day <= 35)
+      this.hotspot(196, 40, 140, 110, 'The plan', () => {
+        this.scene.launch('Plan', { from: 'Evening' });
+        this.scene.pause();
+      });
+    else if (sim.hasTool('pinboard')) this.hotspot(196, 40, 140, 110, 'The Private Ledger (cork board)', () => this.goto('Pinboard', undefined, 400));
     if (sim.hasTool('archive')) this.hotspot(560, 118, 70, 128, 'Go back to the Customs House (the archive)', () => this.goto('Archive', undefined, 600));
     if (sim.hasTool('collection'))
       this.hotspot(520, 100, 90, 10, 'The collection book', () => {

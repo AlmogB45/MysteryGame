@@ -226,6 +226,33 @@ docTypes:
       - { key: concerning, label: Concerning, attr: concerning, role: doc, x: 10, y: 70, w: 156 }
       - { key: date, label: Date, attr: formDate, role: doc, x: 10, y: 190, w: 70 }
 
+  - id: heron_extract
+    title: Heron Register entry
+    stock: doc.heron
+    header: HERON REGISTER · ENTRY (COPY FOR THE REUNION REGISTRY)
+    fields:
+      - { key: name, label: Name above, attr: name, role: subject, x: 12, y: 36, w: 152 }
+      - { key: ledgerNo, label: Heron No., attr: heronNo, role: subject, x: 12, y: 54, w: 70 }
+      - { key: birth, label: Born, attr: birth, role: subject, x: 92, y: 54, w: 72 }
+      - { key: given, label: Given name, attr: given, role: subject, x: 12, y: 72, w: 70 }
+      - { key: address, label: Address above, attr: address, role: subject, x: 12, y: 90, w: 152 }
+      - { key: below, label: Recorded below as, attr: belowName, role: subject, x: 12, y: 108, w: 152 }
+      - { key: status, label: Status, attr: status, role: subject, x: 12, y: 126, w: 70 }
+
+  - id: form_rr1
+    title: Reunion Registry — Match
+    stock: doc.form
+    code: RR-1
+    header: FORM RR-1 · REUNION REGISTRY · CLAIM OF IDENTITY
+    hand: true
+    fields:
+      - { key: name, label: Name below (as on the Wall), attr: name, role: subject, x: 10, y: 34, w: 156 }
+      - { key: ledgerNo, label: Ledger No. below, attr: ledgerNo, role: subject, x: 10, y: 52, w: 76 }
+      - { key: birth, label: Born, attr: birth, role: subject, x: 92, y: 52, w: 74 }
+      - { key: given, label: Given name, attr: given, role: subject, x: 10, y: 70, w: 76 }
+      - { key: claimant, label: Claimed by, attr: claimant, role: doc, x: 10, y: 92, w: 156 }
+      - { key: date, label: Date, attr: formDate, role: doc, x: 10, y: 178, w: 70 }
+
   # Free-text documents (letters, memos, logs, story papers). Body is wrapped text.
   - id: letter
     title: Letter

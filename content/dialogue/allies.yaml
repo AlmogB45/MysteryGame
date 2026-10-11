@@ -1,0 +1,40 @@
+dialogues:
+  - id: ally.fisk
+    lines:
+      - { who: narrator, text: "9 Rook Yard. Fisk opens the door in his vest, with his cap on." }
+      - { who: narrator, text: "{protagonist} gives him the Heron Register page. Nell Ashdown. Gate Nine linen store. Alive." }
+      - { who: fisk, text: "I know. I've seen her across the yard every morning for nine years. I never knew if she'd know me." }
+      - { who: fisk, text: "Long crate goes up Mondays after the Address. One warden, and he sleeps. Twenty crowns for him. Four o'clock. Don't be late." }
+
+  - id: ally.wynn
+    lines:
+      - { who: wynn, text: "Bel Corey. Three Quince Rows." }
+      - { who: narrator, text: "She reads it four times, and then she puts the kettle on, because that is what you do." }
+      - { who: wynn, text: "I can make a warden's coat. Green serge, brass buttons. I've seen them on the cart. Give me two nights." }
+
+  - id: ally.tale
+    lines:
+      - { who: tale, text: "The heron that never drinks. The bell that rings flat. The gate that's green." }
+      - { who: tale, text: "Fifteen years I've been singing a map and calling it a lullaby." }
+      - { who: tale, text: "Whatever you put on the Murmur, the choir will be at the Wall that night, singing every verse. Let them try to delete a choir." }
+
+  - id: ally.quill
+    lines:
+      - { who: narrator, text: "A letter, posted to the Moderation Desk, Long Hall, Corrow. Two of her own deletions, copied out, and a third page explaining what they were." }
+      - { who: narrator, text: "The reply comes by the second post, in a small tidy hand." }
+      - { who: quill, text: "I keep a file of everything I delete. I always have. Someone should." }
+      - { who: quill, text: "On the night of the Address I am the only one at the desk. I am very tired, and I may not see everything." }
+
+  - id: ally.pim
+    lines:
+      - { who: narrator, text: "A note into the misrouted tray, addressed to the Heron Office, in the hope that a left-handed clerk sorts it." }
+      - { who: narrator, text: "Next morning a capsule comes down the tube, heavier than paper." }
+      - { who: pim, text: "One heron stamp and its pad, a quire of Heronmark, and a blank H-2. They have dozens. Nobody counts. Come up. — P." }
+
+  - id: ally.oske
+    lines:
+      - { who: narrator, text: "3 Customs Lane. Oske opens the door in his slippers and does not ask him in. Then he does." }
+      - { who: narrator, text: "{protagonist} puts the Heron page on the table. Liesl Brandt. 5 Bell Lane. Teacher, the Garden school." }
+      - { who: oske, text: "She teaches. Of course she does. Her mother taught the piano." }
+      - { who: oske, text: "I'll countersign your transfer. And I have a key to the chained gate. I've had it fifteen years." }
+      - { who: oske, text: "I think I would like to use it, once." }

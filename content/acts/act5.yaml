@@ -1,0 +1,141 @@
+# ACT V — The inversion (Days 32–36), and the Epilogue (Day 37 = 21.III.389).
+days:
+  - day: 32
+    title: The plan
+    weather: rain
+    quota: 6
+    newspaper:
+      paper: The Corrow Standard
+      headline: ASSEMBLY ADDRESS SUNDAY AT SEVEN
+      sub: '"All wirelesses on," urges the Kiosk Authority'
+    posters: [assembly, ledger-is-law]
+    unlock: [typewriter]
+    shiftIntro: oske.d32
+    evening: [act5.begin]
+    procedural: 5
+
+  - day: 33
+    title: Friday
+    weather: drizzle
+    quota: 6
+    newspaper:
+      paper: The Ostrel Lamp
+      headline: CANAL HIGH AT OLD WEIR
+      sub: Lock-keepers "watching closely"
+    procedural: 5
+
+  - day: 34
+    title: Saturday
+    weather: fog
+    quota: 6
+    newspaper:
+      paper: The Corrow Standard
+      headline: MODERATORS CALLED TO THE LONG HALL FOR ADDRESS
+      sub: Kiosks "will run themselves for one evening"
+    procedural: 5
+
+  - day: 35
+    title: The Address
+    weather: clear
+    radio: "This is the Anselbury Home Service. At seven, from the Long Hall in Corrow: the First Registrar."
+    morning: [act5.sunday]
+    evening: [act5.address]
+    newspaper:
+      paper: The Corrow Standard
+      headline: 'TONIGHT: THE FIRST REGISTRAR SPEAKS'
+      sub: '"The Ledger holds," says the advance text'
+
+  - day: 36
+    title: Four bells
+    weather: clear
+    noShift: true
+    morning: [act5.dawn]
+
+  - day: 37
+    title: The Reunion Registry
+    weather: sun
+    quota: 5
+    eveningScene: Epilogue
+    newspaper:
+      paper: The Ostrel Lamp
+      headline: REMEMBRANCE DAY — AND RETURNS
+      sub: The Wall to be amended "name by name"
+      stories: [The Rise Road open to all from dawn., Reunion Registry opens at the old Customs House.]
+    posters: [lanterns]
+    shiftIntro: epi.intro
+    shiftOutro: epi.outro
+    flags: { quiet: true, epilogue: true }
+    procedural: 0
+    cases:
+      - id: epi.family
+        order: 1
+        form: RR-1
+        subject: player_spouse
+        expected: [APPROVE]
+        anyFindingCounts: true
+        petitioner:
+          name: '{spouse} {surname}'
+          greet: Next, is it?
+          purpose: "I'd like to be alive, please. In the Ledger. And them. And you, while we're at it."
+          ask: ["Don't you dare stamp it wrong in front of the whole queue, Moth."]
+          after:
+            APPROVE: There. Now it's true.
+            REJECT: "Moth."
+        docs:
+          - type: form_rr1
+            revision: 1
+            roles: { subject: rr }
+            values: { name: '{spouse} {surname}', ledgerNo: '@ledger:player_spouse.ledgerNo', birth: '@ledger:player_spouse.birth', given: '{spouse}', claimant: '{protagonist} {surname} (husband)', date: '@today' }
+          - type: heron_extract
+            roles: { subject: rr }
+            ink: verdigris
+            values: { name: '{spouse} {maiden}', ledgerNo: '@heron:player_spouse.ledgerNo', birth: '@heron:player_spouse.birth', given: '{spouse}', address: '@heron:player_spouse.address', below: '{spouse} {surname}', status: Living }
+        tutorial:
+          - "The Reunion Registry. If the person above is the person recorded dead below — the same given name, the same date of birth — APPROVE, and the Wall is amended."
+          - If the names or the dates differ, it is someone else's hope. REJECT, gently.
+        onStamp:
+          APPROVE: { flags: { familyReturned: true } }
+      - { id: epi.c2, order: 2, form: RR-1, outcome: APPROVE }
+      - { id: epi.c3, order: 3, form: RR-1, outcome: REJECT }
+      - { id: epi.c4, order: 4, form: RR-1, outcome: APPROVE }
+      - { id: epi.c5, order: 5, form: RR-1, outcome: APPROVE }
+
+dialogues:
+  - id: oske.d32
+    lines:
+      - { who: oske, text: "Good morning.", if: "!flag:oskeAccused" }
+      - { who: oske, text: "I've put the Heron Office's papers back in my drawer. The drawer doesn't lock. It never has.", if: "!flag:oskeAccused" }
+      - { who: oske, text: "Good morning. Sit down. Do your work. I'll do mine.", if: "flag:oskeAccused" }
+
+  - id: act5.begin
+    lines:
+      - { who: narrator, text: "He took everything off the cork board but one thing: the photograph with the plaque and the flowers." }
+      - { who: narrator, text: "Then he began, very carefully, the way he did everything, to plan." }
+      - { who: narrator, text: "There was a paper way up the hill, and a cart way, and a loud way. He could try any of them. He could try all of them." }
+
+  - id: act5.sunday
+    lines:
+      - { who: narrator, text: "Sunday, the fifth of April. Tonight at seven every wireless in Anselbury will be on, and every moderator of the Murmur will be in the Long Hall listening, except one." }
+
+  - id: act5.address
+    lines:
+      - { who: radio, text: "\"…and the Ledger holds. It held through the Quieting. It held when we buried our children. It will hold for another century, because we believe it…\"" }
+      - { who: narrator, text: "At the corner kiosk, nobody. The screen glowing green over the empty street." }
+
+  - id: act5.dawn
+    lines:
+      - { who: narrator, text: "He did not sleep. At half past three he put on his coat, and then took it off, and put on the good one." }
+      - { who: narrator, text: "Four bells, the songs said. He went out into the dark." }
+
+  - id: epi.intro
+    lines:
+      - { who: narrator, text: "Remembrance Day, a year on. The Customs House has a new sign over the door: THE REUNION REGISTRY." }
+      - { who: narrator, text: "The same desk. The same chair; it still wobbles. The queue goes out of the hall and down Tallow Quay and nobody in it is quiet." }
+      - { who: oske, text: "I sign the amendments now. All of them. It seems right that it should be the same hand.", if: "flag:oskeFate=helped" }
+      - { who: oske, text: "They've let me sign the amendments. Before the hearing. It seems right that it should be the same hand.", if: "flag:oskeFate=redeemed" }
+      - { who: narrator, text: "Deputy Registrar Oske's office is empty. There is a hearing in Corrow. His name is in the newspapers every day.", if: "flag:oskeFate=exposed" }
+
+  - id: epi.outro
+    lines:
+      - { who: narrator, text: "The bell at five. Nobody goes home. The queue is still there." }
+      - { who: narrator, text: "Outside, on the towpath, the masons have been at the Wall since seven." }

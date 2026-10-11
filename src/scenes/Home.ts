@@ -57,7 +57,7 @@ export class HomeScene extends RoomScene {
     this.hotspot(526, 66, 70, 38, 'The wireless', () => this.radio());
     this.hotspot(56, 46, 118, 130, 'The window', () => this.setCaption(WEATHER_WORDS[this.plan.weather] ?? ''));
     const sunday = this.plan.rest;
-    this.hotspot(560, 118, 70, 128, sunday ? 'Go out (Sunday)' : 'Go to work', () => this.leave());
+    this.hotspot(560, 118, 70, 128, sim.day === 36 ? 'Four bells. Go.' : sunday ? 'Go out (Sunday)' : 'Go to work', () => this.leave());
     this.hotspot(300, 186, 60, 12, 'The table', () => this.setCaption(this.sim.text('Two chairs. He uses one and puts his hat on the other.')));
 
     services.audio.ambience('ambience.rain', { fadeMs: 1500 });
@@ -91,6 +91,8 @@ export class HomeScene extends RoomScene {
   private leave(): void {
     services.audio.stop('radio', 500);
     services.audio.sfx('sfx.door', { volume: 0.7 });
-    this.goto('Commute', undefined, 600);
+    // The last morning: four bells, and up the Rise.
+    if (this.sim.day === 36) this.goto('Infiltration', undefined, 1500);
+    else this.goto('Commute', undefined, 600);
   }
 }

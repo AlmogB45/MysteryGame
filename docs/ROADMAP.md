@@ -67,12 +67,12 @@ Status legend: `[x]` done & tested · `[~]` in progress · `[ ]` not started. Ea
 - [x] Chapters 3–4 assertions + evidence; codes Amber/Crimson/Heron
 
 ## M7 — Act 5 + endings
-- [ ] Typewriter forgery mini-game, Heron stamp
-- [ ] Allies + recruitment conditions
-- [ ] Paper, Cart, Exposure routes (combinable) + fallback
-- [ ] Reunion scene (1–3 children), public reunion variants
-- [ ] Epilogue Reunion Registry shift, amended wall, new map
-- [ ] Credits
+- [x] Typewriter forgery mini-game, Heron stamp
+- [x] Allies + recruitment conditions
+- [x] Paper, Cart, Exposure routes (combinable) + fallback
+- [x] Reunion scene (1–3 children), public reunion variants
+- [x] Epilogue Reunion Registry shift, amended wall, new map
+- [x] Credits
 
 ## M8 — Polish
 - [ ] Juice pass, audio pass
@@ -80,4 +80,4 @@ Status legend: `[x]` done & tested · `[~]` in progress · `[ ]` not started. Ea
 - [ ] Balancing (sim-driven)
 - [ ] Performance
 - [ ] Desktop packaging
-- [ ] Automated full play-through (all routes) + screenshot set
+- [~] Automated full play-through (all routes) + screenshot set (sim-level done in tests/unit/act5.test.ts)

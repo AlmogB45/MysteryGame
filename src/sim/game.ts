@@ -94,7 +94,7 @@ export class Game {
   }
 
   get today() {
-    return dayToDate(Math.min(this.state.day, LAST_DAY));
+    return dayToDate(this.state.day);
   }
 
   describeAct(s: GameState = this.state): string {
@@ -461,6 +461,18 @@ export class Game {
     this.shift = null;
     this.bus.emit('day.ended', { day: report.day });
     return report;
+  }
+
+  /** After the reunion: a year later, Remembrance Day, the Reunion Registry (day 37). */
+  beginEpilogue(): void {
+    this.state.day = EPILOGUE_DAY;
+    this.state.phase = 'morning';
+    this.shift = null;
+    this.setFlag('epilogue', true);
+    this.state.meters.scrutiny = 0;
+    this.state.meters.fatigue = 10;
+    this.state.meters.health = Math.max(this.state.meters.health, 70);
+    this.plans.delete(EPILOGUE_DAY);
   }
 
   gameOver(): GameOverReason | null {

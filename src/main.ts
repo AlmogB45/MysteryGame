@@ -7,7 +7,6 @@ import { VIEW_W, VIEW_H, getZoom, setZoom, windowZoom } from './app/viewport';
 import { BootScene } from './scenes/Boot';
 import { TitleScene } from './scenes/Title';
 import { ResumeScene, DevJumpScene } from './scenes/Router';
-import { makeStub } from './scenes/Stub';
 import { DebugOverlay } from './debug/DebugOverlay';
 import { FamilyPortraitScene } from './scenes/FamilyPortrait';
 import { CemeteryScene } from './scenes/Cemetery';
@@ -20,6 +19,9 @@ import { PinboardScene } from './scenes/Pinboard';
 import { ArchiveScene } from './scenes/Archive';
 import { WallScene } from './scenes/Wall';
 import { CollectionScene } from './scenes/Collection';
+import { PlanScene, PlanDialogueScene } from './scenes/Plan';
+import { ForgeryScene } from './scenes/Forgery';
+import { InfiltrationScene, ReunionScene, EpilogueScene, CreditsScene } from './scenes/Ending';
 import { PauseScene, SaveLoadScene, SettingsScene, GameOverScene } from './scenes/Overlays';
 import { newSession, sessionFromState } from './app/flow';
 import { defaultFamily } from './sim/state';
@@ -47,10 +49,13 @@ const scenes: Phaser.Types.Scenes.SceneType[] = [
   ArchiveScene,
   WallScene,
   CollectionScene,
-  makeStub('Infiltration', 'bg.cart_yard', 'Reunion'),
-  makeStub('Reunion', 'bg.seed_room', 'Epilogue'),
-  makeStub('Epilogue', 'bg.epilogue_wall', 'Credits'),
-  makeStub('Credits', 'bg.title', 'Title'),
+  PlanScene,
+  PlanDialogueScene,
+  ForgeryScene,
+  InfiltrationScene,
+  ReunionScene,
+  EpilogueScene,
+  CreditsScene,
   PauseScene,
   SaveLoadScene,
   SettingsScene,

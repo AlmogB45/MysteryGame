@@ -96,8 +96,12 @@ export function isSunday(date: GameDate): boolean {
   return weekdayIndex(date) === 6;
 }
 
-/** Game day number (1-based) → date. */
+/** The epilogue is set a year later, on the next Remembrance Day. */
+export const EPILOGUE_DATE: GameDate = { y: 389, m: 3, d: 21 };
+
+/** Game day number (1-based) → date. Day 37 is the epilogue (21.III.389). */
 export function dayToDate(day: number): GameDate {
+  if (day >= 37) return EPILOGUE_DATE;
   return addDays(GAME_START, day - 1);
 }
 

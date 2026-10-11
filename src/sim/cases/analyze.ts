@@ -34,6 +34,7 @@ export const FORM_DOC: Record<string, string> = {
   'P-4': 'form_p4',
   'Q-9': 'form_q9',
   'M-7': 'form_m7',
+  'RR-1': 'form_rr1',
 };
 
 /** Ledger-record value for an attribute, formatted like a document field. */
@@ -120,7 +121,8 @@ export function analyzeCase(c: Pick<Case, 'form' | 'docs' | 'people' | 'petition
   const form = c.form;
   const ruleFor = (pred: (r: Rule) => boolean) => ctx.rules.filter(pred).map((r) => `rule:${r.id}`);
 
-  if (form === 'STORY' || form === 'RR-1') return { issues, expected: [], tags: {} };
+  if (form === 'STORY') return { issues, expected: [], tags: {} };
+  if (form === 'RR-1') return analyzeReunion(c, issues);
 
   // --- required documents
   const needed = params.requires[form] ?? [];
@@ -308,6 +310,20 @@ function formChecks(form: FormCode, req: Doc, c: Pick<Case, 'docs' | 'people'>, 
     case 'P-4':
       break;
   }
+}
+
+/** Reunion Registry: is the person above the person recorded dead below? Same given name, same birth. */
+function analyzeReunion(c: Pick<Case, 'docs'>, issues: Issue[]): Analysis {
+  const below = c.docs.find((d) => d.type === 'form_rr1');
+  const above = c.docs.find((d) => d.type === 'heron_extract');
+  if (!below || !above) return { issues, expected: ['REJECT'], tags: {} };
+  for (const attr of ['given', 'birth'] as const) {
+    const a = below.values[attr] ?? '',
+      b = above.values[attr] ?? '';
+    if (difference(attr === 'given' ? 'name' : 'birth', a, b) !== 'same')
+      issues.push({ kind: 'identity', severity: 'substantive', refs: [`${below.id}.${attr}`, `${above.id}.${attr}`], text: `The ${attr === 'given' ? 'given names' : 'dates of birth'} do not match ("${a}" / "${b}").` });
+  }
+  return { issues, expected: [issues.length ? 'REJECT' : 'APPROVE'], tags: {} };
 }
 
 function siblings(pop: Population, id: string): string[] {

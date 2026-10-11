@@ -374,7 +374,8 @@ archive:
             - id: h.specimen-h2
               ref: H-1/0002
               title: "Specimen — Form H-2, Rev. 4 (reclassification)"
-              learn: [office.heron]
+              learn: [office.heron, person.carrow]
+              effects: { flags: { knowsCarrowHand: true } }
               fiche:
                 kind: text
                 title: "SPECIMEN · FORM H-2 · REV. 4 · RECLASSIFICATION OF RESIDENT"
@@ -387,6 +388,7 @@ archive:
             - id: h.specimen-transfer
               ref: H-1/0005
               title: "Specimen — transfer order (below → Garden)"
+              effects: { flags: { knowsCarrowHand: true } }
               fiche:
                 kind: text
                 title: "SPECIMEN · TRANSFER ORDER · BELOW TO THE GARDEN"
@@ -394,6 +396,23 @@ archive:
                 body: |
                   "The bearer, re-examined and found PURE, is to be admitted at Gate Nine and entered in the Heron Register."
                   Countersigned below by the Office of Closed Records. Admitted at four bells only.
+            - id: h.register-others
+              ref: H-1/0009
+              title: "Heron Register — copies kept below (extract)"
+              learn: [name.nell.heron, name.bel.heron, name.liesl.heron, name.pella.heron, person.annis, person.nell, person.bel, person.liesl, person.pella]
+              weight: 3
+              fiche:
+                kind: table
+                title: "HERON REGISTER · COPIES · OSTREL FAMILIES (extract)"
+                columns: [Name above, Recorded below as, Address above, Note]
+                rows:
+                  - ['Nell Ashdown', 'Nell Fisk (St. Ide’s)', 'Gate Nine linen store', 'father below: D. Fisk, carter']
+                  - ['Bel Corey', 'Bel Harrowgate (St. Ide’s)', '3 Quince Rows', 'mother below: W. Harrowgate']
+                  - ['Liesl Brandt', 'Liesl Oske (St. Ide’s)', '5 Bell Lane', 'father below: H. Oske, D.R.']
+                  - ['Pella Marrow', 'Pela Marrow (St. Ide’s)', '12 Quince Rows', 'mother below: E. Marrow']
+                  - ['Annis Toll', 'Annis Toll (Wren list)', 'the Garden school', 'mother below: M. Toll']
+                  - ['P. Aldercott', '— (transferred 12.III.388)', 'Heron Office', 'clerk']
+                caption: "Every one of them alive. Every one of them dead below, in a hand you know."
         - id: h2
           label: H-2 · Gate Nine and the carts
           cards:

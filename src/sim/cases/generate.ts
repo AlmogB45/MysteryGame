@@ -54,6 +54,7 @@ const ERRORS: Record<string, Record<string, string[]>> = {
     'P-4': ['expired-id', 'missing-card', 'id-other-person'],
     'M-7': ['underage', 'banns-date', 'old-revision', 'unsealed-banns'],
     'Q-9': [],
+    'RR-1': ['near-miss'],
   },
   REFER: {
     'P-4': ['ledger-dead'],
@@ -318,6 +319,43 @@ export class CaseGenerator {
         const ceremony = addDays(today, rng.int(3, 20));
         docs.push(formDoc({ nameA: `${ra.given} ${ra.surname}`, ledgerNoA: ra.ledgerNo, birthA: formatOfficial(ra.birth), nameB: `${rb.given} ${rb.surname}`, ledgerNoB: rb.ledgerNo, birthB: formatOfficial(rb.birth), ceremony: formatOfficial(ceremony) }, { partyA: a.id, partyB: bCit.id }, `${ra.given} ${ra.surname}`));
         docs.push({ id: docId('bn'), type: 'banns', roles: { partyA: a.id, partyB: bCit.id }, values: { nameA: `${ra.given} ${ra.surname}`, nameB: `${rb.given} ${rb.surname}`, ceremony: formatOfficial(error === 'banns-date' ? addDays(ceremony, rng.int(7, 30)) : ceremony) }, sealed: error !== 'unsealed-banns', stamps: [] });
+        break;
+      }
+      case 'RR-1': {
+        // A selected person: dead in the civic Ledger, alive in the Heron Register.
+        const pool = this.pop.citizens.filter((x) => x.selection && !x.story);
+        const who = rng.pick(pool);
+        const civ = ctx.civic(who.id);
+        const her = this.pop.recordsByCitizen.get(who.id)?.find((r) => r.register === 'heron');
+        if (!civ || !her) return null;
+        let shown = her;
+        if (outcome === 'REJECT') {
+          // A near miss: someone else above with a similar birth year.
+          const other = pool.find((x) => x.id !== who.id && Math.abs(x.birth.y - who.birth.y) <= 2 && x.sex === who.sex && this.pop.recordsByCitizen.get(x.id)?.some((r) => r.register === 'heron'));
+          const oh = other ? this.pop.recordsByCitizen.get(other.id)?.find((r) => r.register === 'heron') : undefined;
+          if (!oh) return null;
+          shown = { ...oh, surname: her.surname };
+        }
+        subject = who;
+        people.subject = who.id;
+        const claimant = this.pop.byId.get(who.parentIds.find((p) => this.pop.byId.get(p)?.truth === 'alive') ?? who.spouseId ?? '') ?? null;
+        docs.push({
+          id: docId('rr'),
+          type: 'form_rr1',
+          roles: { subject: 'rr' },
+          values: { name: `${civ.given} ${civ.surname}`, ledgerNo: civ.ledgerNo, birth: formatOfficial(civ.birth), given: civ.given, claimant: claimant ? `${claimant.given} ${claimant.surname}` : 'The Registry', date: formatOfficial(today), signature: '' },
+          revision: 1,
+          stamps: [],
+        });
+        docs.push({
+          id: docId('hx'),
+          type: 'heron_extract',
+          roles: { subject: 'rr' },
+          values: { name: `${shown.given} ${shown.surname}`, ledgerNo: shown.ledgerNo, birth: formatOfficial(shown.birth), given: shown.given, address: shown.address, below: `${shown.given} ${civ.surname}`, status: 'Living' },
+          ink: 'verdigris',
+          stamps: [],
+        });
+        vars = { lost: `${civ.given} ${civ.surname}` };
         break;
       }
       default:
