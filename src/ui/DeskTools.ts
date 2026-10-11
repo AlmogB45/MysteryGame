@@ -2,6 +2,7 @@
  * Inspection tools on the desk: magnifier, UV lamp, carbon scrubbing, handwriting comparison,
  * the map cabinet, the pneumatic tube (requests + deliveries) and "note it".
  */
+import type { Coach } from './Coach';
 import Phaser from 'phaser';
 import type { BaseScene } from '../scenes/BaseScene';
 import { services } from '../app/services';
@@ -24,6 +25,7 @@ export interface DeskHost extends BaseScene {
   setOverlay(o: { close(): void } | null): void;
   hasOverlay(): boolean;
   playBeat(dialogueId: string): void;
+  coach: Coach;
 }
 
 const TOOL_FRAMES: Record<string, number> = { magnifier: 0, uv: 1, carbon: 2, handwriting: 3, maps: 4, typewriter: 5, note: 6, tube: 7 };
@@ -67,6 +69,7 @@ export class DeskTools {
       img.on('pointerout', () => img.clearTint());
       img.setData('label', label);
       this.buttons.set(id, img);
+      h.coach.anchor(`tool.${id}`, x - 2, y - 2, 28, 26);
       i++;
     }
     const kb = h.input.keyboard;

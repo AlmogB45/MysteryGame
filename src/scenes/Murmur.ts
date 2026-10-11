@@ -4,6 +4,7 @@
  */
 import Phaser from 'phaser';
 import { BaseScene } from './BaseScene';
+import { Coach } from '../ui/Coach';
 import { services } from '../app/services';
 import { PAL } from '../ui/palette';
 import { TextInput, toast } from '../ui/widgets';
@@ -18,6 +19,7 @@ const X0 = 38,
   H = 238;
 
 export class MurmurScene extends BaseScene {
+  private coach!: Coach;
   private sim!: Game;
   private from = '';
   private now = 450;
@@ -40,7 +42,9 @@ export class MurmurScene extends BaseScene {
     this.from = data.from;
     this.now = data.minute ?? (data.from === 'Evening' ? 1200 : 450);
     this.sim = services.session as Game;
-    this.add.image(0, 0, 'bg.kiosk').setOrigin(0, 0);
+
+    this.coach = new Coach(this);
+    this.time.delayedCall(900, () => this.coach.offer('murmur.kiosk'));    this.add.image(0, 0, 'bg.kiosk').setOrigin(0, 0);
     services.audio.sfx('sfx.kiosk_beep', { ui: true });
     this.txt(40, 30, 'THE MURMUR', { face: 'terminal', size: 13, color: PAL.terminalGreen });
     this.txt(136, 34, `· KIOSK 14 · COALGATE · ${formatOfficial(dayToDate(this.sim.day))} ${formatClock(this.now)}`, { face: 'terminal', size: 9, color: 0x6a9a5a });

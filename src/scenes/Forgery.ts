@@ -5,6 +5,7 @@
  */
 import Phaser from 'phaser';
 import { BaseScene } from './BaseScene';
+import { Coach } from '../ui/Coach';
 import { services } from '../app/services';
 import { PAL } from '../ui/palette';
 import { toast } from '../ui/widgets';
@@ -18,6 +19,7 @@ const SIGNATURE: [number, number][] = [
 ];
 
 export class ForgeryScene extends BaseScene {
+  private coach!: Coach;
   private sim!: Game;
   private choice!: ForgeryChoice;
   private sheet!: Phaser.GameObjects.Container;
@@ -35,7 +37,9 @@ export class ForgeryScene extends BaseScene {
   create(): void {
     this.setupScene();
     this.sim = services.session as Game;
-    this.choice = { revision: 3, paper: 'bond', typeface: 'imperial', ink: 'pilcher', date: 'official', trace: 0, stamped: false };
+
+    this.coach = new Coach(this);
+    this.time.delayedCall(1200, () => this.coach.offer('forgery.intro'));    this.choice = { revision: 3, paper: 'bond', typeface: 'imperial', ink: 'pilcher', date: 'official', trace: 0, stamped: false };
     this.samples = [];
     this.add.image(0, 0, 'bg.typewriter_desk').setOrigin(0, 0);
     this.add.image(380, 266, 'desk.typewriter').setOrigin(0, 0);

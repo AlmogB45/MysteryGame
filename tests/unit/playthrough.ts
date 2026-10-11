@@ -3,6 +3,7 @@
  * play-through. It stamps what the rules require, answers calls, reads what the story puts in front
  * of it, visits the archive, fills the Private Ledger with the true answers, budgets sensibly and sleeps.
  */
+import { worldVars } from '../../src/sim/world/worldvars';
 import type { Game } from '../../src/sim/game';
 import type { Stamp } from '../../src/sim/cases/types';
 import { resolveDialogue, type ChoicePicker } from '../../src/sim/story/dialogue';
@@ -115,8 +116,9 @@ export function deduceAll(g: Game): string[] {
 /** Try the archive codes the story teaches (by their clue entities). */
 export function tryKnownCodes(g: Game): void {
   const k = (x: string) => g.state.knowledge.includes(x);
-  if (k('clue.pim-blotter') && k('date.wren')) g.archive.tryCode('amber', '1411');
-  if (k('clue.oske-liesl')) g.archive.tryCode('crimson', '0732');
+  const wv = worldVars(g.state.seed);
+  if (k('clue.pim-blotter') && k(wv.amberRule.dateEntity)) g.archive.tryCode('amber', wv.amberRule.code);
+  if (k('clue.oske-liesl')) g.archive.tryCode('crimson', wv.crimsonCode);
   if (k('clue.four-bells')) g.archive.tryCode('heron', '4910');
 }
 

@@ -3,7 +3,7 @@
  * Pure: the browser (import.meta.glob), Vitest and Node tools all call `buildContent(files)`.
  */
 import { parse as parseYaml } from 'yaml';
-import { ContentFileSchema, type CitizenDef, type ContentFile, type DocType, type Rule, type PetitionerLines, type Dialogue, type DayScript, type Speaker, type Letter, type Poster, type Headline, type GameEvent, type FeedGrammar, type AuthoredPost, type Entity, type Chapter, type ArchiveSection, type Card, type TubeItem, type MapEdition, type Hand, type Song, type District, type FamilyNames, type PopulationNames } from './schemas';
+import { ContentFileSchema, type CitizenDef, type ContentFile, type DocType, type Rule, type PetitionerLines, type Personality, type CoinLines, type Surprise, type Tutorial, type Dialogue, type DayScript, type Speaker, type Letter, type Poster, type Headline, type GameEvent, type FeedGrammar, type AuthoredPost, type Entity, type Chapter, type ArchiveSection, type Card, type TubeItem, type MapEdition, type Hand, type Song, type District, type FamilyNames, type PopulationNames } from './schemas';
 import { validateTemplate } from './template';
 
 export interface Content {
@@ -38,6 +38,10 @@ export interface Content {
   maps: MapEdition[];
   hands: Map<string, Hand>;
   songs: Map<string, Song>;
+  personalities: Personality[];
+  coinLines: CoinLines;
+  surprises: Surprise[];
+  tutorials: Map<string, Tutorial>;
 }
 
 export class ContentError extends Error {
@@ -229,6 +233,15 @@ export function buildContent(files: Record<string, string>): Content {
     collectTemplateProblems(value, key, problems);
   }
 
+  const personalities = merged.personalities ?? [];
+  checkUnique(personalities, (p) => p.id, 'personality', problems);
+  const surprises = merged.surprises ?? [];
+  checkUnique(surprises, (p) => p.id, 'surprise', problems);
+  const tutorials = [...(merged.tutorials ?? [])].sort((a, b) => a.order - b.order);
+  checkUnique(tutorials, (p) => p.id, 'tutorial', problems);
+  for (const s of surprises) collectTemplateProblems(s, `surprise ${s.id}`, problems);
+  for (const s of tutorials) collectTemplateProblems(s, `tutorial ${s.id}`, problems);
+
   if (problems.length) throw new ContentError(problems);
   return {
     familyNames: merged.familyNames as FamilyNames,
@@ -262,5 +275,9 @@ export function buildContent(files: Record<string, string>): Content {
     maps,
     hands: new Map(hands.map((h) => [h.id, h])),
     songs: new Map(songs.map((x) => [x.id, x])),
+    personalities,
+    coinLines: merged.coinLines ?? { tip: [], bribe: [] },
+    surprises,
+    tutorials: new Map(tutorials.map((x) => [x.id, x])),
   };
 }

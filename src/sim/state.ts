@@ -116,6 +116,11 @@ export interface DayReport {
   cases: CaseRecord[];
   expenses: Record<string, number>;
   notes: string[];
+  /** Coins left by petitioners, bribes pocketed, clean-run bonuses. */
+  tips?: number;
+  bribes?: number;
+  streakBonus?: number;
+  bestStreak?: number;
 }
 
 export interface FeedState {

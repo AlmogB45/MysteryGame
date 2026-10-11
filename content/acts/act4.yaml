@@ -205,7 +205,7 @@ days:
 
   # ------------------------------------------------------------------ Day 31 — Oske
   - day: 31
-    title: Panel seven
+    title: The panel
     weather: rain
     quota: 8
     newspaper:
@@ -282,7 +282,7 @@ dialogues:
 
   - id: sunday.d28
     lines:
-      - { who: narrator, text: "Panel seven. Row thirty-two. He had seen the old man's hand on it on Remembrance night." }
+      - { who: narrator, text: "Panel {@oskePanelWord}. Row {@oskeRowWord}. He had seen the old man's hand on it on Remembrance night." }
       - { who: narrator, text: "Crimson changes when the Deputy grieves, Brannock had said. He grieves on the Wall." }
 
   - id: hand.oske.family
@@ -317,7 +317,7 @@ dialogues:
       - { who: oske, text: "So we kept the ones who could live, somewhere clean, and we told everyone they were dead, so that nobody would come for them, and nobody would bring the fever up the hill." }
       - { who: oske, text: "My daughter is up there. Liesl. She was seven. My wife went with her." }
       - { who: oske, text: "I asked to stay. Somebody had to sign. And I thought one of us should stay where she could be mourned properly." }
-      - { who: oske, text: "I walk past her name every morning. Panel seven. Row thirty-two." }
+      - { who: oske, text: "I walk past her name every morning. Panel {@oskePanelWord}. Row {@oskeRowWord}." }
       - { who: oske, text: "I'm not going to stop you. I don't think I could. I don't think I want to. But I can't help you, either. Not yet." }
     effects: { flags: { oskeConfronted: true }, learn: [person.liesl, clue.oske-liesl] }
 

@@ -3,6 +3,7 @@
  * letters, the wireless, the window. Then the door. Autosaves (the morning checkpoint) on entry.
  */
 import { RoomScene } from './RoomScene';
+import { Coach } from '../ui/Coach';
 import { services } from '../app/services';
 import { PAL } from '../ui/palette';
 import { addRain } from '../ui/fx';
@@ -21,6 +22,7 @@ const WEATHER_WORDS: Record<string, string> = {
 };
 
 export class HomeScene extends RoomScene {
+  private coach!: Coach;
   private plan!: DayPlan;
 
   constructor() {
@@ -44,6 +46,11 @@ export class HomeScene extends RoomScene {
     }
     this.setupRoomUI();
 
+    this.coach = new Coach(this);
+    this.coach.anchor('post', 564, 236, 64, 28);
+    this.coach.anchor('radio', 524, 64, 74, 42);
+    this.coach.anchor('door', 558, 116, 74, 132);
+    this.time.delayedCall(1600, () => this.coach.offer('home.morning'));
     // Post on the mat
     const mailCount = this.plan.mail.length;
     if (mailCount || this.plan.newspaper) {

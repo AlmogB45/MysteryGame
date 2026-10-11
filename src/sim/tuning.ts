@@ -9,8 +9,11 @@ export const TUNING = {
     msPerGameMinute: 750,
     relaxedMultiplier: 1.5,
     freeWarningsPerDay: 2,
-    consistentCheckMinutes: 5,
-    wrongAssertionMinutes: 10,
+    /** Inspecting is cheap, as at a border booth: a check costs a minute, whatever it finds. */
+    consistentCheckMinutes: 1,
+    wrongAssertionMinutes: 1,
+    findingMinutes: 1,
+    questionMinutes: 2,
     noteMinutes: 4,
     queryMinutes: 6,
     restrictedQueryMinutes: 10,
@@ -21,10 +24,20 @@ export const TUNING = {
     citedFinding: 1,
     maxCitedPerCase: 2,
     wrong: -3,
-    wrongAssertion: -1,
+    wrongAssertion: 0,
     quotaMissed: -5,
     perExtraCase: 1,
     bonusThreshold: 70,
+  },
+
+  rewards: {
+    /** Crowns a grateful petitioner leaves (min, max). */
+    tip: [1, 3] as [number, number],
+    /** Bribe offers (min, max crowns). */
+    bribe: [5, 14] as [number, number],
+    /** A clean run of correct verdicts earns a small bonus every N in a row. */
+    streakEvery: 5,
+    streakBonus: 2,
   },
 
   pay: {

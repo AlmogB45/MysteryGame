@@ -105,6 +105,6 @@ chapters:
         slots:
           - { type: person, answer: person.oske }
       - id: ch4f.liesl
-        text: "The Deputy Registrar mourns [0] at Panel 7, Row 32."
+        text: "The Deputy Registrar mourns [0] at Panel {@oskePanel}, Row {@oskeRow}."
         slots:
           - { type: person, answer: person.liesl }

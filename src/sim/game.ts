@@ -117,7 +117,7 @@ export class Game {
     if (!this.ctxCache || this.ctxCache.key !== key) {
       this.ctxCache = { key, ctx: buildTemplateContext(this.state.seed, this.state.family) };
     }
-    return { ...this.ctxCache.ctx, flags: this.state.flags, vars };
+    return { ...this.ctxCache.ctx, flags: this.state.flags, vars: { ...this.ctxCache.ctx.vars, ...vars } };
   }
 
   /** Render authored text with the family's names. */

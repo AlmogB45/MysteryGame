@@ -1,10 +1,12 @@
 /**
  * Remembrance night at the Memorial Wall: lanterns on the canal, the choir, ribbons, the panels.
- * Panel 22 carries the family's names; at Panel 7 the Deputy Registrar stands with his hat off.
+ * One panel carries the family's names; at another the Deputy Registrar stands with his hat off
+ * (both vary per save: src/sim/world/worldvars.ts).
  */
 import Phaser from 'phaser';
 import { RoomScene } from './RoomScene';
 import { services } from '../app/services';
+import { worldVars } from '../sim/world/worldvars';
 import { PAL } from '../ui/palette';
 import { addLanterns } from '../ui/fx';
 import { engrave, type EngraveLine } from '../ui/engrave';
@@ -68,9 +70,9 @@ export class WallScene extends RoomScene {
     this.layer.add(g);
     this.hotspot(240, 220, 130, 40, "The Widowers' Choir", () => this.choir());
     if (this.stretch === 0) {
-      // Oske, hat in hand, at Panel 7.
+      // Oske, hat in hand, at his panel.
       const o = this.add.graphics();
-      const ox = 6 + 2 * 80 + 37;
+      const ox = 6 + (worldVars(this.sim.state.seed).oskePanel - st.first) * 80 + 37;
       o.fillStyle(0x1a1c24, 1).fillCircle(ox, 220, 5).fillRect(ox - 6, 225, 12, 28).fillRect(ox - 5, 253, 4, 12).fillRect(ox + 1, 253, 4, 12);
       o.fillStyle(0x1a1c24, 1).fillRect(ox + 6, 236, 8, 3);
       this.layer.add(o);
@@ -92,9 +94,10 @@ export class WallScene extends RoomScene {
     const m = this.modalPanel(150, 60, 340, 240, PAL.sootDark);
     m.container.add(this.add.image(170, 80, 'img.wall_panel').setOrigin(0, 0));
     let lines: EngraveLine[];
-    if (num === 22) {
+    const wv = worldVars(sim.state.seed);
+    if (num === wv.familyPanel) {
       lines = [
-        { text: `PANEL 22`, size: 8, gap: 6 },
+        { text: `PANEL ${num}`, size: 8, gap: 6 },
         { text: 'GABRIEL WEIR', size: 9 },
         { text: 'HETTY COLEMAN · ANNIS COLEMAN', size: 9 },
         { text: `${f.spouse} ${f.surname}`.toUpperCase(), size: 11, bold: true },
@@ -102,14 +105,15 @@ export class WallScene extends RoomScene {
         { text: 'DOT LOCKETT · SIGNE TALLIS', size: 9 },
       ];
       sim.learn(['clue.family-on-wall']);
-    } else if (num === 7) {
+    } else if (num === wv.oskePanel) {
+      const r = wv.oskeRow;
       lines = [
-        { text: 'PANEL 7', size: 8, gap: 6 },
-        { text: 'ROW 30 · ROWAN CANNING', size: 9 },
-        { text: 'ROW 31 · MARIT OSKE', size: 9 },
-        { text: 'ROW 32 · LIESL OSKE', size: 11, bold: true },
-        { text: 'ROW 33 · NELL FISK', size: 9 },
-        { text: 'ROW 34 · BEL HARROWGATE', size: 9 },
+        { text: `PANEL ${num}`, size: 8, gap: 6 },
+        { text: `ROW ${r - 2} · ROWAN CANNING`, size: 9 },
+        { text: `ROW ${r - 1} · MARIT OSKE`, size: 9 },
+        { text: `ROW ${r} · LIESL OSKE`, size: 11, bold: true },
+        { text: `ROW ${r + 1} · NELL FISK`, size: 9 },
+        { text: `ROW ${r + 2} · BEL HARROWGATE`, size: 9 },
       ];
       sim.learn(['person.liesl', 'person.nell', 'person.bel', 'clue.oske-liesl']);
     } else {
@@ -117,7 +121,7 @@ export class WallScene extends RoomScene {
     }
     const e = engrave(this, lines, { x: 320, y: 100, maxWidth: 270, dark: 0x242624, light: 0xe0e2dc });
     m.container.add(e.container);
-    if (num === 22 && !sim.state.flags.sawFamilyPanel) {
+    if (num === wv.familyPanel && !sim.state.flags.sawFamilyPanel) {
       sim.setFlag('sawFamilyPanel');
       this.time.delayedCall(1200, () => {
         m.close();

@@ -4,6 +4,7 @@
  */
 import Phaser from 'phaser';
 import { BaseScene } from './BaseScene';
+import { Coach } from '../ui/Coach';
 import { services } from '../app/services';
 import { PAL } from '../ui/palette';
 import { toast } from '../ui/widgets';
@@ -17,6 +18,7 @@ const CARD_W = 120,
 const BOARD = { x: 18, y: 16, w: 604, h: 300 };
 
 export class PinboardScene extends BaseScene {
+  private coach!: Coach;
   private sim!: Game;
   private cards = new Map<string, Phaser.GameObjects.Container>();
   private strings!: Phaser.GameObjects.Graphics;
@@ -34,7 +36,9 @@ export class PinboardScene extends BaseScene {
 
   create(): void {
     this.setupScene();
-    this.sim = services.session as Game;
+
+    this.coach = new Coach(this);
+    this.time.delayedCall(1000, () => this.coach.offer('pinboard.intro'));    this.sim = services.session as Game;
     this.cards.clear();
     this.sheet = null;
     this.dropdown = null;

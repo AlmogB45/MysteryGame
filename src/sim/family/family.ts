@@ -6,6 +6,7 @@ import { Rng } from '../rng/rng';
 import { GAME_START, type GameDate, yearsBetween } from '../calendar/calendar';
 import type { FamilyConfig } from '../state';
 import type { PersonCtx, TemplateContext } from '../../content/template';
+import { worldTemplateVars } from '../world/worldvars';
 
 export interface FamilyDates {
   protagonistBirth: GameDate;
@@ -72,6 +73,6 @@ export function buildTemplateContext(
     maiden: family.maiden,
     children: family.children.map((c, i) => person(c.given, c.sex, dates.childBirths[i] as GameDate)),
     flags,
-    vars,
+    vars: { ...worldTemplateVars(seed), ...vars },
   };
 }

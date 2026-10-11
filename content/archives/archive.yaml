@@ -1,4 +1,5 @@
-# The basement archive of the Customs House. Sections: grey (open), amber (1411), crimson (0732), heron (4910).
+# The basement archive of the Customs House. Sections: grey (open), amber, crimson (codes vary per save:
+# src/sim/world/worldvars.ts), heron (4910).
 # Cards carry a catalogue `ref` (requestable by pneumatic tube) and a `fiche` (text/table/photo/map/register).
 archive:
   sections:
@@ -175,7 +176,7 @@ archive:
     # ------------------------------------------------------------------ AMBER
     - id: amber
       title: Amber — Board of Health
-      code: '1411'
+      code: '{@amberCode}'
       drawers:
         - id: a1
           label: A-1 · Fever Index survey, Ostrel schools, Oct. 372
@@ -288,7 +289,7 @@ archive:
     # ------------------------------------------------------------------ CRIMSON
     - id: crimson
       title: Crimson — The Selection
-      code: '0732'
+      code: '{@crimsonCode}'
       drawers:
         - id: c1
           label: C-1 · The Selection

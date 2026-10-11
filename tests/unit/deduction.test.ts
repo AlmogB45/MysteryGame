@@ -1,3 +1,4 @@
+import { worldVars } from '../../src/sim/world/worldvars';
 import { describe, expect, it } from 'vitest';
 import { buildContent } from '../../src/content/loader';
 import { contentFiles } from '../../src/content/sources';
@@ -62,7 +63,7 @@ describe('archive & tube', () => {
     expect(g.archive.isOpen('grey')).toBe(true);
     expect(g.archive.isOpen('amber')).toBe(false);
     expect(g.archive.tryCode('amber', '1234')).toBe(false);
-    expect(g.archive.tryCode('amber', '1411')).toBe(true);
+    expect(g.archive.tryCode('amber', worldVars(g.state.seed).amberRule.code)).toBe(true);
     expect(g.archive.isOpen('amber')).toBe(true);
     const s0 = g.state.meters.scrutiny;
     g.archive.openDrawer('amber', 'a1');

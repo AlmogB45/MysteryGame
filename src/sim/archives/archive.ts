@@ -9,6 +9,7 @@ import type { GameState, NotebookItem } from '../state';
 import { evalCondition, type ConditionEnv } from '../conditions';
 import { CLEARANCE_ORDER, type Clearance } from '../population/types';
 import { TUNING } from '../tuning';
+import { sectionCode } from '../world/worldvars';
 
 export type SectionId = Clearance;
 
@@ -52,7 +53,7 @@ export class Archive {
   tryCode(id: SectionId, code: string): boolean {
     const s = this.section(id);
     if (!s || s.code === null) return true;
-    if (code.trim() !== s.code) return false;
+    if (code.trim() !== sectionCode(this.state().seed, s.code)) return false;
     const st = this.state().archive;
     if (!st.codesKnown.includes(id)) st.codesKnown.push(id);
     this.learn([`code.${id}`].filter((x) => this.content.entities.has(x)));

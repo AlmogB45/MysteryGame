@@ -487,6 +487,60 @@ export const SongSchema = z.object({
 });
 
 // ---------------- strings ----------------
+export const PersonalitySchema = z.object({
+  id: Id,
+  label: z.string(),
+  weight: z.number().positive(),
+  /** Chance of leaving a coin after a correct, favourable verdict. */
+  tip: z.number().min(0).max(1).default(0),
+  /** Chance of offering a bribe when the papers are bad. */
+  bribe: z.number().min(0).max(1).default(0),
+  greet: z.array(z.string()).default([]),
+  /** Answers when questioned about a Finding, by Finding kind (+ default). */
+  question: LinePool.default({}),
+  after: LinePool.default({}),
+});
+
+export const CoinLinesSchema = z.object({ tip: z.array(z.string()).default([]), bribe: z.array(z.string()).default([]) });
+
+/** Small random rewards and misfortunes (evening, morning, commute). */
+export const SurpriseSchema = z.object({
+  id: Id,
+  where: z.enum(['morning', 'commute', 'evening']),
+  weight: z.number().positive(),
+  minDay: z.number().int().default(1),
+  maxDay: z.number().int().default(35),
+  if: z.string().optional(),
+  /** Only once per playthrough. */
+  once: z.boolean().default(false),
+  title: z.string(),
+  text: z.string(),
+  effects: EffectsSchema.optional(),
+  choices: z.array(z.object({ text: z.string(), effects: EffectsSchema.optional(), result: z.string().optional() })).default([]),
+});
+
+/** A Clerk's Handbook page, plus optional coach steps shown the first time the topic comes up. */
+export const TutorialSchema = z.object({
+  id: Id,
+  title: z.string(),
+  section: z.enum(['Basics', 'The desk', 'Tools', 'Evenings', 'Investigation', 'Act V']),
+  order: z.number().default(0),
+  /** When the page appears in the handbook (condition; empty = always). */
+  if: z.string().optional(),
+  page: z.string(),
+  steps: z
+    .array(
+      z.object({
+        text: z.string(),
+        /** Named UI anchor to spotlight (scenes register anchors). */
+        target: z.string().optional(),
+        /** UI event that completes the step (otherwise click to continue). */
+        wait: z.string().optional(),
+      }),
+    )
+    .default([]),
+});
+
 export const StringsSchema = z.record(z.string(), z.string());
 
 // The full set of collections. Later milestones extend this object.
@@ -517,6 +571,10 @@ export const ContentFileSchema = z
     maps: z.array(MapEditionSchema).optional(),
     hands: z.array(HandSchema).optional(),
     songs: z.array(SongSchema).optional(),
+    personalities: z.array(PersonalitySchema).optional(),
+    coinLines: CoinLinesSchema.optional(),
+    surprises: z.array(SurpriseSchema).optional(),
+    tutorials: z.array(TutorialSchema).optional(),
   })
   .strict();
 
@@ -530,6 +588,10 @@ export type DocType = z.infer<typeof DocTypeSchema>;
 export type DocFieldDef = z.infer<typeof DocFieldSchema>;
 export type Rule = z.infer<typeof RuleSchema>;
 export type PetitionerLines = z.infer<typeof PetitionerLinesSchema>;
+export type Personality = z.infer<typeof PersonalitySchema>;
+export type CoinLines = z.infer<typeof CoinLinesSchema>;
+export type Surprise = z.infer<typeof SurpriseSchema>;
+export type Tutorial = z.infer<typeof TutorialSchema>;
 export type Effects = z.infer<typeof EffectsSchema>;
 export type Dialogue = z.infer<typeof DialogueSchema>;
 export type AuthoredCase = z.infer<typeof AuthoredCaseSchema>;

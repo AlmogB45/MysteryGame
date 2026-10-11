@@ -3,6 +3,7 @@
  * the collection book — and sleep, which pays the night and moves to the next morning.
  */
 import { RoomScene } from './RoomScene';
+import { Coach } from '../ui/Coach';
 import { services } from '../app/services';
 import { PAL } from '../ui/palette';
 import { openLetters } from '../ui/reading';
@@ -14,6 +15,7 @@ import { toast } from '../ui/widgets';
 import { actMusic } from '../audio/audio';
 
 export class EveningScene extends RoomScene {
+  private coach!: Coach;
   private budgetSeen = false;
   private sunday = false;
 
@@ -30,6 +32,11 @@ export class EveningScene extends RoomScene {
     this.add.image(0, 0, 'bg.home_night').setOrigin(0, 0);
     this.setupRoomUI();
 
+    this.coach = new Coach(this);
+    this.coach.anchor('budget', 284, 178, 104, 22);
+    this.coach.anchor('tin', 384, 166, 52, 28);
+    this.coach.anchor('sleep', 0, 274, 142, 86);
+    this.time.delayedCall(1400, () => this.coach.offer('evening.home'));
     this.hotspot(286, 182, 100, 16, 'The household book (budget)', () => this.openBudget());
     this.hotspot(386, 170, 48, 22, 'The biscuit tin (her letters)', () => openLetters(this, 'tin'));
     if (sim.state.collections.some((c) => c.startsWith('mail:'))) this.hotspot(566, 238, 60, 26, 'The post', () => openLetters(this, 'post'));

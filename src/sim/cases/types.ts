@@ -13,6 +13,10 @@ export interface StampMark {
   x: number;
   y: number;
   rot: number;
+  /** Ink load of the impression (0.5 faint … 1 full). */
+  ink?: number;
+  /** Seed for the impression's speckle/gaps. */
+  seed?: number;
 }
 
 /** A document instance on the desk. Field values are display strings (possibly erroneous). */
@@ -98,7 +102,14 @@ export interface Petitioner {
   purpose: string;
   ask: string[];
   after: Partial<Record<Stamp, string>>;
+  /** Personality id (procedural petitioners). */
+  personality?: string;
+  /** Crowns left on the counter after a correct, favourable verdict. */
+  tip?: number;
+  /** Crowns offered under the papers. */
   bribe?: number;
+  /** What they say when the bribe is offered. */
+  bribeLine?: string;
 }
 
 export interface CaseEffects {

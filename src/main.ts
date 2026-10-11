@@ -23,6 +23,7 @@ import { PlanScene, PlanDialogueScene } from './scenes/Plan';
 import { ForgeryScene } from './scenes/Forgery';
 import { InfiltrationScene, ReunionScene, EpilogueScene, CreditsScene } from './scenes/Ending';
 import { PauseScene, SaveLoadScene, SettingsScene, GameOverScene } from './scenes/Overlays';
+import { HandbookScene } from './scenes/Handbook';
 import { newSession, sessionFromState } from './app/flow';
 import { defaultFamily } from './sim/state';
 import type { Manifest } from './assets/manifest';
@@ -69,6 +70,7 @@ const scenes: Phaser.Types.Scenes.SceneType[] = [
   PauseScene,
   SaveLoadScene,
   SettingsScene,
+  HandbookScene,
   GameOverScene,
 ];
 if (__DEV_TOOLS__) scenes.push(DebugOverlay);

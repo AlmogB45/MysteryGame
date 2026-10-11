@@ -1,15 +1,15 @@
 dialogues:
   - id: wall.family
     lines:
-      - { who: narrator, text: "He had not looked at Panel 22 in fifteen years. He had walked the long way round to avoid it." }
+      - { who: narrator, text: "He had not looked at Panel {@familyPanel} in fifteen years. He had walked the long way round to avoid it." }
       - { who: narrator, text: "{spouse} {surname}. {children}. The letters are shallow and very clean; somebody washed them this week." }
       - { who: narrator, text: "Withdrawn, the school register said. Not deceased. He put his hand flat on the stone, which was cold, which was only stone." }
 
   - id: wall.oske
     lines:
-      - { who: narrator, text: "Deputy Registrar Oske, hat in hand, in front of Panel 7. His fingers rest on one line of it — row thirty-two." }
+      - { who: narrator, text: "Deputy Registrar Oske, hat in hand, in front of Panel {@oskePanel}. His fingers rest on one line of it — row {@oskeRowWord}." }
       - { who: narrator, text: "He does not see {protagonist}. Or he does, and lets him not be seen." }
-      - { who: narrator, text: "Panel seven. Row thirty-two. Nought, seven, three, two." }
+      - { who: narrator, text: "Panel {@oskePanelWord}. Row {@oskeRowWord}. {@crimsonSpoken}." }
     effects: { learn: [clue.oske-liesl, person.liesl], flags: { sawOskeAtWall: true } }
 
   - id: wall.choir

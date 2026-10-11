@@ -10,7 +10,9 @@ export async function boot(page: Page, query = ''): Promise<void> {
     if (m.type() === 'error') errors.push(m.text());
   });
   (page as Page & { __errors?: string[] }).__errors = errors;
-  await page.goto('/' + query);
+  // Coach marks are tested on their own (tutorial.spec.ts); elsewhere they would sit over the screenshots.
+  if (!query.includes('tutorials')) await page.addInitScript(() => localStorage.setItem('ledger.settings', JSON.stringify({ tutorials: false })));
+  await page.goto('/' + query.replace(/[?&]tutorials\b/, ''));
   await page.waitForFunction(() => !!window.__ledger, undefined, { timeout: 60000 });
 }
 

@@ -12,11 +12,17 @@ import type { DayPlan } from '../story/director';
 import type { CaseRecord, DayReport } from '../state';
 import type { Game } from '../game';
 import { evalCondition } from '../conditions';
+import { Rng } from '../rng/rng';
 
 export interface StampResult {
   verdict: Verdict;
   response: string;
   calls: string[];
+  /** Coins left on the counter. */
+  tip: number;
+  /** A clean run just reached a multiple of streakEvery. */
+  streakBonus: number;
+  streak: number;
 }
 
 export class Shift {
@@ -29,6 +35,16 @@ export class Shift {
   references = new Map<string, Doc[]>();
   warnings = 0;
   standingDelta = 0;
+  /** Correct verdicts in a row. */
+  streak = 0;
+  bestStreak = 0;
+  tips = 0;
+  bribes = 0;
+  streakBonus = 0;
+  /** Findings already put to the petitioner, per case. */
+  private questioned = new Set<string>();
+  /** Cases whose bribe was pocketed. */
+  readonly pocketed = new Set<string>();
   private extraCount = 0;
   private dueCalls: string[] = [];
   private dueHatch: string[] = [];
@@ -126,10 +142,12 @@ export class Shift {
     const res = crossReference(this.game.content, c, this.deskDocs(), refs, this.plan.date);
     if (res.result === 'wrong') {
       this.tick(TUNING.shift.wrongAssertionMinutes);
-      this.game.adjust('standing', TUNING.standing.wrongAssertion, 'wrong assertion');
-      this.standingDelta += TUNING.standing.wrongAssertion;
+      if (TUNING.standing.wrongAssertion) {
+        this.game.adjust('standing', TUNING.standing.wrongAssertion, 'wrong assertion');
+        this.standingDelta += TUNING.standing.wrongAssertion;
+      }
     } else if (res.result === 'consistent') this.tick(TUNING.shift.consistentCheckMinutes);
-    else this.tick(2);
+    else this.tick(TUNING.shift.findingMinutes);
     if (res.finding) {
       const list = this.findings.get(c.id) ?? [];
       if (!list.some((f) => f.text === res.finding!.text)) {
@@ -139,6 +157,36 @@ export class Shift {
       }
     }
     return res;
+  }
+
+  /** Findings on the current case not yet put to the petitioner. */
+  unasked(): Finding[] {
+    const c = this.current;
+    if (!c?.petitioner) return [];
+    return (this.findings.get(c.id) ?? []).filter((f) => !this.questioned.has(f.id));
+  }
+
+  /** Put a Finding to the petitioner. Returns their answer. */
+  question(findingId: string): string | null {
+    const c = this.current;
+    const f = c ? (this.findings.get(c.id) ?? []).find((x) => x.id === findingId) : undefined;
+    if (!c?.petitioner || !f || this.questioned.has(f.id)) return null;
+    this.questioned.add(f.id);
+    this.tick(TUNING.shift.questionMinutes);
+    const rng = new Rng(`${this.game.state.seed}:${c.id}:${f.id}`);
+    return this.game.generator.answer(rng, c.petitioner, f.kind);
+  }
+
+  /** Take the crowns folded into the papers. The verdict is still yours to make. */
+  pocketBribe(): number {
+    const c = this.current;
+    const n = c?.petitioner?.bribe ?? 0;
+    if (!c || !n || this.pocketed.has(c.id)) return 0;
+    this.pocketed.add(c.id);
+    this.bribes += n;
+    this.game.adjust('money', n, 'bribe');
+    this.game.adjust('scrutiny', TUNING.scrutiny.bribe, 'bribe');
+    return n;
   }
 
   query(q: LedgerQuery): QueryResult {
@@ -193,11 +241,27 @@ export class Shift {
     const verdict: Verdict = { caseId: c.id, stamp, correct, cited, expected: c.expected, tag };
     this.verdicts.push(verdict);
 
+    let tip = 0;
+    let streakBonus = 0;
     if (correct) {
       const gain = TUNING.standing.correct + (stamp !== 'APPROVE' ? cited * TUNING.standing.citedFinding : 0);
       this.game.adjust('standing', gain, 'correct verdict');
       this.standingDelta += gain;
+      this.streak++;
+      this.bestStreak = Math.max(this.bestStreak, this.streak);
+      if (this.streak % TUNING.rewards.streakEvery === 0) {
+        streakBonus = TUNING.rewards.streakBonus;
+        this.streakBonus += streakBonus;
+        this.game.adjust('money', streakBonus, 'clean run');
+      }
+      // A coin on the counter from someone who got what they came for.
+      if (c.petitioner?.tip && (stamp === 'APPROVE' || stamp === 'AMEND')) {
+        tip = c.petitioner.tip;
+        this.tips += tip;
+        this.game.adjust('money', tip, 'tip');
+      }
     } else {
+      this.streak = 0;
       this.warnings++;
       if (this.warnings > TUNING.shift.freeWarningsPerDay) {
         this.game.adjust('standing', TUNING.standing.wrong, 'wrong verdict');
@@ -222,7 +286,7 @@ export class Shift {
     }
     this.game.bus.emit('case.closed', { caseId: c.id, stamp, correct });
     const response = c.petitioner?.after[stamp] ?? '';
-    return { verdict, response, calls: [...this.dueCalls] };
+    return { verdict, response, calls: [...this.dueCalls], tip, streakBonus, streak: this.streak };
   }
 
   /** End the shift (bell or player). Produces the day report and pays wages. */
@@ -264,6 +328,10 @@ export class Shift {
       cases,
       expenses: {},
       notes,
+      tips: this.tips,
+      bribes: this.bribes,
+      streakBonus: this.streakBonus,
+      bestStreak: this.bestStreak,
     };
     return report;
   }

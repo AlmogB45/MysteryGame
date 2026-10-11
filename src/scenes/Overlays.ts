@@ -44,14 +44,15 @@ export class PauseScene extends OverlayScene {
     super('Pause');
   }
   create(data: { from: string }): void {
-    const { x, y } = this.openOverlay(data.from, 220, 190);
+    const { x, y } = this.openOverlay(data.from, 220, 214);
     this.txt(320, y + 10, 'PAUSED', { face: 'label', size: 8, color: PAL.lamp, align: 'center' }).setOrigin(0.5, 0);
     const bx = x + 30;
     this.menuButton(bx, y + 34, t('menu.resume'), () => this.closeOverlay());
-    this.menuButton(bx, y + 58, t('menu.save'), () => this.scene.launch('SaveLoad', { mode: 'save', from: 'Pause' }));
-    this.menuButton(bx, y + 82, t('menu.load'), () => this.scene.launch('SaveLoad', { mode: 'load', from: 'Pause' }));
-    this.menuButton(bx, y + 106, t('menu.settings'), () => this.scene.launch('Settings', { from: 'Pause' }));
-    this.menuButton(bx, y + 140, t('menu.title'), () => {
+    this.menuButton(bx, y + 58, "The Clerk's Handbook", () => this.scene.launch('Handbook', { from: 'Pause' }));
+    this.menuButton(bx, y + 82, t('menu.save'), () => this.scene.launch('SaveLoad', { mode: 'save', from: 'Pause' }));
+    this.menuButton(bx, y + 106, t('menu.load'), () => this.scene.launch('SaveLoad', { mode: 'load', from: 'Pause' }));
+    this.menuButton(bx, y + 130, t('menu.settings'), () => this.scene.launch('Settings', { from: 'Pause' }));
+    this.menuButton(bx, y + 164, t('menu.title'), () => {
       services.audio.stopAll(400);
       const from = this.from;
       this.scene.stop(from);
@@ -163,12 +164,19 @@ export class SettingsScene extends OverlayScene {
     toggle('colorblindPatterns', t('settings.colorblind'));
     label(t('settings.fullscreen'));
     small(x + 170, this.scale.isFullscreen ? 'On' : 'Off', () => (this.scale.isFullscreen ? this.scale.stopFullscreen() : this.scale.startFullscreen()), this.scale.isFullscreen);
+    ry += 17;
+    label('Tutorial hints');
+    small(x + 170, s.tutorials ? 'On' : 'Off', () => services.updateSettings({ tutorials: !s.tutorials }), s.tutorials);
+    small(x + 214, 'Replay all', () => services.updateSettings({ tutorials: true, tutorialsSeen: [] }), false, 60);
     // Controls (right column)
     let ky = y + 28;
     this.rows.add(this.txt(x + 330, ky, t('settings.keys').toUpperCase(), { face: 'label', size: 6, color: PAL.lamp }));
     ky += 12;
     const names: [keyof KeyBindings, string][] = [
-      ['crossRef', 'Compare'],
+      ['crossRef', 'Inspect'],
+      ['question', 'Question'],
+      ['fold', 'Fold paper'],
+      ['tidy', 'Tidy desk'],
       ['rulebook', 'Rulebook'],
       ['terminal', 'Terminal'],
       ['stampApprove', 'Approve'],
@@ -187,7 +195,7 @@ export class SettingsScene extends OverlayScene {
         this.render(x, y);
       }, { w: 70, h: 12, size: 6, bg: PAL.soot, bgHover: PAL.sootLight, border: PAL.paperDark, textColor: PAL.paperLight });
       this.rows.add(b.container);
-      ky += 14;
+      ky += 13;
     }
     const reset = this.button(x + 420, ky + 4, 'Reset keys', () => {
       services.updateSettings({ keys: { ...DEFAULT_KEYS } });

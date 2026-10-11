@@ -10,6 +10,8 @@ import { analyzeCase, districtName, FORM_DOC, type AnalysisContext } from './ana
 import { birthCert, docId, idBooklet, portraitFor, remembranceFile, signatureOf } from './docs';
 import { farDate, misspell, nudgeDate, transposeDigits } from './compare';
 import type { Case, Doc, FormCode, Petitioner, Stamp } from './types';
+import type { Personality } from '../../content/schemas';
+import { TUNING } from '../tuning';
 import { render, type TemplateContext } from '../../content/template';
 import { STAGED } from '../population/generate';
 
@@ -123,7 +125,17 @@ export class CaseGenerator {
         c.expected = a.expected;
         c.issues = a.issues;
         c.tags = a.tags;
-        if (c.petitioner) c.petitioner.ask = [this.askLine(rng, a.issues[0]?.kind ?? 'default', c.petitioner.name)];
+        if (c.petitioner) {
+          c.petitioner.ask = [this.askLine(rng, a.issues[0]?.kind ?? 'default', c.petitioner.name)];
+          // Bad papers sometimes come with crowns folded inside.
+          const p = this.personality(c.petitioner.personality);
+          if (p && a.expected.includes('REJECT') && !a.expected.includes('APPROVE') && rng.chance(p.bribe)) {
+            const n = rng.int(...TUNING.rewards.bribe);
+            c.petitioner.bribe = n;
+            const lines = this.content.coinLines.bribe;
+            if (lines.length) c.petitioner.bribeLine = render(rng.pick(lines), { ...this.templateCtx(), vars: { ...this.templateCtx().vars, n, name: c.petitioner.name } });
+          }
+        }
         return c;
       } catch {
         this.sink.rollback(mark);
@@ -454,10 +466,25 @@ export class CaseGenerator {
     };
   }
 
+  personality(id: string | undefined): Personality | undefined {
+    return id ? this.content.personalities.find((p) => p.id === id) : undefined;
+  }
+
+  /** A petitioner's answer when questioned about a Finding of `kind`. */
+  answer(rng: Rng, p: Petitioner, kind: string): string {
+    const pers = this.personality(p.personality);
+    const L = this.content.petitionerLines.ask;
+    const pools = [pers?.question[kind], L[kind], pers?.question.default, L.default].filter((x): x is string[] => !!x && x.length > 0);
+    // Authored petitioners answer from their own lines first.
+    if (!pers && p.ask.length) return p.ask[rng.int(0, p.ask.length - 1)] as string;
+    const pool = pools[0] ?? [];
+    return render(pool.length ? rng.pick(pool) : 'I don\u2019t know what to tell you.', { ...this.templateCtx(), vars: { ...this.templateCtx().vars, name: p.name } });
+  }
+
   askLine(rng: Rng, kind: string, name: string): string {
     const pool = this.content.petitionerLines.ask;
     const list = pool[kind] ?? pool.default ?? [];
-    return render(list.length ? rng.pick(list) : '', { ...this.templateCtx(), vars: { name } });
+    return render(list.length ? rng.pick(list) : '', { ...this.templateCtx(), vars: { ...this.templateCtx().vars, name } });
   }
 
   petitioner(rng: Rng, who: Citizen, form: FormCode, vars: Record<string, string>, today: GameDate): Petitioner {
@@ -467,22 +494,22 @@ export class CaseGenerator {
       const local = pool[key];
       const list = local && local.length && rng.chance(0.6) ? local : (pool.default ?? []);
       const line = list.length ? rng.pick(list) : '';
-      return render(line, { ...tctx, vars: { ...vars, name: `${who.given} ${who.surname}`, district: districtName(who.district) } });
+      return render(line, { ...tctx, vars: { ...tctx.vars, ...vars, name: `${who.given} ${who.surname}`, district: districtName(who.district) } });
     };
     const p = portraitFor(who, today);
+    const pers = this.content.personalities.length ? rng.weighted(this.content.personalities, (x) => x.weight) : undefined;
+    const own = (pool: string[] | undefined, fallback: string, chance: number) => (pool?.length && rng.chance(chance) ? render(rng.pick(pool), { ...tctx, vars: { ...tctx.vars, ...vars, name: `${who.given} ${who.surname}` } }) : fallback);
+    const after = (s: Stamp) => own(pers?.after[s], pickLine(L.after, s), 0.6);
     return {
       citizenId: who.id,
       portrait: p,
       name: `${who.given} ${who.surname}`,
-      greet: pickLine(L.greet, who.district),
+      greet: own(pers?.greet, pickLine(L.greet, who.district), 0.55),
       purpose: pickLine(L.purpose, form),
       ask: [pickLine(L.ask, 'default')],
-      after: {
-        APPROVE: pickLine(L.after, 'APPROVE'),
-        AMEND: pickLine(L.after, 'AMEND'),
-        REJECT: pickLine(L.after, 'REJECT'),
-        REFER: pickLine(L.after, 'REFER'),
-      },
+      after: { APPROVE: after('APPROVE'), AMEND: after('AMEND'), REJECT: after('REJECT'), REFER: after('REFER') },
+      personality: pers?.id,
+      tip: pers && rng.chance(pers.tip) ? rng.int(...TUNING.rewards.tip) : undefined,
     };
   }
 }

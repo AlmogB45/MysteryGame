@@ -4,6 +4,7 @@
  */
 import Phaser from 'phaser';
 import { BaseScene } from './BaseScene';
+import { Coach } from '../ui/Coach';
 import { services } from '../app/services';
 import { PAL } from '../ui/palette';
 import { toast } from '../ui/widgets';
@@ -12,6 +13,7 @@ import { allyStatus, bookCart, evidence, heronStampOptions, leak, recruit, takeH
 import { TUNING } from '../sim/tuning';
 
 export class PlanScene extends BaseScene {
+  private coach!: Coach;
   private sim!: Game;
   private from = '';
   private layer!: Phaser.GameObjects.Container;
@@ -26,7 +28,9 @@ export class PlanScene extends BaseScene {
     this.scene.bringToTop();
     this.from = data.from;
     this.sim = services.session as Game;
-    this.add.image(0, 0, 'bg.pinboard').setOrigin(0, 0).setInteractive();
+
+    this.coach = new Coach(this);
+    this.time.delayedCall(600, () => this.coach.offer('plan.intro'));    this.add.image(0, 0, 'bg.pinboard').setOrigin(0, 0).setInteractive();
     this.layer = this.add.container(0, 0);
     this.input.keyboard?.on('keydown-ESC', () => (this.picker ? this.closePicker() : this.close()));
     this.render();

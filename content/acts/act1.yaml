@@ -38,9 +38,9 @@ days:
         error: form-name
         district: ostrel
         tutorial:
-          - Press TAB to compare. Click an entry, then the matching entry on another paper, then ASSERT.
-          - Where they disagree you make a Finding. A slip of the pen is AMENDED, not rejected.
-          - Findings you make are attached to your verdict. They count in your favour.
+          - INSPECT (TAB), then click the Name on the form and the Name on the booklet.
+          - Where they disagree, a red string marks a discrepancy. A slip of the pen is AMENDED, not rejected.
+          - Discrepancies you find count in your favour. QUESTION (Q) asks the petitioner about one.
       - id: d1.c3
         order: 3
         form: R-3
@@ -49,7 +49,7 @@ days:
         district: kessmoor
         tutorial:
           - Papers have to be in date. The calendar is on the wall.
-          - In compare mode the calendar can be selected like any entry.
+          - In inspect mode, click the booklet's expiry date, then the calendar on the wall.
           - An expired booklet is a REJECT.
       - id: d1.c4
         order: 4

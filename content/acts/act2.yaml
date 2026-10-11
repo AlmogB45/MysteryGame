@@ -187,7 +187,7 @@ days:
       - type: carbon
         title: Pim's blotter
         body: "The green blotter from Pim's desk, inked all over with the backs of other papers. Most of it is nonsense the wrong way round."
-        carbon: "… 212 entered / 61 under twelve …\n… Lantern Row, spring term 373 — G-4 ask Brannock …\n… AMB = bridge day, d then m. Don't write it down, Pim …\n… CR → HR ??"
+        carbon: "… 212 entered / 61 under twelve …\n… Lantern Row, spring term 373 — G-4 ask Brannock …\n… {@amberHint}. Don't write it down, Pim …\n… CR → HR ??"
         noteTitle: Pim's blotter (carbon)
         entities: [clue.pim-blotter]
 

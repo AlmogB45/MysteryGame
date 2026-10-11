@@ -1,0 +1,225 @@
+# Procedural petitioner personalities. Each petitioner rolls one (by weight). It colours the greeting,
+# the answers when the clerk questions a discrepancy (by Finding kind; falls back to petitionerLines.ask,
+# then the personality's `default`), the reaction to the verdict, and the odds of a tip or a bribe.
+# {@vars}: name, district, field, deceased, relation, newDistrict, lost, n (crowns).
+personalities:
+  - id: nervous
+    label: Nervous
+    weight: 3
+    tip: 0.08
+    bribe: 0.05
+    greet:
+      - S-sorry. Is this the right window? They said window two.
+      - Morning. I've never done this before. Any of it.
+      - Hello. I've got everything. I think I've got everything.
+    question:
+      clerical:
+        - Oh no. Is it wrong? I copied it so carefully. Can you put it right?
+        - That's — I must have been shaking when I wrote it. It should be the other way.
+      identity:
+        - I — it's mine. It's definitely mine. Why would it not be mine?
+        - "The numbers? I don't — please don't ring anyone."
+      expired:
+        - It's out of date? Is that very bad?
+        - I didn't know they ran out. Nobody tells you they run out.
+      revision:
+        - It's the form from the post office. Was it the wrong one? Oh, it was the wrong one.
+      missing-doc:
+        - I thought that was everything. I counted twice.
+      unsealed:
+        - The seal? I didn't — should it have a seal?
+      default:
+        - Is something wrong? Please say if something's wrong.
+        - I'm sorry. Whatever it is, I'm sorry.
+    after:
+      APPROVE: [Oh! Oh, thank you. Thank you so much., "That's it? That's all? Thank you."]
+      REJECT: [Right. Sorry. Sorry to have wasted your time., "I'll — I'll come back. With the right one."]
+      AMEND: [You fixed it? Just like that? Thank you.]
+      REFER: [Upstairs? Is that — is that bad?]
+
+  - id: chatty
+    label: Chatty
+    weight: 3
+    tip: 0.15
+    bribe: 0.02
+    greet:
+      - Morning! Lovely day for it, if you like rain, which I do, as it happens.
+      - Hello hello. You're new, aren't you? I've been coming to this window for years. Well. Twice.
+      - Morning. I said to my sister, I said, they'll have it sorted in five minutes. She said twenty.
+    question:
+      clerical:
+        - Ah, that'll be the district office. They had a lad on the desk that year who couldn't spell his own name. Can you just fix it?
+        - "Well, that's not how you spell it, is it? No. You'll want to put that right, I expect."
+      identity:
+        - "That? Oh, that's a long story, that is. Where to start. You see my cousin —"
+        - "Different number? Funny. Funny thing, numbers. My brother-in-law had three once. Not at the same time."
+      expired:
+        - "Expired! When did that happen? Time flies. My sister said it would."
+      revision:
+        - "There's a new one? Nobody tells you anything. My neighbour said there'd be a new one."
+      address:
+        - "We moved round the corner. Well, it's the same street really. Is that a problem?"
+      default:
+        - "Oh, I couldn't tell you. Ask me about the trams, I know all about the trams."
+        - Is that important? Everything's important here, isn't it.
+    after:
+      APPROVE: ["Smashing. Five minutes! I'll tell my sister.", Lovely. You've got a kind face. Has anyone told you?]
+      REJECT: ["Well! I'll be back, then. Don't you worry about me.", "Twenty minutes. My sister was right. She's always right."]
+      AMEND: [Fixed while I stood here. Marvellous.]
+      REFER: [Upstairs! Ooh. Is he nice? He looks nice.]
+
+  - id: curt
+    label: Curt
+    weight: 3
+    tip: 0.02
+    bribe: 0.06
+    greet:
+      - Morning.
+      - Window two. Here.
+      - Let's get on with it.
+    question:
+      clerical:
+        - It's a slip. Fix it.
+        - Not my spelling. Yours.
+      identity:
+        - It's my booklet. Stamp it.
+        - "I don't see the problem."
+      expired:
+        - "It's a booklet. It's not milk."
+      revision:
+        - "Form's a form."
+      missing-doc:
+        - "You've got what I was given."
+      default:
+        - "Is there a problem or isn't there?"
+        - "I've a shift at two."
+    after:
+      APPROVE: [Right., About time.]
+      REJECT: [Typical., "Of course."]
+      AMEND: [Good.]
+      REFER: ["Upstairs. Course it is."]
+
+  - id: elderly
+    label: Elderly and polite
+    weight: 3
+    tip: 0.2
+    bribe: 0.0
+    greet:
+      - Good morning, young man. I've brought my reading glasses this time.
+      - Good morning. I do hope I'm not too early.
+      - Morning, dear. My knees and I came on the bus.
+    question:
+      clerical:
+        - Oh dear. I expect the girl at the office was in a hurry. Could you be very kind and correct it?
+        - That's my writing, I'm afraid. My hands aren't what they were. It should be as it is on the other one.
+      identity:
+        - That can't be right, dear. I've had the same number since the Ledger was typed.
+      expired:
+        - Is it? Goodness. The years do go.
+      unsealed:
+        - The doctor did it all in a rush, poor man. He's run off his feet.
+      ledger-dead:
+        - "Dead? Well, I don't feel dead, dear. A little tired."
+      default:
+        - I'm sure you know best, dear.
+        - Take your time. I've nowhere to be but home.
+    after:
+      APPROVE: [Bless you. I'll mention you in my prayers., "Thank you, dear. You've a kind way about you."]
+      REJECT: ["Ah well. I'll come back on Thursday, then. I like the bus."]
+      AMEND: [There. You've made an old woman very happy.]
+      REFER: [The Deputy Registrar? Oh, I knew his father.]
+
+  - id: weary
+    label: Weary
+    weight: 3
+    tip: 0.05
+    bribe: 0.03
+    greet:
+      - Morning. I came straight off the night shift.
+      - Hello. Sorry. I've been in three queues already today.
+      - Morning. Is this the last window? Tell me it's the last window.
+    question:
+      clerical:
+        - Probably. I was half asleep when I filled it in. Can you just change it?
+      identity:
+        - I don't know. It's what they gave me.
+      expired:
+        - "Course it is. Course it's expired."
+      revision:
+        - "Different form. Course there is."
+      missing-doc:
+        - I've been to four offices. Nobody said.
+      default:
+        - Whatever you need. I just want to sleep.
+    after:
+      APPROVE: [Thanks. Bed., "That's — thank you. Honestly."]
+      REJECT: ["Back to the start. Right."]
+      AMEND: [Thank you. I mean it.]
+      REFER: ["Upstairs. Course."]
+
+  - id: indignant
+    label: Indignant
+    weight: 2
+    tip: 0.0
+    bribe: 0.08
+    greet:
+      - I have been sent from pillar to post and I would like an explanation.
+      - Good morning. I trust THIS window is the right one.
+      - "I'll have you know I pay my rates."
+    question:
+      clerical:
+        - "If it's wrong it's your Ledger that's wrong. Correct it."
+      identity:
+        - "How dare you. That is my booklet."
+        - "Are you calling me a liar?"
+      expired:
+        - "Nobody sent me a reminder. Is that my fault?"
+      revision:
+        - "The post office gave me that form. Take it up with the post office."
+      permit:
+        - "A permit! To move my own furniture!"
+      default:
+        - "I don't see what business it is of yours."
+        - "I want your name. And your number."
+    after:
+      APPROVE: [Finally. Somebody in this building with sense.]
+      REJECT: ["I shall be writing to the Corrow Standard.", "You haven't heard the last of this."]
+      AMEND: ["Well. Good."]
+      REFER: ["The Deputy Registrar will hear about this. From me."]
+
+  - id: hopeful
+    label: Young and hopeful
+    weight: 2
+    tip: 0.1
+    bribe: 0.01
+    greet:
+      - Morning! Big day. Well, big day for me.
+      - Hello. Mum said wear the good coat, so.
+      - Hiya. Is it all right if I'm a bit excited?
+    question:
+      clerical:
+        - Is it spelt wrong? Mum always said the clerk at the hospital couldn't spell. Can you fix it?
+      identity:
+        - "That's — I borrowed — no. No, that's mine."
+      expired:
+        - Oh. Oh no. It's only just gone, though. Only just.
+      underage:
+        - I'm nearly old enough. I'm practically old enough.
+      default:
+        - Is it bad? It's not bad, is it?
+    after:
+      APPROVE: [Yes! Thank you! Thank you!, "Wait till I tell Mum."]
+      REJECT: ["Oh. Right. Next time, then."]
+      AMEND: [You're a star.]
+      REFER: [Upstairs? Like, properly upstairs?]
+
+# Tips and bribes: what gets said when coins change hands.
+coinLines:
+  tip:
+    - "{@name} leaves a crown on the counter. \"For your tea.\""
+    - "\"Get yourself something warm.\" A coin slides under the glass."
+    - "\"No, keep it. You were kind.\" A coin on the counter."
+  bribe:
+    - "\"There's {@n} crowns folded in there. For your trouble.\""
+    - "\"I put a little something in the booklet. {@n} crowns. Nobody needs to know.\""
+    - "\"{@n} crowns. It's all I have. Please.\""

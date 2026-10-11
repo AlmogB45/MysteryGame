@@ -19,6 +19,9 @@ export interface KeyBindings {
   confirm: string;
   cancel: string;
   next: string;
+  question: string;
+  fold: string;
+  tidy: string;
 }
 
 export interface Settings {
@@ -31,6 +34,10 @@ export interface Settings {
   colorblindPatterns: boolean;
   fullscreen: boolean;
   keys: KeyBindings;
+  /** Show coach marks the first time each part of the game comes up. */
+  tutorials: boolean;
+  /** Coach lessons already shown (shared by every save on this machine). */
+  tutorialsSeen: string[];
 }
 
 export const DEFAULT_KEYS: KeyBindings = {
@@ -49,6 +56,9 @@ export const DEFAULT_KEYS: KeyBindings = {
   confirm: 'ENTER',
   cancel: 'BACKSPACE',
   next: 'SPACE',
+  question: 'Q',
+  fold: 'F',
+  tidy: 'G',
 };
 
 export function defaultSettings(): Settings {
@@ -62,6 +72,8 @@ export function defaultSettings(): Settings {
     colorblindPatterns: false,
     fullscreen: false,
     keys: { ...DEFAULT_KEYS },
+    tutorials: true,
+    tutorialsSeen: [],
   };
 }
 

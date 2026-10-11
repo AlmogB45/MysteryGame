@@ -4,6 +4,7 @@
  */
 import Phaser from 'phaser';
 import { RoomScene } from './RoomScene';
+import { Coach } from '../ui/Coach';
 import { services } from '../app/services';
 import { PAL } from '../ui/palette';
 import { toast } from '../ui/widgets';
@@ -15,6 +16,7 @@ import type { SectionId } from '../sim/archives/archive';
 const SECTIONS: SectionId[] = ['grey', 'amber', 'crimson', 'heron'];
 
 export class ArchiveScene extends RoomScene {
+  private coach!: Coach;
   private reader: Phaser.GameObjects.Container | null = null;
 
   constructor() {
@@ -54,7 +56,9 @@ export class ArchiveScene extends RoomScene {
     services.audio.ambience('ambience.archive', { fadeMs: 1000 });
     services.audio.stop('music', 1000);
     this.fadeIn(700);
-    this.setCaption('The Customs House basement. One bulb. The smell of cold paper.');
+
+    this.coach = new Coach(this);
+    this.time.delayedCall(1000, () => this.coach.offer('archive.intro'));    this.setCaption('The Customs House basement. One bulb. The smell of cold paper.');
     if (!sim.state.flags.metBrannock && services.content.dialogues.has('brannock.first')) {
       sim.setFlag('metBrannock');
       this.time.delayedCall(800, () => this.runDialogue('brannock.first'));

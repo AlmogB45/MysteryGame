@@ -137,8 +137,8 @@ entities:
   - { id: song.up-the-hill, type: song, label: '"Up the Hill"' }
   - { id: clue.withdrawn-order, type: clue, label: "children 'withdrawn — B.o.H. Order 372/118'" }
   - { id: clue.pim-routing, type: clue, label: "Pim's transfer routed CR → HR" }
-  - { id: clue.pim-blotter, type: clue, label: "Pim's blotter: 'AMB = bridge day, d then m'" }
-  - { id: clue.oske-panel7, type: clue, label: Oske stands at Panel 7 of the Wall every morning }
+  - { id: clue.pim-blotter, type: clue, label: "Pim's blotter: '{@amberHint}'" }
+  - { id: clue.oske-panel7, type: clue, label: "Oske stands at Panel {@oskePanel} of the Wall every morning" }
   - { id: clue.map-blank, type: clue, label: a blank space on the map above Ostrel }
   - { id: clue.road-ends, type: clue, label: the Rise Road ends at nothing }
   - { id: clue.spur-ends, type: clue, label: the Rise Spur stops at a buffer in nowhere }
@@ -158,8 +158,8 @@ entities:
   - { id: clue.postal-gap, type: clue, label: Ostrel postal codes skip OS 40–49 }
   - { id: clue.seed-requisition, type: clue, label: a seed requisition from Orchard Square }
   - { id: clue.cart-manifest, type: clue, label: "the cart manifest: Depot 9, Gate Nine, four bells" }
-  - { id: clue.oske-liesl, type: clue, label: "Oske at Panel 7, Row 32: Liesl Oske" }
-  - { id: clue.family-on-wall, type: clue, label: "your family's names, Panel 22" }
+  - { id: clue.oske-liesl, type: clue, label: "Oske at Panel {@oskePanel}, Row {@oskeRow}: Liesl Oske" }
+  - { id: clue.family-on-wall, type: clue, label: "your family's names, Panel {@familyPanel}" }
   - { id: clue.ward-c, type: clue, label: "Ward C emptied at nine the evening before" }
   - { id: clue.toll-paid, type: clue, label: "Mabry Toll's pay slip, dated the day before" }
   - { id: clue.sand-coffins, type: clue, label: "the Lottery coffins weighed the same" }
@@ -174,6 +174,6 @@ entities:
   - { id: cause.carried-out, type: cause, label: carried out of the ward by cart }
   - { id: place.rise-spur, type: place, label: the Rise Spur }
   - { id: place.ward-c, type: place, label: "Ward C of St. Ide's" }
-  - { id: code.amber, type: code, label: Amber 1411 }
-  - { id: code.crimson, type: code, label: Crimson 0732 }
+  - { id: code.amber, type: code, label: "Amber {@amberCode}" }
+  - { id: code.crimson, type: code, label: "Crimson {@crimsonCode}" }
   - { id: code.heron, type: code, label: Heron 4910 }
