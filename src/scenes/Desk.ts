@@ -21,13 +21,14 @@ import { PAL } from '../ui/palette';
 import { TUNING } from '../sim/tuning';
 import { MONTHS, WEEKDAYS, weekdayIndex, formatClock, formatOfficial } from '../sim/calendar/calendar';
 import { docType } from '../sim/cases/analyze';
+import { DeskTools, type DeskHost } from '../ui/DeskTools';
 
 type DeskState = 'intro' | 'idle' | 'arriving' | 'serving' | 'leaving' | 'closing' | 'report';
 
 const STAMP_ORDER: Stamp[] = ['APPROVE', 'AMEND', 'REJECT', 'REFER', 'SEAL', 'HERON'];
 const STAMP_FRAME: Record<Stamp, number> = { APPROVE: 0, AMEND: 1, REJECT: 2, REFER: 3, SEAL: 4, HERON: 5 };
 
-export class DeskScene extends BaseScene {
+export class DeskScene extends BaseScene implements DeskHost {
   sim!: Game;
   shift!: Shift;
   private deskState: DeskState = 'intro';
@@ -60,6 +61,7 @@ export class DeskScene extends BaseScene {
   private truthText: Phaser.GameObjects.Text | null = null;
   private dragMoved = false;
   private ledgerSlipOffset = 0;
+  private tools!: DeskTools;
 
   constructor() {
     super('Desk');
@@ -87,6 +89,10 @@ export class DeskScene extends BaseScene {
     this.buildDesk();
     this.buildStamps();
     this.buildInput();
+    this.tools = new DeskTools(this);
+    this.tools.build();
+    // Whatever came up the tube overnight is waiting in the basket.
+    this.tools.tick(this.shift.clock);
 
     services.audio.stop('music', 1500);
     services.audio.ambience('ambience.office', { fadeMs: 1200 });
@@ -337,6 +343,19 @@ export class DeskScene extends BaseScene {
       const lx = p.worldX - v.x,
         ly = p.worldY - v.y;
       if (this.heldStamp) return this.stampOn(v, lx, ly);
+      if (this.tools.mode === 'magnifier') {
+        const f = v.fieldAt(lx, ly);
+        if (f && v.doc.overwritten?.[f]) {
+          const res = this.shift.crossRef([{ kind: 'field', docId: v.doc.id, field: f }]);
+          if (res.result === 'finding') {
+            services.audio.sfx('sfx.pin', { volume: 0.8 });
+            toast(this, `Finding: ${res.text}`, 'good', 160);
+            this.refreshFindings();
+          }
+        }
+        return;
+      }
+      if (this.tools.mode && this.tools.click(v)) return;
       if (this.crossRefOn) {
         const f = v.fieldAt(lx, ly);
         if (f) this.toggleSelect({ kind: 'field', docId: v.doc.id, field: f });
@@ -477,7 +496,7 @@ export class DeskScene extends BaseScene {
       this.docViews.delete(d.id);
     }
     for (const [id, v] of this.docViews) {
-      if (v.doc.reference) {
+      if (v.doc.reference && !v.doc.persistent) {
         this.tweens.add({ targets: v, alpha: 0, duration: 300, onComplete: () => v.destroy() });
         this.docViews.delete(id);
       }
@@ -615,6 +634,7 @@ export class DeskScene extends BaseScene {
       this.updateClock();
     }
     if (this.shift.hasCalls() && this.deskState === 'idle') this.checkPhone();
+    this.tools.tick(this.shift.clock);
     if (this.phoneRinging) {
       this.ringTimer += dt;
       this.phone.setAngle(Math.sin(this.ringTimer / 30) * (services.settings.reducedMotion ? 0 : 4));
@@ -720,6 +740,36 @@ export class DeskScene extends BaseScene {
   private leave(): void {
     services.audio.stop('ambience', 800);
     this.goto('Evening', undefined, 700);
+  }
+
+  // ------------------------------------------------------------------ DeskHost
+
+  docViewsList(): DocumentView[] {
+    return [...this.docViews.values()];
+  }
+
+  topDocAt(x: number, y: number): DocumentView | null {
+    let top: DocumentView | null = null;
+    for (const v of this.docViews.values()) {
+      if (x >= v.x && y >= v.y && x < v.x + v.dw && y < v.y + v.dh && (!top || v.depth > top.depth)) top = v;
+    }
+    return top;
+  }
+
+  placeReference(doc: Doc): void {
+    const d = { ...doc, persistent: true, reference: true };
+    this.shift.receive(d, true);
+    const v = this.placeDoc(d, 300 + Math.floor(Math.random() * 30), 170 + Math.floor(Math.random() * 20), false);
+    v.setAlpha(0);
+    this.tweens.add({ targets: v, alpha: 1, duration: 300 });
+  }
+
+  setOverlay(o: { close(): void } | null): void {
+    this.overlay = o;
+  }
+
+  hasOverlay(): boolean {
+    return !!this.overlay || !!this.dialogue;
   }
 
   // ------------------------------------------------------------------ test hooks

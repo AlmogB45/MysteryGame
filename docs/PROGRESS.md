@@ -3,9 +3,14 @@
 > A fresh session should be able to continue from here with no memory of earlier conversations.
 
 ## Current milestone
-**M4 — Deduction & archives** (M0–M3 done and tagged)
+**M5 — Acts I–II content** (M0–M4 done and tagged)
 
 ## Last completed step
+M4: knowledge entities (content/entities), deduction chapters with batch-of-three confirmation + soft
+gate assists, Pinboard scene (cards, string, assertion sheet), archive content (Grey/Amber 1411/Crimson 0732/
+Heron 4910) + Archive scene (keypad, drawers, microfiche reader, access log falsify), map editions +
+map cabinet, desk tools (magnifier, UV, carbon scrub, handwriting compare, tube requests/deliveries, note-it).
+
 M3: the Murmur — deterministic procedural chatter per district (grammar in content/feed/grammar.yaml),
 authored story posts (content/feed/posts_*.yaml) with conditions, search (@ # in: day:), profiles,
 censorship (afterDays/onViewAuthor/onPin/onFlag) with tombstones + recovery, copy-to-notebook; kiosk
@@ -24,13 +29,12 @@ Ledger view with amendments, analyzer (truth), case generator (validated against
 shift engine, story director (day scripts + procedural), idempotent day planning.
 
 ## Exact next step
-M4: (1) sim `src/sim/deduction/` — assertions content schema (chapters, slot types, answers), option
-pools from knowledge entities (+ entity catalogue `content/entities/`), batch-of-three confirmation,
-notebook → pinboard pins/strings; (2) `Pinboard` scene (Evening hotspot already wired when tool
-'pinboard' unlocked); (3) archives: catalogue/drawers/fiche content, clearance codes Grey/Amber/Crimson/
-Heron, access log + falsify, `Archive` scene (Evening door when tool 'archive'); (4) desk tools:
-magnifier, UV lamp, carbon scrub, handwriting overlay, pneumatic tube requests/arrivals, map cabinet.
-Note: Murmur posts can be copied into the notebook already (`Game.pinPost`).
+M5: author Days 2–15 in `content/acts/act1.yaml` + new `content/acts/act2.yaml` following docs/STORY_BIBLE.md:
+authored citizens (`content/characters/citizens.yaml`: Penhallow + duplicate record, Coyle (ledger dead,
+Varrow sanatorium), Rook, Marrow/Pella, Pim, Oske family, Fisk/Nell, Harrowgates…), story cases, Oske's
+memos (rules with `memo:`), calls, Pim's arc + transfer + report/protect choice, tool unlock schedule
+(day 3 magnifier+phone, 4 tube, 9 carbon, 10 handwriting+pinboard+notebook, 12 archive), Chapter 2
+assertions, Act 2 gate assist (Brannock), mail. Also hook Evening to run `Game.actGateCheck()`.
 
 ## Work in progress
 None.

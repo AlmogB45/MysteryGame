@@ -48,13 +48,13 @@ Status legend: `[x]` done & tested · `[~]` in progress · `[ ]` not started. Ea
 - [x] Pin to notebook; reactions to player actions/world flags
 
 ## M4 — Deduction & archives
-- [ ] Knowledge graph + notebook + tests
-- [ ] Private Ledger pinboard (pin, drag, string)
-- [ ] Assertions with batch-of-three confirmation + tests
-- [ ] Archive: card catalogue, keypad clearances, access log, microfiche reader (zoom/pan)
-- [ ] Map cabinet (editions, overlay compare)
-- [ ] Pneumatic tube (async arrivals)
-- [ ] Magnifier, UV lamp, carbon scrub, handwriting overlay tools
+- [x] Knowledge graph + notebook + tests
+- [x] Private Ledger pinboard (pin, drag, string)
+- [x] Assertions with batch-of-three confirmation + tests
+- [x] Archive: card catalogue, keypad clearances, access log, microfiche reader (zoom/pan)
+- [x] Map cabinet (editions, overlay compare)
+- [x] Pneumatic tube (async arrivals)
+- [x] Magnifier, UV lamp, carbon scrub, handwriting overlay tools
 
 ## M5 — Acts 1–2 content
 - [ ] Days 1–15 authored scripts, cases, memos, calls, posts, letters

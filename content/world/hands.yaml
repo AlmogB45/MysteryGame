@@ -1,0 +1,32 @@
+# Handwriting: reference hands the comparison tool knows. `sample` is a line written in that hand.
+hands:
+  - id: spouse
+    name: "{spouse.pos} hand (the letters)"
+    traits: [dates written in words, crossed sevens, looped g, a small moth for a full stop, slopes to the right]
+    description: Round, quick, slanting. She writes as she talks.
+    sample: "the seventeenth of September — 7 crowns more — keep the lamp lit"
+  - id: oske
+    name: Deputy Registrar Oske's hand (memos)
+    traits: [upright capitals, initials underlined twice, figures boxed, blue-black Pilcher's ink, H. Oske with a long tail]
+    description: Careful, upright, a schoolmaster's hand gone tired.
+    sample: "Referred to D.R. — H. Oske — 5.III.388"
+  - id: pim
+    name: Pim Aldercott's hand
+    traits: [left-handed smudge, slopes backwards, tiny circles over i, crossed sevens]
+    description: Backward-sloping and smudged along every line, as left-handed writers do.
+    sample: "Lantern Row, spring term 373 — who was in the top class?"
+  - id: carrow
+    name: Warden Carrow's hand (Heron Office)
+    traits: [verdigris ink, G-reckoning dates, heron flourish under the signature, upright capitals]
+    description: Formal and green-inked, with a heron drawn under the name like a full stop.
+    sample: "Approved for transfer — Y. Carrow, Warden — 4 April, G.16"
+  - id: clerk
+    name: A district clerk's hand
+    traits: [blue-black Pilcher's ink, figures boxed, slopes to the right]
+    description: Ordinary office writing.
+    sample: "Received and entered."
+  - id: wynn
+    name: Wynn Harrowgate's hand
+    traits: [pencil, large capitals, no full stops]
+    description: Big careful pencil letters.
+    sample: "Teo is coughing again"

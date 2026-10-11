@@ -80,6 +80,10 @@ export function crossReference(content: Content, c: Case, desk: Doc[], refs: XRe
   if (rs.length === 1) {
     const r = rs[0] as Resolved;
     if (r.attr === 'seal' && r.value === 'none') return finding(c, rs, `${r.label}: none. The paper is unsealed.`, 'unsealed');
+    const ref0 = refs[0];
+    if (ref0?.kind === 'field' && r.doc?.overwritten?.[ref0.field]) {
+      return finding(c, rs, `${r.label}: "${r.value}" is written over "${r.doc.overwritten[ref0.field]}".`, 'backdated');
+    }
     if (r.ref.startsWith('rule:')) {
       const rule = content.ruleById.get(r.ref.slice(5));
       const needed = rule?.requires[c.form];

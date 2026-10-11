@@ -3,7 +3,7 @@
  * Pure: the browser (import.meta.glob), Vitest and Node tools all call `buildContent(files)`.
  */
 import { parse as parseYaml } from 'yaml';
-import { ContentFileSchema, type CitizenDef, type ContentFile, type DocType, type Rule, type PetitionerLines, type Dialogue, type DayScript, type Speaker, type Letter, type Poster, type Headline, type GameEvent, type FeedGrammar, type AuthoredPost, type District, type FamilyNames, type PopulationNames } from './schemas';
+import { ContentFileSchema, type CitizenDef, type ContentFile, type DocType, type Rule, type PetitionerLines, type Dialogue, type DayScript, type Speaker, type Letter, type Poster, type Headline, type GameEvent, type FeedGrammar, type AuthoredPost, type Entity, type Chapter, type ArchiveSection, type Card, type TubeItem, type MapEdition, type Hand, type District, type FamilyNames, type PopulationNames } from './schemas';
 import { validateTemplate } from './template';
 
 export interface Content {
@@ -29,6 +29,14 @@ export interface Content {
   events: GameEvent[];
   feedGrammar: FeedGrammar;
   posts: AuthoredPost[];
+  entities: Map<string, Entity>;
+  chapters: Chapter[];
+  archive: ArchiveSection[];
+  cardById: Map<string, Card>;
+  cardByRef: Map<string, Card>;
+  tubeItems: TubeItem[];
+  maps: MapEdition[];
+  hands: Map<string, Hand>;
 }
 
 export class ContentError extends Error {
@@ -165,6 +173,42 @@ export function buildContent(files: Record<string, string>): Content {
   const posts = merged.posts ?? [];
   checkUnique(posts, (p) => p.id, 'post', problems);
   for (const p of posts) if (!districts.some((d) => d.id === p.district)) problems.push(`post ${p.id}: unknown district ${p.district}`);
+  // ---- knowledge & deduction
+  const entities = merged.entities ?? [];
+  checkUnique(entities, (e) => e.id, 'entity', problems);
+  const entityIds = new Set(entities.map((e) => e.id));
+  const chapters = merged.chapters ?? [];
+  checkUnique(chapters, (c) => c.id, 'chapter', problems);
+  checkUnique(chapters.flatMap((c) => c.assertions), (a) => a.id, 'assertion', problems);
+  for (const ch of chapters)
+    for (const a of ch.assertions) {
+      const n = (a.text.match(/\[\d\]/g) ?? []).length;
+      if (n !== a.slots.length) problems.push(`assertion ${a.id}: ${n} blanks but ${a.slots.length} slots`);
+      for (const sl of a.slots) {
+        const e = entities.find((x) => x.id === sl.answer);
+        if (!e) problems.push(`assertion ${a.id}: unknown answer entity ${sl.answer}`);
+        else if (e.type !== sl.type) problems.push(`assertion ${a.id}: answer ${sl.answer} is a ${e.type}, slot wants ${sl.type}`);
+      }
+    }
+  const archive = merged.archive?.sections ?? [];
+  const cards = archive.flatMap((s) => s.drawers.flatMap((d) => d.cards));
+  checkUnique(cards, (c) => c.id, 'card', problems);
+  checkUnique(cards, (c) => c.ref, 'card ref', problems);
+  const tubeItems = merged.tubeItems ?? [];
+  checkUnique(tubeItems, (t) => t.id, 'tube item', problems);
+  const maps = merged.maps ?? [];
+  checkUnique(maps, (m) => m.id, 'map', problems);
+  const hands = merged.hands ?? [];
+  checkUnique(hands, (h) => h.id, 'hand', problems);
+  // Every learnable entity id referenced anywhere must exist in the catalogue.
+  const learnRefs: [string, string][] = [];
+  for (const l of merged.letters ?? []) for (const e of l.learn) learnRefs.push([`letter ${l.id}`, e]);
+  for (const p of merged.posts ?? []) for (const e of p.clue) learnRefs.push([`post ${p.id}`, e]);
+  for (const c of cards) for (const e of c.learn) learnRefs.push([`card ${c.id}`, e]);
+  for (const t of tubeItems) for (const e of t.learn) learnRefs.push([`tube ${t.id}`, e]);
+  for (const m of maps) for (const f of m.features) for (const e of f.learn) learnRefs.push([`map ${m.id}`, e]);
+  for (const [where, e] of learnRefs) if (!entityIds.has(e)) problems.push(`${where}: unknown entity ${e}`);
+
   const grammar = merged.feedGrammar ?? { fills: {}, topics: [], districtWeights: {} };
   for (const t of grammar.topics)
     for (const tpl of t.templates)
@@ -200,5 +244,13 @@ export function buildContent(files: Record<string, string>): Content {
     events,
     feedGrammar: grammar,
     posts,
+    entities: new Map(entities.map((e) => [e.id, e])),
+    chapters,
+    archive,
+    cardById: new Map(cards.map((c) => [c.id, c])),
+    cardByRef: new Map(cards.map((c) => [c.ref.toUpperCase(), c])),
+    tubeItems,
+    maps,
+    hands: new Map(hands.map((h) => [h.id, h])),
   };
 }

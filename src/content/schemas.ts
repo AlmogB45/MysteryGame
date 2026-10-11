@@ -355,6 +355,104 @@ export const PostSchema = z.object({
   weight: z.number().int().default(1),
 });
 
+// ---------------- knowledge & deduction ----------------
+export const EntitySchema = z.object({
+  id: z.string().regex(/^[a-z]+\.[\w.-]+$/),
+  type: z.enum(['person', 'name', 'district', 'place', 'cause', 'office', 'date', 'criterion', 'event', 'code', 'clue', 'trait', 'rumour', 'song', 'motif', 'hand', 'map']),
+  label: z.string(),
+  if: z.string().optional(),
+  known: z.boolean().default(false),
+});
+
+export const AssertionSchema = z.object({
+  id: Id,
+  text: z.string(),
+  slots: z.array(z.object({ type: z.string(), answer: z.string() })).min(1),
+  onConfirm: EffectsSchema.optional(),
+  if: z.string().optional(),
+});
+
+export const ChapterSchema = z.object({
+  id: Id,
+  title: z.string(),
+  act: z.number().int(),
+  gate: z.boolean().default(false),
+  opens: z.string().optional(),
+  blurb: z.string().default(''),
+  assertions: z.array(AssertionSchema).min(1),
+  onComplete: EffectsSchema.optional(),
+});
+
+// ---------------- archive, tube, maps, hands ----------------
+export const FicheSchema = z.object({
+  kind: z.enum(['text', 'table', 'photo', 'map', 'register']),
+  title: z.string(),
+  body: z.string().optional(),
+  columns: z.array(z.string()).optional(),
+  rows: z.array(z.array(z.string())).optional(),
+  image: z.string().optional(),
+  map: z.string().optional(),
+  overlay: z.array(z.object({ text: z.string(), x: z.number(), y: z.number(), size: z.number().default(8), face: z.string().default('stone'), color: z.string().default('#3a3020') })).optional(),
+  caption: z.string().optional(),
+  hand: z.string().optional(),
+});
+
+export const CardSchema = z.object({
+  id: Id,
+  ref: z.string(),
+  title: z.string(),
+  if: z.string().optional(),
+  fiche: FicheSchema,
+  learn: z.array(z.string()).default([]),
+  tube: z.boolean().default(true),
+  effects: EffectsSchema.optional(),
+  /** Exposure-route evidence weight. */
+  weight: z.number().int().default(1),
+});
+
+export const ArchiveSectionSchema = z.object({
+  id: z.enum(['grey', 'amber', 'crimson', 'heron']),
+  title: z.string(),
+  code: z.string().nullable(),
+  drawers: z.array(z.object({ id: Id, label: z.string(), cards: z.array(CardSchema) })),
+});
+
+export const TubeItemSchema = z.object({
+  id: Id,
+  ref: z.string(),
+  title: z.string(),
+  if: z.string().optional(),
+  doc: AuthoredDocSchema,
+  learn: z.array(z.string()).default([]),
+  effects: EffectsSchema.optional(),
+  hours: z.number().optional(),
+});
+
+export const MapFeatureSchema = z.object({
+  kind: z.enum(['district', 'road', 'rail', 'canal', 'label', 'blank', 'water', 'town', 'gate']),
+  name: z.string().default(''),
+  points: z.array(z.tuple([z.number(), z.number()])).min(1),
+  color: z.string().optional(),
+  learn: z.array(z.string()).default([]),
+  note: z.string().optional(),
+});
+export const MapEditionSchema = z.object({
+  id: Id,
+  title: z.string(),
+  year: z.number().int(),
+  revision: z.string(),
+  if: z.string().optional(),
+  features: z.array(MapFeatureSchema),
+});
+
+export const HandSchema = z.object({
+  id: Id,
+  name: z.string(),
+  traits: z.array(z.string()),
+  description: z.string(),
+  sample: z.string(),
+});
+
 // ---------------- strings ----------------
 export const StringsSchema = z.record(z.string(), z.string());
 
@@ -379,6 +477,12 @@ export const ContentFileSchema = z
     events: z.array(EventSchema).optional(),
     feedGrammar: FeedGrammarSchema.optional(),
     posts: z.array(PostSchema).optional(),
+    entities: z.array(EntitySchema).optional(),
+    chapters: z.array(ChapterSchema).optional(),
+    archive: z.object({ sections: z.array(ArchiveSectionSchema) }).optional(),
+    tubeItems: z.array(TubeItemSchema).optional(),
+    maps: z.array(MapEditionSchema).optional(),
+    hands: z.array(HandSchema).optional(),
   })
   .strict();
 
@@ -405,3 +509,13 @@ export type Headline = z.infer<typeof HeadlineSchema>;
 export type GameEvent = z.infer<typeof EventSchema>;
 export type FeedGrammar = z.infer<typeof FeedGrammarSchema>;
 export type AuthoredPost = z.infer<typeof PostSchema>;
+export type Entity = z.infer<typeof EntitySchema>;
+export type Chapter = z.infer<typeof ChapterSchema>;
+export type Assertion = z.infer<typeof AssertionSchema>;
+export type Card = z.infer<typeof CardSchema>;
+export type Fiche = z.infer<typeof FicheSchema>;
+export type ArchiveSection = z.infer<typeof ArchiveSectionSchema>;
+export type TubeItem = z.infer<typeof TubeItemSchema>;
+export type MapEdition = z.infer<typeof MapEditionSchema>;
+export type MapFeature = z.infer<typeof MapFeatureSchema>;
+export type Hand = z.infer<typeof HandSchema>;

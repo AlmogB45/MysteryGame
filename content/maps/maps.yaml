@@ -1,0 +1,124 @@
+# Official maps of Anselbury (520×300 sheet coordinates). The plateau above the Rise is named on the
+# 369 edition, "restricted" on 377, and simply blank from 381 — roads and rail stop at its edge.
+# Clicking a feature with `learn` teaches it (and can be noted to the Private Ledger).
+maps:
+  - id: rev12
+    title: Anselbury — Official Map
+    year: 386
+    revision: Rev. 12
+    features: &base
+      - { kind: water, name: The Cold Sound, points: [[0,0],[50,0],[50,30],[55,105],[40,205],[45,275],[40,300],[0,300]] }
+      - { kind: district, name: Varrow, color: '#c8c0a0', points: [[50,30],[160,25],[165,100],[55,105]] }
+      - { kind: district, name: Kessmoor, color: '#bcb8a8', points: [[160,25],[330,20],[330,95],[165,100]] }
+      - { kind: district, name: Saltmere, color: '#c0c8c4', points: [[55,105],[150,100],[150,200],[40,205]] }
+      - { kind: district, name: Hallow Junction, color: '#ccc4b0', points: [[150,100],[260,98],[260,175],[150,175]] }
+      - { kind: district, name: Ostrel, color: '#c4b8a0', points: [[260,98],[400,92],[405,170],[260,175]] }
+      - { kind: district, name: Fennick, color: '#d0ccaa', points: [[405,92],[490,90],[495,270],[330,270],[330,175],[405,170]] }
+      - { kind: district, name: Corrow, color: '#d4ccb8', points: [[40,205],[150,200],[150,175],[330,175],[330,270],[45,275]] }
+      - { kind: rail, name: Saltmere line, points: [[95,150],[205,138]] }
+      - { kind: rail, name: Kessmoor line, points: [[245,58],[205,138]] }
+      - { kind: rail, name: Corrow line, points: [[240,230],[205,138]] }
+      - { kind: rail, name: Varrow line, points: [[105,62],[245,58]] }
+      - { kind: rail, name: Ostrel line, points: [[205,138],[335,132]] }
+      - { kind: canal, name: Ostrel Canal, points: [[262,150],[300,148],[400,146]] }
+      - { kind: town, name: Corrow, points: [[240,230]] }
+      - { kind: town, name: Saltmere, points: [[95,150]] }
+      - { kind: town, name: Kessmoor, points: [[245,58]] }
+      - { kind: town, name: Varrow, points: [[105,62]] }
+      - { kind: town, name: Hallow Junction, points: [[205,138]] }
+      - { kind: town, name: Ostrel, points: [[335,132]] }
+      - { kind: town, name: Fennick, points: [[430,205]] }
+      - { kind: rail, name: Rise Spur (goods only), points: [[335,132],[372,104],[385,95]], note: The spur stops dead at the edge of the white. A buffer stop in the middle of nowhere., learn: [clue.spur-ends] }
+      - { kind: road, name: Rise Road, points: [[345,130],[380,108],[396,94]], note: The Rise Road ends at the edge of the white space. Roads do not end at nothing., learn: [clue.road-ends] }
+      - { kind: blank, name: '', points: [[330,20],[470,22],[470,90],[400,92],[330,95]], note: 'A space the size of Varrow with nothing in it. Not "reservoir", not "restricted". Nothing.', learn: [clue.map-blank, place.rise] }
+
+  - id: rev11
+    title: Anselbury — Official Map
+    year: 381
+    revision: Rev. 11
+    features: *base
+
+  - id: rev9
+    title: Anselbury — Official Map (the "Clean Edition")
+    year: 377
+    revision: Rev. 9
+    features:
+      - { kind: water, name: The Cold Sound, points: [[0,0],[50,0],[50,30],[55,105],[40,205],[45,275],[40,300],[0,300]] }
+      - { kind: district, name: Varrow, color: '#c8c0a0', points: [[50,30],[160,25],[165,100],[55,105]] }
+      - { kind: district, name: Kessmoor, color: '#bcb8a8', points: [[160,25],[330,20],[330,95],[165,100]] }
+      - { kind: district, name: Saltmere, color: '#c0c8c4', points: [[55,105],[150,100],[150,200],[40,205]] }
+      - { kind: district, name: Hallow Junction, color: '#ccc4b0', points: [[150,100],[260,98],[260,175],[150,175]] }
+      - { kind: district, name: Ostrel, color: '#c4b8a0', points: [[260,98],[400,92],[405,170],[260,175]] }
+      - { kind: district, name: Fennick, color: '#d0ccaa', points: [[405,92],[490,90],[495,270],[330,270],[330,175],[405,170]] }
+      - { kind: district, name: Corrow, color: '#d4ccb8', points: [[40,205],[150,200],[150,175],[330,175],[330,270],[45,275]] }
+      - { kind: district, name: Reservoir Lands (restricted), color: '#b8bcb0', points: [[330,20],[470,22],[470,90],[400,92],[330,95]], note: '"Reservoir Lands (restricted)". The reservoir on older maps was a pond the size of a park.', learn: [clue.reservoir-lands, place.rise] }
+      - { kind: rail, name: Saltmere line, points: [[95,150],[205,138]] }
+      - { kind: rail, name: Kessmoor line, points: [[245,58],[205,138]] }
+      - { kind: rail, name: Corrow line, points: [[240,230],[205,138]] }
+      - { kind: rail, name: Ostrel line, points: [[205,138],[335,132]] }
+      - { kind: rail, name: Rise Spur, points: [[335,132],[372,104],[400,80]] }
+      - { kind: road, name: Rise Road, points: [[345,130],[380,108],[410,72]] }
+      - { kind: canal, name: Ostrel Canal, points: [[262,150],[300,148],[400,146]] }
+      - { kind: town, name: Corrow, points: [[240,230]] }
+      - { kind: town, name: Saltmere, points: [[95,150]] }
+      - { kind: town, name: Kessmoor, points: [[245,58]] }
+      - { kind: town, name: Hallow Junction, points: [[205,138]] }
+      - { kind: town, name: Ostrel, points: [[335,132]] }
+      - { kind: town, name: Fennick, points: [[430,205]] }
+
+  - id: rev7
+    title: Anselbury — Official Map
+    year: 369
+    revision: Rev. 7
+    if: flag:map.rev7
+    features:
+      - { kind: water, name: The Cold Sound, points: [[0,0],[50,0],[50,30],[55,105],[40,205],[45,275],[40,300],[0,300]] }
+      - { kind: district, name: Varrow, color: '#c8c0a0', points: [[50,30],[160,25],[165,100],[55,105]] }
+      - { kind: district, name: Kessmoor, color: '#bcb8a8', points: [[160,25],[330,20],[330,95],[165,100]] }
+      - { kind: district, name: Saltmere, color: '#c0c8c4', points: [[55,105],[150,100],[150,200],[40,205]] }
+      - { kind: district, name: Hallow Junction, color: '#ccc4b0', points: [[150,100],[260,98],[260,175],[150,175]] }
+      - { kind: district, name: Ostrel, color: '#c4b8a0', points: [[260,98],[400,92],[405,170],[260,175]] }
+      - { kind: district, name: Fennick, color: '#d0ccaa', points: [[405,92],[490,90],[495,270],[330,270],[330,175],[405,170]] }
+      - { kind: district, name: Corrow, color: '#d4ccb8', points: [[40,205],[150,200],[150,175],[330,175],[330,270],[45,275]] }
+      - { kind: district, name: Ostrel Heights, color: '#b8c8a0', points: [[330,20],[470,22],[470,90],[400,92],[330,95]], note: "Ostrel Heights: the sanatorium, the reservoir, the hamlet of Wendel's Rise with St. Wendel's church. Houses. Orchards.", learn: [clue.ostrel-heights, place.rise] }
+      - { kind: water, name: Ostrel Reservoir, points: [[360,40],[395,36],[400,55],[365,60]] }
+      - { kind: rail, name: Saltmere line, points: [[95,150],[205,138]] }
+      - { kind: rail, name: Kessmoor line, points: [[245,58],[205,138]] }
+      - { kind: rail, name: Corrow line, points: [[240,230],[205,138]] }
+      - { kind: rail, name: Ostrel line, points: [[205,138],[335,132]] }
+      - { kind: rail, name: Rise Spur, points: [[335,132],[372,104],[420,62]] }
+      - { kind: road, name: Rise Road, points: [[345,130],[380,108],[425,60]] }
+      - { kind: canal, name: Ostrel Canal, points: [[262,150],[300,148],[400,146]] }
+      - { kind: town, name: Corrow, points: [[240,230]] }
+      - { kind: town, name: Saltmere, points: [[95,150]] }
+      - { kind: town, name: Kessmoor, points: [[245,58]] }
+      - { kind: town, name: Hallow Junction, points: [[205,138]] }
+      - { kind: town, name: Ostrel, points: [[335,132]] }
+      - { kind: town, name: Fennick, points: [[430,205]] }
+      - { kind: town, name: "Wendel's Rise", points: [[430,58]], learn: [place.orchard-square] }
+      - { kind: town, name: Sanatorium, points: [[445,40]] }
+
+  - id: rev13
+    title: Anselbury — Official Map (new edition)
+    year: 389
+    revision: Rev. 13
+    if: flag:epilogue
+    features:
+      - { kind: water, name: The Cold Sound, points: [[0,0],[50,0],[50,30],[55,105],[40,205],[45,275],[40,300],[0,300]] }
+      - { kind: district, name: Varrow, color: '#c8c0a0', points: [[50,30],[160,25],[165,100],[55,105]] }
+      - { kind: district, name: Kessmoor, color: '#bcb8a8', points: [[160,25],[330,20],[330,95],[165,100]] }
+      - { kind: district, name: Saltmere, color: '#c0c8c4', points: [[55,105],[150,100],[150,200],[40,205]] }
+      - { kind: district, name: Hallow Junction, color: '#ccc4b0', points: [[150,100],[260,98],[260,175],[150,175]] }
+      - { kind: district, name: Ostrel, color: '#c4b8a0', points: [[260,98],[400,92],[405,170],[260,175]] }
+      - { kind: district, name: Fennick, color: '#d0ccaa', points: [[405,92],[490,90],[495,270],[330,270],[330,175],[405,170]] }
+      - { kind: district, name: Corrow, color: '#d4ccb8', points: [[40,205],[150,200],[150,175],[330,175],[330,270],[45,275]] }
+      - { kind: district, name: Upper Ostrel, color: '#a8d088', points: [[330,20],[470,22],[470,90],[400,92],[330,95]] }
+      - { kind: water, name: Ostrel Reservoir, points: [[360,40],[395,36],[400,55],[365,60]] }
+      - { kind: rail, name: Ostrel line, points: [[205,138],[335,132]] }
+      - { kind: rail, name: Rise line (passengers), points: [[335,132],[372,104],[420,62]] }
+      - { kind: road, name: Rise Road, points: [[345,130],[380,108],[425,60]] }
+      - { kind: canal, name: Ostrel Canal, points: [[262,150],[300,148],[400,146]] }
+      - { kind: town, name: Ostrel, points: [[335,132]] }
+      - { kind: town, name: Orchard Square, points: [[430,58]] }
+      - { kind: town, name: Corrow, points: [[240,230]] }
+      - { kind: town, name: Hallow Junction, points: [[205,138]] }

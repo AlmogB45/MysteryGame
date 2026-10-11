@@ -1,0 +1,147 @@
+# Knowledge entities. The player "knows" an entity once a document, post, fiche, letter or song teaches it
+# (`learn:` / `clue:` / `entities:` lists). Assertion blanks offer only known entities of the slot's type.
+# Types: person, name, district, place, cause, office, date, criterion, event, code (and fact types that
+# are never offered as options: clue, trait, rumour, song, motif).
+entities:
+  # ---- people
+  - { id: person.protagonist, type: person, label: '{protagonist} {surname}', known: true }
+  - { id: person.spouse, type: person, label: '{spouse} {surname}', known: true }
+  - { id: person.child1, type: person, label: '{child1} {surname}', known: true }
+  - { id: person.child2, type: person, label: '{?child2}{child2} {surname}{/}', if: 'children>=2', known: true }
+  - { id: person.child3, type: person, label: '{?child3}{child3} {surname}{/}', if: 'children>=3', known: true }
+  - { id: person.oske, type: person, label: Halvard Oske, known: true }
+  - { id: person.pim, type: person, label: Pim Aldercott }
+  - { id: person.penhallow, type: person, label: Aurel Penhallow }
+  - { id: person.coyle, type: person, label: Ruth Coyle }
+  - { id: person.rook, type: person, label: Bastian Rook }
+  - { id: person.marrow, type: person, label: Edda Marrow }
+  - { id: person.pella, type: person, label: Pella Marrow }
+  - { id: person.brannock, type: person, label: Ilse Brannock }
+  - { id: person.fisk, type: person, label: Dorran Fisk }
+  - { id: person.nell, type: person, label: Nell Fisk }
+  - { id: person.tale, type: person, label: Osmund Tale }
+  - { id: person.wynn, type: person, label: Wynn Harrowgate }
+  - { id: person.bel, type: person, label: Bel Harrowgate }
+  - { id: person.quill, type: person, label: Sefa Quill }
+  - { id: person.ashe, type: person, label: Corwin Ashe }
+  - { id: person.garrity, type: person, label: Abel Garrity }
+  - { id: person.vane, type: person, label: Hester Vane }
+  - { id: person.babb, type: person, label: Lorne Babb }
+  - { id: person.toll, type: person, label: Mabry Toll }
+  - { id: person.harrow, type: person, label: Joss Harrow }
+  - { id: person.liesl, type: person, label: Liesl Oske }
+  - { id: person.marit, type: person, label: Marit Oske }
+  - { id: person.carrow, type: person, label: Ysolde Carrow }
+  - { id: person.saltmere-clerk, type: person, label: Saltmere pension clerk (L. Mast) }
+
+  # ---- names (as recorded somewhere)
+  - { id: name.spouse.heron, type: name, label: '{spouse} {maiden}' }
+  - { id: name.child1.heron, type: name, label: '{child1} {maiden}' }
+  - { id: name.child2.heron, type: name, label: '{?child2}{child2} {maiden}{/}', if: 'children>=2' }
+  - { id: name.child3.heron, type: name, label: '{?child3}{child3} {maiden}{/}', if: 'children>=3' }
+  - { id: name.liesl.heron, type: name, label: Liesl Brandt }
+  - { id: name.nell.heron, type: name, label: Nell Ashdown }
+  - { id: name.bel.heron, type: name, label: Bel Corey }
+  - { id: name.pella.heron, type: name, label: Pella Marrow }
+
+  # ---- districts
+  - { id: district.ostrel, type: district, label: Ostrel, known: true }
+  - { id: district.corrow, type: district, label: Corrow, known: true }
+  - { id: district.saltmere, type: district, label: Saltmere, known: true }
+  - { id: district.kessmoor, type: district, label: Kessmoor, known: true }
+  - { id: district.fennick, type: district, label: Fennick, known: true }
+  - { id: district.hallow, type: district, label: Hallow Junction, known: true }
+  - { id: district.varrow, type: district, label: Varrow, known: true }
+  - { id: district.upper, type: district, label: Upper Ostrel }
+
+  # ---- places
+  - { id: place.varrow-sanatorium, type: place, label: Varrow Sanatorium }
+  - { id: place.saltmere-registry, type: place, label: Saltmere Port Registry }
+  - { id: place.stides, type: place, label: "St. Ide's Hospital" }
+  - { id: place.wren-bridge, type: place, label: Wren Bridge }
+  - { id: place.lottery-ground, type: place, label: the Lottery Ground }
+  - { id: place.garrow-cutting, type: place, label: Garrow Cutting }
+  - { id: place.rise, type: place, label: the plateau above the Rise }
+  - { id: place.depot9, type: place, label: Depot 9 }
+  - { id: place.gate9, type: place, label: Gate Nine }
+  - { id: place.orchard-square, type: place, label: Orchard Square }
+  - { id: place.seed-room, type: place, label: the Seed Room }
+  - { id: place.lantern-row-school, type: place, label: Lantern Row School }
+  - { id: place.memorial-wall, type: place, label: the Memorial Wall }
+  - { id: place.heron-office, type: place, label: the Heron Office }
+
+  # ---- causes / how things happened
+  - { id: cause.transposed-number, type: cause, label: two digits transposed in a ledger number }
+  - { id: cause.misspelling, type: cause, label: a misspelt surname }
+  - { id: cause.sanatorium-mixup, type: cause, label: a mix-up of two patients' files }
+  - { id: cause.backdated, type: cause, label: a backdated certificate }
+  - { id: cause.fever, type: cause, label: the Grey Fever }
+  - { id: cause.fire, type: cause, label: fire }
+  - { id: cause.transfer, type: cause, label: a Board of Health transfer order }
+  - { id: cause.selection, type: cause, label: the Selection }
+  - { id: cause.questions, type: cause, label: asking for the St. Ide's list }
+  - { id: cause.pension-fraud, type: cause, label: pension fraud }
+
+  # ---- offices
+  - { id: office.closed-records, type: office, label: the Office of Closed Records, known: true }
+  - { id: office.ledger, type: office, label: the Ledger Office, known: true }
+  - { id: office.board-of-health, type: office, label: the Board of Health, known: true }
+  - { id: office.provision, type: office, label: the Ministry of Provision, known: true }
+  - { id: office.public-order, type: office, label: the Bureau of Public Order, known: true }
+  - { id: office.heron, type: office, label: the Heron Office }
+  - { id: office.railway, type: office, label: Anselbury Railways }
+
+  # ---- dates
+  - { id: date.wren, type: date, label: 14.XI.372 }
+  - { id: date.stides, type: date, label: 3.XII.372 }
+  - { id: date.lottery, type: date, label: 18.I.373 }
+  - { id: date.train, type: date, label: 6.II.373 }
+  - { id: date.selection, type: date, label: 9.XI.372 }
+  - { id: date.quiet-morning, type: date, label: 21.III.373 }
+  - { id: date.stides-eve, type: date, label: 2.XII.372 }
+
+  # ---- selection criteria
+  - { id: criterion.f0, type: criterion, label: "children classed F0 (fever-resistant)" }
+  - { id: criterion.under12, type: criterion, label: children under twelve }
+  - { id: criterion.mothers, type: criterion, label: "their mothers, or one guardian" }
+  - { id: criterion.trades, type: criterion, label: "essential trades (teacher, nurse, baker, seedsman)" }
+  - { id: criterion.fathers-left, type: criterion, label: fathers left behind }
+  - { id: criterion.officials, type: criterion, label: "children of Corrow officials, whatever their class" }
+  - { id: criterion.f4, type: criterion, label: "children classed F4 (critical)" }
+  - { id: criterion.lottery, type: criterion, label: a public lottery }
+  - { id: criterion.wealth, type: criterion, label: families who could pay }
+
+  # ---- events (Quieting)
+  - { id: event.stides, type: event, label: "the St. Ide's fire" }
+  - { id: event.wren, type: event, label: the closing of Wren Bridge }
+  - { id: event.lottery, type: event, label: the Burial Lottery }
+  - { id: event.train, type: event, label: "the 6:10 from Hallow Junction" }
+  - { id: event.fever, type: event, label: the Grey Fever, known: true }
+
+  # ---- facts (never offered as blanks)
+  - { id: trait.words-for-dates, type: trait, label: she writes dates in words }
+  - { id: trait.crossed-sevens, type: trait, label: she crosses her sevens }
+  - { id: trait.moth-signature, type: trait, label: she signs with a small moth }
+  - { id: trait.moth-name, type: trait, label: she called him Moth }
+  - { id: motif.heron, type: motif, label: the heron at the lock }
+  - { id: clue.fever-index-card, type: clue, label: "the children's F0 cards" }
+  - { id: clue.sanatorium-rumour, type: clue, label: "talk of moving children 'up on the Rise'" }
+  - { id: clue.closed-records, type: clue, label: the Office of Closed Records }
+  - { id: clue.pim-postmark, type: clue, label: "Pim's postcard has a Corrow stamp" }
+  - { id: clue.school-registers, type: clue, label: the Lantern Row school registers }
+  - { id: clue.pim-taken, type: clue, label: Pim left with two men at five in the morning }
+  - { id: clue.march-apples, type: clue, label: apples for sale in March }
+  - { id: clue.missing-generation, type: clue, label: nine children in the top class }
+  - { id: rumour.rise-lights, type: rumour, label: lights on the Rise }
+  - { id: rumour.dawn-cart, type: rumour, label: the dawn cart up the Rise Road }
+  - { id: song.up-the-hill, type: song, label: '"Up the Hill"' }
+  - { id: clue.withdrawn-order, type: clue, label: "children 'withdrawn — B.o.H. Order 372/118'" }
+  - { id: clue.pim-routing, type: clue, label: "Pim's transfer routed CR → HR" }
+  - { id: clue.map-blank, type: clue, label: a blank space on the map above Ostrel }
+  - { id: clue.road-ends, type: clue, label: the Rise Road ends at nothing }
+  - { id: clue.spur-ends, type: clue, label: the Rise Spur stops at a buffer in nowhere }
+  - { id: clue.reservoir-lands, type: clue, label: "'Reservoir Lands (restricted)' on the 377 map" }
+  - { id: clue.ostrel-heights, type: clue, label: "'Ostrel Heights' on the 369 map" }
+  - { id: code.amber, type: code, label: Amber 1411 }
+  - { id: code.crimson, type: code, label: Crimson 0732 }
+  - { id: code.heron, type: code, label: Heron 4910 }

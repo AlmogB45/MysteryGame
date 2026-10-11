@@ -23,6 +23,10 @@ import { evalCondition, type ConditionEnv } from './conditions';
 import type { Rule } from '../content/schemas';
 import { applyNight, gameOverReason, type GameOverReason, type NightReport } from './economy/night';
 import { Murmur } from './feed/feed';
+import { Deduction, GATE_THRESHOLD } from './deduction/deduction';
+import { Archive } from './archives/archive';
+import { compareHands, type HandComparison } from './deduction/hands';
+import type { Doc } from './cases/types';
 import type { NotebookItem } from './state';
 import { TUNING } from './tuning';
 
@@ -65,6 +69,8 @@ export class Game {
   private planning: number | null = null;
   shift: Shift | null = null;
   private _murmur: Murmur | null = null;
+  private _deduction: Deduction | null = null;
+  private _archive: Archive | null = null;
 
   constructor(
     readonly content: Content,
@@ -190,6 +196,70 @@ export class Game {
       this._murmur = new Murmur(this.content, this.population, this.state.seed, () => this.state, () => this.ledger, () => this.director, () => this.templateContext(), () => this.conditionEnv());
     }
     return this._murmur;
+  }
+
+  get deduction(): Deduction {
+    if (!this._deduction) {
+      this._deduction = new Deduction(
+        this.content,
+        () => this.state,
+        () => this.conditionEnv(),
+        () => this.templateContext(),
+        (e) => this.applyEffects(e),
+        (ids) => this.bus.emit('assertion.confirmed', { ids }),
+      );
+    }
+    return this._deduction;
+  }
+
+  get archive(): Archive {
+    if (!this._archive) {
+      this._archive = new Archive(
+        this.content,
+        () => this.state,
+        () => this.conditionEnv(),
+        (d, why) => this.adjust('scrutiny', d, why),
+        (ids) => this.learn(ids),
+        (e) => this.applyEffects(e),
+      );
+    }
+    return this._archive;
+  }
+
+  /** Copy a desk document into the notebook (costs a few minutes at the desk). */
+  noteDoc(d: Doc, title?: string): boolean {
+    const t = this.content.docTypeById.get(d.type);
+    const label = title ?? d.noteTitle ?? `${t?.title ?? d.type}${d.values.name ? `: ${d.values.name}` : ''}`;
+    const summary = d.body ?? Object.entries(d.values).map(([k, v]) => `${t?.fields.find((f) => f.key === k)?.label ?? k}: ${v}`).join(' · ');
+    const ok = this.addNote({ id: `doc:${d.id}:${this.state.day}`, kind: 'document', title: label, summary, day: this.state.day, entities: d.entities ?? [] });
+    if (ok && this.shift) this.shift.tick(TUNING.shift.noteMinutes);
+    return ok;
+  }
+
+  compareHands(questioned: string, reference: string): HandComparison {
+    const r = compareHands(this.content, questioned, reference);
+    if (r.same) this.learn([`hand.${questioned}`].filter((x) => this.content.entities.has(x)));
+    return r;
+  }
+
+  /** End-of-act soft gate (evening of an act's last day). Returns assisted assertion ids, if any. */
+  actGateCheck(): { act: number; assisted: string[] } | null {
+    const a = this.act;
+    const last = ACT_DAYS.find((x) => x.act === a)?.last;
+    if (last !== this.state.day || GATE_THRESHOLD[a] === undefined) return null;
+    if (this.state.flags[`gateChecked:act${a}`]) return null;
+    this.state.flags[`gateChecked:act${a}`] = true;
+    return { act: a, assisted: this.deduction.assist(a) };
+  }
+
+  /** Request an archive file by pneumatic tube from the desk. */
+  requestTube(ref: string): { arrives: string } | null {
+    const minute = this.shift?.clock ?? 8 * 60;
+    const r = this.archive.request(ref, this.state.day, minute);
+    if (!r) return null;
+    const d = Math.floor(r.arrivesAt / 1440);
+    const m = r.arrivesAt % 1440;
+    return { arrives: d > this.state.day ? `tomorrow morning (${formatOfficial(dayToDate(d))})` : `about ${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}` };
   }
 
   /** Add an item to the notebook (the Private Ledger's inbox). Returns false if already there. */

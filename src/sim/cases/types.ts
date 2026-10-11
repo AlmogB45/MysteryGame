@@ -47,6 +47,8 @@ export interface Doc {
   noteTitle?: string;
   /** Not part of the request (e.g. ledger extract printed by the player). */
   reference?: boolean;
+  /** Stays on the desk across cases (tube deliveries, story papers). */
+  persistent?: boolean;
 }
 
 export type IssueKind =

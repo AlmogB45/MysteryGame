@@ -73,4 +73,4 @@ Thirty-four, works the Murmur Moderation Desk in Corrow. Appears as the signatur
 - **Marit Oske** and **Liesl Oske** — Oske's wife and daughter.
 - **Nell Fisk** — the cart driver's daughter, now 24, runs the Gate Nine linen store.
 - **Bel Harrowgate** — Wynn's daughter, 21, apprentice in the orchards.
-- **Pella Marrow** — Edda's daughter, 19, sings in the Garden choir.
+- **Pella Marrow** — Edda's daughter, 23, sings in the Garden choir.

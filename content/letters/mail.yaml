@@ -19,7 +19,7 @@ letters:
       Bring this notice and your Identity Booklet.
 
       Routing: PR/IV/388-112 → CR/IV/388-112
-    learn: [place.closed-records]
+    learn: [clue.closed-records]
 
   - id: rent.notice
     from: Mr Gorse, landlord

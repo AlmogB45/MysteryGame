@@ -1,0 +1,8 @@
+dialogues:
+  - id: brannock.first
+    lines:
+      - { who: narrator, text: "A small woman in two cardigans sits by the bulb with a magnifying glass on a ribbon. She does not look up." }
+      - { who: brannock, text: "You'll be the new one. The one who reads." }
+      - { who: brannock, text: "Grey is open to anyone with a key to the building. The other cabinets have numbers. I don't give numbers, child. I file things." }
+      - { who: brannock, text: "Every drawer you open goes in the log. Mind that. The log goes upstairs on Fridays." }
+      - { who: brannock, text: "Amber was set by a young man who liked bridges. Crimson changes when the Deputy grieves. Heron — well. You won't need Heron." }

@@ -1,0 +1,394 @@
+/**
+ * The Private Ledger: a cork board in the flat. Notebook items become pinned index cards, joined with
+ * red string. The assertion sheet holds the fill-in-the-blank deductions, confirmed in threes.
+ */
+import Phaser from 'phaser';
+import { BaseScene } from './BaseScene';
+import { services } from '../app/services';
+import { PAL } from '../ui/palette';
+import { toast } from '../ui/widgets';
+import type { Game } from '../sim/game';
+import type { NotebookItem } from '../sim/state';
+import type { Assertion, Chapter } from '../content/schemas';
+import { TUNING } from '../sim/tuning';
+
+const CARD_W = 120,
+  CARD_H = 72;
+const BOARD = { x: 18, y: 16, w: 604, h: 300 };
+
+export class PinboardScene extends BaseScene {
+  private sim!: Game;
+  private cards = new Map<string, Phaser.GameObjects.Container>();
+  private strings!: Phaser.GameObjects.Graphics;
+  private stringMode = false;
+  private stringFrom: string | null = null;
+  private sheet: Phaser.GameObjects.Container | null = null;
+  private dropdown: Phaser.GameObjects.Container | null = null;
+  private detail: Phaser.GameObjects.Container | null = null;
+  private stringBtn!: ReturnType<BaseScene['button']>;
+  private moved = false;
+
+  constructor() {
+    super('Pinboard');
+  }
+
+  create(): void {
+    this.setupScene();
+    this.sim = services.session as Game;
+    this.cards.clear();
+    this.sheet = null;
+    this.dropdown = null;
+    this.detail = null;
+    this.stringMode = false;
+    this.stringFrom = null;
+    this.add.image(0, 0, 'bg.pinboard').setOrigin(0, 0);
+    this.strings = this.add.graphics().setDepth(500);
+    if (!this.sim.state.flags[`pinboard:${this.sim.day}`]) {
+      this.sim.setFlag(`pinboard:${this.sim.day}`);
+      this.sim.adjust('fatigue', TUNING.fatigue.pinboardSession, 'an evening at the board');
+    }
+    for (const item of this.sim.state.notebook) this.addCard(item);
+    this.drawStrings();
+
+    const bar = this.add.container(0, 0).setDepth(900);
+    const sheetBtn = this.button(18, 324, 'ASSERTIONS', () => this.openSheet(), { w: 96, h: 18, size: 8, face: 'label', bg: PAL.lamp, bgHover: PAL.highlight, border: PAL.ink });
+    this.stringBtn = this.button(120, 324, 'STRING', () => this.toggleString(), { w: 70, h: 18, size: 8, face: 'label', bg: PAL.paper, bgHover: PAL.paperLight, border: PAL.ink });
+    const back = this.button(546, 324, 'Done', () => this.leave(), { w: 76, h: 18, size: 8, bg: PAL.paper, bgHover: PAL.paperLight, border: PAL.ink });
+    bar.add([sheetBtn.container, this.stringBtn.container, back.container]);
+    const status = this.status();
+    bar.add(this.txt(200, 328, status, { face: 'label', size: 6, color: PAL.paperLight }));
+    if (!this.sim.state.notebook.length) {
+      this.txt(320, 160, 'Nothing pinned yet.\nCopy things into your notebook at the desk (N), from the Murmur, or in the archive.', { face: 'hand', size: 9, color: PAL.ink, align: 'center', wrap: 360 }).setOrigin(0.5);
+    }
+    this.input.keyboard?.on('keydown-ESC', () => {
+      if (this.dropdown) return this.closeDropdown();
+      if (this.detail) return this.closeDetail();
+      if (this.sheet) return this.closeSheet();
+      this.leave();
+    });
+    this.fadeIn(400);
+    services.audio.ambience('ambience.canal_night', { fadeMs: 800 });
+    if (!this.sim.state.flags.pinboardTutorial) {
+      this.sim.setFlag('pinboardTutorial');
+      this.time.delayedCall(500, () =>
+        toast(this, 'Drag cards to arrange them. STRING joins two cards. ASSERTIONS holds what you can prove: fill the blanks; correct answers confirm three at a time.', 'info', 290),
+      );
+    }
+  }
+
+  private status(): string {
+    const open = this.sim.deduction.openChapters();
+    const tot = open.reduce((s, ch) => s + this.sim.deduction.chapterStatus(ch).total, 0);
+    const conf = open.reduce((s, ch) => s + this.sim.deduction.chapterStatus(ch).confirmed, 0);
+    return `${this.sim.state.notebook.length} notes · ${conf} of ${tot} certain`;
+  }
+
+  // ------------------------------------------------------------------ cards
+
+  private defaultPos(i: number): { x: number; y: number } {
+    const cols = 4;
+    return { x: BOARD.x + 14 + (i % cols) * 146, y: BOARD.y + 12 + Math.floor(i / cols) * 92 };
+  }
+
+  private addCard(item: NotebookItem): void {
+    const pins = this.sim.state.pinboard.pins;
+    const idx = this.sim.state.notebook.indexOf(item);
+    const pos = pins[item.id] ?? this.defaultPos(idx);
+    pins[item.id] = pos;
+    const c = this.add.container(pos.x, pos.y).setDepth(100 + idx);
+    const bg = this.add.image(0, 0, 'ui.card').setOrigin(0, 0);
+    const kindColor: Record<string, number> = { document: PAL.inkBlue, post: PAL.terminalBg, fiche: PAL.stampRed, letter: PAL.verdigris, map: PAL.brick, song: PAL.gold, finding: PAL.stampGreen, photo: PAL.gold, note: PAL.inkSoft };
+    const band = this.add.rectangle(0, 0, CARD_W, 4, kindColor[item.kind] ?? PAL.inkSoft).setOrigin(0, 0);
+    const title = this.txt(5, 6, this.sim.text(item.title), { face: 'label', size: 4.5, color: PAL.inkSoft, wrap: CARD_W - 10 });
+    const sum = this.txt(5, 6 + title.height + 2, this.sim.text(item.summary).slice(0, 150), { face: 'hand', size: 6, color: PAL.inkBlue, wrap: CARD_W - 10, lineSpacing: -1 });
+    const pin = this.add.image(CARD_W / 2, 1, 'ui.pin');
+    c.add([bg, band, title, sum, pin]);
+    c.setSize(CARD_W, CARD_H);
+    c.setInteractive(new Phaser.Geom.Rectangle(0, 0, CARD_W, CARD_H), Phaser.Geom.Rectangle.Contains);
+    this.input.setDraggable(c);
+    c.on('pointerdown', () => {
+      this.moved = false;
+      c.setDepth(400);
+    });
+    c.on('drag', (_p: Phaser.Input.Pointer, x: number, y: number) => {
+      this.moved = true;
+      c.setPosition(Phaser.Math.Clamp(x, BOARD.x, BOARD.x + BOARD.w - CARD_W), Phaser.Math.Clamp(y, BOARD.y, BOARD.y + BOARD.h - CARD_H));
+      this.drawStrings();
+    });
+    c.on('dragend', () => {
+      pins[item.id] = { x: Math.round(c.x), y: Math.round(c.y) };
+      c.setDepth(100 + idx);
+      services.audio.sfx('sfx.pin', { volume: 0.5 });
+    });
+    c.on('pointerup', () => {
+      if (this.moved) return;
+      if (this.stringMode) this.stringClick(item.id);
+      else this.openDetail(item);
+    });
+    this.cards.set(item.id, c);
+  }
+
+  private drawStrings(): void {
+    const g = this.strings;
+    g.clear();
+    for (const [a, b] of this.sim.state.pinboard.strings) {
+      const ca = this.cards.get(a),
+        cb = this.cards.get(b);
+      if (!ca || !cb) continue;
+      const ax = ca.x + CARD_W / 2,
+        ay = ca.y + 1,
+        bx = cb.x + CARD_W / 2,
+        by = cb.y + 1;
+      // A little sag, like real string.
+      const mx = (ax + bx) / 2,
+        my = (ay + by) / 2 + Math.min(18, Math.hypot(bx - ax, by - ay) * 0.08);
+      g.lineStyle(1.5, PAL.string, 0.9);
+      const curve = new Phaser.Curves.QuadraticBezier(new Phaser.Math.Vector2(ax, ay), new Phaser.Math.Vector2(mx, my), new Phaser.Math.Vector2(bx, by));
+      curve.draw(g, 16);
+    }
+  }
+
+  private toggleString(): void {
+    this.stringMode = !this.stringMode;
+    this.stringFrom = null;
+    this.stringBtn.setSelected(this.stringMode);
+    if (this.stringMode) toast(this, 'Click two cards to join them. Click the same pair again to cut the string.', 'info', 290);
+  }
+
+  private stringClick(id: string): void {
+    if (!this.stringFrom) {
+      this.stringFrom = id;
+      this.cards.get(id)?.setAlpha(0.7);
+      return;
+    }
+    const a = this.stringFrom;
+    this.cards.get(a)?.setAlpha(1);
+    this.stringFrom = null;
+    if (a === id) return;
+    const s = this.sim.state.pinboard.strings;
+    const i = s.findIndex(([x, y]) => (x === a && y === id) || (x === id && y === a));
+    if (i >= 0) s.splice(i, 1);
+    else s.push([a, id]);
+    services.audio.sfx('sfx.string', { volume: 0.6 });
+    this.drawStrings();
+  }
+
+  private openDetail(item: NotebookItem): void {
+    this.closeDetail();
+    const c = this.add.container(0, 0).setDepth(2000);
+    const shade = this.add.rectangle(0, 0, 640, 360, 0x000000, 0.5).setOrigin(0, 0).setInteractive();
+    shade.on('pointerup', () => this.closeDetail());
+    const g = this.add.graphics();
+    g.fillStyle(0xf0e8d4, 1).fillRect(110, 40, 420, 270);
+    g.lineStyle(1, PAL.ink, 1).strokeRect(110.5, 40.5, 419, 269);
+    c.add([shade, g]);
+    c.add(this.txt(122, 50, this.sim.text(item.title).toUpperCase(), { face: 'label', size: 6, color: PAL.stampRed, wrap: 396 }));
+    const body = this.txt(122, 68, this.sim.text(item.summary), { face: item.kind === 'post' ? 'terminal' : item.kind === 'letter' ? 'hand' : 'type', size: item.kind === 'post' ? 9 : 7, color: PAL.ink, wrap: 396, lineSpacing: 2 });
+    if (body.height > 230) body.setScale(Math.max(0.6, 230 / body.height));
+    c.add(body);
+    this.detail = c;
+  }
+
+  private closeDetail(): void {
+    this.detail?.destroy();
+    this.detail = null;
+  }
+
+  // ------------------------------------------------------------------ assertions
+
+  private openSheet(): void {
+    this.closeSheet();
+    const c = this.add.container(0, 0).setDepth(1500);
+    const shade = this.add.rectangle(0, 0, 640, 360, 0x000000, 0.45).setOrigin(0, 0).setInteractive();
+    c.add(shade);
+    const g = this.add.graphics();
+    g.fillStyle(0xeee4cc, 1).fillRect(40, 14, 560, 332);
+    g.lineStyle(1, PAL.ink, 1).strokeRect(40.5, 14.5, 559, 331);
+    for (let y = 40; y < 340; y += 12) g.lineStyle(1, 0x8aa0c0, 0.25).lineBetween(48, y, 592, y);
+    c.add(g);
+    c.add(this.txt(52, 20, 'WHAT I CAN PROVE', { face: 'label', size: 7, color: PAL.stampRed }));
+    c.add(this.txt(588, 20, 'Three right answers confirm together.', { face: 'hand', size: 7, color: PAL.inkSoft, align: 'right' }).setOrigin(1, 0));
+    const close = this.button(552, 330, 'Close', () => this.closeSheet(), { w: 44, h: 12, size: 7 });
+    c.add(close.container);
+    this.sheet = c;
+    this.renderSheet();
+  }
+
+  private sheetBody: Phaser.GameObjects.Container | null = null;
+  private sheetScroll = 0;
+
+  private renderSheet(): void {
+    if (!this.sheet) return;
+    this.sheetBody?.destroy();
+    const body = this.add.container(0, -this.sheetScroll);
+    const d = this.sim.deduction;
+    let y = 38;
+    const chapters = d.openChapters();
+    if (!chapters.length) body.add(this.txt(56, y, 'Nothing to prove yet.', { face: 'hand', size: 9, color: PAL.inkSoft }));
+    for (const ch of chapters) {
+      y = this.renderChapter(body, ch, y) + 8;
+    }
+    const mask = this.make.graphics({}).fillRect(44, 34, 552, 292);
+    body.setMask(mask.createGeometryMask());
+    this.sheet.add(body);
+    this.sheetBody = body;
+    const maxScroll = Math.max(0, y - 320);
+    this.input.off('wheel');
+    this.input.on('wheel', (_p: unknown, _o: unknown, _dx: number, dy: number) => {
+      if (!this.sheet || this.dropdown) return;
+      this.sheetScroll = Phaser.Math.Clamp(this.sheetScroll + dy * 0.4, 0, maxScroll);
+      if (this.sheetBody) this.sheetBody.y = -this.sheetScroll;
+    });
+  }
+
+  private renderChapter(body: Phaser.GameObjects.Container, ch: Chapter, y: number): number {
+    const d = this.sim.deduction;
+    const st = d.chapterStatus(ch);
+    body.add(this.txt(52, y, `${ch.title.toUpperCase()}  ·  ${st.confirmed}/${st.total}`, { face: 'label', size: 6, color: PAL.ink }));
+    y += 11;
+    if (ch.blurb) {
+      body.add(this.txt(52, y, this.sim.text(ch.blurb), { face: 'hand', size: 7, color: PAL.inkSoft, wrap: 520 }));
+      y += 12;
+    }
+    for (const a of d.assertions(ch)) y = this.renderAssertion(body, a, y) + 4;
+    return y;
+  }
+
+  /** An assertion as a sentence with clickable blanks. */
+  private renderAssertion(body: Phaser.GameObjects.Container, a: Assertion, y: number): number {
+    const d = this.sim.deduction;
+    const confirmed = d.isConfirmed(a.id);
+    const assisted = !!this.sim.state.assertions[a.id]?.assisted;
+    const fills = d.fills(a.id);
+    const parts = this.sim.text(a.text).split(/(\[\d\])/);
+    let x = 60;
+    let lineY = y;
+    const maxX = 540;
+    const put = (obj: Phaser.GameObjects.Text) => {
+      if (x + obj.width > maxX) {
+        x = 60;
+        lineY += 12;
+      }
+      obj.setPosition(x, lineY);
+      x += obj.width - 2;
+      body.add(obj);
+    };
+    for (const p of parts) {
+      if (!p) continue;
+      const m = /^\[(\d)\]$/.exec(p);
+      if (m) {
+        const slot = Number(m[1]);
+        const val = fills[String(slot)];
+        const label = val ? d.label(val) : '__________';
+        const t = this.txt(0, 0, label, { face: 'hand', size: 8, color: confirmed ? PAL.stampGreen : val ? PAL.inkBlue : PAL.inkFaded, bold: !!val });
+        if (!confirmed) {
+          t.setInteractive({ useHandCursor: true });
+          t.on('pointerup', () => this.openDropdown(a, slot, t.x, t.y + lineY - t.y + 12 - this.sheetScroll));
+        }
+        put(t);
+        if (!confirmed) {
+          const ul = this.add.rectangle(t.x, t.y + t.height, t.width, 1, PAL.inkFaded).setOrigin(0, 0);
+          body.add(ul);
+        }
+      } else {
+        for (const word of p.split(/(\s+)/)) {
+          if (!word) continue;
+          if (/^\s+$/.test(word)) {
+            x += 4;
+            continue;
+          }
+          put(this.txt(0, 0, word, { face: 'hand', size: 8, color: PAL.ink }));
+        }
+      }
+    }
+    if (confirmed) {
+      const stamp = this.txt(560, y - 1, assisted ? 'TOLD' : 'CERTAIN', { face: 'label', size: 6, color: assisted ? PAL.inkSoft : PAL.stampGreen, align: 'right' }).setOrigin(1, 0);
+      body.add(stamp);
+    }
+    return lineY + 12;
+  }
+
+  private openDropdown(a: Assertion, slot: number, x: number, y: number): void {
+    this.closeDropdown();
+    const d = this.sim.deduction;
+    const type = a.slots[slot]?.type ?? 'person';
+    const opts = d.options(type);
+    const c = this.add.container(0, 0).setDepth(1800);
+    const shade = this.add.rectangle(0, 0, 640, 360, 0x000000, 0.001).setOrigin(0, 0).setInteractive();
+    shade.on('pointerup', () => this.closeDropdown());
+    c.add(shade);
+    const w = 240,
+      rowH = 12;
+    const h = Math.min(300, (opts.length + 1) * rowH + 8);
+    const px = Phaser.Math.Clamp(x, 44, 600 - w),
+      py = Phaser.Math.Clamp(y, 20, 350 - h);
+    const g = this.add.graphics();
+    g.fillStyle(0xf8f0dc, 1).fillRect(px, py, w, h);
+    g.lineStyle(1, PAL.ink, 1).strokeRect(px + 0.5, py + 0.5, w - 1, h - 1);
+    c.add(g);
+    const list = this.add.container(0, 0);
+    c.add(list);
+    const items: (string | null)[] = [null, ...opts.map((o) => o.id)];
+    items.forEach((id, i) => {
+      const label = id ? d.label(id) : '(clear)';
+      const t = this.txt(px + 6, py + 4 + i * rowH, label, { face: 'hand', size: 7.5, color: id ? PAL.ink : PAL.inkFaded, wrap: w - 12 });
+      t.setInteractive({ useHandCursor: true });
+      t.on('pointerover', () => t.setColor('#9a3b32'));
+      t.on('pointerout', () => t.setColor(id ? '#2a2e3a' : '#6a7288'));
+      t.on('pointerup', () => this.choose(a, slot, id));
+      list.add(t);
+    });
+    if (opts.length * rowH > 290) {
+      const mask = this.make.graphics({}).fillRect(px, py, w, h);
+      list.setMask(mask.createGeometryMask());
+      let off = 0;
+      this.input.on('wheel', (_p: unknown, _o: unknown, _dx: number, dy: number) => {
+        if (!this.dropdown) return;
+        off = Phaser.Math.Clamp(off + dy * 0.3, 0, opts.length * rowH - h + 16);
+        list.y = -off;
+      });
+    }
+    if (!opts.length) c.add(this.txt(px + 6, py + 16, 'You know of nothing that fits yet.', { face: 'hand', size: 7, color: PAL.inkSoft }));
+    this.dropdown = c;
+  }
+
+  private closeDropdown(): void {
+    this.dropdown?.destroy();
+    this.dropdown = null;
+  }
+
+  private choose(a: Assertion, slot: number, id: string | null): void {
+    this.closeDropdown();
+    const res = this.sim.deduction.fill(a.id, slot, id);
+    services.audio.sfx('sfx.paper', { volume: 0.4, rate: 1.3 });
+    if (res.confirmed.length) {
+      services.audio.sfx('sfx.confirm', { volume: 0.8 });
+      this.shake(60, 0.002);
+      toast(this, `${res.confirmed.length} certain.`, 'good', 180);
+    }
+    this.renderSheet();
+  }
+
+  private closeSheet(): void {
+    this.closeDropdown();
+    this.sheet?.destroy();
+    this.sheet = null;
+    this.sheetBody = null;
+  }
+
+  private leave(): void {
+    this.goto('Evening', undefined, 400);
+  }
+
+  /** Test hooks */
+  testOpenSheet(): void {
+    this.openSheet();
+  }
+  testFill(id: string, slot: number, ent: string): string[] {
+    const a = this.sim.deduction.find(id)?.a;
+    if (!a) return [];
+    const r = this.sim.deduction.fill(id, slot, ent);
+    this.renderSheet();
+    return r.confirmed;
+  }
+}

@@ -1,0 +1,198 @@
+/**
+ * The basement archive of the Customs House, after hours. Four cabinets (Grey, Amber, Crimson, Heron),
+ * locked sections behind 4-digit codes, drawers of catalogue cards, and a microfiche reader.
+ */
+import Phaser from 'phaser';
+import { RoomScene } from './RoomScene';
+import { services } from '../app/services';
+import { PAL } from '../ui/palette';
+import { toast } from '../ui/widgets';
+import { renderFiche } from '../ui/FicheView';
+import { TUNING } from '../sim/tuning';
+import type { Card } from '../content/schemas';
+import type { SectionId } from '../sim/archives/archive';
+
+const SECTIONS: SectionId[] = ['grey', 'amber', 'crimson', 'heron'];
+
+export class ArchiveScene extends RoomScene {
+  private reader: Phaser.GameObjects.Container | null = null;
+
+  constructor() {
+    super('Archive');
+  }
+
+  create(): void {
+    this.setupRoom();
+    const sim = this.sim;
+    this.add.image(0, 0, 'bg.archive').setOrigin(0, 0);
+    this.setupRoomUI();
+    if (!sim.state.flags[`archive:${sim.day}`]) {
+      sim.setFlag(`archive:${sim.day}`);
+      sim.adjust('fatigue', TUNING.fatigue.archiveVisit, 'late in the archive');
+    }
+    SECTIONS.forEach((sid, s) => {
+      const sec = sim.archive.section(sid);
+      const x0 = 20 + s * 150;
+      const open = sim.archive.isOpen(sid);
+      this.txt(x0 + 70, 76, `${sid.toUpperCase()}${open ? '' : ' · LOCKED'}`, { face: 'label', size: 5, color: open ? PAL.ink : PAL.stampRed, align: 'center' }).setOrigin(0.5, 0);
+      sec?.drawers.forEach((d, i) => {
+        const dx = x0 + 8 + (i % 4) * 32,
+          dy = 90 + Math.floor(i / 4) * 32;
+        this.txt(dx + 14, dy + 7, d.label.split('·')[0]!.trim(), { face: 'label', size: 3.5, color: PAL.ink, align: 'center' }).setOrigin(0.5, 0);
+        this.hotspot(dx, dy, 28, 28, d.label, () => this.openDrawer(sid, d.id));
+      });
+    });
+    const back = this.button(560, 314, 'Go home ›', () => this.goto('Evening', undefined, 600), { w: 70, h: 16, size: 8, bg: PAL.sootDark, bgHover: PAL.soot, border: PAL.paperDark, textColor: PAL.paperLight });
+    back.container.setDepth(950);
+    if (sim.state.archive.canFalsifyLog) {
+      const f = this.button(440, 314, 'Retype the access log', () => {
+        const n = sim.archive.falsifyLog();
+        toast(this, n ? `${n} line(s) retyped in "log hand".` : 'The log is clean.', n ? 'good' : 'info', 290);
+      }, { w: 114, h: 16, size: 7, bg: PAL.sootDark, bgHover: PAL.soot, border: PAL.paperDark, textColor: PAL.paperLight });
+      f.container.setDepth(950);
+    }
+    services.audio.ambience('ambience.archive', { fadeMs: 1000 });
+    services.audio.stop('music', 1000);
+    this.fadeIn(700);
+    this.setCaption('The Customs House basement. One bulb. The smell of cold paper.');
+    if (!sim.state.flags.metBrannock && services.content.dialogues.has('brannock.first')) {
+      sim.setFlag('metBrannock');
+      this.time.delayedCall(800, () => this.runDialogue('brannock.first'));
+    }
+  }
+
+  private openDrawer(sid: SectionId, drawerId: string): void {
+    const sim = this.sim;
+    if (!sim.archive.isOpen(sid)) return this.keypad(sid, () => this.openDrawer(sid, drawerId));
+    sim.archive.openDrawer(sid, drawerId);
+    services.audio.sfx('sfx.drawer_open', { volume: 0.7 });
+    const cards = sim.archive.cards(sid, drawerId);
+    const drawer = sim.archive.section(sid)?.drawers.find((d) => d.id === drawerId);
+    const m = this.modalPanel(90, 50, 460, 250, 0xe8dcc0);
+    m.container.add(this.txt(100, 58, drawer?.label.toUpperCase() ?? '', { face: 'label', size: 6, color: PAL.stampRed }));
+    if (!sim.archive.isAuthorized(sid)) m.container.add(this.txt(540, 58, 'access logged', { face: 'label', size: 5, color: PAL.stampRed, align: 'right' }).setOrigin(1, 0));
+    if (!cards.length) m.container.add(this.txt(100, 80, 'Empty but for dust.', { face: 'hand', size: 8, color: PAL.inkSoft }));
+    cards.forEach((card, i) => {
+      const y = 74 + i * 34;
+      const g = this.add.graphics();
+      g.fillStyle(0xf0e8d4, 1).fillRect(100, y, 440, 30);
+      g.lineStyle(1, PAL.stampRed, 0.6).lineBetween(104, y + 9.5, 536, y + 9.5);
+      g.lineStyle(1, PAL.paperShadow, 1).strokeRect(100.5, y + 0.5, 439, 29);
+      m.container.add(g);
+      const seen = sim.state.archive.fichesViewed.includes(card.id);
+      m.container.add(this.txt(106, y + 1, card.ref, { face: 'label', size: 5, color: PAL.inkSoft }));
+      m.container.add(this.txt(106, y + 12, sim.text(card.title), { face: 'type', size: 7, color: seen ? PAL.inkSoft : PAL.ink }));
+      const zone = this.add.zone(100, y, 440, 30).setOrigin(0, 0).setInteractive({ useHandCursor: true });
+      zone.on('pointerup', () => {
+        m.close();
+        this.openReader(card, () => this.openDrawer(sid, drawerId));
+      });
+      m.container.add(zone);
+    });
+  }
+
+  private keypad(sid: SectionId, onOpen: () => void): void {
+    let code = '';
+    const m = this.modalPanel(230, 90, 180, 190, PAL.steelDark);
+    const c = m.container;
+    c.add(this.txt(320, 98, `${sid.toUpperCase()} CABINET`, { face: 'label', size: 6, color: PAL.paperLight, align: 'center' }).setOrigin(0.5, 0));
+    const display = this.txt(320, 114, '_ _ _ _', { face: 'terminal', size: 14, color: PAL.lamp, align: 'center' }).setOrigin(0.5, 0);
+    c.add(display);
+    const press = (k: string) => {
+      services.audio.sfx('sfx.keypad', { volume: 0.6, rate: 0.9 + Math.random() * 0.2 });
+      if (k === 'C') code = '';
+      else if (code.length < 4) code += k;
+      display.setText((code + '____').slice(0, 4).split('').join(' '));
+      if (code.length === 4) {
+        const ok = this.sim.archive.tryCode(sid, code);
+        if (ok) {
+          services.audio.sfx('sfx.drawer_open', { volume: 0.8 });
+          m.close();
+          toast(this, `The ${sid} cabinet opens.`, 'good', 60);
+          this.scene.restart();
+          this.time.delayedCall(50, onOpen);
+        } else {
+          services.audio.sfx('sfx.wrong', { volume: 0.5 });
+          this.time.delayedCall(300, () => {
+            code = '';
+            display.setText('_ _ _ _');
+          });
+        }
+      }
+    };
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0'].forEach((k, i) => {
+      const b = this.button(262 + (i % 3) * 40, 138 + Math.floor(i / 3) * 30, k, () => press(k), { w: 36, h: 26, size: 10, face: 'terminal', bg: PAL.soot, bgHover: PAL.sootLight, border: PAL.paperDark, textColor: PAL.paperLight });
+      c.add(b.container);
+    });
+    const handler = (e: KeyboardEvent) => {
+      if (/^[0-9]$/.test(e.key)) press(e.key);
+      if (e.key === 'Backspace') press('C');
+    };
+    this.input.keyboard?.on('keydown', handler);
+    c.once(Phaser.GameObjects.Events.DESTROY, () => this.input.keyboard?.off('keydown', handler));
+  }
+
+  openReader(card: Card, back?: () => void): void {
+    const sim = this.sim;
+    sim.archive.viewCard(card);
+    this.reader?.destroy();
+    const c = this.add.container(0, 0).setDepth(2500);
+    c.add(this.add.image(0, 0, 'bg.fiche_reader').setOrigin(0, 0).setInteractive());
+    const view = this.add.container(0, 0);
+    const content = renderFiche(this, card.fiche, 60, 34, 520, { dark: true });
+    view.add(content);
+    const mask = this.make.graphics({}).fillRect(52, 26, 536, 276);
+    view.setMask(mask.createGeometryMask());
+    c.add(view);
+    let zoom = 1;
+    let panX = 0,
+      panY = 0;
+    const apply = () => {
+      content.setScale(zoom);
+      content.setPosition(60 + panX, 34 + panY);
+    };
+    const zone = this.add.zone(52, 26, 536, 276).setOrigin(0, 0).setInteractive({ draggable: true });
+    this.input.setDraggable(zone);
+    let start = { x: 0, y: 0, px: 0, py: 0 };
+    zone.on('dragstart', (p: Phaser.Input.Pointer) => (start = { x: p.worldX, y: p.worldY, px: panX, py: panY }));
+    zone.on('drag', (p: Phaser.Input.Pointer) => {
+      panX = start.px + (p.worldX - start.x);
+      panY = start.py + (p.worldY - start.y);
+      apply();
+    });
+    c.add(zone);
+    const wheel = (_p: unknown, _o: unknown, _dx: number, dy: number) => {
+      if (!this.reader) return;
+      zoom = Phaser.Math.Clamp(zoom * (dy > 0 ? 0.9 : 1.1), 0.6, 3);
+      apply();
+    };
+    this.input.on('wheel', wheel);
+    const btn = (x: number, label: string, fn: () => void, w = 60) => {
+      const b = this.button(x, 312, label, fn, { w, h: 14, size: 7, face: 'label', bg: PAL.steelDark, bgHover: PAL.steel, border: PAL.paperDark, textColor: PAL.paperLight });
+      c.add(b.container);
+      return b;
+    };
+    btn(60, 'Zoom +', () => ((zoom = Math.min(3, zoom * 1.25)), apply()));
+    btn(124, 'Zoom −', () => ((zoom = Math.max(0.6, zoom / 1.25)), apply()));
+    const noted = sim.state.notebook.some((n) => n.id === `fiche:${card.id}`);
+    const note = btn(410, noted ? 'Copied' : 'Copy into notebook', () => {
+      if (sim.addNote(sim.archive.noteFor(card))) toast(this, 'Copied into your notebook.', 'good', 200);
+      note.setDisabled(true);
+    }, 110);
+    if (noted) note.setDisabled(true);
+    btn(526, 'Close', () => {
+      this.input.off('wheel', wheel);
+      c.destroy();
+      this.reader = null;
+      back?.();
+    });
+    services.audio.sfx('sfx.uv_hum', { volume: 0.3 });
+    this.reader = c;
+  }
+
+  /** Test hook */
+  testRead(cardId: string): void {
+    const card = services.content.cardById.get(cardId);
+    if (card) this.openReader(card);
+  }
+}

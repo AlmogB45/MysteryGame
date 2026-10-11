@@ -1,0 +1,31 @@
+# Deduction chapters (the Private Ledger). Each assertion is a sentence with typed blanks:
+#   [0] [1] … in `text` are filled by the player from known entities of the slot's type.
+# Assertions confirm only in batches of three correct (across all open chapters).
+# `opens`: condition for the chapter to appear. `gate`: counts toward the act gate for `act`.
+# `onConfirm`: effects per assertion when it is confirmed.
+chapters:
+  - id: ch1
+    title: Paper Is Not Truth
+    act: 2
+    gate: true
+    opens: tool:pinboard
+    blurb: The three small wrongs of the first week.
+    assertions:
+      - id: ch1.penhallow
+        text: "[0] was recorded twice, once in each district, because of [1]."
+        slots:
+          - { type: person, answer: person.penhallow }
+          - { type: cause, answer: cause.transposed-number }
+      - id: ch1.coyle
+        text: "[0] was recorded dead after [1] at [2]."
+        slots:
+          - { type: person, answer: person.coyle }
+          - { type: cause, answer: cause.sanatorium-mixup }
+          - { type: place, answer: place.varrow-sanatorium }
+      - id: ch1.rook
+        text: "[0]'s death was made to look older by [1], for [2]."
+        slots:
+          - { type: person, answer: person.rook }
+          - { type: cause, answer: cause.backdated }
+          - { type: cause, answer: cause.pension-fraud }
+        onConfirm: { flags: { rookSolved: true } }

@@ -153,6 +153,12 @@ export class DocumentView extends Phaser.GameObjects.Container {
       this.add(ut);
       this.hiddenLayers.push(ut);
     }
+    if (d.carbon) {
+      const ct = bs.txt(14, 40, d.carbon, { face: 'type', size: 6.5, color: 0x2a3048, wrap: this.dw - 28, lineSpacing: 2 });
+      ct.setAlpha(0).setData('layer', 'carbon');
+      this.add(ct);
+      this.hiddenLayers.push(ct);
+    }
     if (d.watermark === 'heron') {
       const wm = bs.add.image(this.dw / 2, this.dh / 2, 'doc.heron_watermark').setAlpha(0).setData('layer', 'uv');
       this.add(wm);
@@ -213,14 +219,15 @@ export class DocumentView extends Phaser.GameObjects.Container {
     }
   }
 
-  /** Reveal or hide layers for the magnifier / UV lamp. */
-  showLayer(layer: 'uv' | 'magnifier', on: boolean): void {
+  /** Reveal or hide layers for the magnifier / UV lamp / carbon scrubbing. */
+  showLayer(layer: 'uv' | 'magnifier' | 'carbon', on: boolean | number): void {
+    const a = typeof on === 'number' ? on : on ? 0.95 : 0;
     for (const o of this.hiddenLayers) {
-      if (o.getData('layer') === layer) (o as unknown as Phaser.GameObjects.Components.Alpha).setAlpha(on ? 0.95 : 0);
+      if (o.getData('layer') === layer) (o as unknown as Phaser.GameObjects.Components.Alpha).setAlpha(a);
     }
   }
 
-  hasLayer(layer: 'uv' | 'magnifier'): boolean {
+  hasLayer(layer: 'uv' | 'magnifier' | 'carbon'): boolean {
     return this.hiddenLayers.some((o) => o.getData('layer') === layer);
   }
 
