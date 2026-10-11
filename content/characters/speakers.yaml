@@ -1,0 +1,20 @@
+# Who can speak in dialogues: display name, portrait asset, text colour (hex), voice face.
+speakers:
+  - { id: narrator, name: '', face: ui, color: '#b8a888' }
+  - { id: protagonist, name: '{protagonist}', face: ui, color: '#e6dcc4' }
+  - { id: oske, name: Deputy Registrar Oske, portrait: portrait.oske, face: ui, color: '#d9b46a' }
+  - { id: pim, name: Pim Aldercott, portrait: portrait.pim, face: ui, color: '#c8dcc0' }
+  - { id: brannock, name: Mother Brannock, portrait: portrait.brannock, face: ui, color: '#d8c8ff' }
+  - { id: fisk, name: Dorran Fisk, portrait: portrait.fisk, face: ui, color: '#c8b48c' }
+  - { id: wynn, name: Wynn Harrowgate, portrait: portrait.wynn, face: ui, color: '#e0c8b0' }
+  - { id: teo, name: Teo Harrowgate, portrait: portrait.teo, face: ui, color: '#c0d0c0' }
+  - { id: tale, name: Osmund Tale, portrait: portrait.tale, face: ui, color: '#d0d8e8' }
+  - { id: ashe, name: Inspector Ashe, portrait: portrait.ashe, face: ui, color: '#b0b8c0' }
+  - { id: quill, name: Moderator Quill, portrait: portrait.quill, face: ui, color: '#a8c0e0' }
+  - { id: spouse, name: '{spouse}', face: hand, color: '#f0e0b0' }
+  - { id: child1, name: '{child1}', face: ui, color: '#f0e8d0' }
+  - { id: child2, name: '{?child2}{child2}{/}', face: ui, color: '#f0e8d0' }
+  - { id: child3, name: '{?child3}{child3}{/}', face: ui, color: '#f0e8d0' }
+  - { id: radio, name: Anselbury Home Service, face: terminal, color: '#c8c8a0' }
+  - { id: petitioner, name: '', face: ui, color: '#e6dcc4' }
+  - { id: voice, name: A voice, face: ui, color: '#c8c8c8' }

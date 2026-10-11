@@ -1,0 +1,240 @@
+# Document types: paper stock, header, and field layout (logical px on the stock image).
+# attr = what the field means (used by cross-reference); role = whose attribute it is
+# (subject, informant, deceased, partyA, partyB, inquirer, lost, doc). hand: filled in by hand.
+docTypes:
+  - id: id_booklet
+    title: Identity Booklet
+    stock: doc.id
+    header: CIVIC LEDGER · IDENTITY BOOKLET
+    photo: { x: 10, y: 18, w: 40, h: 50 }
+    seal: { x: 30, y: 82 }
+    fields:
+      - { key: name, label: Name, attr: name, role: subject, x: 84, y: 14, w: 72 }
+      - { key: ledgerNo, label: Ledger No., attr: ledgerNo, role: subject, x: 84, y: 30, w: 72 }
+      - { key: birth, label: Born, attr: birth, role: subject, x: 84, y: 46, w: 72 }
+      - { key: district, label: District, attr: district, role: subject, x: 84, y: 62, w: 72 }
+      - { key: expiry, label: Valid until, attr: expiry, role: doc, x: 84, y: 78, w: 72 }
+      - { key: address, label: Address, attr: address, role: subject, x: 8, y: 70, w: 70, size: 5 }
+
+  - id: form_l12
+    title: Correction of Record
+    stock: doc.form
+    code: L-12
+    header: FORM L-12 · CORRECTION OF RECORD
+    hand: true
+    fields:
+      - { key: name, label: Name, attr: name, role: subject, x: 10, y: 34, w: 156 }
+      - { key: ledgerNo, label: Ledger No., attr: ledgerNo, role: subject, x: 10, y: 52, w: 76 }
+      - { key: birth, label: Born, attr: birth, role: subject, x: 92, y: 52, w: 74 }
+      - { key: field, label: Entry to be corrected, attr: correctionField, role: doc, x: 10, y: 70, w: 156 }
+      - { key: recordedAs, label: Recorded as, attr: recordedAs, role: subject, x: 10, y: 88, w: 156 }
+      - { key: correctValue, label: Correct entry, attr: correctValue, role: subject, x: 10, y: 106, w: 156 }
+      - { key: reason, label: Reason, attr: reason, role: doc, x: 10, y: 124, w: 156 }
+      - { key: date, label: Date, attr: formDate, role: doc, x: 10, y: 178, w: 70 }
+      - { key: signature, label: Signature, attr: signature, role: subject, x: 92, y: 178, w: 74 }
+
+  - id: form_r3
+    title: Change of Residence
+    stock: doc.form
+    code: R-3
+    header: FORM R-3 · CHANGE OF RESIDENCE
+    hand: true
+    fields:
+      - { key: name, label: Name, attr: name, role: subject, x: 10, y: 34, w: 156 }
+      - { key: ledgerNo, label: Ledger No., attr: ledgerNo, role: subject, x: 10, y: 52, w: 76 }
+      - { key: birth, label: Born, attr: birth, role: subject, x: 92, y: 52, w: 74 }
+      - { key: address, label: Present address, attr: address, role: subject, x: 10, y: 70, w: 156 }
+      - { key: newAddress, label: New address, attr: newAddress, role: subject, x: 10, y: 88, w: 156 }
+      - { key: newDistrict, label: New district, attr: newDistrict, role: subject, x: 10, y: 106, w: 76 }
+      - { key: date, label: Date, attr: formDate, role: doc, x: 10, y: 178, w: 70 }
+      - { key: signature, label: Signature, attr: signature, role: subject, x: 92, y: 178, w: 74 }
+
+  - id: form_d1
+    title: Registration of Death
+    stock: doc.form
+    code: D-1
+    header: FORM D-1 · REGISTRATION OF DEATH
+    hand: true
+    fields:
+      - { key: name, label: Name of the deceased, attr: name, role: deceased, x: 10, y: 34, w: 156 }
+      - { key: ledgerNo, label: Ledger No., attr: ledgerNo, role: deceased, x: 10, y: 52, w: 76 }
+      - { key: birth, label: Born, attr: birth, role: deceased, x: 92, y: 52, w: 74 }
+      - { key: deathDate, label: Date of death, attr: deathDate, role: deceased, x: 10, y: 70, w: 76 }
+      - { key: deathPlace, label: Place of death, attr: deathPlace, role: deceased, x: 92, y: 70, w: 74 }
+      - { key: informant, label: Informant, attr: name, role: informant, x: 10, y: 92, w: 156 }
+      - { key: informantNo, label: Informant Ledger No., attr: ledgerNo, role: informant, x: 10, y: 110, w: 76 }
+      - { key: relation, label: Relation, attr: relation, role: informant, x: 92, y: 110, w: 74 }
+      - { key: date, label: Date, attr: formDate, role: doc, x: 10, y: 178, w: 70 }
+      - { key: signature, label: Signature, attr: signature, role: informant, x: 92, y: 178, w: 74 }
+
+  - id: form_p4
+    title: Provision Card Reinstatement
+    stock: doc.form
+    code: P-4
+    header: FORM P-4 · PROVISION CARD REINSTATEMENT
+    hand: true
+    fields:
+      - { key: name, label: Name, attr: name, role: subject, x: 10, y: 34, w: 156 }
+      - { key: ledgerNo, label: Ledger No., attr: ledgerNo, role: subject, x: 10, y: 52, w: 76 }
+      - { key: birth, label: Born, attr: birth, role: subject, x: 92, y: 52, w: 74 }
+      - { key: cardNo, label: Card No., attr: cardNo, role: doc, x: 10, y: 70, w: 76 }
+      - { key: reason, label: Reason, attr: reason, role: doc, x: 10, y: 88, w: 156 }
+      - { key: date, label: Date, attr: formDate, role: doc, x: 10, y: 178, w: 70 }
+      - { key: signature, label: Signature, attr: signature, role: subject, x: 92, y: 178, w: 74 }
+
+  - id: form_q9
+    title: Remembrance Inquiry
+    stock: doc.form
+    code: Q-9
+    header: FORM Q-9 · REMEMBRANCE INQUIRY
+    hand: true
+    fields:
+      - { key: name, label: Name of inquirer, attr: name, role: inquirer, x: 10, y: 34, w: 156 }
+      - { key: ledgerNo, label: Ledger No., attr: ledgerNo, role: inquirer, x: 10, y: 52, w: 76 }
+      - { key: relation, label: Relation to the lost, attr: relation, role: inquirer, x: 92, y: 52, w: 74 }
+      - { key: lostName, label: Name of the lost, attr: name, role: lost, x: 10, y: 70, w: 156 }
+      - { key: lostDate, label: Lost on, attr: deathDate, role: lost, x: 10, y: 88, w: 76 }
+      - { key: request, label: Request, attr: request, role: doc, x: 10, y: 106, w: 156 }
+      - { key: date, label: Date, attr: formDate, role: doc, x: 10, y: 178, w: 70 }
+      - { key: signature, label: Signature, attr: signature, role: inquirer, x: 92, y: 178, w: 74 }
+
+  - id: form_m7
+    title: Registration of Marriage
+    stock: doc.form
+    code: M-7
+    header: FORM M-7 · REGISTRATION OF MARRIAGE
+    hand: true
+    fields:
+      - { key: nameA, label: First party, attr: name, role: partyA, x: 10, y: 34, w: 156 }
+      - { key: ledgerNoA, label: Ledger No., attr: ledgerNo, role: partyA, x: 10, y: 52, w: 76 }
+      - { key: birthA, label: Born, attr: birth, role: partyA, x: 92, y: 52, w: 74 }
+      - { key: nameB, label: Second party, attr: name, role: partyB, x: 10, y: 74, w: 156 }
+      - { key: ledgerNoB, label: Ledger No., attr: ledgerNo, role: partyB, x: 10, y: 92, w: 76 }
+      - { key: birthB, label: Born, attr: birth, role: partyB, x: 92, y: 92, w: 74 }
+      - { key: ceremony, label: Date of ceremony, attr: ceremonyDate, role: doc, x: 10, y: 114, w: 76 }
+      - { key: date, label: Date, attr: formDate, role: doc, x: 10, y: 178, w: 70 }
+      - { key: signature, label: Signatures, attr: signature, role: partyA, x: 92, y: 178, w: 74 }
+
+  - id: birth_cert
+    title: Certificate of Birth
+    stock: doc.certificate
+    header: CERTIFICATE OF BIRTH
+    seal: { x: 156, y: 98 }
+    fields:
+      - { key: name, label: Name, attr: name, role: subject, x: 14, y: 24, w: 160 }
+      - { key: birth, label: Born, attr: birth, role: subject, x: 14, y: 42, w: 70 }
+      - { key: district, label: District of birth, attr: birthDistrict, role: subject, x: 96, y: 42, w: 80 }
+      - { key: father, label: Father, attr: fatherName, role: subject, x: 14, y: 60, w: 160 }
+      - { key: mother, label: Mother, attr: motherName, role: subject, x: 14, y: 78, w: 160 }
+      - { key: ledgerNo, label: Registered as, attr: ledgerNo, role: subject, x: 14, y: 96, w: 100 }
+
+  - id: death_cert
+    title: Physician's Certificate of Death
+    stock: doc.certificate
+    header: PHYSICIAN'S CERTIFICATE OF DEATH
+    seal: { x: 156, y: 98 }
+    fields:
+      - { key: name, label: Deceased, attr: name, role: deceased, x: 14, y: 24, w: 160 }
+      - { key: birth, label: Born, attr: birth, role: deceased, x: 14, y: 42, w: 70 }
+      - { key: deathDate, label: Date of death, attr: deathDate, role: deceased, x: 96, y: 42, w: 80 }
+      - { key: cause, label: Cause, attr: deathCause, role: deceased, x: 14, y: 60, w: 160 }
+      - { key: physician, label: Physician, attr: physician, role: doc, x: 14, y: 78, w: 120 }
+      - { key: issued, label: Certified, attr: issued, role: doc, x: 14, y: 96, w: 70 }
+
+  - id: permit
+    title: Residence Permit
+    stock: doc.card
+    header: RESIDENCE PERMIT
+    seal: { x: 124, y: 70 }
+    fields:
+      - { key: name, label: Name, attr: name, role: subject, x: 8, y: 20, w: 134 }
+      - { key: ledgerNo, label: Ledger No., attr: ledgerNo, role: subject, x: 8, y: 36, w: 70 }
+      - { key: district, label: District, attr: permitDistrict, role: doc, x: 82, y: 36, w: 60 }
+      - { key: expiry, label: Valid until, attr: expiry, role: doc, x: 8, y: 52, w: 70 }
+
+  - id: provision_card
+    title: Provision Card
+    stock: doc.card
+    header: MINISTRY OF PROVISION · CARD
+    fields:
+      - { key: name, label: Name, attr: name, role: subject, x: 8, y: 20, w: 134 }
+      - { key: cardNo, label: Card No., attr: cardNo, role: doc, x: 8, y: 36, w: 70 }
+      - { key: district, label: District, attr: district, role: subject, x: 82, y: 36, w: 60 }
+      - { key: status, label: Status, attr: cardStatus, role: doc, x: 8, y: 52, w: 134 }
+
+  - id: banns
+    title: Certificate of Banns
+    stock: doc.card
+    header: CERTIFICATE OF BANNS
+    seal: { x: 124, y: 70 }
+    fields:
+      - { key: nameA, label: First party, attr: name, role: partyA, x: 8, y: 20, w: 134 }
+      - { key: nameB, label: Second party, attr: name, role: partyB, x: 8, y: 36, w: 134 }
+      - { key: ceremony, label: To be married on, attr: ceremonyDate, role: doc, x: 8, y: 52, w: 90 }
+
+  - id: ledger_extract
+    title: Ledger Extract
+    stock: doc.slip
+    header: CIVIC LEDGER · EXTRACT
+    terminal: true
+    fields:
+      - { key: name, label: Name, attr: name, role: subject, x: 16, y: 14, w: 140 }
+      - { key: ledgerNo, label: Ledger No., attr: ledgerNo, role: subject, x: 16, y: 30, w: 66 }
+      - { key: birth, label: Born, attr: birth, role: subject, x: 86, y: 30, w: 66 }
+      - { key: district, label: District, attr: district, role: subject, x: 16, y: 46, w: 66 }
+      - { key: status, label: Status, attr: status, role: subject, x: 86, y: 46, w: 66 }
+      - { key: address, label: Address, attr: address, role: subject, x: 16, y: 62, w: 140 }
+      - { key: died, label: Died, attr: deathDate, role: subject, x: 16, y: 78, w: 66 }
+      - { key: class, label: Class, attr: recordClass, role: subject, x: 86, y: 78, w: 66 }
+
+  - id: remembrance_file
+    title: Remembrance File
+    stock: doc.memo
+    header: OFFICE OF CLOSED RECORDS · REMEMBRANCE FILE
+    fields:
+      - { key: name, label: Name, attr: name, role: lost, x: 28, y: 40, w: 130 }
+      - { key: ledgerNo, label: Ledger No., attr: ledgerNo, role: lost, x: 28, y: 58, w: 64 }
+      - { key: birth, label: Born, attr: birth, role: lost, x: 96, y: 58, w: 64 }
+      - { key: deathDate, label: Lost on, attr: deathDate, role: lost, x: 28, y: 76, w: 64 }
+      - { key: place, label: Place, attr: deathPlace, role: lost, x: 96, y: 76, w: 64 }
+      - { key: cause, label: Cause, attr: deathCause, role: lost, x: 28, y: 94, w: 130 }
+      - { key: burial, label: Burial, attr: burial, role: lost, x: 28, y: 112, w: 130 }
+      - { key: class, label: Class, attr: recordClass, role: lost, x: 28, y: 130, w: 64 }
+
+  # Free-text documents (letters, memos, logs, story papers). Body is wrapped text.
+  - id: letter
+    title: Letter
+    stock: doc.letter
+    body: { x: 12, y: 16, w: 152, face: hand, size: 8 }
+    fields: []
+  - id: memo
+    title: Memorandum
+    stock: doc.memo
+    header: MEMORANDUM
+    body: { x: 28, y: 36, w: 134, face: type, size: 6.5 }
+    fields: []
+  - id: statement
+    title: Statement
+    stock: doc.slip
+    body: { x: 16, y: 10, w: 140, face: hand, size: 7 }
+    fields: []
+  - id: sheet
+    title: Sheet
+    stock: doc.manifest
+    body: { x: 12, y: 34, w: 166, face: type, size: 6 }
+    fields: []
+  - id: heron_form
+    title: Requisition
+    stock: doc.heron
+    body: { x: 12, y: 32, w: 152, face: hand, size: 7.5 }
+    fields: []
+  - id: carbon
+    title: Carbon copy
+    stock: doc.carbon
+    body: { x: 12, y: 30, w: 152, face: type, size: 6.5 }
+    fields: []
+  - id: photo
+    title: Photograph
+    stock: doc.photo
+    body: { x: 8, y: 106, w: 134, face: hand, size: 6 }
+    fields: []

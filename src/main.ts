@@ -9,6 +9,9 @@ import { TitleScene } from './scenes/Title';
 import { ResumeScene, DevJumpScene } from './scenes/Router';
 import { makeStub } from './scenes/Stub';
 import { DebugOverlay } from './debug/DebugOverlay';
+import { FamilyPortraitScene } from './scenes/FamilyPortrait';
+import { CemeteryScene } from './scenes/Cemetery';
+import { DeskScene } from './scenes/Desk';
 import { newSession, sessionFromState } from './app/flow';
 import { defaultFamily } from './sim/state';
 import type { Manifest } from './assets/manifest';
@@ -24,11 +27,11 @@ const scenes: Phaser.Types.Scenes.SceneType[] = [
   TitleScene,
   ResumeScene,
   DevJumpScene,
-  makeStub('FamilyPortrait', 'bg.portrait_table', 'Cemetery'),
-  makeStub('Cemetery', 'bg.cemetery', 'Home'),
+  FamilyPortraitScene,
+  CemeteryScene,
   makeStub('Home', 'bg.home_morning', 'Commute'),
   makeStub('Commute', 'bg.street', 'Desk'),
-  makeStub('Desk', 'desk.surface', 'Evening'),
+  DeskScene,
   makeStub('Evening', 'bg.home_night', 'Home'),
   makeStub('Pinboard', 'bg.pinboard', 'Evening'),
   makeStub('Archive', 'bg.archive', 'Evening'),

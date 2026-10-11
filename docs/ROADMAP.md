@@ -18,20 +18,20 @@ Status legend: `[x]` done & tested · `[~]` in progress · `[ ]` not started. Ea
 - [x] Playwright smoke + screenshot harness
 
 ## M1 — Opening + desk slice
-- [ ] Title screen
-- [ ] Family Portrait naming screen (index cards, pickers, random, 1–3 children)
-- [ ] Cemetery reveal, carved-stone engraving with player names, rain
-- [ ] Population generator + Ledger + tests
-- [ ] Documents model + renderer (draggable, overlapping, z-order, shuffle feel)
-- [ ] Rules engine + rulebook binder UI
-- [ ] Cases: model, generator, verdict evaluation + tests
-- [ ] Stamps (APPROVE/AMEND/REJECT/REFER) with juice
-- [ ] Cross-reference mode → Findings (n-way, rule clauses, calendar) + tests
-- [ ] Ledger terminal (query, extract slips, redaction, query log)
-- [ ] Window petitioner (portrait compositor, dialogue)
-- [ ] Quota + clock + end-of-day report
-- [ ] Day 1 authored content
-- [ ] Screenshots: portrait, cemetery, desk, report
+- [x] Title screen
+- [x] Family Portrait naming screen (index cards, pickers, random, 1–3 children)
+- [x] Cemetery reveal, carved-stone engraving with player names, rain
+- [x] Population generator + Ledger + tests
+- [x] Documents model + renderer (draggable, overlapping, z-order, shuffle feel)
+- [x] Rules engine + rulebook binder UI
+- [x] Cases: model, generator, verdict evaluation + tests
+- [x] Stamps (APPROVE/AMEND/REJECT/REFER) with juice
+- [x] Cross-reference mode → Findings (n-way, rule clauses, calendar) + tests
+- [x] Ledger terminal (query, extract slips, redaction, query log)
+- [x] Window petitioner (portrait compositor, dialogue)
+- [x] Quota + clock + end-of-day report
+- [x] Day 1 authored content
+- [x] Screenshots: portrait, cemetery, desk, report
 
 ## M2 — Day loop
 - [ ] Morning: home (newspaper, mail, letters box, radio) → commute (posters, weather, queue, grey coat)

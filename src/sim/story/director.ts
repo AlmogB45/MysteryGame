@@ -1,0 +1,200 @@
+/**
+ * StoryDirector: builds each day's plan from the authored day script plus procedural generation.
+ */
+import { Rng } from '../rng/rng';
+import type { Content } from '../../content/loader';
+import type { AuthoredCase, AuthoredDoc, DayScript } from '../../content/schemas';
+import { render, type TemplateContext } from '../../content/template';
+import { dayToDate, formatOfficial, isSunday, type GameDate } from '../calendar/calendar';
+import type { Population } from '../population/types';
+import { analyzeCase, recordValue, type AnalysisContext } from '../cases/analyze';
+import { CaseGenerator } from '../cases/generate';
+import { docId, portraitFor } from '../cases/docs';
+import type { Case, Doc, Petitioner, Stamp } from '../cases/types';
+import type { LedgerView } from '../ledger/ledger';
+
+export interface DayPlan {
+  day: number;
+  date: GameDate;
+  script: DayScript | null;
+  rest: boolean;
+  quota: number;
+  cases: Case[];
+  weather: DayScript['weather'];
+}
+
+export class StoryDirector {
+  constructor(
+    private content: Content,
+    private pop: Population,
+    private ledger: () => LedgerView,
+    private generator: CaseGenerator,
+    private analysisCtx: () => AnalysisContext,
+    private templateCtx: () => TemplateContext,
+  ) {}
+
+  script(day: number): DayScript | null {
+    return this.content.days.get(day) ?? null;
+  }
+
+  isRestDay(day: number): boolean {
+    return isSunday(dayToDate(day)) && day < 37;
+  }
+
+  plan(day: number, seed: string, act: number): DayPlan {
+    const date = dayToDate(day);
+    const script = this.script(day);
+    const rest = this.isRestDay(day);
+    const rng = new Rng(seed).fork(`day${day}`);
+    const cases: Case[] = [];
+    if (!rest) {
+      const authored = [...(script?.cases ?? [])].sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+      const nProc = script ? script.procedural : 5 + Math.min(4, act);
+      const proc: Case[] = [];
+      for (let i = 0; i < nProc; i++) proc.push(this.generator.generate(rng.fork(`proc${i}`), day, act));
+      // Interleave: authored cases keep their `order` position; procedural fill the rest.
+      const slots: (Case | null)[] = Array(authored.length + proc.length).fill(null);
+      for (const a of authored) {
+        const c = this.instantiate(a, day, rng.fork(a.id), act);
+        let pos = a.order !== undefined ? Math.max(0, Math.min(slots.length - 1, a.order - 1)) : slots.indexOf(null);
+        while (slots[pos] !== null && pos < slots.length - 1) pos++;
+        if (slots[pos] !== null) pos = slots.indexOf(null);
+        slots[pos] = c;
+      }
+      let pi = 0;
+      for (let i = 0; i < slots.length; i++) if (slots[i] === null) slots[i] = proc[pi++] ?? null;
+      for (const s of slots) if (s) cases.push(s);
+    }
+    return {
+      day,
+      date,
+      script,
+      rest,
+      quota: script?.quota ?? Math.min(cases.length, 5 + act),
+      cases,
+      weather: script?.weather ?? rng.pick(['rain', 'drizzle', 'fog', 'clear'] as const),
+    };
+  }
+
+  /** Extra procedural case when the queue runs dry before the bell. */
+  extraCase(day: number, seed: string, act: number, n: number): Case {
+    return this.generator.generate(new Rng(seed).fork(`day${day}/extra${n}`), day, act);
+  }
+
+  /** Resolve `@today`, `@ledger:id.attr` and family name tokens in authored strings. */
+  resolveValue(v: string, today: GameDate): string {
+    let out = v.replace(/@today/g, formatOfficial(today));
+    out = out.replace(/@ledger:([\w-]+)\.(\w+)/g, (_, id: string, attr: string) => {
+      const r = this.ledger().civic(id);
+      return r ? (recordValue(r, attr) ?? '') : '';
+    });
+    out = out.replace(/@heron:([\w-]+)\.(\w+)/g, (_, id: string, attr: string) => {
+      const r = this.ledger().heron(id);
+      return r ? (recordValue(r, attr) ?? '') : '';
+    });
+    return out.includes('{') ? render(out, this.templateCtx()) : out;
+  }
+
+  private buildDoc(d: AuthoredDoc, today: GameDate): Doc {
+    const values: Record<string, string> = {};
+    for (const [k, v] of Object.entries(d.values)) values[k] = this.resolveValue(v, today);
+    const doc: Doc = {
+      id: d.id ?? docId('a'),
+      type: d.type,
+      title: d.title ? this.resolveValue(d.title, today) : undefined,
+      roles: d.roles,
+      values,
+      revision: d.revision,
+      sealed: d.sealed,
+      body: d.body ? this.resolveValue(d.body, today) : undefined,
+      uv: d.uv?.map((u) => ({ ...u, text: this.resolveValue(u.text, today) })),
+      watermark: d.watermark,
+      overwritten: d.overwritten,
+      carbon: d.carbon ? this.resolveValue(d.carbon, today) : undefined,
+      ink: d.ink,
+      typeface: d.typeface,
+      signature: d.signature ? { name: this.resolveValue(d.signature.name, today), hand: d.signature.hand } : undefined,
+      entities: d.entities,
+      noteTitle: d.noteTitle ? this.resolveValue(d.noteTitle, today) : undefined,
+      reference: d.reference,
+      stamps: [],
+    };
+    if (d.type === 'id_booklet' && d.roles.subject) {
+      const cit = this.pop.byId.get(d.roles.subject);
+      if (cit) doc.photo = portraitFor(cit, today);
+    }
+    return doc;
+  }
+
+  instantiate(a: AuthoredCase, day: number, rng: Rng, act: number): Case {
+    const today = dayToDate(day);
+    let c: Case;
+    if (a.docs) {
+      const people = { ...(a.people ?? {}) };
+      if (a.subject && !people.subject) people.subject = a.subject;
+      const docs = a.docs.map((d) => this.buildDoc(d, today));
+      c = {
+        id: a.id,
+        day,
+        form: a.form,
+        subjectId: a.subject ?? people.subject ?? Object.values(people)[0] ?? '',
+        people,
+        docs,
+        petitioner: null,
+        expected: [],
+        issues: [],
+        tags: {},
+        authored: a.id,
+        tutorial: [],
+        onStamp: {},
+        ledgerKeys: Object.values(people).map((p) => `civic:${p}`),
+        intent: { outcome: (a.outcome ?? 'APPROVE') as Stamp, error: a.error ?? null },
+      };
+    } else {
+      c = this.generator.generate(rng, day, act, {
+        form: a.form,
+        outcome: a.outcome as Stamp | undefined,
+        error: a.error ?? undefined,
+        district: a.district,
+        subjectId: a.subject,
+        petitioner: a.petitioner !== false,
+      });
+      c.id = a.id;
+      c.authored = a.id;
+    }
+    for (const d of a.extraDocs ?? []) c.docs.push(this.buildDoc(d, today));
+    // Petitioner: authored overrides on top of generated/portrait defaults.
+    if (a.petitioner !== false) {
+      const who = this.pop.byId.get(c.subjectId);
+      const base: Petitioner =
+        c.petitioner ??
+        ({
+          citizenId: c.subjectId,
+          portrait: who ? portraitFor(who, today) : { head: 0, eyes: 0, mouth: 0, hair: 0, extra: 0, clothes: 0 },
+          name: who ? `${who.given} ${who.surname}` : 'Petitioner',
+          greet: '',
+          purpose: '',
+          ask: [],
+          after: {},
+        } as Petitioner);
+      const p = a.petitioner || {};
+      c.petitioner = {
+        ...base,
+        portraitKey: p.portrait ?? base.portraitKey,
+        name: p.name ? this.resolveValue(p.name, today) : base.name,
+        greet: p.greet ? this.resolveValue(p.greet, today) : base.greet,
+        purpose: p.purpose ? this.resolveValue(p.purpose, today) : base.purpose,
+        ask: p.ask ? p.ask.map((x) => this.resolveValue(x, today)) : base.ask,
+        after: { ...base.after, ...Object.fromEntries(Object.entries(p.after ?? {}).map(([k, v]) => [k, this.resolveValue(v, today)])) },
+        bribe: p.bribe,
+      };
+    } else c.petitioner = null;
+    c.tutorial = a.tutorial.map((t) => this.resolveValue(t, today));
+    c.onStamp = a.onStamp as Case['onStamp'];
+    const an = analyzeCase(c, this.analysisCtx());
+    c.issues = an.issues;
+    c.expected = (a.expected as Stamp[] | undefined) ?? an.expected;
+    c.tags = { ...an.tags, ...((a.tags ?? {}) as Case['tags']) };
+    return c;
+  }
+}

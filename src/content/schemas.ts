@@ -3,6 +3,7 @@
  * keys are collections from `ContentFileSchema`; files are merged by key (arrays concatenated).
  */
 import { z } from 'zod';
+import { parseOfficial } from '../sim/calendar/calendar';
 
 export const Id = z.string().regex(/^[a-z0-9][a-z0-9_.-]*$/i, 'ids are alphanumeric with _ . -');
 
@@ -38,6 +39,245 @@ export const DistrictSchema = z.object({
   mortality: z.number().min(0).max(1),
 });
 
+// ---------------- dates ----------------
+/** Official date string "14.XI.372" → validated. */
+export const OfficialDate = z.string().refine((v) => parseOfficial(v) !== null, { message: 'expected an official date like 14.XI.372' });
+
+// ---------------- authored citizens ----------------
+export const LedgerOverrideSchema = z.object({
+  status: z.enum(['alive', 'dead']).optional(),
+  deathDate: OfficialDate.optional(),
+  cause: z.string().optional(),
+  place: z.string().optional(),
+  qclass: z.boolean().optional(),
+  clearance: z.enum(['grey', 'amber', 'crimson', 'heron']).optional(),
+  given: z.string().optional(),
+  surname: z.string().optional(),
+  birth: OfficialDate.optional(),
+  district: z.string().optional(),
+  address: z.string().optional(),
+  postal: z.string().optional(),
+  notes: z.array(z.string()).optional(),
+});
+
+export const CitizenSchema = z.object({
+  id: Id,
+  given: z.string(),
+  surname: z.string(),
+  sex: z.enum(['m', 'f']),
+  born: OfficialDate,
+  district: z.string(),
+  address: z.string(),
+  postal: z.string(),
+  occupation: z.string(),
+  ledgerNo: z.string().regex(/^[A-Z]{2} \d{4}-\d{4}$/),
+  fever: z.number().int().min(0).max(4).default(2),
+  truth: z.enum(['alive', 'dead', 'upper']).default('alive'),
+  trueDeath: OfficialDate.optional(),
+  trueCause: z.string().optional(),
+  maiden: z.string().optional(),
+  spouse: z.string().optional(),
+  parents: z.array(z.string()).default([]),
+  handle: z.string().optional(),
+  ledger: LedgerOverrideSchema.optional(),
+  /** Heron Register entry (selected people, and left-behind relatives recorded dead above). */
+  heron: LedgerOverrideSchema.extend({ ledgerNo: z.string().optional(), occupation: z.string().optional() }).optional(),
+  /** Additional civic records (duplicates, errors) for this person. */
+  extraRecords: z.array(LedgerOverrideSchema.extend({ ledgerNo: z.string(), occupation: z.string().optional() })).default([]),
+  portrait: z.string().optional(),
+  blurb: z.string().optional(),
+});
+
+// ---------------- documents ----------------
+export const DocFieldSchema = z.object({
+  key: z.string(),
+  label: z.string(),
+  attr: z.string(),
+  role: z.string(),
+  x: z.number(),
+  y: z.number(),
+  w: z.number(),
+  size: z.number().optional(),
+});
+
+export const DocTypeSchema = z.object({
+  id: Id,
+  title: z.string(),
+  stock: z.string(),
+  code: z.string().optional(),
+  header: z.string().optional(),
+  hand: z.boolean().default(false),
+  terminal: z.boolean().default(false),
+  photo: z.object({ x: z.number(), y: z.number(), w: z.number(), h: z.number() }).optional(),
+  seal: z.object({ x: z.number(), y: z.number() }).optional(),
+  body: z.object({ x: z.number(), y: z.number(), w: z.number(), face: z.string(), size: z.number() }).optional(),
+  fields: z.array(DocFieldSchema),
+});
+
+// ---------------- rules ----------------
+export const RuleSchema = z.object({
+  id: Id,
+  from: z.number().int().min(1),
+  until: z.number().int().optional(),
+  section: z.string(),
+  title: z.string(),
+  text: z.string(),
+  /** Memo (dated amendment) rather than a standing rule; shown with an amendment stamp. */
+  memo: z.object({ author: z.string(), date: OfficialDate }).optional(),
+  /** Restricted categories that require REFER while this rule is active. */
+  refer: z.array(z.string()).default([]),
+  /** Required form revisions, e.g. { R-3: 5 }. */
+  revision: z.record(z.string(), z.number().int()).default({}),
+  /** Supporting documents required per form, e.g. { D-1: [death_cert, id_booklet] }. */
+  requires: z.record(z.string(), z.array(z.string())).default({}),
+  /** Districts for which a Residence Permit is required on R-3. */
+  permitDistricts: z.array(z.string()).default([]),
+  /** An extra acceptable verdict (contradicting memos). */
+  allow: z.array(z.object({ form: z.string().optional(), when: z.string().optional(), verdict: z.string(), tag: z.string() })).default([]),
+  /** Cross-reference target: this clause states a constraint on a field. */
+  cite: z.object({ attr: z.string(), form: z.string().optional(), docType: z.string().optional(), value: z.string() }).optional(),
+  /** Narrow focus: steer clerks away from something (flag only, shown in italics). */
+  steer: z.boolean().default(false),
+});
+
+// ---------------- petitioner dialogue ----------------
+const LinePool = z.record(z.string(), z.array(z.string()));
+export const PetitionerLinesSchema = z.object({
+  greet: LinePool,
+  purpose: LinePool,
+  ask: LinePool,
+  after: LinePool,
+});
+
+// ---------------- effects (shared by cases, dialogues, events) ----------------
+export const EffectsSchema = z.object({
+  flags: z.record(z.string(), z.union([z.boolean(), z.number(), z.string()])).optional(),
+  standing: z.number().optional(),
+  scrutiny: z.number().optional(),
+  money: z.number().optional(),
+  fatigue: z.number().optional(),
+  health: z.number().optional(),
+  relationship: z.record(z.string(), z.number()).optional(),
+  call: z.string().optional(),
+  toast: z.string().optional(),
+  learn: z.array(z.string()).optional(),
+  note: z.string().optional(),
+  unlock: z.array(z.string()).optional(),
+  ally: z.string().optional(),
+  collect: z.array(z.string()).optional(),
+  amend: z.array(z.object({ citizen: z.string(), field: z.string(), to: z.string() })).optional(),
+});
+
+// ---------------- dialogue ----------------
+export const DialogueLineSchema = z.object({
+  who: z.string(),
+  text: z.string(),
+  if: z.string().optional(),
+});
+export const DialogueSchema = z.object({
+  id: Id,
+  lines: z.array(DialogueLineSchema).min(1),
+  choices: z
+    .array(z.object({ text: z.string(), effects: EffectsSchema.optional(), next: z.string().optional(), if: z.string().optional() }))
+    .optional(),
+  effects: EffectsSchema.optional(),
+});
+
+// ---------------- authored cases & days ----------------
+export const AuthoredDocSchema = z.object({
+  id: z.string().optional(),
+  type: z.string(),
+  title: z.string().optional(),
+  roles: z.record(z.string(), z.string()).default({}),
+  values: z.record(z.string(), z.string()).default({}),
+  revision: z.number().int().optional(),
+  sealed: z.boolean().optional(),
+  body: z.string().optional(),
+  uv: z.array(z.object({ text: z.string(), x: z.number(), y: z.number() })).optional(),
+  watermark: z.literal('heron').optional(),
+  overwritten: z.record(z.string(), z.string()).optional(),
+  carbon: z.string().optional(),
+  ink: z.enum(['pilcher', 'verdigris', 'pencil']).optional(),
+  typeface: z.enum(['imperial', 'vale']).optional(),
+  signature: z.object({ name: z.string(), hand: z.string() }).optional(),
+  photo: z.string().optional(),
+  entities: z.array(z.string()).optional(),
+  noteTitle: z.string().optional(),
+  reference: z.boolean().optional(),
+});
+
+export const AuthoredCaseSchema = z.object({
+  id: Id,
+  order: z.number().optional(),
+  form: z.enum(['L-12', 'R-3', 'D-1', 'P-4', 'Q-9', 'M-7', 'RR-1', 'STORY']),
+  outcome: z.enum(['APPROVE', 'AMEND', 'REJECT', 'REFER']).optional(),
+  error: z.string().nullable().optional(),
+  district: z.string().optional(),
+  subject: z.string().optional(),
+  people: z.record(z.string(), z.string()).optional(),
+  petitioner: z
+    .union([
+      z.literal(false),
+      z.object({
+        portrait: z.string().optional(),
+        name: z.string().optional(),
+        greet: z.string().optional(),
+        purpose: z.string().optional(),
+        ask: z.array(z.string()).optional(),
+        after: z.record(z.string(), z.string()).optional(),
+        bribe: z.number().optional(),
+      }),
+    ])
+    .optional(),
+  docs: z.array(AuthoredDocSchema).optional(),
+  extraDocs: z.array(AuthoredDocSchema).optional(),
+  expected: z.array(z.enum(['APPROVE', 'AMEND', 'REJECT', 'REFER', 'SEAL', 'HERON'])).optional(),
+  tags: z.record(z.string(), z.string()).optional(),
+  tutorial: z.array(z.string()).default([]),
+  onStamp: z.record(z.string(), EffectsSchema).default({}),
+});
+
+export const CallSchema = z.object({
+  id: Id,
+  at: z.number().optional(),
+  after: z.string().optional(),
+  afterStamp: z.string().optional(),
+  dialogue: z.string(),
+  if: z.string().optional(),
+});
+
+export const DaySchema = z.object({
+  day: z.number().int().min(1),
+  title: z.string().optional(),
+  weather: z.enum(['rain', 'drizzle', 'fog', 'clear', 'snow', 'sun']).default('rain'),
+  quota: z.number().int().default(6),
+  newspaper: z.object({ paper: z.string(), headline: z.string(), sub: z.string().optional(), stories: z.array(z.string()).default([]) }).optional(),
+  radio: z.string().optional(),
+  mail: z.array(z.string()).default([]),
+  posters: z.array(z.string()).default([]),
+  unlock: z.array(z.string()).default([]),
+  morning: z.array(z.string()).default([]),
+  shiftIntro: z.string().optional(),
+  shiftOutro: z.string().optional(),
+  cases: z.array(AuthoredCaseSchema).default([]),
+  procedural: z.number().int().default(4),
+  calls: z.array(CallSchema).default([]),
+  tube: z.array(z.object({ item: z.string(), atMinute: z.number() })).default([]),
+  evening: z.array(z.string()).default([]),
+  feed: z.array(z.string()).default([]),
+  events: z.array(z.string()).default([]),
+  flags: z.record(z.string(), z.union([z.boolean(), z.number(), z.string()])).default({}),
+});
+
+// ---------------- speakers ----------------
+export const SpeakerSchema = z.object({
+  id: Id,
+  name: z.string(),
+  portrait: z.string().optional(),
+  face: z.string().default('ui'),
+  color: z.string().default('#e6dcc4'),
+});
+
 // ---------------- strings ----------------
 export const StringsSchema = z.record(z.string(), z.string());
 
@@ -48,6 +288,13 @@ export const ContentFileSchema = z
     populationNames: PopulationNamesSchema.optional(),
     districts: z.array(DistrictSchema).optional(),
     strings: StringsSchema.optional(),
+    citizens: z.array(CitizenSchema).optional(),
+    docTypes: z.array(DocTypeSchema).optional(),
+    rules: z.array(RuleSchema).optional(),
+    petitionerLines: PetitionerLinesSchema.optional(),
+    dialogues: z.array(DialogueSchema).optional(),
+    days: z.array(DaySchema).optional(),
+    speakers: z.array(SpeakerSchema).optional(),
   })
   .strict();
 
@@ -55,3 +302,16 @@ export type FamilyNames = z.infer<typeof FamilyNamesSchema>;
 export type PopulationNames = z.infer<typeof PopulationNamesSchema>;
 export type District = z.infer<typeof DistrictSchema>;
 export type ContentFile = z.infer<typeof ContentFileSchema>;
+export type CitizenDef = z.infer<typeof CitizenSchema>;
+export type LedgerOverride = z.infer<typeof LedgerOverrideSchema>;
+export type DocType = z.infer<typeof DocTypeSchema>;
+export type DocFieldDef = z.infer<typeof DocFieldSchema>;
+export type Rule = z.infer<typeof RuleSchema>;
+export type PetitionerLines = z.infer<typeof PetitionerLinesSchema>;
+export type Effects = z.infer<typeof EffectsSchema>;
+export type Dialogue = z.infer<typeof DialogueSchema>;
+export type AuthoredCase = z.infer<typeof AuthoredCaseSchema>;
+export type AuthoredDoc = z.infer<typeof AuthoredDocSchema>;
+export type DayScript = z.infer<typeof DaySchema>;
+export type Call = z.infer<typeof CallSchema>;
+export type Speaker = z.infer<typeof SpeakerSchema>;

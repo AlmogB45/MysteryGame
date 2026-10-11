@@ -1,0 +1,92 @@
+# ACT I — The records can be wrong (Days 1–7). See docs/STORY_BIBLE.md.
+days:
+  - day: 1
+    title: The misfiled form
+    weather: rain
+    quota: 4
+    newspaper:
+      paper: The Corrow Standard
+      headline: RATION REVIEW "NEARLY COMPLETE", SAYS MINISTER
+      sub: Coal allowance unchanged for March
+      stories:
+        - Hallow Junction to run the new timetable from Monday.
+        - Kessmoor colliery band keeps the Coal Sunday cup.
+        - Remembrance lanterns on sale at all Ostrel post offices.
+    mail: [appointment]
+    unlock: [stamps, crossref, rulebook, terminal]
+    shiftIntro: oske.d1.intro
+    shiftOutro: oske.d1.outro
+    procedural: 2
+    cases:
+      - id: d1.c1
+        order: 1
+        form: L-12
+        outcome: APPROVE
+        error: null
+        district: ostrel
+        tutorial:
+          - A Correction of Record. Read the request first.
+          - The Certificate of Birth is the authority. Does it show the "Correct entry"?
+          - The terminal (T) prints what the Ledger holds. Search by the Ledger No.
+          - If the request is sound and the papers agree, APPROVE. Stamp the request form.
+      - id: d1.c2
+        order: 2
+        form: R-3
+        outcome: AMEND
+        error: form-name
+        district: ostrel
+        tutorial:
+          - Press TAB to compare. Click an entry, then the matching entry on another paper, then ASSERT.
+          - Where they disagree you make a Finding. A slip of the pen is AMENDED, not rejected.
+          - Findings you make are attached to your verdict. They count in your favour.
+      - id: d1.c3
+        order: 3
+        form: R-3
+        outcome: REJECT
+        error: expired-id
+        district: kessmoor
+        tutorial:
+          - Papers have to be in date. The calendar is on the wall.
+          - In compare mode the calendar can be selected like any entry.
+          - An expired booklet is a REJECT.
+      - id: d1.c4
+        order: 4
+        form: Q-9
+        outcome: REFER
+        tutorial:
+          - A Remembrance Inquiry. Look at the file's Class.
+          - Q files go to the Deputy Registrar. REFER, and don't touch it.
+        onStamp:
+          REFER: { flags: { d1ReferredQ: true }, relationship: { oske: 1 } }
+          APPROVE: { flags: { d1KeptQ: true }, relationship: { oske: -1 } }
+    calls:
+      - id: d1.call.q
+        after: d1.c4
+        dialogue: oske.d1.qcall
+
+dialogues:
+  - id: oske.d1.intro
+    lines:
+      - { who: oske, text: "You'll be the new clerk. Sit, sit. That chair wobbles; everyone in this office has sat in it at least once." }
+      - { who: oske, text: "Provision Records, your slip says." }
+      - { who: narrator, text: "Deputy Registrar Oske looked at the routing slip for longer than it took to read it." }
+      - { who: oske, text: "Well. The slip has brought you here, and here you are. The Office of Closed Records." }
+      - { who: oske, text: "Corrections only. Spellings, dates, addresses. People bring papers to the window; you put the papers right, or you send them away." }
+      - { who: oske, text: "Anything marked Q comes to me. You'll find it quiet work." }
+      - { who: oske, text: "Rulebook on your left. Terminal on your right. The bell goes at five." }
+      - { who: narrator, text: "He folded the slip once, and then again, and put it in his waistcoat pocket." }
+
+  - id: oske.d1.qcall
+    lines:
+      - { who: oske, text: "Oske. The Q-9 — the Remembrance file.", if: "flag:d1ReferredQ" }
+      - { who: oske, text: "You sent it up. That's right. That's exactly right.", if: "flag:d1ReferredQ" }
+      - { who: oske, text: "We don't open those at the counter. People think they want to know things.", if: "flag:d1ReferredQ" }
+      - { who: oske, text: "Oske. You stamped a Q file at the counter.", if: "!flag:d1ReferredQ" }
+      - { who: oske, text: "First day. No harm done. But Q comes to me. Always.", if: "!flag:d1ReferredQ" }
+      - { who: oske, text: "Carry on." }
+
+  - id: oske.d1.outro
+    lines:
+      - { who: oske, text: "First day done. Tidy work.", if: "standing>=52" }
+      - { who: oske, text: "First day done. It gets easier. It mostly gets easier.", if: "standing<52" }
+      - { who: oske, text: "Go home. Have your tea. Don't take the place home with you, if you can help it." }

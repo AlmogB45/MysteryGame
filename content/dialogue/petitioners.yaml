@@ -1,0 +1,100 @@
+# Lines for procedural petitioners. {@vars}: name, district, field, deceased, relation, newDistrict, lost.
+# greet/ask/after can be overridden per district dialect (see WORLD.md).
+petitionerLines:
+  greet:
+    default:
+      - Morning.
+      - Good morning, sir.
+      - Afternoon. I hope I'm in the right place.
+      - Is this Closed Records? They sent me round from the front desk.
+      - I've been in the queue since seven.
+      - Sorry. My hands are cold.
+    corrow:
+      - Good morning. One was told this was the correct counter.
+      - Ah. Finally.
+    saltmere:
+      - Morning, chum.
+      - All right? Tide's out, so here I am.
+    kessmoor:
+      - Now then. Give us a minute, I've walked from the station.
+      - Morning. Smells better than the pit in here, I'll say that.
+    fennick:
+      - Good morning, dear. Long way from the fens, this.
+      - Morning, dear. Took me a while to find you.
+    hallow:
+      - Morning. Came in on the 8:12, which was on time for once.
+      - Morning. I've been on the block out there an hour.
+    varrow:
+      - Morning. Ever so cold out.
+      - Hello. Our foreman gave me the morning off for this.
+    ostrel:
+      - Morning. Ta for seeing me.
+      - Morning. Raining again.
+  purpose:
+    L-12:
+      - My record's got my {@field} wrong. Has done for years.
+      - I need my {@field} put right in the Ledger. It's on the form.
+      - The Provision office says my {@field} doesn't match. They told me to come here.
+    R-3:
+      - I'm moving to {@newDistrict}. I need the Ledger to know.
+      - Change of address. We've found rooms in {@newDistrict}.
+      - New lodgings. The landlord won't hand over the key until it's ledgered.
+    D-1:
+      - I'm here to register a death. My {@relation}, {@deceased}.
+      - It's my {@relation}. The doctor said to bring this to you.
+      - I have to register {@deceased}. I'm sorry, I've not done this before.
+    P-4:
+      - They've cancelled my Provision Card. I can't get bread.
+      - My ration card's been stopped and nobody will tell me why.
+    Q-9:
+      - I'd like to know where {@lost} is buried. That's all.
+      - It's about {@lost}. My {@relation}. I was told you keep the files.
+      - Fifteen years and I still don't know which ground they put {@lost} in.
+    M-7:
+      - We're to be married. The banns have been read.
+      - We need the marriage put in the Ledger. She's waiting outside.
+  ask:
+    clerical:
+      - Is something wrong? It's only a spelling, surely.
+      - The clerk at the district office must have written it down wrong.
+      - I can't help how they spelled it.
+    identity:
+      - That's my booklet. Well. It's my brother's. Same thing, isn't it?
+      - I don't know why the numbers are different.
+      - It must be a mistake on your end.
+    expired:
+      - Is it out of date? I didn't look.
+      - I've been meaning to renew it.
+    revision:
+      - It's the form they gave me at the post office.
+      - Different form? Nobody said.
+    missing-doc:
+      - I didn't know I needed that as well.
+      - Is that not everything?
+    unsealed:
+      - The doctor was in a hurry.
+      - Seal? He just signed it.
+    permit:
+      - Permit? For moving house?
+      - I thought the permit was only for Corrow.
+    unsupported:
+      - It's always been spelled that way. Ask anyone.
+    default:
+      - Is everything in order?
+      - I just want it done, if you don't mind.
+      - Take your time. I've nowhere to be except work.
+  after:
+    APPROVE:
+      - Thank you.
+      - Ta. That's a weight off.
+      - Thank you, sir. Good day.
+    AMEND:
+      - So it's fixed? Good.
+      - Thank you for catching that.
+    REJECT:
+      - That's it, then?
+      - I'll have to come back, I suppose.
+      - Right. Right.
+    REFER:
+      - Who's the Deputy Registrar? Will he see me?
+      - Referred. What does that mean?

@@ -78,9 +78,8 @@ const bgPortraitTable: ImageGen = (w, h, rng) => {
   const r = new Raster(w, h);
   planks(r, 0, 0, w, h, rng, { base: mix(PAL.woodLight, PAL.sepiaLight, 0.3), dark: PAL.wood, light: PAL.sepiaLight }, 22);
   // lace runner under the frame
-  r.rect(30, 70, 360, 240, PAL.cream, 120);
-  for (let x = 30; x < 390; x += 6) r.circle(x + 3, 70, 3, PAL.cream, 120);
-  for (let x = 30; x < 390; x += 6) r.circle(x + 3, 310, 3, PAL.cream, 120);
+  r.rect(20, 270, 336, 70, PAL.cream, 90);
+  for (let x = 20; x < 356; x += 6) r.circle(x + 3, 340, 3, PAL.cream, 90);
   // vase with daisies (warm)
   r.rect(420, 40, 26, 40, mix(PAL.sepia, PAL.ink, 0.2));
   r.ellipse(433, 40, 13, 4, mix(PAL.sepia, PAL.ink, 0.3));
@@ -198,8 +197,8 @@ const imgHeadstone: ImageGen = (w, h, rng) => {
   r.rect(4, h - 18, w - 8, 18, PAL.stoneDark);
   r.rect(4, h - 18, w - 8, 2, PAL.stone);
   headstoneShape(r, 14, 0, w - 28, h - 16, { base: PAL.stone, dark: PAL.stoneDark, light: PAL.stoneLight });
-  r.speckle(14, 10, w - 28, h - 30, PAL.stoneDark, 0.06, rng, 120);
-  r.speckle(14, 10, w - 28, h - 30, PAL.stoneLight, 0.04, rng, 120);
+  r.speckle(14, 10, w - 28, h - 30, PAL.stoneDark, 0.025, rng, 70);
+  r.speckle(14, 10, w - 28, h - 30, PAL.stoneLight, 0.02, rng, 70);
   // carved border line
   const inset = 8;
   const rad = Math.floor((w - 28) / 2) - inset;

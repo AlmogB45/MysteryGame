@@ -3,11 +3,24 @@
  * Pure TypeScript (no Phaser). Holds the serializable state plus derived, regenerated data.
  */
 import type { Content } from '../content/loader';
+import type { Dialogue, Effects } from '../content/schemas';
 import { render, type TemplateContext } from '../content/template';
 import { EventBus } from './bus';
 import { buildTemplateContext } from './family/family';
-import { createInitialState, type FamilyConfig, type GameState } from './state';
+import { createInitialState, type FamilyConfig, type GameState, type MeterName, type DayReport } from './state';
 import { dayToDate, formatOfficial } from './calendar/calendar';
+import { generatePopulation } from './population/generate';
+import type { Population } from './population/types';
+import { LedgerView } from './ledger/ledger';
+import { CaseGenerator } from './cases/generate';
+import { StoryDirector, type DayPlan } from './story/director';
+import { activeRules, mergeParams } from './rules/rules';
+import type { AnalysisContext } from './cases/analyze';
+import { correctionAttrOf, districtIdByName } from './cases/analyze';
+import { Shift } from './shift/shift';
+import type { Case, CaseEffects, Stamp } from './cases/types';
+import { evalCondition, type ConditionEnv } from './conditions';
+import type { Rule } from '../content/schemas';
 
 export const ACT_DAYS: { act: number; first: number; last: number }[] = [
   { act: 1, first: 1, last: 7 },
@@ -24,10 +37,29 @@ export function actForDay(day: number): number {
   return ACT_DAYS.find((a) => day >= a.first && day <= a.last)?.act ?? 1;
 }
 
+/** Tools the desk can show; unlocked by day scripts (`unlock:`) or effects. */
+export const TOOLS = ['stamps', 'crossref', 'rulebook', 'terminal', 'magnifier', 'phone', 'tube', 'carbon', 'handwriting', 'uv', 'maps', 'seal', 'fiche', 'typewriter', 'heron'] as const;
+
+const METER_RANGE: Record<MeterName, [number, number]> = {
+  standing: [0, 100],
+  scrutiny: [0, 100],
+  money: [-999, 99999],
+  fatigue: [0, 100],
+  health: [0, 100],
+};
+
 export class Game {
   readonly bus = new EventBus();
   state: GameState;
   private ctxCache: { key: string; ctx: TemplateContext } | null = null;
+  private _pop: Population | null = null;
+  private _ledger: LedgerView | null = null;
+  private _director: StoryDirector | null = null;
+  private _generator: CaseGenerator | null = null;
+  private plans = new Map<number, DayPlan>();
+  /** Day currently being planned (tags Ledger slips introduced by generation). */
+  private planning: number | null = null;
+  shift: Shift | null = null;
 
   constructor(
     readonly content: Content,
@@ -40,6 +72,8 @@ export class Game {
     return new Game(content, createInitialState(seed, family));
   }
 
+  // ------------------------------------------------------------------ basics
+
   get day(): number {
     return this.state.day;
   }
@@ -48,10 +82,22 @@ export class Game {
     return actForDay(this.state.day);
   }
 
+  get today() {
+    return dayToDate(Math.min(this.state.day, LAST_DAY));
+  }
+
   describeAct(s: GameState = this.state): string {
     const a = actForDay(s.day);
     const date = formatOfficial(dayToDate(Math.min(s.day, LAST_DAY)));
     return a >= 6 ? 'Epilogue' : `Act ${['I', 'II', 'III', 'IV', 'V'][a - 1]} · Day ${s.day} · ${date}`;
+  }
+
+  conditionEnv(): ConditionEnv {
+    return { state: this.state, act: this.act };
+  }
+
+  test(cond: string | undefined): boolean {
+    return evalCondition(cond, this.conditionEnv());
   }
 
   /** Template context for the player's family (cached; flags are live). */
@@ -63,9 +109,230 @@ export class Game {
     return { ...this.ctxCache.ctx, flags: this.state.flags, vars };
   }
 
-  /** Dev tools: move to a day and the phase matching a scene. Later milestones replay unlocks. */
+  /** Render authored text with the family's names. */
+  text(src: string, vars?: Record<string, string | number>): string {
+    return render(src, this.templateContext(vars));
+  }
+
+  // ------------------------------------------------------------------ world
+
+  get population(): Population {
+    if (!this._pop) this._pop = generatePopulation(this.content, this.state.seed, this.state.family);
+    return this._pop;
+  }
+
+  get ledger(): LedgerView {
+    if (!this._ledger) this._ledger = new LedgerView(this.population, this.state.amendments);
+    return this._ledger;
+  }
+
+  rules(day = this.state.day): Rule[] {
+    const extra = Object.keys(this.state.flags)
+      .filter((k) => k.startsWith('rule+') && this.state.flags[k])
+      .map((k) => k.slice(5));
+    const suppressed = Object.keys(this.state.flags)
+      .filter((k) => k.startsWith('rule-') && this.state.flags[k])
+      .map((k) => k.slice(5));
+    return activeRules(this.content, day, extra, suppressed);
+  }
+
+  analysisContext(): AnalysisContext {
+    const rules = this.rules();
+    return {
+      content: this.content,
+      pop: this.population,
+      day: this.state.day,
+      today: this.today,
+      rules,
+      params: mergeParams(rules),
+      civic: (id) => this.ledger.civic(id),
+    };
+  }
+
+  get generator(): CaseGenerator {
+    if (!this._generator) {
+      this._generator = new CaseGenerator(
+        this.content,
+        this.population,
+        () => this.analysisContext(),
+        {
+          mark: () => this.state.amendments.length,
+          rollback: (m) => {
+            this.state.amendments.length = m;
+            this.ledger.invalidate();
+          },
+          error: (citizenId, field, to) => {
+            const rec = this.ledger.civic(citizenId);
+            this.state.amendments.push({ day: this.state.day, citizenId, field, from: rec ? String((rec as unknown as Record<string, unknown>)[field] ?? '') : '', to, by: 'story', source: this.planning !== null ? `plan:${this.planning}` : undefined });
+            this.ledger.invalidate();
+          },
+        },
+        () => this.templateContext(),
+      );
+    }
+    return this._generator;
+  }
+
+  get director(): StoryDirector {
+    if (!this._director) {
+      this._director = new StoryDirector(this.content, this.population, () => this.ledger, this.generator, () => this.analysisContext(), () => this.templateContext());
+    }
+    return this._director;
+  }
+
+  /** The plan for a day (cached so repeated calls agree). Planning may register Ledger slips. */
+  planFor(day = this.state.day): DayPlan {
+    let p = this.plans.get(day);
+    if (!p) {
+      // Idempotent: drop slips a previous planning of this day (before a reload) introduced.
+      const tag = `plan:${day}`;
+      const am = this.state.amendments;
+      for (let i = am.length - 1; i >= 0; i--) if (am[i]!.source === tag) am.splice(i, 1);
+      this.ledger.invalidate();
+      this.planning = day;
+      try {
+        p = this.director.plan(day, this.state.seed, actForDay(day));
+      } finally {
+        this.planning = null;
+      }
+      this.plans.set(day, p);
+    }
+    return p;
+  }
+
+  dialogue(id: string): Dialogue | undefined {
+    return this.content.dialogues.get(id);
+  }
+
+  // ------------------------------------------------------------------ meters & effects
+
+  adjust(meter: MeterName, delta: number, reason: string): void {
+    if (!delta) return;
+    const from = this.state.meters[meter];
+    const [lo, hi] = METER_RANGE[meter];
+    const to = Math.max(lo, Math.min(hi, Math.round(from + delta)));
+    this.state.meters[meter] = to;
+    if (to !== from) this.bus.emit('meter.changed', { meter, from, to, reason });
+  }
+
+  setFlag(flag: string, value: boolean | number | string = true): void {
+    this.state.flags[flag] = value;
+    this.bus.emit('flag.set', { flag, value });
+  }
+
+  unlock(tools: string[]): void {
+    for (const t of tools) if (!this.state.unlockedTools.includes(t)) this.state.unlockedTools.push(t);
+  }
+
+  hasTool(t: string): boolean {
+    return this.state.unlockedTools.includes(t);
+  }
+
+  learn(entities: string[]): void {
+    const fresh = entities.filter((e) => !this.state.knowledge.includes(e));
+    if (!fresh.length) return;
+    this.state.knowledge.push(...fresh);
+    this.bus.emit('knowledge.learned', { entityIds: fresh });
+  }
+
+  applyEffects(e: Effects | CaseEffects | undefined): void {
+    if (!e) return;
+    for (const [k, v] of Object.entries(e.flags ?? {})) this.setFlag(k, v);
+    if (e.standing) this.adjust('standing', e.standing, 'effect');
+    if (e.scrutiny) this.adjust('scrutiny', e.scrutiny, 'effect');
+    if (e.money) this.adjust('money', e.money, 'effect');
+    const ex = e as Effects;
+    if (ex.fatigue) this.adjust('fatigue', ex.fatigue, 'effect');
+    if (ex.health) this.adjust('health', ex.health, 'effect');
+    for (const [who, d] of Object.entries(e.relationship ?? {})) this.state.relationships[who] = (this.state.relationships[who] ?? 0) + d;
+    if (e.learn) this.learn(e.learn);
+    if (ex.unlock) this.unlock(ex.unlock);
+    if (ex.ally && !this.state.allies.includes(ex.ally)) this.state.allies.push(ex.ally);
+    for (const c of ex.collect ?? []) if (!this.state.collections.includes(c)) this.state.collections.push(c);
+    for (const a of ex.amend ?? []) this.amendLedger(a.citizen, a.field, a.to, 'story');
+    if (e.toast) this.bus.emit('toast', { text: this.text(e.toast) });
+  }
+
+  amendLedger(citizenId: string, field: string, to: string, by: 'player' | 'story'): void {
+    const rec = this.ledger.civic(citizenId);
+    const from = rec ? String((rec as unknown as Record<string, unknown>)[field] ?? '') : '';
+    this.state.amendments.push({ day: this.state.day, citizenId, field, from, to, by });
+    this.ledger.invalidate();
+  }
+
+  /** The Ledger changes when a request is granted. */
+  applyCaseOutcome(c: Case, stamp: Stamp, correct: boolean): void {
+    if (!correct || (stamp !== 'APPROVE' && stamp !== 'AMEND')) return;
+    const req = c.docs.find((d) => d.type.startsWith('form_'));
+    if (!req) return;
+    switch (c.form) {
+      case 'L-12': {
+        const attr = correctionAttrOf(req.values.field ?? '');
+        const id = c.people.subject;
+        if (!id || !attr) break;
+        if (attr === 'name') {
+          const [g, ...s] = (req.values.correctValue ?? '').split(' ');
+          if (g) this.amendLedger(id, 'given', g, 'player');
+          if (s.length) this.amendLedger(id, 'surname', s.join(' '), 'player');
+        } else this.amendLedger(id, 'birth', req.values.correctValue ?? '', 'player');
+        break;
+      }
+      case 'R-3': {
+        const id = c.people.subject;
+        if (!id) break;
+        this.amendLedger(id, 'address', req.values.newAddress ?? '', 'player');
+        const d = districtIdByName(req.values.newDistrict ?? '');
+        if (d) this.amendLedger(id, 'district', d, 'player');
+        break;
+      }
+      case 'D-1': {
+        const id = c.people.deceased;
+        if (!id) break;
+        this.amendLedger(id, 'status', 'dead', 'player');
+        this.amendLedger(id, 'deathDate', req.values.deathDate ?? '', 'player');
+        break;
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------ day flow
+
+  /** Morning of the current day: apply the script's unlocks and flags. */
+  beginDay(): DayPlan {
+    const plan = this.planFor();
+    this.state.phase = 'morning';
+    if (plan.script) {
+      this.unlock(plan.script.unlock);
+      for (const [k, v] of Object.entries(plan.script.flags)) this.setFlag(k, v);
+    }
+    this.bus.emit('day.started', { day: this.state.day });
+    return plan;
+  }
+
+  startShift(): Shift {
+    const plan = this.planFor();
+    this.state.phase = 'shift';
+    this.shift = new Shift(this, plan);
+    return this.shift;
+  }
+
+  finishShift(): DayReport {
+    const s = this.shift;
+    if (!s) throw new Error('No shift in progress');
+    const report = s.finish();
+    this.state.history = this.state.history.filter((h) => h.day !== report.day);
+    this.state.history.push(report);
+    this.state.phase = 'evening';
+    return report;
+  }
+
+  /** Dev tools: move to a day and the phase matching a scene; replays unlocks up to that day. */
   debugJumpToDay(day: number, scene: string): void {
     this.state.day = Math.max(1, Math.min(EPILOGUE_DAY, day));
+    for (let d = 1; d <= this.state.day; d++) {
+      const s = this.content.days.get(d);
+      if (s) this.unlock(s.unlock);
+    }
     const phaseByScene: Record<string, GameState['phase']> = {
       Cemetery: 'prologue',
       Home: 'morning',
@@ -80,10 +347,6 @@ export class Game {
       Credits: 'credits',
     };
     this.state.phase = phaseByScene[scene] ?? this.state.phase;
-  }
-
-  /** Render authored text with the family's names. */
-  text(src: string, vars?: Record<string, string | number>): string {
-    return render(src, this.templateContext(vars));
+    this.plans.clear();
   }
 }

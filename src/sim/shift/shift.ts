@@ -1,0 +1,258 @@
+/**
+ * One working shift at the desk: the queue, the clock, findings, terminal queries, stamps, calls.
+ * Not serialized (saves happen at day boundaries); the Game applies its outcome to the state.
+ */
+import { TUNING } from '../tuning';
+import { crossReference, type XRef, type XResult } from '../cases/crossref';
+import { ledgerExtract } from '../cases/docs';
+import type { Case, CaseEffects, Doc, Finding, Stamp, Verdict } from '../cases/types';
+import type { LedgerQuery, QueryResult } from '../ledger/ledger';
+import { clearanceAtLeast } from '../ledger/ledger';
+import type { DayPlan } from '../story/director';
+import type { CaseRecord, DayReport } from '../state';
+import type { Game } from '../game';
+import { evalCondition } from '../conditions';
+
+export interface StampResult {
+  verdict: Verdict;
+  response: string;
+  calls: string[];
+}
+
+export class Shift {
+  clock = TUNING.shift.startMinute;
+  index = -1;
+  queue: Case[];
+  verdicts: Verdict[] = [];
+  findings = new Map<string, Finding[]>();
+  /** Reference documents printed/received during the shift, per case ('' = whole shift). */
+  references = new Map<string, Doc[]>();
+  warnings = 0;
+  standingDelta = 0;
+  private extraCount = 0;
+  private dueCalls: string[] = [];
+  private firedCalls = new Set<string>();
+  ended = false;
+
+  constructor(
+    private game: Game,
+    readonly plan: DayPlan,
+  ) {
+    this.queue = [...plan.cases];
+  }
+
+  get current(): Case | null {
+    return this.queue[this.index] ?? null;
+  }
+
+  get processed(): number {
+    return this.verdicts.length;
+  }
+
+  get correctCount(): number {
+    return this.verdicts.filter((v) => v.correct).length;
+  }
+
+  get endMinute(): number {
+    return TUNING.shift.endMinute;
+  }
+
+  get over(): boolean {
+    return this.ended || this.clock >= this.endMinute;
+  }
+
+  /** Advance the clock (scene calls this from real time; actions call it with their costs). */
+  tick(minutes: number): void {
+    this.clock = Math.min(this.endMinute, this.clock + minutes);
+    for (const call of this.plan.script?.calls ?? []) {
+      if (call.at !== undefined && this.clock >= call.at) this.queueCall(call.id, call.dialogue, call.if);
+    }
+  }
+
+  private queueCall(id: string, dialogue: string, cond?: string): void {
+    if (this.firedCalls.has(id)) return;
+    if (!evalCondition(cond, this.game.conditionEnv())) return;
+    this.firedCalls.add(id);
+    this.dueCalls.push(dialogue);
+  }
+
+  /** Calls waiting to ring. Taking them clears the queue. */
+  takeCalls(): string[] {
+    const out = this.dueCalls;
+    this.dueCalls = [];
+    return out;
+  }
+
+  hasCalls(): boolean {
+    return this.dueCalls.length > 0;
+  }
+
+  /** Bring the next petitioner/case to the desk. */
+  next(): Case | null {
+    if (this.over) return null;
+    if (this.current && !this.verdicts.some((v) => v.caseId === this.current?.id)) return this.current;
+    this.index++;
+    if (this.index >= this.queue.length) {
+      // Keep the hall busy until the bell.
+      this.queue.push(this.game.director.extraCase(this.plan.day, this.game.state.seed, this.game.act, this.extraCount++));
+    }
+    const c = this.current;
+    if (c) this.game.bus.emit('case.opened', { caseId: c.id });
+    return c;
+  }
+
+  /** Documents on the desk for the current case (its papers + reference slips). */
+  deskDocs(): Doc[] {
+    const c = this.current;
+    if (!c) return this.references.get('') ?? [];
+    return [...c.docs, ...(this.references.get(c.id) ?? []), ...(this.references.get('') ?? [])];
+  }
+
+  crossRef(refs: XRef[]): XResult {
+    const c = this.current;
+    if (!c) return { result: 'wrong', text: 'There is nothing to compare.' };
+    const res = crossReference(this.game.content, c, this.deskDocs(), refs, this.plan.date);
+    if (res.result === 'wrong') {
+      this.tick(TUNING.shift.wrongAssertionMinutes);
+      this.game.adjust('standing', TUNING.standing.wrongAssertion, 'wrong assertion');
+      this.standingDelta += TUNING.standing.wrongAssertion;
+    } else if (res.result === 'consistent') this.tick(TUNING.shift.consistentCheckMinutes);
+    else this.tick(2);
+    if (res.finding) {
+      const list = this.findings.get(c.id) ?? [];
+      if (!list.some((f) => f.text === res.finding!.text)) {
+        list.push(res.finding);
+        this.findings.set(c.id, list);
+        this.game.bus.emit('finding.added', { caseId: c.id, findingId: res.finding.id, text: res.finding.text });
+      }
+    }
+    return res;
+  }
+
+  query(q: LedgerQuery): QueryResult {
+    const res = this.game.ledger.query(q);
+    const restricted = res.restricted;
+    const qclass = res.qclass;
+    this.tick(restricted ? TUNING.shift.restrictedQueryMinutes : TUNING.shift.queryMinutes);
+    this.game.state.queryLog.push({
+      day: this.plan.day,
+      minute: this.clock,
+      query: [q.name, q.ledgerNo, q.district].filter(Boolean).join(' / '),
+      restricted,
+      qclass,
+    });
+    if (restricted) this.game.adjust('scrutiny', TUNING.scrutiny.restrictedQuery, 'restricted query');
+    if (qclass && this.game.state.flags.qQueriesForbidden) this.game.adjust('scrutiny', TUNING.scrutiny.qclassQuery, 'Q-class query');
+    return res;
+  }
+
+  /** Print a Ledger extract for a record onto the desk. */
+  print(recordKey: string): Doc | null {
+    const rec = this.game.ledger.record(recordKey);
+    if (!rec) return null;
+    const have = this.game.state.archive.officialClearance;
+    const doc = ledgerExtract(rec, (field) => {
+      if (clearanceAtLeast(have, rec.clearance)) return false;
+      return ['address', 'status', 'died', 'class'].includes(field);
+    });
+    this.tick(2);
+    const key = this.current?.id ?? '';
+    const list = this.references.get(key) ?? [];
+    list.push(doc);
+    this.references.set(key, list);
+    return doc;
+  }
+
+  /** Put a document received mid-shift (tube, hand delivery) on the desk. */
+  receive(doc: Doc, forWholeShift = true): void {
+    const key = forWholeShift ? '' : (this.current?.id ?? '');
+    const list = this.references.get(key) ?? [];
+    list.push({ ...doc, reference: true });
+    this.references.set(key, list);
+  }
+
+  stamp(stamp: Stamp): StampResult | null {
+    const c = this.current;
+    if (!c || this.verdicts.some((v) => v.caseId === c.id)) return null;
+    const findings = this.findings.get(c.id) ?? [];
+    const correct = c.expected.length === 0 || c.expected.includes(stamp);
+    const cited = Math.min(TUNING.standing.maxCitedPerCase, findings.filter((f) => f.relevant).length);
+    const tag = c.tags[stamp] ?? null;
+    const verdict: Verdict = { caseId: c.id, stamp, correct, cited, expected: c.expected, tag };
+    this.verdicts.push(verdict);
+
+    if (correct) {
+      const gain = TUNING.standing.correct + (stamp !== 'APPROVE' ? cited * TUNING.standing.citedFinding : 0);
+      this.game.adjust('standing', gain, 'correct verdict');
+      this.standingDelta += gain;
+    } else {
+      this.warnings++;
+      if (this.warnings > TUNING.shift.freeWarningsPerDay) {
+        this.game.adjust('standing', TUNING.standing.wrong, 'wrong verdict');
+        this.standingDelta += TUNING.standing.wrong;
+      }
+    }
+    // Disobeying a referral rule draws attention.
+    if (c.expected.includes('REFER') && stamp !== 'REFER' && c.issues.some((i) => i.category === 'qclass')) {
+      this.game.adjust('scrutiny', TUNING.scrutiny.disobeyRefer, 'kept a Q file');
+    }
+    if (tag) this.game.state.choices[`case:${c.id}`] = tag;
+    this.game.applyCaseOutcome(c, stamp, correct);
+
+    const effects: CaseEffects[] = [c.onStamp[stamp], c.onStamp.any].filter((e): e is CaseEffects => !!e);
+    for (const e of effects) {
+      this.game.applyEffects(e);
+      if (e.call) this.queueCall(`${c.id}:${e.call}`, e.call);
+    }
+    for (const call of this.plan.script?.calls ?? []) {
+      if (call.after === c.id) this.queueCall(call.id, call.dialogue, call.if);
+      if (call.afterStamp === `${c.id}:${stamp}`) this.queueCall(call.id, call.dialogue, call.if);
+    }
+    this.game.bus.emit('case.closed', { caseId: c.id, stamp, correct });
+    const response = c.petitioner?.after[stamp] ?? '';
+    return { verdict, response, calls: [...this.dueCalls] };
+  }
+
+  /** End the shift (bell or player). Produces the day report and pays wages. */
+  finish(): DayReport {
+    this.ended = true;
+    const quota = this.plan.quota;
+    const correct = this.correctCount;
+    const wrong = this.verdicts.filter((v) => !v.correct).length;
+    const extra = Math.max(0, this.processed - quota);
+    let standing = this.standingDelta;
+    const notes: string[] = [];
+    if (this.processed < quota) {
+      this.game.adjust('standing', TUNING.standing.quotaMissed, 'quota missed');
+      standing += TUNING.standing.quotaMissed;
+      notes.push(`Quota missed (${this.processed} of ${quota}).`);
+    } else if (extra > 0) {
+      this.game.adjust('standing', extra * TUNING.standing.perExtraCase, 'quota exceeded');
+      standing += extra * TUNING.standing.perExtraCase;
+    }
+    const pay = correct * TUNING.pay.perCorrect + (this.game.state.meters.standing >= TUNING.standing.bonusThreshold ? TUNING.pay.highStandingBonus : 0);
+    const penalties = Math.max(0, this.warnings - TUNING.shift.freeWarningsPerDay) * TUNING.pay.wrongPenalty;
+    this.game.adjust('money', pay - penalties, 'wages');
+    const cases: CaseRecord[] = this.verdicts.map((v) => ({
+      caseId: v.caseId,
+      stamp: v.stamp,
+      correct: v.correct,
+      findings: (this.findings.get(v.caseId) ?? []).map((f) => f.text),
+      tags: v.tag ? [v.tag] : [],
+    }));
+    const report: DayReport = {
+      day: this.plan.day,
+      processed: this.processed,
+      correct,
+      wrong,
+      quota,
+      pay,
+      penalties,
+      standingDelta: standing,
+      cases,
+      expenses: {},
+      notes,
+    };
+    return report;
+  }
+}

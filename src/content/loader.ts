@@ -3,7 +3,7 @@
  * Pure: the browser (import.meta.glob), Vitest and Node tools all call `buildContent(files)`.
  */
 import { parse as parseYaml } from 'yaml';
-import { ContentFileSchema, type ContentFile, type District, type FamilyNames, type PopulationNames } from './schemas';
+import { ContentFileSchema, type CitizenDef, type ContentFile, type DocType, type Rule, type PetitionerLines, type Dialogue, type DayScript, type Speaker, type District, type FamilyNames, type PopulationNames } from './schemas';
 import { validateTemplate } from './template';
 
 export interface Content {
@@ -12,6 +12,16 @@ export interface Content {
   districts: District[];
   districtById: Map<string, District>;
   strings: Record<string, string>;
+  citizens: CitizenDef[];
+  citizenById: Map<string, CitizenDef>;
+  docTypes: DocType[];
+  docTypeById: Map<string, DocType>;
+  rules: Rule[];
+  ruleById: Map<string, Rule>;
+  petitionerLines: PetitionerLines;
+  dialogues: Map<string, Dialogue>;
+  days: Map<number, DayScript>;
+  speakers: Map<string, Speaker>;
 }
 
 export class ContentError extends Error {
@@ -87,6 +97,51 @@ export function buildContent(files: Record<string, string>): Content {
   const districts = merged.districts ?? [];
   if (districts.length === 0) problems.push('Missing districts');
   checkUnique(districts, (d) => d.id, 'district', problems);
+  const citizens = merged.citizens ?? [];
+  checkUnique(citizens, (c) => c.id, 'citizen', problems);
+  checkUnique(citizens, (c) => c.ledgerNo, 'citizen ledgerNo', problems);
+  const citizenIds = new Set(citizens.map((c) => c.id));
+  for (const c of citizens) {
+    if (!districts.some((d) => d.id === c.district)) problems.push(`citizen ${c.id}: unknown district ${c.district}`);
+    if (c.spouse && !citizenIds.has(c.spouse)) problems.push(`citizen ${c.id}: unknown spouse ${c.spouse}`);
+    for (const p of c.parents) if (!citizenIds.has(p)) problems.push(`citizen ${c.id}: unknown parent ${p}`);
+  }
+
+  const docTypes = merged.docTypes ?? [];
+  checkUnique(docTypes, (d) => d.id, 'docType', problems);
+  const rules = merged.rules ?? [];
+  checkUnique(rules, (r) => r.id, 'rule', problems);
+  const docTypeIds = new Set(docTypes.map((d) => d.id));
+  for (const r of rules) {
+    for (const [form, docs] of Object.entries(r.requires)) for (const d of docs) if (!docTypeIds.has(d)) problems.push(`rule ${r.id}: requires unknown docType ${d} for ${form}`);
+    if (r.until !== undefined && r.until < r.from) problems.push(`rule ${r.id}: until < from`);
+  }
+
+  const dialogues = merged.dialogues ?? [];
+  checkUnique(dialogues, (d) => d.id, 'dialogue', problems);
+  const dialogueIds = new Set(dialogues.map((d) => d.id));
+  const days = merged.days ?? [];
+  checkUnique(days, (d) => String(d.day), 'day', problems);
+  const caseIds: string[] = [];
+  for (const d of days) {
+    for (const c of d.cases) caseIds.push(c.id);
+    for (const call of d.calls) if (!dialogueIds.has(call.dialogue)) problems.push(`day ${d.day}: call ${call.id} uses unknown dialogue ${call.dialogue}`);
+    for (const key of ['shiftIntro', 'shiftOutro'] as const) {
+      const v = d[key];
+      if (v && !dialogueIds.has(v)) problems.push(`day ${d.day}: ${key} unknown dialogue ${v}`);
+    }
+    for (const m of [...d.morning, ...d.evening]) if (!dialogueIds.has(m)) problems.push(`day ${d.day}: unknown dialogue ${m}`);
+    for (const c of d.cases) {
+      for (const doc of [...(c.docs ?? []), ...(c.extraDocs ?? [])]) if (!docTypeIds.has(doc.type)) problems.push(`case ${c.id}: unknown docType ${doc.type}`);
+      if (c.subject && !citizenIds.has(c.subject) && !c.subject.startsWith('player')) problems.push(`case ${c.id}: unknown subject ${c.subject}`);
+      for (const eff of Object.values(c.onStamp)) if (eff.call && !dialogueIds.has(eff.call)) problems.push(`case ${c.id}: onStamp call unknown dialogue ${eff.call}`);
+    }
+  }
+  checkUnique(caseIds, (x) => x, 'case', problems);
+  const speakers = merged.speakers ?? [];
+  const speakerIds = new Set(speakers.map((s) => s.id));
+  for (const dl of dialogues) for (const ln of dl.lines) if (!speakerIds.has(ln.who)) problems.push(`dialogue ${dl.id}: unknown speaker ${ln.who}`);
+  for (const dl of dialogues) for (const ch of dl.choices ?? []) if (ch.next && !dialogueIds.has(ch.next)) problems.push(`dialogue ${dl.id}: choice next unknown ${ch.next}`);
 
   for (const [key, value] of Object.entries(merged)) {
     if (key === 'familyNames' || key === 'populationNames') continue;
@@ -100,5 +155,15 @@ export function buildContent(files: Record<string, string>): Content {
     districts,
     districtById: new Map(districts.map((d) => [d.id, d])),
     strings: merged.strings ?? {},
+    citizens,
+    citizenById: new Map(citizens.map((c) => [c.id, c])),
+    docTypes,
+    docTypeById: new Map(docTypes.map((d) => [d.id, d])),
+    rules,
+    ruleById: new Map(rules.map((r) => [r.id, r])),
+    petitionerLines: merged.petitionerLines ?? { greet: {}, purpose: {}, ask: {}, after: {} },
+    dialogues: new Map(dialogues.map((d) => [d.id, d])),
+    days: new Map(days.map((d) => [d.day, d])),
+    speakers: new Map(speakers.map((s) => [s.id, s])),
   };
 }

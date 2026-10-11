@@ -1,0 +1,189 @@
+/**
+ * Cross-reference mode: the player selects 1–4 things (document fields, rulebook clauses, the desk
+ * calendar) and asserts. Comparable selections that disagree become Findings.
+ */
+import type { Content } from '../../content/loader';
+import { compareDates, formatOfficial, parseOfficial, type GameDate } from '../calendar/calendar';
+import { correctionAttrOf, docType } from './analyze';
+import { difference } from './compare';
+import type { Case, Doc, Finding, Issue, IssueKind } from './types';
+
+export type XRef =
+  | { kind: 'field'; docId: string; field: string }
+  | { kind: 'rule'; ruleId: string }
+  | { kind: 'calendar' };
+
+export interface XResult {
+  result: 'finding' | 'consistent' | 'wrong' | 'explained';
+  text: string;
+  finding?: Finding;
+}
+
+interface Resolved {
+  ref: string;
+  attr: string;
+  person: string | null; // citizen id for person attributes, null for doc/rule/calendar
+  value: string;
+  label: string;
+  doc?: Doc;
+  form?: string;
+}
+
+const PERSON_ATTRS = new Set(['name', 'ledgerNo', 'birth', 'district', 'address', 'status', 'deathDate', 'deathCause', 'deathPlace', 'recordedAs', 'correctValue', 'newAddress', 'newDistrict', 'relation', 'recordClass', 'fatherName', 'motherName', 'birthDistrict']);
+
+/** Attribute families that can be compared with each other. */
+function family(attr: string): string {
+  if (attr === 'recordedAs' || attr === 'correctValue') return 'correction';
+  if (attr === 'permitDistrict' || attr === 'newDistrict') return 'destination';
+  if (attr === 'expiry' || attr === 'today') return 'validity';
+  return attr;
+}
+
+function resolve(content: Content, _c: Case, docs: Doc[], ref: XRef, today: GameDate): Resolved | null {
+  if (ref.kind === 'calendar') return { ref: 'calendar', attr: 'today', person: null, value: formatOfficial(today), label: 'Calendar' };
+  if (ref.kind === 'rule') {
+    const r = content.ruleById.get(ref.ruleId);
+    if (!r?.cite) return { ref: `rule:${ref.ruleId}`, attr: 'rule-text', person: null, value: '', label: r?.title ?? 'Rule' };
+    const value = r.cite.value === 'today' ? formatOfficial(today) : r.cite.value;
+    return { ref: `rule:${ref.ruleId}`, attr: r.cite.attr === 'expiry' ? 'today' : r.cite.attr, person: null, value, label: r.title, form: r.cite.form };
+  }
+  const d = docs.find((x) => x.id === ref.docId);
+  if (!d) return null;
+  const t = docType(content, d);
+  if (ref.field === '_rev') return { ref: `${d.id}._rev`, attr: 'revision', person: null, value: String(d.revision ?? ''), label: `${t?.code ?? ''} revision`, doc: d, form: t?.code };
+  if (ref.field === '_seal') return { ref: `${d.id}._seal`, attr: 'seal', person: null, value: d.sealed === false ? 'none' : 'sealed', label: `${t?.title ?? ''} seal`, doc: d };
+  const f = t?.fields.find((x) => x.key === ref.field);
+  if (!f) return null;
+  const person = PERSON_ATTRS.has(f.attr) ? (d.roles[f.role] ?? null) : null;
+  return { ref: `${d.id}.${f.key}`, attr: f.attr, person, value: d.values[f.key] ?? '', label: `${t?.title}: ${f.label}`, doc: d };
+}
+
+/** Map a desk ref to the analyzer's vocabulary (ledger extract fields → ledger refs). */
+function canonicalRefs(r: Resolved): string[] {
+  const out = [r.ref];
+  if (r.doc?.type === 'ledger_extract' && r.person) {
+    const attrMap: Record<string, string> = { name: 'name', ledgerNo: 'ledgerNo', birth: 'birth', status: 'status', address: 'address', deathDate: 'deathDate', recordClass: 'recordClass', district: 'district' };
+    const a = attrMap[r.attr];
+    if (a) out.push(`ledger:civic:${r.person}.${a}`);
+  }
+  return out;
+}
+
+let findingSeq = 0;
+
+export function crossReference(content: Content, c: Case, desk: Doc[], refs: XRef[], today: GameDate): XResult {
+  const resolved = refs.map((r) => resolve(content, c, desk, r, today));
+  if (resolved.some((r) => !r)) return { result: 'wrong', text: 'Those are not things that can be compared.' };
+  const rs = resolved as Resolved[];
+
+  // Single selection: only an absence can be noted (a missing seal).
+  if (rs.length === 1) {
+    const r = rs[0] as Resolved;
+    if (r.attr === 'seal' && r.value === 'none') return finding(c, rs, `${r.label}: none. The paper is unsealed.`, 'unsealed');
+    if (r.ref.startsWith('rule:')) {
+      const rule = content.ruleById.get(r.ref.slice(5));
+      const needed = rule?.requires[c.form];
+      if (needed) {
+        const missing = needed.filter((t) => !desk.some((d) => d.type === t && !d.reference));
+        if (missing.length) return finding(c, rs, `Missing: ${missing.map((t) => content.docTypeById.get(t)?.title ?? t).join(', ')}.`, 'missing-doc');
+        return { result: 'consistent', text: 'Every required paper is here.' };
+      }
+    }
+    return { result: 'wrong', text: 'Select two things to compare.' };
+  }
+
+  // Comparability: one attribute family, one person.
+  // "Recorded as" / "Correct entry" on an L-12 compare with whatever entry is being corrected.
+  const fams = new Set(rs.map((r) => family(r.attr)));
+  if (fams.has('correction') && fams.size === 2) {
+    const other = [...fams].find((f) => f !== 'correction') as string;
+    if (other === 'name' || other === 'birth') {
+      fams.delete('correction');
+      for (const r of rs) if (family(r.attr) === 'correction') r.attr = other;
+    }
+  }
+  if (fams.size !== 1) return { result: 'wrong', text: 'Those entries describe different things.' };
+  const fam = [...fams][0] as string;
+  const persons = new Set(rs.map((r) => r.person).filter((p) => p !== null));
+  if (persons.size > 1) return { result: 'wrong', text: 'Those entries describe different people.' };
+  if (fam === 'revision') {
+    const forms = new Set(rs.map((r) => r.form).filter(Boolean));
+    if (forms.size > 1) return { result: 'wrong', text: 'That clause is about a different form.' };
+  }
+
+  // Validity: expiry against today.
+  if (fam === 'validity') {
+    const exp = rs.find((r) => r.attr === 'expiry');
+    const now = rs.find((r) => r.attr === 'today');
+    if (!exp || !now) return { result: 'consistent', text: 'Both dates agree.' };
+    const d = parseOfficial(exp.value);
+    if (d && compareDates(d, today) < 0) return finding(c, rs, `${exp.label}: ${exp.value} — expired before today (${now.value}).`, 'expired');
+    return { result: 'consistent', text: `${exp.label}: still valid on ${now.value}.` };
+  }
+
+  // Permit rules: a destination district against "removal into X requires a permit".
+  const permitRule = rs.find((r) => r.value.startsWith('permit:'));
+  if (permitRule && fam === 'destination') {
+    const district = permitRule.value.slice(7);
+    const dest = rs.find((r) => r.attr === 'newDistrict');
+    if (!dest || dest.value.trim().toLowerCase() !== district.toLowerCase()) return { result: 'consistent', text: 'That clause does not apply to this removal.' };
+    const permit = desk.find((d) => d.type === 'permit' && (d.values.district ?? '').toLowerCase() === district.toLowerCase());
+    if (!permit) return finding(c, rs, `Removal into ${district} requires a Residence Permit for ${district}; there is none.`, 'permit');
+    return { result: 'consistent', text: `A permit for ${district} is on the desk.` };
+  }
+
+  // Age rules: a birth date against "of age (N)".
+  const ageRule = rs.find((r) => r.value.startsWith('age:'));
+  if (ageRule && fam === 'birth') {
+    const min = Number(ageRule.value.slice(4));
+    const births = rs.filter((r) => r !== ageRule);
+    for (const b of births) {
+      const d = parseOfficial(b.value);
+      if (!d) continue;
+      let age = today.y - d.y;
+      if (today.m < d.m || (today.m === d.m && today.d < d.d)) age--;
+      if (age < min) return finding(c, rs, `${b.label}: ${b.value} — not yet ${min}.`, 'underage');
+    }
+    return { result: 'consistent', text: `Of age (${min} or over).` };
+  }
+
+  // L-12: the difference between what is recorded and the requested correction is the request itself.
+  if (c.form === 'L-12') {
+    const req = desk.find((d) => d.type === 'form_l12');
+    const attr = correctionAttrOf(req?.values.field ?? '');
+    if (req && attr && (fam === attr || fam === 'correction') && rs.every((r) => r.person === c.people.subject || r.person === null) && !rs.some((r) => r.ref.endsWith('.recordedAs') && rs.some((o) => o.doc?.type === 'ledger_extract'))) {
+      const vals = rs.map((r) => r.value);
+      const rec = req.values.recordedAs ?? '';
+      const cor = req.values.correctValue ?? '';
+      const isPair = vals.every((v) => difference(attr, v, rec) === 'same' || difference(attr, v, cor) === 'same');
+      const mixed = vals.some((v) => difference(attr, v, rec) === 'same') && vals.some((v) => difference(attr, v, cor) === 'same') && difference(attr, rec, cor) !== 'same';
+      if (isPair && mixed) return { result: 'explained', text: 'That difference is the correction being requested.' };
+    }
+  }
+
+  // Pairwise comparison.
+  const diffs: string[] = [];
+  let worst: 'clerical' | 'substantive' | null = null;
+  const corrected = c.form === 'L-12' ? correctionAttrOf(desk.find((d) => d.type === 'form_l12')?.values.field ?? '') : null;
+  const cmpAttr = fam === 'correction' ? (corrected ?? 'name') : fam === 'destination' ? 'district' : rs[0]!.attr;
+  for (let i = 0; i < rs.length; i++)
+    for (let j = i + 1; j < rs.length; j++) {
+      const a = rs[i]!,
+        b = rs[j]!;
+      const d = difference(cmpAttr, a.value, b.value);
+      if (d !== 'same') {
+        diffs.push(`${a.label} "${a.value}" ≠ ${b.label} "${b.value}"`);
+        worst = worst === 'substantive' || d === 'substantive' ? 'substantive' : 'clerical';
+      }
+    }
+  if (!diffs.length) return { result: 'consistent', text: `Consistent: ${rs.map((r) => r.label).join(', ')}.` };
+  const kind: IssueKind = fam === 'revision' ? 'revision' : fam === 'destination' ? 'permit' : worst === 'clerical' ? 'clerical' : 'identity';
+  return finding(c, rs, diffs.join('; ') + '.', kind);
+}
+
+function finding(c: Case, rs: Resolved[], text: string, kind: IssueKind): XResult {
+  const refs = rs.flatMap(canonicalRefs);
+  const relevant = c.issues.some((i: Issue) => i.refs.some((r) => refs.includes(r)) && (i.kind === kind || i.severity !== 'clerical' || kind === 'clerical'));
+  const f: Finding = { id: `fd${++findingSeq}`, caseId: c.id, refs, text, kind, relevant };
+  return { result: 'finding', text, finding: f };
+}

@@ -1,0 +1,447 @@
+/**
+ * Procedural case generation. Builds clean documents from the Ledger, injects 0–1 errors chosen to
+ * produce a target verdict, then analyzes the result and keeps it only if the analysis agrees.
+ */
+import { Rng } from '../rng/rng';
+import { addDays, formatOfficial, type GameDate } from '../calendar/calendar';
+import type { Citizen, LedgerRecord, Population } from '../population/types';
+import type { Content } from '../../content/loader';
+import { analyzeCase, districtName, FORM_DOC, type AnalysisContext } from './analyze';
+import { birthCert, docId, idBooklet, portraitFor, remembranceFile, signatureOf } from './docs';
+import { farDate, misspell, nudgeDate, transposeDigits } from './compare';
+import type { Case, Doc, FormCode, Petitioner, Stamp } from './types';
+import { render, type TemplateContext } from '../../content/template';
+import { STAGED } from '../population/generate';
+
+export interface GenOptions {
+  form?: FormCode;
+  outcome?: Stamp;
+  error?: string;
+  district?: string;
+  subjectId?: string;
+  petitioner?: boolean;
+}
+
+const FORM_WEIGHTS_BY_ACT: Record<number, [FormCode, number][]> = {
+  1: [['L-12', 34], ['R-3', 26], ['D-1', 16], ['P-4', 8], ['M-7', 10], ['Q-9', 6]],
+  2: [['L-12', 26], ['R-3', 24], ['D-1', 18], ['P-4', 8], ['M-7', 10], ['Q-9', 14]],
+  3: [['L-12', 24], ['R-3', 26], ['D-1', 18], ['P-4', 8], ['M-7', 10], ['Q-9', 14]],
+  4: [['L-12', 22], ['R-3', 24], ['D-1', 18], ['P-4', 10], ['M-7', 10], ['Q-9', 16]],
+  5: [['L-12', 24], ['R-3', 26], ['D-1', 18], ['P-4', 10], ['M-7', 10], ['Q-9', 12]],
+};
+
+const OUTCOME_WEIGHTS: [Stamp, number][] = [
+  ['APPROVE', 34],
+  ['AMEND', 26],
+  ['REJECT', 32],
+  ['REFER', 8],
+];
+
+/** Error kinds available per form and outcome. */
+const ERRORS: Record<string, Record<string, string[]>> = {
+  AMEND: {
+    'L-12': ['recordedAs-slip', 'id-ledgerNo', 'form-ledgerNo'],
+    'R-3': ['form-name', 'form-ledgerNo', 'id-birth', 'address-slip'],
+    'D-1': ['form-name', 'form-ledgerNo', 'informant-ledgerNo'],
+    'P-4': ['form-name', 'form-ledgerNo'],
+    'M-7': ['form-nameA', 'form-ledgerNoB'],
+    'Q-9': [],
+  },
+  REJECT: {
+    'L-12': ['expired-id', 'old-revision', 'missing-cert', 'cert-mismatch', 'unsealed-cert', 'id-other-person'],
+    'R-3': ['expired-id', 'old-revision', 'missing-id', 'permit-missing', 'permit-wrong', 'id-other-person', 'address-wrong'],
+    'D-1': ['unsealed-cert', 'missing-cert', 'already-dead', 'cert-date', 'old-revision', 'expired-id'],
+    'P-4': ['expired-id', 'missing-card', 'id-other-person'],
+    'M-7': ['underage', 'banns-date', 'old-revision', 'unsealed-banns'],
+    'Q-9': [],
+  },
+  REFER: {
+    'P-4': ['ledger-dead'],
+    'Q-9': ['qclass'],
+  },
+};
+
+/** Transactional access to the Ledger's error overlay, so discarded attempts leave no trace. */
+export interface LedgerErrorSink {
+  mark(): number;
+  rollback(mark: number): void;
+  error(citizenId: string, field: string, to: string): void;
+}
+
+export class CaseGenerator {
+  constructor(
+    private content: Content,
+    private pop: Population,
+    private ctx: () => AnalysisContext,
+    private sink: LedgerErrorSink,
+    private templateCtx: () => TemplateContext,
+  ) {}
+
+  private registerLedgerError(citizenId: string, field: string, to: string): void {
+    this.sink.error(citizenId, field, to);
+  }
+
+  private adults(rng: Rng, district: string | undefined, today: GameDate, pred: (c: Citizen, r: LedgerRecord) => boolean = () => true): Citizen {
+    const ctx = this.ctx();
+    for (let tries = 0; tries < 400; tries++) {
+      const c = rng.pick(this.pop.citizens);
+      if (c.story || c.truth !== 'alive') continue;
+      if (district && c.district !== district) continue;
+      if (today.y - c.birth.y < 18) continue;
+      const r = ctx.civic(c.id);
+      if (!r || r.status !== 'alive') continue;
+      if (!pred(c, r)) continue;
+      return c;
+    }
+    throw new Error('No suitable citizen found');
+  }
+
+  generate(rng: Rng, day: number, act: number, opts: GenOptions = {}): Case {
+    for (let attempt = 0; attempt < 30; attempt++) {
+      const form = opts.form ?? (rng.weighted(FORM_WEIGHTS_BY_ACT[act] ?? FORM_WEIGHTS_BY_ACT[1]!, ([, w]) => w)[0] as FormCode);
+      let outcome = opts.outcome ?? (rng.weighted(OUTCOME_WEIGHTS, ([, w]) => w)[0] as Stamp);
+      if (form === 'Q-9') outcome = this.ctx().params.refer.has('qclass') ? 'REFER' : outcome;
+      const errs = outcome === 'APPROVE' ? [] : ERRORS[outcome]?.[form] ?? [];
+      if (outcome !== 'APPROVE' && !errs.length) continue;
+      const error = opts.error ?? (errs.length ? rng.pick(errs) : null);
+      const mark = this.sink.mark();
+      try {
+        const c = this.build(rng, day, form, outcome, error, opts);
+        if (!c) {
+          this.sink.rollback(mark);
+          continue;
+        }
+        const a = analyzeCase(c, this.ctx());
+        if (a.expected[0] !== outcome) {
+          this.sink.rollback(mark);
+          continue;
+        }
+        c.expected = a.expected;
+        c.issues = a.issues;
+        c.tags = a.tags;
+        if (c.petitioner) c.petitioner.ask = [this.askLine(rng, a.issues[0]?.kind ?? 'default', c.petitioner.name)];
+        return c;
+      } catch {
+        this.sink.rollback(mark);
+        continue;
+      }
+    }
+    // Fallback: a plain approve case.
+    const c = this.build(rng, day, 'R-3', 'APPROVE', null, {}) as Case;
+    const a = analyzeCase(c, this.ctx());
+    return { ...c, expected: a.expected, issues: a.issues, tags: a.tags };
+  }
+
+  private build(rng: Rng, day: number, form: FormCode, outcome: Stamp, error: string | null, opts: GenOptions): Case | null {
+    const ctx = this.ctx();
+    const today = ctx.today;
+    const id = `p${day}-${rng.int(1000, 999999)}`;
+    const docs: Doc[] = [];
+    const people: Record<string, string> = {};
+    const rev = (f: string) => ctx.params.revision[f] ?? 1;
+    const formDoc = (values: Record<string, string>, roles: Record<string, string>, sigName: string): Doc => ({
+      id: docId('f'),
+      type: FORM_DOC[form] as string,
+      roles,
+      values: { ...values, date: formatOfficial(today), signature: signatureOf(sigName) },
+      revision: rev(form),
+      stamps: [],
+    });
+    let subject: Citizen;
+    let vars: Record<string, string> = {};
+
+    switch (form) {
+      case 'L-12': {
+        subject = opts.subjectId ? (this.pop.byId.get(opts.subjectId) as Citizen) : this.adults(rng, opts.district, today);
+        const rec = ctx.civic(subject.id) as LedgerRecord;
+        people.subject = subject.id;
+        // The Ledger carries a slip; the certificate shows the truth. We register the slip in the Ledger.
+        const attr = rng.chance(0.6) ? 'name' : 'birth';
+        const truthName = `${rec.given} ${rec.surname}`;
+        const truthBirth = formatOfficial(rec.birth);
+        const slip = attr === 'name' ? misspell(rng, truthName) : formatOfficial(nudgeDate(rng, rec.birth));
+        if (attr === 'name') {
+          const [g, ...s] = slip.split(' ');
+          if (g !== rec.given) this.registerLedgerError(subject.id, 'given', g as string);
+          if (s.join(' ') !== rec.surname) this.registerLedgerError(subject.id, 'surname', s.join(' '));
+        } else this.registerLedgerError(subject.id, 'birth', slip);
+        const correct = attr === 'name' ? truthName : truthBirth;
+        const idDoc = idBooklet({ ...(ctx.civic(subject.id) as LedgerRecord) }, subject, today, rng);
+        docs.push(
+          formDoc(
+            {
+              name: truthName,
+              ledgerNo: rec.ledgerNo,
+              birth: attr === 'birth' ? truthBirth : formatOfficial(rec.birth),
+              field: attr === 'name' ? 'Name' : 'Date of birth',
+              recordedAs: slip,
+              correctValue: correct,
+              reason: rng.pick(['Misspelt at registration', 'Copied wrong by the district office', 'Error since the 380 re-issue', 'Wrong on every paper since school']),
+            },
+            { subject: subject.id },
+            truthName,
+          ),
+          idDoc,
+          birthCert({ ...rec, given: truthName.split(' ')[0] as string, surname: truthName.split(' ').slice(1).join(' '), birth: rec.birth }, subject, this.pop),
+        );
+        vars = { field: attr === 'name' ? 'name' : 'date of birth' };
+        break;
+      }
+      case 'R-3': {
+        subject = opts.subjectId ? (this.pop.byId.get(opts.subjectId) as Citizen) : this.adults(rng, opts.district, today);
+        const rec = ctx.civic(subject.id) as LedgerRecord;
+        people.subject = subject.id;
+        const permitDistricts = [...ctx.params.permitDistricts];
+        const wantPermit = error === 'permit-missing' || error === 'permit-wrong' || (outcome !== 'REJECT' && rng.chance(0.25) && permitDistricts.length > 0);
+        const listed = this.content.districts.filter((d) => d.listed && d.id !== subject.district).map((d) => d.id);
+        const dest = wantPermit && permitDistricts.length ? rng.pick(permitDistricts.filter((d) => d !== subject.district).length ? permitDistricts.filter((d) => d !== subject.district) : permitDistricts) : rng.pick(listed.filter((d) => !permitDistricts.includes(d)));
+        const dd = this.content.districtById.get(dest);
+        const newAddress = `${rng.int(1, 120)} ${rng.pick(dd?.streets ?? ['High Street'])}`;
+        docs.push(formDoc({ name: `${rec.given} ${rec.surname}`, ledgerNo: rec.ledgerNo, birth: formatOfficial(rec.birth), address: rec.address, newAddress, newDistrict: districtName(dest) }, { subject: subject.id }, `${rec.given} ${rec.surname}`));
+        docs.push(idBooklet(rec, subject, today, rng));
+        if (permitDistricts.includes(dest) && error !== 'permit-missing') {
+          docs.push({
+            id: docId('pm'),
+            type: 'permit',
+            roles: { subject: subject.id },
+            values: { name: `${rec.given} ${rec.surname}`, ledgerNo: rec.ledgerNo, district: districtName(error === 'permit-wrong' ? rng.pick(listed.filter((d) => d !== dest)) : dest), expiry: formatOfficial(addDays(today, rng.int(60, 700))) },
+            sealed: true,
+            stamps: [],
+          });
+        }
+        vars = { newDistrict: districtName(dest) };
+        break;
+      }
+      case 'D-1': {
+        // The informant is a living adult relative; the deceased is someone alive in the Ledger who has just died.
+        let informant: Citizen | null = null;
+        let deceased: Citizen | null = null;
+        for (let k = 0; k < 200 && !deceased; k++) {
+          const cand = this.adults(rng, opts.district, today, (c) => c.childIds.length > 0 || !!c.spouseId);
+          const rels = [...cand.childIds, cand.spouseId ?? '', ...cand.parentIds].map((x) => this.pop.byId.get(x)).filter((x): x is Citizen => !!x && !x.story);
+          const target = error === 'already-dead' ? rels.find((r) => ctx.civic(r.id)?.status === 'dead' && r.truth === 'dead') : rels.find((r) => ctx.civic(r.id)?.status === 'alive' && r.truth === 'alive' && today.y - r.birth.y >= 30);
+          if (target) {
+            informant = cand;
+            deceased = target;
+          }
+        }
+        if (!informant || !deceased) return null;
+        subject = deceased;
+        people.deceased = deceased.id;
+        people.informant = informant.id;
+        const drec = ctx.civic(deceased.id) as LedgerRecord;
+        const irec = ctx.civic(informant.id) as LedgerRecord;
+        const relation = informant.spouseId === deceased.id ? (informant.sex === 'f' ? 'Wife' : 'Husband') : informant.childIds.includes(deceased.id) ? (informant.sex === 'f' ? 'Mother' : 'Father') : informant.sex === 'f' ? 'Daughter' : 'Son';
+        const deathDate = drec.status === 'dead' && drec.deathDate ? drec.deathDate : addDays(today, -rng.int(2, 20));
+        const place = rng.pick(['At home', 'Infirmary', `${districtName(deceased.district)} Hospital`]);
+        docs.push(formDoc({ name: `${drec.given} ${drec.surname}`, ledgerNo: drec.ledgerNo, birth: formatOfficial(drec.birth), deathDate: formatOfficial(deathDate), deathPlace: place, informant: `${irec.given} ${irec.surname}`, informantNo: irec.ledgerNo, relation }, { deceased: deceased.id, informant: informant.id }, `${irec.given} ${irec.surname}`));
+        if (error !== 'missing-cert')
+          docs.push({
+            id: docId('dc'),
+            type: 'death_cert',
+            roles: { deceased: deceased.id },
+            values: { name: `${drec.given} ${drec.surname}`, birth: formatOfficial(drec.birth), deathDate: formatOfficial(error === 'cert-date' ? farDate(rng, deathDate) : deathDate), cause: rng.pick(['Pneumonia', 'Heart failure', 'Chest complaint', 'Old age', 'Stroke', 'Pit-cough']), physician: `Dr. ${rng.pick(this.content.populationNames.common)}`, issued: formatOfficial(addDays(deathDate, 1)) },
+            sealed: error !== 'unsealed-cert',
+            stamps: [],
+          });
+        docs.push(idBooklet(irec, informant, today, rng));
+        vars = { relation: relation.toLowerCase(), deceased: `${drec.given} ${drec.surname}` };
+        // The petitioner is the informant.
+        subject = informant;
+        break;
+      }
+      case 'P-4': {
+        subject = opts.subjectId ? (this.pop.byId.get(opts.subjectId) as Citizen) : this.adults(rng, opts.district, today);
+        people.subject = subject.id;
+        if (error === 'ledger-dead') {
+          // A paper death: the Ledger has this living person recorded dead.
+          this.registerLedgerError(subject.id, 'status', 'dead');
+          this.registerLedgerError(subject.id, 'deathDate', formatOfficial(addDays(today, -rng.int(40, 900))));
+          this.registerLedgerError(subject.id, 'deathCause', rng.pick(['Pneumonia', 'Influenza', 'Not stated']));
+        }
+        const rec = ctx.civic(subject.id) as LedgerRecord;
+        docs.push(formDoc({ name: `${rec.given} ${rec.surname}`, ledgerNo: rec.ledgerNo, birth: formatOfficial(rec.birth), cardNo: `PC-${rng.int(100000, 999999)}`, reason: error === 'ledger-dead' ? 'Cancelled — holder deceased' : rng.pick(['Cancelled in error', 'Lapsed while in hospital', 'Lost in the post']) }, { subject: subject.id }, `${rec.given} ${rec.surname}`));
+        docs.push(idBooklet(rec, subject, today, rng));
+        if (error !== 'missing-card') {
+          const f = docs[0] as Doc;
+          docs.push({ id: docId('pc'), type: 'provision_card', roles: { subject: subject.id }, values: { name: `${rec.given} ${rec.surname}`, cardNo: f.values.cardNo as string, district: districtName(rec.district), status: 'CANCELLED' }, stamps: [] });
+        }
+        break;
+      }
+      case 'Q-9': {
+        // An Ostrel inquirer asking after a relative lost in the Quieting.
+        let inq: Citizen | null = null;
+        let lost: Citizen | null = null;
+        for (let k = 0; k < 300 && !lost; k++) {
+          const cand = this.adults(rng, 'ostrel', today);
+          const rels = [...cand.childIds, cand.spouseId ?? '', ...cand.parentIds].map((x) => this.pop.byId.get(x)).filter((x): x is Citizen => !!x && !x.story);
+          const target = rels.find((r) => ctx.civic(r.id)?.qclass);
+          if (target) {
+            inq = cand;
+            lost = target;
+          }
+        }
+        if (!inq || !lost) return null;
+        subject = inq;
+        people.inquirer = inq.id;
+        people.lost = lost.id;
+        const irec = ctx.civic(inq.id) as LedgerRecord;
+        const lrec = ctx.civic(lost.id) as LedgerRecord;
+        const relation = inq.childIds.includes(lost.id) ? (lost.sex === 'f' ? 'Daughter' : 'Son') : inq.spouseId === lost.id ? (lost.sex === 'f' ? 'Wife' : 'Husband') : lost.sex === 'f' ? 'Mother' : 'Father';
+        docs.push(formDoc({ name: `${irec.given} ${irec.surname}`, ledgerNo: irec.ledgerNo, relation, lostName: `${lrec.given} ${lrec.surname}`, lostDate: lrec.deathDate ? formatOfficial(lrec.deathDate) : '', request: rng.pick(['Place of burial', 'A Remembrance certificate', 'Circumstances of death', 'Any effects returned']) }, { inquirer: inq.id, lost: lost.id }, `${irec.given} ${irec.surname}`));
+        docs.push(idBooklet(irec, inq, today, rng));
+        docs.push(remembranceFile(lrec, lrec.deathDate?.y === 373 && lrec.deathDate.m === 1 ? `Lottery Ground, plot ${rng.int(1, 40)}-${rng.int(1, 90)}` : `Ostrel Cemetery, row ${rng.int(1, 60)}`));
+        vars = { lost: `${lrec.given} ${lrec.surname}`, relation: relation.toLowerCase() };
+        void STAGED;
+        break;
+      }
+      case 'M-7': {
+        const a = this.adults(rng, opts.district, today, (c) => !c.spouseId && today.y - c.birth.y < 40);
+        let bCit: Citizen | null = null;
+        for (let k = 0; k < 200 && !bCit; k++) {
+          const cand = rng.pick(this.pop.citizens);
+          const r = ctx.civic(cand.id);
+          if (!cand.story && cand.id !== a.id && cand.sex !== a.sex && !cand.spouseId && r?.status === 'alive' && cand.truth === 'alive') {
+            const age = today.y - cand.birth.y;
+            if (error === 'underage' ? age >= 15 && age <= 16 : age >= 19 && age < 45) bCit = cand;
+          }
+        }
+        if (!bCit) return null;
+        subject = a;
+        people.partyA = a.id;
+        people.partyB = bCit.id;
+        const ra = ctx.civic(a.id) as LedgerRecord;
+        const rb = ctx.civic(bCit.id) as LedgerRecord;
+        const ceremony = addDays(today, rng.int(3, 20));
+        docs.push(formDoc({ nameA: `${ra.given} ${ra.surname}`, ledgerNoA: ra.ledgerNo, birthA: formatOfficial(ra.birth), nameB: `${rb.given} ${rb.surname}`, ledgerNoB: rb.ledgerNo, birthB: formatOfficial(rb.birth), ceremony: formatOfficial(ceremony) }, { partyA: a.id, partyB: bCit.id }, `${ra.given} ${ra.surname}`));
+        docs.push({ id: docId('bn'), type: 'banns', roles: { partyA: a.id, partyB: bCit.id }, values: { nameA: `${ra.given} ${ra.surname}`, nameB: `${rb.given} ${rb.surname}`, ceremony: formatOfficial(error === 'banns-date' ? addDays(ceremony, rng.int(7, 30)) : ceremony) }, sealed: error !== 'unsealed-banns', stamps: [] });
+        break;
+      }
+      default:
+        return null;
+    }
+
+    // ------------------------------------------------ inject the error
+    const req = docs[0] as Doc;
+    const idDoc = docs.find((d) => d.type === 'id_booklet');
+    const cert = docs.find((d) => d.type === 'birth_cert' || d.type === 'death_cert');
+    switch (error) {
+      case null:
+      case undefined:
+        break;
+      case 'recordedAs-slip':
+        req.values.recordedAs = misspell(rng, req.values.recordedAs ?? '');
+        break;
+      case 'id-ledgerNo':
+        if (idDoc) idDoc.values.ledgerNo = transposeDigits(rng, idDoc.values.ledgerNo ?? '');
+        break;
+      case 'form-ledgerNo':
+        req.values.ledgerNo = transposeDigits(rng, req.values.ledgerNo ?? '');
+        break;
+      case 'informant-ledgerNo':
+        req.values.informantNo = transposeDigits(rng, req.values.informantNo ?? '');
+        break;
+      case 'form-name':
+        req.values.name = misspell(rng, req.values.name ?? '');
+        break;
+      case 'form-nameA':
+        req.values.nameA = misspell(rng, req.values.nameA ?? '');
+        break;
+      case 'form-ledgerNoB':
+        req.values.ledgerNoB = transposeDigits(rng, req.values.ledgerNoB ?? '');
+        break;
+      case 'id-birth':
+        if (idDoc) {
+          const b = (ctx.civic(idDoc.roles.subject as string) as LedgerRecord).birth;
+          idDoc.values.birth = formatOfficial(nudgeDate(rng, b));
+        }
+        break;
+      case 'address-slip':
+        req.values.address = (req.values.address ?? '').replace(/^(\d+)/, (n) => (n.length > 1 ? n.split('').reverse().join('') === n ? String(Number(n) + 1) : n.split('').reverse().join('') : String(Number(n) + 1)));
+        break;
+      case 'address-wrong':
+        req.values.address = `${rng.int(1, 120)} ${rng.pick(this.content.districtById.get(subject.district)?.streets ?? ['High Street'])}`;
+        break;
+      case 'expired-id':
+        if (idDoc) idDoc.values.expiry = formatOfficial(addDays(today, -rng.int(3, 400)));
+        break;
+      case 'old-revision':
+        req.revision = Math.max(1, (req.revision ?? 2) - 1);
+        if (req.revision === rev(form)) req.revision = rev(form) + 1;
+        break;
+      case 'missing-cert':
+        docs.splice(docs.findIndex((d) => d.type === 'birth_cert' || d.type === 'death_cert'), 1);
+        break;
+      case 'missing-id':
+        docs.splice(docs.findIndex((d) => d.type === 'id_booklet'), 1);
+        break;
+      case 'missing-card':
+        break; // card never added
+      case 'cert-mismatch':
+        if (cert) cert.values.name = misspell(rng, misspell(rng, cert.values.name ?? '')) + 'e';
+        break;
+      case 'unsealed-cert':
+        if (cert) cert.sealed = false;
+        break;
+      case 'id-other-person':
+        if (idDoc) {
+          idDoc.values.birth = formatOfficial(farDate(rng, (ctx.civic(idDoc.roles.subject as string) as LedgerRecord).birth));
+          idDoc.values.ledgerNo = `${idDoc.values.ledgerNo?.slice(0, 3)}${rng.int(1000, 9999)}-${String(rng.int(0, 9999)).padStart(4, '0')}`;
+        }
+        break;
+      default:
+        break; // errors realised during construction (permit-*, already-dead, cert-date, underage, banns-date, unsealed-banns, ledger-dead, qclass)
+    }
+
+    const petitioner = opts.petitioner === false ? null : this.petitioner(rng, subject, form, vars, today);
+    return {
+      id,
+      day,
+      form,
+      subjectId: subject.id,
+      people,
+      docs,
+      petitioner,
+      expected: [],
+      issues: [],
+      tags: {},
+      authored: null,
+      tutorial: [],
+      onStamp: {},
+      ledgerKeys: Object.values(people).map((p) => `civic:${p}`),
+      intent: { outcome, error },
+    };
+  }
+
+  askLine(rng: Rng, kind: string, name: string): string {
+    const pool = this.content.petitionerLines.ask;
+    const list = pool[kind] ?? pool.default ?? [];
+    return render(list.length ? rng.pick(list) : '', { ...this.templateCtx(), vars: { name } });
+  }
+
+  petitioner(rng: Rng, who: Citizen, form: FormCode, vars: Record<string, string>, today: GameDate): Petitioner {
+    const L = this.content.petitionerLines;
+    const tctx = this.templateCtx();
+    const pickLine = (pool: Record<string, string[]>, key: string) => {
+      const local = pool[key];
+      const list = local && local.length && rng.chance(0.6) ? local : (pool.default ?? []);
+      const line = list.length ? rng.pick(list) : '';
+      return render(line, { ...tctx, vars: { ...vars, name: `${who.given} ${who.surname}`, district: districtName(who.district) } });
+    };
+    const p = portraitFor(who, today);
+    return {
+      citizenId: who.id,
+      portrait: p,
+      name: `${who.given} ${who.surname}`,
+      greet: pickLine(L.greet, who.district),
+      purpose: pickLine(L.purpose, form),
+      ask: [pickLine(L.ask, 'default')],
+      after: {
+        APPROVE: pickLine(L.after, 'APPROVE'),
+        AMEND: pickLine(L.after, 'AMEND'),
+        REJECT: pickLine(L.after, 'REJECT'),
+        REFER: pickLine(L.after, 'REFER'),
+      },
+    };
+  }
+}

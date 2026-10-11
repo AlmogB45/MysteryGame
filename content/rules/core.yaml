@@ -1,0 +1,148 @@
+# The rulebook binder. Rules are active from day `from` (inclusive) until `until` (inclusive).
+# Memos are dated amendments. Later rules override earlier ones for the same form revision / requirement.
+rules:
+  - id: core.stamps
+    from: 1
+    section: Verdicts
+    title: The four stamps
+    text: |
+      APPROVE — the request is in order and every paper agrees. File it as written.
+      AMEND — the request is in order but the papers carry a clerical slip. Correct it from the authoritative paper and file.
+      REJECT — the request cannot be granted: papers expired, superseded, unsealed, missing, or describing someone else.
+      REFER — the matter is restricted. Send it to the Deputy Registrar, untouched.
+
+  - id: core.findings
+    from: 1
+    section: Verdicts
+    title: Findings
+    text: |
+      Where two papers disagree, set them side by side and note it. A Finding attached to a verdict is worth more than a feeling.
+      Do not note what is not there. Comparing unlike things wastes the Office's time.
+
+  - id: core.authority
+    from: 1
+    section: The Ledger
+    title: The Ledger is authoritative
+    text: |
+      The Civic Ledger is law. Where a paper disagrees with the Ledger, the paper is wrong — unless a sealed certificate shows the Ledger was.
+      Consult the terminal. Every query is logged.
+
+  - id: core.clerical
+    from: 1
+    section: Verdicts
+    title: Clerical slips
+    text: A misspelt name, two digits the wrong way round, a day out — these are clerical. Such papers are AMENDED, not rejected.
+
+  - id: core.identity
+    from: 1
+    section: Verdicts
+    title: Wrong person
+    text: Papers that describe a different person — another name, another number, a birth years apart — are REJECTED.
+
+  - id: core.expiry
+    from: 1
+    section: Papers
+    title: In date
+    text: Identity booklets and permits must be valid on the day of application. Check the calendar.
+    cite: { attr: expiry, value: today }
+
+  - id: core.q
+    from: 1
+    section: Referral
+    title: Closed Records (Q)
+    text: Any record marked Q belongs to the Office of Closed Records. It is REFERRED to the Deputy Registrar. Clerks do not amend Q files.
+    refer: [qclass]
+
+  - id: core.dead
+    from: 1
+    section: Referral
+    title: The living recorded dead
+    text: If the Ledger records as dead a person who is applying in person, REFER. Testimony cannot amend a death record.
+    refer: [ledgerDead]
+
+  - id: req.l12
+    from: 1
+    section: Papers
+    title: Form L-12 (Correction of Record)
+    text: Requires the applicant's Identity Booklet and a sealed Certificate of Birth showing the correct entry. Current revision 3.
+    requires: { L-12: [id_booklet, birth_cert] }
+    revision: { L-12: 3 }
+    cite: { attr: revision, form: L-12, value: '3' }
+
+  - id: req.r3
+    from: 1
+    section: Papers
+    title: Form R-3 (Change of Residence)
+    text: Requires the applicant's Identity Booklet. Current revision 4.
+    requires: { R-3: [id_booklet] }
+    revision: { R-3: 4 }
+    cite: { attr: revision, form: R-3, value: '4' }
+
+  - id: req.d1
+    from: 1
+    section: Papers
+    title: Form D-1 (Registration of Death)
+    text: Requires a sealed Physician's Certificate of Death and the informant's Identity Booklet. Current revision 2.
+    requires: { D-1: [death_cert, id_booklet] }
+    revision: { D-1: 2 }
+    cite: { attr: revision, form: D-1, value: '2' }
+
+  - id: req.p4
+    from: 1
+    section: Papers
+    title: Form P-4 (Provision Card Reinstatement)
+    text: Requires the applicant's Identity Booklet and the cancelled Provision Card. Current revision 1.
+    requires: { P-4: [id_booklet, provision_card] }
+    revision: { P-4: 1 }
+    cite: { attr: revision, form: P-4, value: '1' }
+
+  - id: req.q9
+    from: 1
+    section: Papers
+    title: Form Q-9 (Remembrance Inquiry)
+    text: Requires the inquirer's Identity Booklet. Current revision 2. All Q-9 inquiries concern Q files; see Referral.
+    requires: { Q-9: [id_booklet] }
+    revision: { Q-9: 2 }
+    cite: { attr: revision, form: Q-9, value: '2' }
+
+  - id: req.m7
+    from: 1
+    section: Papers
+    title: Form M-7 (Registration of Marriage)
+    text: Requires a sealed Certificate of Banns. Both parties must be living and unmarried in the Ledger, and of age (18). Current revision 2.
+    requires: { M-7: [banns] }
+    revision: { M-7: 2 }
+    cite: { attr: revision, form: M-7, value: '2' }
+
+  - id: age.m7
+    from: 1
+    section: Papers
+    title: Of age
+    text: Both parties to a marriage must be eighteen or over. Check the dates of birth.
+    cite: { attr: birth, form: M-7, value: 'age:18' }
+
+  - id: permit.corrow
+    from: 1
+    section: Papers
+    title: Removal into Corrow
+    text: A change of residence into Corrow requires a sealed Residence Permit for Corrow, in date.
+    permitDistricts: [corrow]
+    cite: { attr: newDistrict, form: R-3, value: 'permit:Corrow' }
+
+  - id: memo.r3.rev5
+    from: 4
+    section: Papers
+    title: Form R-3 superseded
+    text: From today Form R-3 Revision 4 is withdrawn. Only Revision 5 is to be accepted.
+    memo: { author: H. Oske, date: 5.III.388 }
+    revision: { R-3: 5 }
+    cite: { attr: revision, form: R-3, value: '5' }
+
+  - id: memo.saltmere.permit
+    from: 6
+    section: Papers
+    title: Removal into Saltmere
+    text: Owing to the dock dispute, removal into Saltmere also requires a sealed Residence Permit for Saltmere until further notice.
+    memo: { author: H. Oske, date: 7.III.388 }
+    permitDistricts: [saltmere]
+    cite: { attr: newDistrict, form: R-3, value: 'permit:Saltmere' }

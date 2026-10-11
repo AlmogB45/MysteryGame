@@ -59,7 +59,12 @@ export class AudioManager {
   }
 
   private setVol(sound: Phaser.Sound.BaseSound, v: number): void {
-    (sound as Phaser.Sound.WebAudioSound).setVolume?.(v);
+    if (sound.pendingRemove || !(sound as unknown as { manager?: unknown }).manager) return;
+    try {
+      (sound as Phaser.Sound.WebAudioSound).setVolume?.(v);
+    } catch {
+      /* sound already torn down */
+    }
   }
 
   play(channel: Channel, key: string, opts: { fadeMs?: number; loop?: boolean } = {}): void {
@@ -118,6 +123,8 @@ export class AudioManager {
   }
 
   private fadeOut(sound: Phaser.Sound.BaseSound, ms: number): void {
+    // Cancel any fade-in still running on this sound.
+    this.fades = this.fades.filter((f) => f.sound !== sound);
     const from = (sound as Phaser.Sound.WebAudioSound).volume ?? 0;
     this.fades.push({ sound, from, to: 0, t: 0, dur: Math.max(1, ms), stopAtEnd: true });
   }
@@ -128,7 +135,7 @@ export class AudioManager {
       f.t += dt;
       const k = Math.min(1, f.t / f.dur);
       this.setVol(f.sound, f.from + (f.to - f.from) * k);
-      if (k >= 1 && f.stopAtEnd) {
+      if (k >= 1 && f.stopAtEnd && !f.sound.pendingRemove) {
         f.sound.stop();
         f.sound.destroy();
       }

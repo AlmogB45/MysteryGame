@@ -92,6 +92,8 @@ export interface LedgerAmendment {
   from: string;
   to: string;
   by: 'player' | 'story';
+  /** 'plan:<day>' for Ledger slips introduced while planning a day (re-planning replaces them). */
+  source?: string;
 }
 
 export interface CaseRecord {
