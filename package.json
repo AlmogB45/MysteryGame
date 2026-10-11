@@ -19,7 +19,6 @@
     "assets:status": "tsx tools/assets.ts status",
     "assets:swap": "tsx tools/assets.ts swap",
     "assets:revert": "tsx tools/assets.ts revert",
-    "population": "tsx tools/population-preview.ts",
     "check": "npm run validate && npm run typecheck && npm run lint && npm run test",
     "desktop": "npm run build && electron .",
     "desktop:run": "electron .",
