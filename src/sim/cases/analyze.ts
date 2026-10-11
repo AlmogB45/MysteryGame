@@ -153,6 +153,12 @@ export function analyzeCase(c: Pick<Case, 'form' | 'docs' | 'people' | 'petition
     if (t?.seal && d.sealed === false) {
       issues.push({ kind: 'unsealed', severity: 'substantive', refs: [`${d.id}._seal`], text: `${t.title} carries no seal.` });
     }
+    if (t?.seal && d.sealed !== false && d.sealForged) {
+      issues.push({ kind: 'forged-seal', severity: 'substantive', refs: [`${d.id}._seal`, 'rule:core.seals'], text: `The seal on the ${t.title} is not the Registry's.` });
+    }
+    if (d.photoOf && c.petitioner && d.photoOf !== c.petitioner.citizenId) {
+      issues.push({ kind: 'photo', severity: 'substantive', refs: [`${d.id}._photo`, 'face'], text: `The photograph in the ${t?.title ?? 'booklet'} is of somebody else.` });
+    }
     if (d.overwritten && Object.keys(d.overwritten).length) {
       for (const [k, under] of Object.entries(d.overwritten)) {
         const refer = ctx.params.refer.has('backdated');

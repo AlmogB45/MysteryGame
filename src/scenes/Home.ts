@@ -4,6 +4,7 @@
  */
 import { RoomScene } from './RoomScene';
 import { Coach } from '../ui/Coach';
+import { offerSurprise } from '../ui/SurpriseCard';
 import { services } from '../app/services';
 import { PAL } from '../ui/palette';
 import { addRain } from '../ui/fx';
@@ -75,6 +76,7 @@ export class HomeScene extends RoomScene {
     const beats = this.plan.script?.morning ?? [];
     if (beats.length) this.time.delayedCall(900, () => this.runDialogues(beats));
     if (sim.state.daysInDebt > 0) this.time.delayedCall(1200, () => toast(this, 'Rent is owed.', 'bad', 40));
+    if (sim.day <= 35) offerSurprise(this, sim, 'morning', 2200, () => this.coach.active || !!this.dialogue || !!this.modal);
   }
 
   private readPost(): void {

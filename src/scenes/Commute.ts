@@ -3,6 +3,7 @@
  * its chained road, and — when Scrutiny is high — a man in a grey coat who is always reading a paper.
  */
 import { RoomScene } from './RoomScene';
+import { offerSurprise } from '../ui/SurpriseCard';
 import { services } from '../app/services';
 import { PAL } from '../ui/palette';
 import { addRain } from '../ui/fx';
@@ -49,6 +50,7 @@ export class CommuteScene extends RoomScene {
     if (this.plan.event) lines.push(this.sim.text(this.plan.event.notice));
     if (sim.state.meters.scrutiny >= TUNING.scrutiny.thresholds.greyCoat) lines.push('A man in a grey coat by the lamp post. He is reading a newspaper. He was reading it yesterday, too.');
     this.setCaption(lines.join(' ') || 'Coalgate. Coal smoke and wet brick.');
+    offerSurprise(this, sim, 'commute', 1500, () => !!this.dialogue || !!this.modal);
   }
 
   private drawPosters(): void {

@@ -313,10 +313,15 @@ export const LetterSchema = z.object({
   body: z.string(),
   traits: z.array(z.string()).default([]),
   learn: z.array(z.string()).default([]),
+  /** Ordinary post that may turn up on a day with no scripted mail. */
+  pool: z.boolean().default(false),
+  minDay: z.number().int().default(1),
+  maxDay: z.number().int().default(35),
+  if: z.string().optional(),
 });
 
 export const PosterSchema = z.object({ id: Id, text: z.string(), sub: z.string().default(''), color: z.string().default('#3b4a6b') });
-export const HeadlineSchema = z.object({ paper: z.string(), headline: z.string(), sub: z.string().optional() });
+export const HeadlineSchema = z.object({ paper: z.string(), headline: z.string(), sub: z.string().optional(), stories: z.array(z.string()).optional() });
 
 export const EventSchema = z.object({
   id: Id,
@@ -339,6 +344,9 @@ export const EventSchema = z.object({
       extraDeaths: z.number().int().optional(),
       fewerPetitioners: z.number().int().optional(),
       lateStartMinutes: z.number().int().optional(),
+      quotaDelta: z.number().int().optional(),
+      extraForm: z.enum(['L-12', 'R-3', 'D-1', 'P-4', 'Q-9', 'M-7']).optional(),
+      extraCount: z.number().int().optional(),
     })
     .default({}),
   feedTags: z.array(z.string()).default([]),
@@ -560,6 +568,7 @@ export const ContentFileSchema = z
     letters: z.array(LetterSchema).optional(),
     posters: z.array(PosterSchema).optional(),
     radioLines: z.array(z.string()).optional(),
+    newsStories: z.array(z.string()).optional(),
     headlines: z.array(HeadlineSchema).optional(),
     events: z.array(EventSchema).optional(),
     feedGrammar: FeedGrammarSchema.optional(),

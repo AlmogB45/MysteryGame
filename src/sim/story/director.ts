@@ -56,7 +56,7 @@ export class StoryDirector {
     if (script?.events.length) return this.content.events.find((e) => e.id === script.events[0]) ?? null;
     if (this.isRestDay(day) || day < 2 || script?.flags.quiet) return null;
     const rng = new Rng(seed).fork(`event${day}`);
-    if (!rng.chance(0.32)) return null;
+    if (!rng.chance(0.42)) return null;
     const eligible = this.content.events.filter((e) => day >= e.minDay && day <= e.maxDay && (!e.if || (env && evalCondition(e.if, env))));
     return eligible.length ? rng.weighted(eligible, (e) => e.weight) : null;
   }
@@ -75,6 +75,7 @@ export class StoryDirector {
       const proc: Case[] = [];
       for (let i = 0; i < nProc; i++) proc.push(this.generator.generate(rng.fork(`proc${i}`), day, act));
       for (let i = 0; i < (mods.extraDeaths ?? 0); i++) proc.splice(1 + i * 2, 0, this.generator.generate(rng.fork(`death${i}`), day, act, { form: 'D-1' }));
+      if (mods.extraForm) for (let i = 0; i < (mods.extraCount ?? 1); i++) proc.splice(2 + i * 2, 0, this.generator.generate(rng.fork(`extra${i}`), day, act, { form: mods.extraForm }));
       // Interleave: authored cases keep their `order` position; procedural fill the rest.
       const slots: (Case | null)[] = Array(authored.length + proc.length).fill(null);
       for (const a of authored) {
@@ -90,7 +91,9 @@ export class StoryDirector {
     }
     const paperRng = rng.fork('paper');
     const fallback = this.content.headlines.length ? paperRng.pick(this.content.headlines) : { paper: 'The Ostrel Lamp', headline: 'NOTHING MUCH HAPPENED', sub: '' };
-    const newspaper = script?.newspaper ?? (event?.newspaper ? { ...event.newspaper, stories: [] } : { ...fallback, stories: [] });
+    // Front page: the day's own, an event's, or a random one; filler paragraphs from the stories pool.
+    const filler = paperRng.fork('stories').shuffle([...this.content.newsStories]).slice(0, 2);
+    const newspaper = script?.newspaper ? { ...script.newspaper, stories: script.newspaper.stories?.length ? script.newspaper.stories : filler } : (event?.newspaper ? { ...event.newspaper, stories: filler } : { ...fallback, stories: [...(fallback.stories ?? []), ...filler].slice(0, 3) });
     const posterIds = [...(script?.posters ?? []), ...(event?.poster ? [event.poster] : []), ...rng.fork('posters').shuffle(BASE_POSTERS)];
     const posters = [...new Set(posterIds)].slice(0, 3).map((id) => this.content.posters.get(id)).filter((p): p is Poster => !!p);
     const radio = script?.radio ?? event?.radio ?? (this.content.radioLines.length ? rng.fork('radio').pick(this.content.radioLines) : '');
@@ -99,7 +102,7 @@ export class StoryDirector {
       date,
       script,
       rest,
-      quota: Math.min(script?.quota ?? 5 + act, Math.max(1, cases.length)),
+      quota: Math.max(1, Math.min((script?.quota ?? 5 + act) + (mods.quotaDelta ?? 0), cases.length)),
       cases,
       weather: event?.weather ?? script?.weather ?? rng.pick(['rain', 'drizzle', 'fog', 'clear'] as const),
       event,
@@ -107,14 +110,24 @@ export class StoryDirector {
       posters,
       radio,
       // Mail entries may be conditional: "coyle.thanks if flag:coyleReferred".
-      mail: (script?.mail ?? [])
-        .map((m) => m.split(' if '))
-        .filter(([, cond]) => !cond || (env ? evalCondition(cond, env) : false))
-        .map(([id]) => (id as string).trim()),
+      mail: script?.mail?.length
+        ? script.mail
+            .map((m) => m.split(' if '))
+            .filter(([, cond]) => !cond || (env ? evalCondition(cond, env) : false))
+            .map(([id]) => (id as string).trim())
+        : this.randomMail(day, rng.fork('mail'), env),
       shiftStart: 8 * 60 + (mods.lateStartMinutes ?? 0),
       shiftEnd: script?.shiftEnd ?? 17 * 60,
       deskDocs: (script?.deskDocs ?? []).map((d) => ({ ...this.buildDoc(d, date), reference: true, persistent: true })),
     };
+  }
+
+  /** Now and then, ordinary post: circulars, a postcard, something for the wrong flat. */
+  private randomMail(day: number, rng: Rng, env: ConditionEnv | null): string[] {
+    if (day < 2 || !rng.chance(0.35)) return [];
+    const have = new Set(env?.state.collections ?? []);
+    const pool = [...this.content.letters.values()].filter((l) => l.pool && day >= l.minDay && day <= l.maxDay && !have.has(`mail:${l.id}`) && (!l.if || (env && evalCondition(l.if, env))));
+    return pool.length ? [rng.pick(pool).id] : [];
   }
 
   /** Extra procedural case when the queue runs dry before the bell. */

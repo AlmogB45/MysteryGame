@@ -25,6 +25,7 @@ export interface Content {
   letters: Map<string, Letter>;
   posters: Map<string, Poster>;
   radioLines: string[];
+  newsStories: string[];
   headlines: Headline[];
   events: GameEvent[];
   feedGrammar: FeedGrammar;
@@ -262,6 +263,7 @@ export function buildContent(files: Record<string, string>): Content {
     letters: new Map(letters.map((l) => [l.id, l])),
     posters: new Map(posters.map((p) => [p.id, p])),
     radioLines: merged.radioLines ?? [],
+    newsStories: merged.newsStories ?? [],
     headlines: merged.headlines ?? [],
     events,
     feedGrammar: grammar,

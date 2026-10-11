@@ -1,0 +1,134 @@
+# Ordinary post that turns up now and then on days without scripted mail (pool: true).
+letters:
+  - id: circular.penny-bank
+    pool: true
+    from: Ostrel Penny Bank
+    kind: notice
+    face: type
+    title: A circular
+    body: |
+      OSTREL PENNY BANK — TALLOW QUAY
+
+      Dear Depositor, or Future Depositor,
+
+      A crown put by today is a crown in the hand tomorrow. Our doors are open from nine until four, Mondays to Fridays.
+
+      (You have never had an account with the Ostrel Penny Bank.)
+
+  - id: choir.newsletter
+    pool: true
+    minDay: 8
+    from: The Widowers' Choir
+    kind: card
+    face: hand
+    title: The choir newsletter
+    body: |
+      THE WIDOWERS' CHOIR — St. Ives-by-the-Canal — Thursdays at seven.
+
+      This month: "Up the Hill" (all verses), "The Lantern Carol", and Mr Abney's own setting of "Grey Rain", which we will try to get through.
+
+      Tenors especially wanted. Altos not required, but not turned away. — O. Tale
+
+  - id: wrong-address
+    pool: true
+    from: (not for him)
+    kind: letter
+    face: hand
+    title: A letter for flat 2
+    body: |
+      Darling Mags,
+
+      Your brother says you've moved but not where, so I am trying the old address and the postman will have to be clever.
+
+      The baby is walking. Well — falling forwards on purpose. Write when you can. Love from all at Hallow, especially the baby.
+
+      (It was meant for flat 2. Flat 2 has been empty since winter.)
+
+  - id: provision.reminder
+    pool: true
+    from: Ministry of Provision
+    kind: notice
+    face: type
+    title: Provision reminder
+    body: |
+      MINISTRY OF PROVISION — OSTREL OFFICE
+
+      Card holders are reminded that Provision Cards must be carried at all times and presented on request. A lost card may be replaced on payment of a fee.
+
+      Tea will be grey-label until further notice.
+
+  - id: seed.catalogue
+    pool: true
+    minDay: 12
+    from: Pryce & Daughter, Seedsmen
+    kind: card
+    face: type
+    title: A seed catalogue
+    body: |
+      PRYCE & DAUGHTER — SEEDSMEN — 4 SALLOW STREET
+
+      Spring list: broad beans, onion sets, runner beans "Ostrel Long", and a few packets of quince seed for the patient.
+
+      Mr Pryce sends his regards to all old customers.
+
+  - id: tram.notice
+    pool: true
+    from: Ostrel Tramways
+    kind: notice
+    face: type
+    title: Tram fares
+    body: |
+      OSTREL TRAMWAYS — NOTICE TO PASSENGERS
+
+      Fares on all lines will rise by one halfpenny from the first of next month. The Canal Line is exempt until the summer, "in recognition of its age".
+
+  - id: postcard.saltmere
+    pool: true
+    minDay: 10
+    from: A postcard from Saltmere
+    kind: card
+    face: hand
+    title: A postcard
+    body: |
+      Sea is grey, sky is grey, gulls are white. Wish you were here, which is more than I can say for me.
+
+      — Cousin Ambrose
+
+      (He has not heard from Cousin Ambrose since the wedding. He had forgotten Cousin Ambrose existed.)
+
+  - id: library.overdue
+    pool: true
+    from: Ostrel Free Library
+    kind: notice
+    face: type
+    title: Overdue
+    body: |
+      OSTREL FREE LIBRARY — MERCY STREET
+
+      Our records show that "A Short History of the Canal Towns" (vol. 2) was borrowed on 4.X.372 and has not been returned.
+
+      A fine of one crown is payable. The Library would be glad to have the book back regardless.
+
+      (It is on the shelf by the door. It has been on the shelf by the door for fifteen years. She borrowed it.)
+
+  - id: gorse.notice
+    pool: true
+    minDay: 9
+    from: Mr Gorse, landlord
+    kind: bill
+    face: hand
+    title: From the landlord
+    body: |
+      Mr {surname} — the stair light is out again. Not my bulb. Not your bulb either, I suppose. If you see a bulb, buy it. — G.
+
+  - id: teo.drawing
+    pool: true
+    minDay: 9
+    from: Under the door
+    kind: card
+    face: hand
+    title: A drawing
+    body: |
+      A drawing in crayon, pushed under the door: a tall bird standing in water, and under it, in careful capitals, THE HERON THAT NEVER DRINKS. FOR FLAT 3. FROM T.
+
+      Teo is seventeen. He must have done it years ago. It must have been in a drawer.

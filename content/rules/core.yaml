@@ -14,10 +14,24 @@ rules:
   - id: core.findings
     from: 1
     section: Verdicts
-    title: Findings
+    title: Discrepancies
     text: |
-      Where two papers disagree, set them side by side and note it. A Finding attached to a verdict is worth more than a feeling.
-      Do not note what is not there. Comparing unlike things wastes the Office's time.
+      Where two papers disagree, set them side by side. A discrepancy noted before the verdict is worth more than a feeling.
+      Look at the person, too. The photograph in an Identity Booklet must be of the bearer.
+
+  - id: core.photo
+    from: 3
+    section: Papers
+    title: Photographs
+    text: An Identity Booklet whose photograph is not of the person at the window is REJECTED, whatever else it says. Compare the face with the photograph.
+
+  - id: core.seals
+    from: 9
+    section: Papers
+    title: The Registry seal
+    text: |
+      The Registry seal is two red rings with SEAL lettered across them. A single ring, a brown ring, or anything else lettered there is not the Registry's.
+      A certificate under a false seal is REJECTED.
 
   - id: core.authority
     from: 1

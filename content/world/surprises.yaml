@@ -1,0 +1,150 @@
+# Small random rewards and misfortunes. `where`: morning (the flat), commute (the street), evening (the flat).
+# At most one per place per day; `once` ones only once per playthrough. Choices apply their effects and show `result`.
+surprises:
+  # ------------------------------------------------------------------ morning
+  - id: sixpence-stairs
+    where: morning
+    weight: 3
+    title: On the stairs
+    text: A coin on the third stair, where everyone puts their foot. Nobody has claimed it. Nobody will.
+    effects: { money: 1 }
+  - id: wynn-bread
+    where: morning
+    weight: 2
+    if: flag:metWynn
+    title: A knock
+    text: Mrs Harrowgate, with half a loaf wrapped in a cloth. "I made two. Teo won't eat the crust and I can't abide waste."
+    effects: { health: 3, relationship: { wynn: 1 } }
+  - id: burst-washer
+    where: morning
+    weight: 2
+    title: The tap
+    text: The kitchen tap has given up in the night. A washer from the ironmonger's, on the way.
+    effects: { money: -1 }
+  - id: bird-sill
+    where: morning
+    weight: 2
+    title: The window sill
+    text: A blackbird on the sill, looking in. It stays while he drinks his tea, and leaves when he does.
+    effects: { fatigue: -3 }
+  - id: overslept
+    where: morning
+    weight: 1
+    minDay: 5
+    title: Late
+    text: He wakes at quarter to eight with his heart going. No breakfast. He runs.
+    effects: { fatigue: 4, health: -1 }
+
+  # ------------------------------------------------------------------ commute
+  - id: wallet
+    where: commute
+    weight: 2
+    once: true
+    title: A wallet
+    text: A brown wallet on the kerb outside the tram stop. Five crowns, a Provision Card, and a photograph of two little girls on a beach.
+    choices:
+      - { text: Hand it in at the police box, effects: { standing: 1 }, result: "The constable writes his name down, slowly, as if it might be evidence." }
+      - { text: Keep the money and post the rest, effects: { money: 5, scrutiny: 2 }, result: "He posts the wallet back without the crowns. He thinks about the girls on the beach all day." }
+  - id: busker
+    where: commute
+    weight: 3
+    title: A fiddler
+    text: A man with a fiddle under the railway bridge, playing a tune he half knows. Up the hill, they're out of the rain.
+    choices:
+      - { text: Drop a crown in the case, effects: { money: -1, health: 1 }, result: "The fiddler nods without missing a note." }
+      - { text: Walk on, result: "The tune follows him to the corner, and then it doesn't." }
+  - id: pickpocket
+    where: commute
+    weight: 1
+    minDay: 4
+    title: A crowd
+    text: A crush at the tram stop. Somebody's elbow; somebody's apology. At the office he finds two crowns gone.
+    effects: { money: -2 }
+  - id: free-paper
+    where: commute
+    weight: 2
+    title: A spare paper
+    text: A man on the tram leaves his Corrow Standard on the seat, crossword done in ink and done wrong.
+    effects: { fatigue: -2 }
+  - id: lost-child
+    where: commute
+    weight: 1
+    once: true
+    minDay: 6
+    title: A small boy
+    text: A small boy crying outside the baker's on Coalgate. Lost, he says. He is the only small boy on the street.
+    choices:
+      - { text: Wait with him, effects: { fatigue: 3, health: 1 }, result: "His mother comes running, white as paper, and holds him so hard he complains. He is late for work; nobody notices." }
+      - { text: Fetch the constable, effects: { standing: 1 }, result: "The constable takes him by the hand. He looks back once." }
+
+  # ------------------------------------------------------------------ evening
+  - id: coat-lining
+    where: evening
+    weight: 2
+    title: The coat lining
+    text: Something hard in the lining of his winter coat. Two crowns that went through a hole in the pocket, some winter ago.
+    effects: { money: 2 }
+  - id: wynn-soup
+    where: evening
+    weight: 2
+    if: flag:metWynn
+    title: Soup
+    text: A pan of soup on the landing with a saucer over it, and a note. "Too much. — W."
+    effects: { health: 4, relationship: { wynn: 1 } }
+  - id: window-pane
+    where: evening
+    weight: 2
+    title: A cracked pane
+    text: The wind has cracked the small pane over the sink. Brown paper and tape will do; the glazier would do better.
+    choices:
+      - { text: Pay the glazier (3 cr), effects: { money: -3 }, result: "The glazier comes, tuts at the frame, and does a neat job." }
+      - { text: Brown paper and tape, effects: { health: -2 }, result: "It rattles all night." }
+  - id: kettle
+    where: evening
+    weight: 2
+    title: The kettle
+    text: The kettle has boiled dry and the bottom has gone. A new one is two crowns at the ironmonger's.
+    effects: { money: -2 }
+  - id: pawn
+    where: evening
+    weight: 1
+    once: true
+    minDay: 8
+    if: money<10
+    title: His watch
+    text: His father's watch, on the dresser. The pawnbroker on Mercy Street would give eight crowns for it, and keep it a month.
+    choices:
+      - { text: Pawn the watch, effects: { money: 8, flags: { pawnedWatch: true } }, result: "The pawnbroker winds it, listens, and writes out a ticket." }
+      - { text: Keep it, result: "It ticks on the dresser all night, which is what it is for." }
+  - id: teo-sums
+    where: evening
+    weight: 2
+    once: true
+    minDay: 8
+    if: flag:metWynn
+    title: Teo
+    text: Teo at the door with a book of sums. "Mum says you're good with numbers. I've got an exam for the Junction. Signal clerk."
+    choices:
+      - { text: Help him for an hour, effects: { fatigue: 6, relationship: { wynn: 2 }, flags: { helpedTeo: true } }, result: "He gets the long division by the end. He looks, for a moment, like someone with somewhere to go." }
+      - { text: "Not tonight, Teo", result: "\"Right. 'Course.\" He goes back across the landing." }
+  - id: mouse
+    where: evening
+    weight: 1
+    title: The larder
+    text: A mouse has been at the bread.
+    effects: { health: -1 }
+  - id: refund
+    where: evening
+    weight: 1
+    once: true
+    minDay: 10
+    title: A brown envelope
+    text: A brown envelope from the Ministry of Provision. An overpayment of coal levy, refunded. Six crowns. Nobody has ever heard of this happening.
+    effects: { money: 6 }
+  - id: choir-window
+    where: evening
+    weight: 2
+    minDay: 3
+    title: Singing
+    text: The Widowers' Choir walking home along the canal, still singing. Float them down, float them down. He opens the window to hear it out.
+    effects: { fatigue: -3 }

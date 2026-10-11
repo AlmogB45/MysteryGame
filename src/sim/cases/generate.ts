@@ -50,10 +50,10 @@ const ERRORS: Record<string, Record<string, string[]>> = {
     'Q-9': [],
   },
   REJECT: {
-    'L-12': ['expired-id', 'old-revision', 'missing-cert', 'cert-mismatch', 'unsealed-cert', 'id-other-person'],
-    'R-3': ['expired-id', 'old-revision', 'missing-id', 'permit-missing', 'permit-wrong', 'id-other-person', 'address-wrong'],
-    'D-1': ['unsealed-cert', 'missing-cert', 'already-dead', 'cert-date', 'old-revision', 'expired-id'],
-    'P-4': ['expired-id', 'missing-card', 'id-other-person'],
+    'L-12': ['expired-id', 'old-revision', 'missing-cert', 'cert-mismatch', 'unsealed-cert', 'id-other-person', 'photo-other', 'forged-seal'],
+    'R-3': ['expired-id', 'old-revision', 'missing-id', 'permit-missing', 'permit-wrong', 'permit-expired', 'id-other-person', 'address-wrong', 'photo-other', 'forged-seal'],
+    'D-1': ['unsealed-cert', 'missing-cert', 'already-dead', 'cert-date', 'old-revision', 'expired-id', 'photo-other', 'forged-seal'],
+    'P-4': ['expired-id', 'missing-card', 'id-other-person', 'photo-other'],
     'M-7': ['underage', 'banns-date', 'old-revision', 'unsealed-banns'],
     'Q-9': [],
     'RR-1': ['near-miss'],
@@ -66,6 +66,9 @@ const ERRORS: Record<string, Record<string, string[]>> = {
     'Q-9': ['qclass'],
   },
 };
+
+/** Errors that only appear once the clerk has been told about them. */
+const ERROR_FROM_DAY: Record<string, number> = { 'photo-other': 3, 'forged-seal': 9, 'permit-expired': 5 };
 
 /** Transactional access to the Ledger's error overlay, so discarded attempts leave no trace. */
 export interface LedgerErrorSink {
@@ -107,7 +110,7 @@ export class CaseGenerator {
       const form = opts.form ?? (rng.weighted(FORM_WEIGHTS_BY_ACT[act] ?? FORM_WEIGHTS_BY_ACT[1]!, ([, w]) => w)[0] as FormCode);
       let outcome = opts.outcome ?? (rng.weighted(OUTCOME_WEIGHTS, ([, w]) => w)[0] as Stamp);
       if (form === 'Q-9') outcome = this.ctx().params.seal.has('qclass') ? 'SEAL' : this.ctx().params.refer.has('qclass') ? 'REFER' : outcome;
-      const errs = outcome === 'APPROVE' ? [] : ERRORS[outcome]?.[form] ?? [];
+      const errs = (outcome === 'APPROVE' ? [] : (ERRORS[outcome]?.[form] ?? [])).filter((e) => day >= (ERROR_FROM_DAY[e] ?? 0) || opts.error === e);
       if (outcome !== 'APPROVE' && !errs.length) continue;
       const error = opts.error ?? (errs.length ? rng.pick(errs) : null);
       const mark = this.sink.mark();
@@ -208,7 +211,7 @@ export class CaseGenerator {
         const rec = ctx.civic(subject.id) as LedgerRecord;
         people.subject = subject.id;
         const permitDistricts = [...ctx.params.permitDistricts];
-        const wantPermit = error === 'permit-missing' || error === 'permit-wrong' || (outcome !== 'REJECT' && rng.chance(0.25) && permitDistricts.length > 0);
+        const wantPermit = error === 'permit-missing' || error === 'permit-wrong' || error === 'permit-expired' || (outcome !== 'REJECT' && rng.chance(0.25) && permitDistricts.length > 0);
         const listed = this.content.districts.filter((d) => d.listed && d.id !== subject.district).map((d) => d.id);
         const dest = wantPermit && permitDistricts.length ? rng.pick(permitDistricts.filter((d) => d !== subject.district).length ? permitDistricts.filter((d) => d !== subject.district) : permitDistricts) : rng.pick(listed.filter((d) => !permitDistricts.includes(d)));
         const dd = this.content.districtById.get(dest);
@@ -220,7 +223,7 @@ export class CaseGenerator {
             id: docId('pm'),
             type: 'permit',
             roles: { subject: subject.id },
-            values: { name: `${rec.given} ${rec.surname}`, ledgerNo: rec.ledgerNo, district: districtName(error === 'permit-wrong' ? rng.pick(listed.filter((d) => d !== dest)) : dest), expiry: formatOfficial(addDays(today, rng.int(60, 700))) },
+            values: { name: `${rec.given} ${rec.surname}`, ledgerNo: rec.ledgerNo, district: districtName(error === 'permit-wrong' ? rng.pick(listed.filter((d) => d !== dest)) : dest), expiry: formatOfficial(error === 'permit-expired' ? addDays(today, -rng.int(2, 300)) : addDays(today, rng.int(60, 700))) },
             sealed: true,
             stamps: [],
           });
@@ -436,6 +439,27 @@ export class CaseGenerator {
       case 'unsealed-cert':
         if (cert) cert.sealed = false;
         break;
+      case 'photo-other':
+        // Someone else's face in the booklet: same sex, roughly the same age, a different look.
+        if (idDoc) {
+          const own = idDoc.photo;
+          for (let k = 0; k < 60; k++) {
+            const o = rng.pick(this.pop.citizens);
+            const holder = this.pop.byId.get(idDoc.roles.subject as string);
+            if (!holder || o.id === holder.id || o.sex !== holder.sex || Math.abs(o.birth.y - holder.birth.y) > 12) continue;
+            const p = portraitFor(o, today);
+            if (own && p.hair === own.hair && p.head === own.head) continue;
+            idDoc.photo = { ...p, hair: p.hair, clothes: p.clothes };
+            idDoc.photoOf = o.id;
+            break;
+          }
+        }
+        break;
+      case 'forged-seal': {
+        const sealed = docs.find((d) => d.sealed === true && d.type !== 'id_booklet') ?? cert;
+        if (sealed) sealed.sealForged = true;
+        break;
+      }
       case 'id-other-person':
         if (idDoc) {
           idDoc.values.birth = formatOfficial(farDate(rng, (ctx.civic(idDoc.roles.subject as string) as LedgerRecord).birth));

@@ -1,0 +1,69 @@
+# More of the ordinary world, drawn at random so no two weeks read the same.
+# headlines: fallback front pages (with stories). newsStories: filler paragraphs for any front page.
+# radioLines / posters extend content/world/world.yaml.
+headlines:
+  - { paper: The Ostrel Lamp, headline: TRAM FARES TO RISE "BY A HALFPENNY", sub: "Canal Line exempt until summer", stories: ["The Ostrel Tramways Committee met for four hours.", "Conductors to carry change for the first time since 379."] }
+  - { paper: The Corrow Standard, headline: FIRST REGISTRAR TO SPEAK ON LEDGER'S "SECOND CENTURY", sub: "Assembly Address date fixed", stories: ["The Long Hall will be closed to the public that evening."] }
+  - { paper: The Saltmere Tide, headline: FERRY TIMETABLE CUT FOR SPRING, sub: "Gull Point service twice weekly" }
+  - { paper: The Ostrel Lamp, headline: COALGATE YARD QUEUE "SHORTEST IN YEARS", sub: "Because the yard opened late", stories: ["The yard manager blamed the Saltmere strike.", "Residents are asked to bring their own sacks."] }
+  - { paper: The Kessmoor Echo, headline: NUMBER FOUR SEAM REOPENS, sub: "Brass band marks the day" }
+  - { paper: The Corrow Standard, headline: MINISTRY OF PROVISION "PROUD" OF BREAD QUALITY, sub: "Ostrel bakers decline to comment" }
+  - { paper: The Fennick Courier, headline: DYKE REPAIRS AHEAD OF SPRING TIDES, sub: "Volunteers paid in seed potatoes" }
+  - { paper: The Ostrel Lamp, headline: LANTERN ROW SCHOOL WINS SPELLING CUP, sub: "Team of three; school has four pupils over nine" }
+  - { paper: The Hallow Herald, headline: SIGNAL BOX FIRE "QUICKLY CONTAINED", sub: "Trains delayed into the evening" }
+  - { paper: The Varrow Weaver, headline: MILL HOURS CUT FOR APRIL, sub: "Union to meet on Thursday" }
+  - { paper: The Ostrel Lamp, headline: STRAY HERON ON THE OLD WEIR, sub: "Lock-keeper names it 'the Registrar'" }
+  - { paper: The Corrow Standard, headline: "CENSUS 'COMPLETE AND CORRECT', SAYS BOARD", sub: "Figures to be published in due course" }
+  - { paper: The Ostrel Lamp, headline: ST. WENDEL'S BELL FUND STALLS, sub: "Bell cracked since 359; 'it rings flat,' say neighbours" }
+  - { paper: The Saltmere Tide, headline: SEAL PUP RESCUED FROM HARBOUR STEPS, sub: "Named Ledger by the children" }
+  - { paper: The Corrow Standard, headline: FOUR NEW KIOSKS FOR THE MURMUR, sub: "'Civil talk for a civil people'" }
+  - { paper: The Ostrel Lamp, headline: CANAL TOWPATH LAMPS RELIT, sub: "After eleven years" }
+  - { paper: The Kessmoor Echo, headline: PIT PONIES RETIRED TO FENNICK, sub: "'They have earned grass,' says owner" }
+  - { paper: The Corrow Standard, headline: TYPEWRITER RIBBON SHORTAGE, sub: "Offices told to write smaller" }
+  - { paper: The Ostrel Lamp, headline: WIDOWERS' CHOIR SEEKS TENORS, sub: "'Any age. Any voice. Any reason.'" }
+  - { paper: The Fennick Courier, headline: EARLY APPLES ON SALE AT MARKET, sub: "Grower declines to name orchard" }
+
+newsStories:
+  - Ostrel Rovers lost two–nil at home to Hallow Wanderers. The manager blamed the pitch.
+  - The Board of Health reminds households to boil water drawn from the canal.
+  - Coal remains at five crowns the hundredweight at the Coalgate yard.
+  - A pair of spectacles found on the Number 3 tram may be claimed at the depot.
+  - The Corrow Standard crossword prize this week goes to a Mrs Hale of Varrow.
+  - Lantern sales for Remembrance are said to be up on last year.
+  - The Mercy Street baths will close on Tuesdays "until further notice".
+  - Hallow Junction reports a record month for goods traffic to the Rise sidings.
+  - A dog has been returned to its owner after nine days on the Old Weir lock gates.
+  - Saltmere fish prices fell again. "Too many herring," says one trader, "and nobody to eat them."
+  - The Ministry of Provision announces that tea will be grey-label until further notice.
+  - Fennick farmers report a mild winter and "no complaints, for once".
+  - The Assembly sat late debating the coal allowance, and adjourned.
+  - A new edition of the Ledger Office staff rules is to be printed in the spring.
+  - The Kessmoor Colliery Band will play on the Long Hall steps on Sunday afternoon.
+  - Varrow Sanatorium thanks the anonymous donor of forty blankets.
+  - The Ostrel Electric Company asks customers to be patient.
+  - Two schools in Ostrel are to share a headmistress from April.
+  - Corrow police report a quiet week.
+  - A Saltmere trawler crew are safe after a night on Gull Point.
+
+radioLines:
+  - "This is the Anselbury Home Service. Fog on the canals until noon; brighter in Corrow."
+  - "The time is eight o'clock. Here is the news, read by Arthur Venning."
+  - "A reminder that Provision Card stamping will take place on Thursday this week, not Friday."
+  - "Music for the Morning: 'The Dyke Road Waltz', played by the Fennick Silver Band."
+  - "Football: Saltmere Albion two, Kessmoor United two."
+  - "The Ministry of Information reports that the Assembly Address will be broadcast on all wavelengths."
+  - "Hallow Junction: the eight-twelve will run as the eight-forty this morning."
+  - "Listeners' requests. For Mrs Abney of Mercy Street, from her son in Corrow: 'Keep the Kettle On'."
+  - "The weather for the canal towns: rain, then less rain, then rain."
+  - "And to end, a reading from the Founders' Charter: 'What is written shall be true.'"
+  - "The Board of Health reminds listeners that a grey cough is no cause for alarm, but should be reported."
+  - "Children's Hour is cancelled today owing to circumstances. We apologise."
+  - "Market prices. Potatoes: steady. Coal: steady. Sugar: not available."
+  - "A dance band, now, from the Corrow Grand. Roll up the rug, if you have a rug."
+
+posters:
+  - { id: savings, text: "PUT A CROWN BY", sub: "Ostrel Penny Bank · Tallow Quay", color: '#4a6b44' }
+  - { id: tram, text: "MIND THE GAP", sub: "Ostrel Tramways · Canal Line", color: '#3a3836' }
+  - { id: football, text: "ROVERS v WANDERERS", sub: "Saturday · Ostrel Park · 2d", color: '#9a3b32' }
+  - { id: census, text: "BE COUNTED", sub: "The Ledger counts everyone who counts", color: '#3b4a6b' }
+  - { id: linctus, text: "SALLOW'S LINCTUS", sub: "For the chest that won't settle", color: '#7a5a42' }

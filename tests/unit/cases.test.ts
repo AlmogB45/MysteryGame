@@ -83,6 +83,7 @@ describe('case generation', () => {
       const refs: XRef[] = [];
       for (const r of fieldIssue.refs) {
         if (r === 'calendar') refs.push({ kind: 'calendar' });
+        else if (r === 'face') refs.push({ kind: 'face' });
         else if (r.startsWith('rule:')) refs.push({ kind: 'rule', ruleId: r.slice(5) });
         else if (r.startsWith('ledger:')) {
           const [key, attr] = r.slice(7).split('.') as [string, string];
@@ -102,6 +103,32 @@ describe('case generation', () => {
       checked++;
     }
     expect(checked).toBeGreaterThan(20);
+  });
+
+  it('new faults: a photograph of a stranger, a false seal, an expired permit', () => {
+    const g = newGame('NEWFAULTS');
+    g.state.day = 12;
+    const shift = g.startShift();
+    for (const [form, error, kind] of [['R-3', 'photo-other', 'photo'], ['L-12', 'forged-seal', 'forged-seal'], ['R-3', 'permit-expired', 'expired']] as const) {
+      const c = g.generator.generate(new Rng(`nf-${error}`), 12, 2, { form, outcome: 'REJECT', error });
+      expect(c.intent.error, `${form} ${error}`).toBe(error);
+      expect(c.expected).toEqual(['REJECT']);
+      const issue = c.issues.find((i) => i.kind === kind);
+      expect(issue, `${error} → ${kind}`).toBeTruthy();
+      shift.queue = [c];
+      shift.index = -1;
+      shift.next();
+      if (error === 'photo-other') {
+        const id = c.docs.find((d) => d.type === 'id_booklet')!;
+        expect(shift.crossRef([{ kind: 'field', docId: id.id, field: '_photo' }, { kind: 'face' }]).result).toBe('finding');
+      }
+      if (error === 'forged-seal') {
+        const sealed = c.docs.find((d) => d.sealForged)!;
+        const res = shift.crossRef([{ kind: 'field', docId: sealed.id, field: '_seal' }]);
+        expect(res.result).toBe('finding');
+        expect(res.finding?.relevant).toBe(true);
+      }
+    }
   });
 });
 

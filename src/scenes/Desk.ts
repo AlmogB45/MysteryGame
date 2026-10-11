@@ -168,6 +168,11 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.speech.setDepth(50);
     this.speechBg.setDepth(49);
     this.coach.anchor('window', 20, 10, 320, 110);
+    const face = this.add.zone(136, 40, 72, 80).setOrigin(0, 0).setInteractive({ useHandCursor: false });
+    face.on('pointerup', () => {
+      if (this.crossRefOn && this.shift.current?.petitioner && this.deskState === 'serving') this.inspectClick({ kind: 'face' });
+    });
+    this.faceMarker = this.add.graphics().setDepth(40);
     // The bell on the counter: call the next petitioner.
     const bell = this.add.graphics();
     bell.fillStyle(PAL.brass, 1).fillEllipse(306, 133, 18, 8).fillRect(304, 126, 4, 4);
@@ -179,6 +184,7 @@ export class DeskScene extends BaseScene implements DeskHost {
   }
 
   private calendarMarker!: Phaser.GameObjects.Graphics;
+  private faceMarker!: Phaser.GameObjects.Graphics;
   private bellLabel!: Phaser.GameObjects.Text;
 
   private buildDesk(): void {
@@ -592,6 +598,7 @@ export class DeskScene extends BaseScene implements DeskHost {
   /** Where a selection sits on screen. */
   private anchorOf(r: XRef): { x: number; y: number } | null {
     if (r.kind === 'calendar') return { x: 460, y: 46 };
+    if (r.kind === 'face') return { x: 172, y: 78 };
     if (r.kind === 'rule') return { x: 47, y: 200 };
     return this.docViews.get(r.docId)?.fieldCenter(r.field) ?? null;
   }
@@ -614,10 +621,16 @@ export class DeskScene extends BaseScene implements DeskHost {
       const p = this.pending;
       v.setSelected(p?.kind === 'field' && p.docId === v.doc.id ? [p.field] : [], patterns);
       const flagged: string[] = [];
-      for (const l of links) for (const r of [l.a, l.b]) if (r?.kind === 'field' && r.docId === v.doc.id) flagged.push(r.field);
+      for (const l of links) for (const r of [l.a, l.b]) if (r && r.kind === 'field' && r.docId === v.doc.id) flagged.push(r.field);
       v.setFlagged(flagged, patterns);
     }
     this.calendarMarker.clear();
+    this.faceMarker.clear();
+    if (this.crossRefOn && this.shift.current?.petitioner && this.deskState === 'serving') {
+      const sel = this.pending?.kind === 'face';
+      const flagged = links.some((l) => l.a.kind === 'face' || l.b?.kind === 'face');
+      this.faceMarker.lineStyle(sel || flagged ? 1.5 : 1, flagged && !sel ? PAL.bad : PAL.highlight, sel || flagged ? 1 : 0.45).strokeRect(136.5, 40.5, 71, 79);
+    }
     if (this.crossRefOn) {
       const sel = this.pending?.kind === 'calendar';
       const flagged = links.some((l) => l.a.kind === 'calendar' || l.b?.kind === 'calendar');

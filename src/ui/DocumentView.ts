@@ -224,11 +224,19 @@ export class DocumentView extends Phaser.GameObjects.Container {
     if (t?.photo && d.photo) {
       const p = makePortrait(bs, t.photo.x + (t.photo.w - 32) / 2, t.photo.y + (t.photo.h - 40) / 2, d.photo as never, undefined, 0.5);
       this.addBody(p);
+      this.fieldZone('_photo', new Phaser.Geom.Rectangle(t.photo.x, t.photo.y, t.photo.w, t.photo.h));
     }
     // Seal (or its absence)
     if (t?.seal) {
       const g = bs.add.graphics();
-      if (d.sealed !== false) {
+      if (d.sealed !== false && d.sealForged) {
+        // A counterfeit: one ring, browner, lettered wrong.
+        g.lineStyle(1, 0x8a4a32, 0.75).strokeCircle(t.seal.x, t.seal.y, 10);
+        const st = bs.txt(t.seal.x, t.seal.y, 'SEAI', { face: 'label', size: 4, color: 0x8a4a32, align: 'center' });
+        st.setOrigin(0.5).setAlpha(0.8);
+        this.addBody(g);
+        this.addBody(st);
+      } else if (d.sealed !== false) {
         g.lineStyle(1, PAL.stampRed, 0.7).strokeCircle(t.seal.x, t.seal.y, 11);
         g.lineStyle(1, PAL.stampRed, 0.5).strokeCircle(t.seal.x, t.seal.y, 8);
         const st = bs.txt(t.seal.x, t.seal.y, 'SEAL', { face: 'label', size: 4, color: PAL.stampRed, align: 'center' });

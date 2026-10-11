@@ -4,6 +4,7 @@
  */
 import { RoomScene } from './RoomScene';
 import { Coach } from '../ui/Coach';
+import { offerSurprise } from '../ui/SurpriseCard';
 import { services } from '../app/services';
 import { PAL } from '../ui/palette';
 import { openLetters } from '../ui/reading';
@@ -62,6 +63,7 @@ export class EveningScene extends RoomScene {
     services.audio.music(actMusic(sim.act), { fadeMs: 3000 });
     this.fadeIn(800);
     this.setCaption(`${formatLong(this.sim.today)}. Evening. ${this.sunday ? 'A whole day of his own.' : ''}`);
+    if (sim.day <= 35) offerSurprise(this, sim, 'evening', 2600, () => this.coach.active || !!this.dialogue || !!this.modal);
     const beats = (sim.planFor().script?.evening ?? []).filter((id) => !sim.state.flags[`seen:${id}`]);
     for (const b of beats) sim.setFlag(`seen:${b}`);
     const gate = sim.actGateCheck();

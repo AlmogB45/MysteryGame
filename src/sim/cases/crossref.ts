@@ -11,7 +11,9 @@ import type { Case, Doc, Finding, Issue, IssueKind } from './types';
 export type XRef =
   | { kind: 'field'; docId: string; field: string }
   | { kind: 'rule'; ruleId: string }
-  | { kind: 'calendar' };
+  | { kind: 'calendar' }
+  /** The person at the window. */
+  | { kind: 'face' };
 
 export interface XResult {
   result: 'finding' | 'consistent' | 'wrong' | 'explained';
@@ -39,8 +41,9 @@ function family(attr: string): string {
   return attr;
 }
 
-function resolve(content: Content, _c: Case, docs: Doc[], ref: XRef, today: GameDate): Resolved | null {
+function resolve(content: Content, c: Case, docs: Doc[], ref: XRef, today: GameDate): Resolved | null {
   if (ref.kind === 'calendar') return { ref: 'calendar', attr: 'today', person: null, value: formatOfficial(today), label: 'Calendar' };
+  if (ref.kind === 'face') return c.petitioner ? { ref: 'face', attr: 'face', person: null, value: c.petitioner.citizenId, label: 'The person at the window' } : null;
   if (ref.kind === 'rule') {
     const r = content.ruleById.get(ref.ruleId);
     if (!r?.cite) return { ref: `rule:${ref.ruleId}`, attr: 'rule-text', person: null, value: '', label: r?.title ?? 'Rule' };
@@ -51,7 +54,9 @@ function resolve(content: Content, _c: Case, docs: Doc[], ref: XRef, today: Game
   if (!d) return null;
   const t = docType(content, d);
   if (ref.field === '_rev') return { ref: `${d.id}._rev`, attr: 'revision', person: null, value: String(d.revision ?? ''), label: `${t?.code ?? ''} revision`, doc: d, form: t?.code };
-  if (ref.field === '_seal') return { ref: `${d.id}._seal`, attr: 'seal', person: null, value: d.sealed === false ? 'none' : 'sealed', label: `${t?.title ?? ''} seal`, doc: d };
+  if (ref.field === '_seal') return { ref: `${d.id}._seal`, attr: 'seal', person: null, value: d.sealed === false ? 'none' : d.sealForged ? 'forged' : 'sealed', label: `${t?.title ?? ''} seal`, doc: d };
+  // The photograph shows whoever it shows; if nobody tampered with it, that is the person at the window.
+  if (ref.field === '_photo') return { ref: `${d.id}._photo`, attr: 'face', person: null, value: d.photoOf ?? c.petitioner?.citizenId ?? d.roles.subject ?? '', label: `${t?.title ?? ''} photograph`, doc: d };
   const f = t?.fields.find((x) => x.key === ref.field);
   if (!f) return null;
   const person = PERSON_ATTRS.has(f.attr) ? (d.roles[f.role] ?? null) : null;
@@ -80,6 +85,8 @@ export function crossReference(content: Content, c: Case, desk: Doc[], refs: XRe
   if (rs.length === 1) {
     const r = rs[0] as Resolved;
     if (r.attr === 'seal' && r.value === 'none') return finding(c, rs, `${r.label}: none. The paper is unsealed.`, 'unsealed');
+    if (r.attr === 'seal' && r.value === 'forged') return finding(c, rs, `${r.label}: one ring, and the lettering is wrong. Not the Registry's seal.`, 'forged-seal');
+    if (r.attr === 'seal') return { result: 'consistent', text: `${r.label}: two rings, lettered SEAL.` };
     const ref0 = refs[0];
     if (ref0?.kind === 'field' && r.doc?.overwritten?.[ref0.field]) {
       return finding(c, rs, `${r.label}: "${r.value}" is written over "${r.doc.overwritten[ref0.field]}".`, 'backdated');
@@ -108,6 +115,10 @@ export function crossReference(content: Content, c: Case, desk: Doc[], refs: XRe
   }
   if (fams.size !== 1) return { result: 'wrong', text: 'Those entries describe different things.' };
   const fam = [...fams][0] as string;
+  if (fam === 'face') {
+    const ids = new Set(rs.map((r) => r.value));
+    return ids.size > 1 ? finding(c, rs, 'The photograph is of somebody else.', 'photo') : { result: 'consistent', text: 'The photograph is of the person at the window.' };
+  }
   const persons = new Set(rs.map((r) => r.person).filter((p) => p !== null));
   if (persons.size > 1) return { result: 'wrong', text: 'Those entries describe different people.' };
   if (fam === 'revision') {

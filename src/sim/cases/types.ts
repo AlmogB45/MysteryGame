@@ -33,6 +33,10 @@ export interface Doc {
   sealed?: boolean;
   /** Portrait on ID booklets. */
   photo?: PortraitSpec & { hair: number; clothes: number };
+  /** Whose face the photograph actually shows (when it is not the subject's). */
+  photoOf?: string;
+  /** A counterfeit seal (wrong lettering, one ring). */
+  sealForged?: boolean;
   /** Free-text body (letters, memos, statements). */
   body?: string;
   /** Hidden layers. */
@@ -78,7 +82,9 @@ export type IssueKind =
   | 'backdated'
   | 'address'
   | 'not-kin'
-  | 'heron-paper';
+  | 'heron-paper'
+  | 'photo'
+  | 'forged-seal';
 
 export type Severity = 'clerical' | 'substantive' | 'restricted';
 
