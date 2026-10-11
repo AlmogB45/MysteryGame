@@ -149,3 +149,95 @@ test('coach marks walk a new clerk through the first case', async ({ page }) => 
   expect(seen).toContain('desk.basics');
   expect(pageErrors(page)).toEqual([]);
 });
+
+type InkDesk = Desk & {
+  testInk(fx: number, fy: number, farX?: number, farY?: number): Promise<{ dw: number; dh: number; marks: { x: number; y: number; action?: string }[]; here: number; far: number; strays: number }>;
+  testCornerAt(id: string): { x: number; y: number } | null;
+  testFolded(id: string): boolean;
+  testFocused(): string | null;
+};
+
+/** Game pixels → page pixels (the canvas is scaled by an integer zoom and centred). */
+async function toPage(page: Page, p: { x: number; y: number }): Promise<{ x: number; y: number }> {
+  const box = (await page.locator('canvas').boundingBox())!;
+  return { x: box.x + (p.x * box.width) / 640, y: box.y + (p.y * box.height) / 360 };
+}
+
+test('the stamp lands exactly where it is pressed, clipped to the paper', async ({ page }) => {
+  await boot(page);
+  await toDesk(page, 'INKSPOT');
+  const d = (await desk(page)) as unknown as import('@playwright/test').JSHandle<InkDesk>;
+  for (let i = 0; i < 10; i++) await d.evaluate((x) => x.testDismissDialogue());
+  await waitState(page, 'idle');
+  await d.evaluate((x) => x.testCallNext());
+  await waitState(page, 'serving');
+  await page.waitForTimeout(700);
+  // Off-centre, on a (slightly rotated) paper.
+  await d.evaluate((x) => x.testPress('RECORD', 0.3, 0.4));
+  await page.waitForTimeout(900);
+  const a = await d.evaluate((x) => x.testInk(0.3, 0.4));
+  expect(a.marks).toHaveLength(1);
+  expect(Math.abs(a.marks[0]!.x - a.dw * 0.3)).toBeLessThan(1.5);
+  expect(Math.abs(a.marks[0]!.y - a.dh * 0.4)).toBeLessThan(1.5);
+  expect(a.here).toBeGreaterThan(0.2);
+  expect(a.far).toBe(0);
+  expect(a.strays).toBe(0);
+  await waitState(page, 'idle');
+  // Hard against the corner: the mark is kept, the ink stops at the paper's edge.
+  await d.evaluate((x) => x.testCallNext());
+  await waitState(page, 'serving');
+  await page.waitForTimeout(700);
+  await d.evaluate((x) => x.testPress('CONTEST', 0.985, 0.97));
+  await page.waitForTimeout(900);
+  const b = await d.evaluate((x) => x.testInk(0.975, 0.96));
+  const edge = b.marks[b.marks.length - 1]!;
+  expect(edge.x).toBeLessThanOrEqual(b.dw);
+  expect(edge.y).toBeLessThanOrEqual(b.dh);
+  expect(b.here).toBeGreaterThan(0.1);
+  expect(b.strays).toBe(0);
+  await shot(page, '31-imprint-clipped-at-edge');
+  expect(pageErrors(page)).toEqual([]);
+});
+
+test('papers fold only by the dog-ear corner — mouse and keyboard', async ({ page }) => {
+  await boot(page);
+  await toDesk(page, 'DOGEAR');
+  const d = (await desk(page)) as unknown as import('@playwright/test').JSHandle<InkDesk>;
+  for (let i = 0; i < 10; i++) await d.evaluate((x) => x.testDismissDialogue());
+  await waitState(page, 'idle');
+  await d.evaluate((x) => x.testCallNext());
+  await waitState(page, 'serving');
+  await page.waitForTimeout(900);
+  const c = await d.evaluate((x) => x.currentCase()!);
+  const target = c.docs[c.docs.length - 1]!.id;
+  // Double-clicking the paper body does nothing now.
+  const corner = (await d.evaluate((x, id) => x.testCornerAt(id), target))!;
+  const body = await toPage(page, { x: corner.x - 30, y: corner.y + 30 });
+  await page.mouse.dblclick(body.x, body.y);
+  await page.waitForTimeout(300);
+  expect(await d.evaluate((x, id) => x.testFolded(id), target)).toBe(false);
+  // Hover the corner (it lifts), click it: folded.
+  const p = await toPage(page, (await d.evaluate((x, id) => x.testCornerAt(id), target))!);
+  await page.mouse.move(p.x, p.y);
+  await page.waitForTimeout(250);
+  await shot(page, '32-corner-hover');
+  await page.mouse.down();
+  await page.mouse.up();
+  await page.waitForTimeout(500);
+  expect(await d.evaluate((x, id) => x.testFolded(id), target)).toBe(true);
+  await shot(page, '33-corner-folded');
+  // Click the folded slip's corner: it opens again.
+  const p2 = await toPage(page, (await d.evaluate((x, id) => x.testCornerAt(id), target))!);
+  await page.mouse.click(p2.x, p2.y);
+  await page.waitForTimeout(500);
+  expect(await d.evaluate((x, id) => x.testFolded(id), target)).toBe(false);
+  // Keyboard: ] focuses a paper, C folds it by its corner.
+  await page.keyboard.press(']');
+  await page.waitForTimeout(150);
+  const focused = await d.evaluate((x) => x.testFocused());
+  expect(focused).not.toBeNull();
+  await page.keyboard.press('c');
+  await page.waitForTimeout(500);
+  expect(await d.evaluate((x, id) => x.testFolded(id), focused!)).toBe(true);
+  expect(pageErrors(page)).toEqual([]);
+});

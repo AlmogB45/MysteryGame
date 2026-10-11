@@ -52,3 +52,26 @@ UI: *Pixelify Sans*; small caps labels: *Silkscreen*; terminal: *VT323*; typewri
 **D-024 — The prologue plays after the headstone, as memory.** The naming deception (sunny portrait → hard cut to the grave) is the brief's signature moment and stays intact; the backstory follows it as a flashback, and is skippable (S).
 
 **D-025 — Bribes don't change grading.** Taking the envelope pays and raises Scrutiny; the verdict is still graded against the papers. Corruption is a temptation about money and attention, not a hidden alternate answer.
+
+## Playtest Round 2 (P2)
+
+**D-026 — Two powers and a tray replace five stamps** (docs/DESK_REDESIGN.md). APPROVE/AMEND/REJECT/REFER/SEAL become SO RECORDED, CONTESTED (+ correction slip) and Oske's tray; the Heron Seal exists only in Act V. The old rulings are kept inside the sim as each case's `expected`, mapped by `verdict.ts`, so no authored story consequence had to be rewritten: AMEND and REJECT both read as CONTEST, SEAL reads as RECORD (Act IV "sealing" is recording a Q-file as it stands), REFER as TRAY. *Why:* the lore is that the clerk doesn't decide what's true, only whether the paper agrees with itself; two stamps say exactly that.
+
+**D-027 — A contest must carry its correction.** A CONTESTED stamp without a slip bounces (Standing −1) and doesn't count; a slip is scored full / partial / wrong reason. Truth values offered on the slip are only values the clerk has actually seen today — never computed. *Why:* the brief's "the correction is the deduction"; and a picker of computed answers would be a giveaway.
+
+**D-028 — The thread is neutral.** It reports match / mismatch / can't compare and nothing else; no auto-highlighting anywhere (Gentle mode, opt-in, marks pairs worth comparing). Red herrings are legitimate mismatches explained in the rulebook. *Why:* a mismatch has to be judged, or deduction collapses into spotting red.
+
+**D-029 — Tools merged or cut.** Magnifier, UV lamp and carbon reader become one LAMP (cycles normal → UV once unlocked); handwriting comparison became a thread to a known hand in the notebook; the separate NOTE tool is cut (the lamp and threads note things automatically); map cabinet and tube forms moved into the DRAWER; COMPARE/INSPECT is the thread. The tool unlock ids are unchanged (saves and story flags key off them).
+
+**D-030 — Every required correction has two routes.** `auditCases` (tools/audit-progression.ts → docs/PROGRESSION.md) proves each authored and sampled generated correction reachable by at least two independent sources; a unit test enforces it on three seeds. Some cases gained papers to make that true (the deceased's booklet + undertaker's slip on D-1, both booklets + the marriage notice on M-7, the ferry log on Rook, the pension slip chain on Merrin).
+
+**D-031 — Fewer, deeper cases.** Daily quotas above four are scaled by 0.6 (3–5 a day) and the clock runs a quarter slower; the first wrong verdict of the day is a free warning, later ones cost more. *Why:* the clock should punish rushing more than slowness.
+
+**D-032 — The inner life is sparing and authored.** At most one generic margin thought a day; story cases carry their own. The journal is one entry a night, its tone fixed per act; memories and dreams are short and skippable. Everything is content (`content/story/`), so tone can be edited without code.
+
+**D-033 — World events are content arcs, not random events.** Seven dated arcs change cases, rules, prices, the newspaper, the wireless, posters and the street over several days, with `endFlags` to undo what they did. Random daily events (D-017-era) still exist alongside them. The flood grace is a real rule with a `graceExpiry` parameter in the rules engine, so the analyzer, the generator and the red-herring list all agree.
+
+**D-034 — Save version 2.** Old day records' stamp names are migrated (APPROVE/SEAL → RECORD, AMEND/REJECT → CONTEST, REFER → TRAY); the journal and unsent letters start empty. Old key bindings (the five stamp keys, fold F, inspect) are dropped on load and fall back to the new defaults.
+
+**D-035 — One thread grammar for the whole game.** The desk, the Private Ledger (card → card, card → blank) and the map cabinet (place → same place on another edition) all use the same drag-a-red-thread gesture with the same three results.
+

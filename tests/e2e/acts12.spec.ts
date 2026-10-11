@@ -23,7 +23,7 @@ test('day 4: the Rook certificate under the magnifier', async ({ page }) => {
   await boot(page);
   await waitForScene(page, 'Title');
   await toDesk(page, 4, 'ROOKE2E');
-  type Desk = { testCallNext(): void; testState(): string; currentCase(): { id: string; expected: string[] } | null; testStamp(s: string): void; tools: { toggle(m: string): void } };
+  type Desk = { testCallNext(): void; testState(): string; currentCase(): { id: string; expected: string[] } | null; testStamp(s: string): void; tools: { set(m: string): void } };
   const state = () => page.evaluate(() => (window.__ledger!.game.scene.getScene('Desk') as unknown as Desk).testState());
   for (let i = 0; i < 4; i++) {
     for (let k = 0; k < 40 && (await state()) !== 'idle'; k++) await page.waitForTimeout(250);
@@ -37,7 +37,7 @@ test('day 4: the Rook certificate under the magnifier', async ({ page }) => {
     });
     await page.waitForTimeout(2600);
   }
-  await page.evaluate(() => (window.__ledger!.game.scene.getScene('Desk') as unknown as Desk).tools.toggle('magnifier'));
+  await page.evaluate(() => (window.__ledger!.game.scene.getScene('Desk') as unknown as Desk).tools.set('lamp'));
   const box = (await page.locator('canvas').boundingBox())!;
   const z = box.width / 640;
   await page.mouse.move(box.x + 360 * z, box.y + 220 * z);

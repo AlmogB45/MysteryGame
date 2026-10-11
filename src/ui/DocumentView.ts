@@ -570,7 +570,7 @@ export class DocumentView extends Phaser.GameObjects.Container {
     const pressure = s.pressure ?? 1;
     const rnd = cosmeticRng(`${s.seed ?? s.x * 31 + s.y}`);
     const z = this.zoom;
-    const c = bs.make.container({ x: 0, y: 0 }, false);
+    const c = bs.make.container({ x: 0, y: 0 }, false).setName('imprint');
     const style = buildStyle({ face: 'label', size: (s.action === 'HERON' ? 7 : 8) * z, color, bold: true, fixedFace: true }, services.settings);
     const t = bs.make.text({ x: 0, y: 0, text: word, style }, false).setOrigin(0.5);
     const w = Math.max(56 * z, t.width + 12 * z),
@@ -631,6 +631,14 @@ export class DocumentView extends Phaser.GameObjects.Container {
         this.wet.draw(c, s.x * z, s.y * z);
       },
       onComplete: commit,
+    });
+  }
+
+  /** Test hook: how much ink is on the paper at a local point (0 = none, 1 = solid). */
+  inkAlpha(lx: number, ly: number): Promise<number> {
+    const z = this.zoom;
+    return new Promise((res) => {
+      this.ink.snapshotPixel(Math.round(lx * z), Math.round(ly * z), (c) => res((c as Phaser.Display.Color).alpha / 255));
     });
   }
 

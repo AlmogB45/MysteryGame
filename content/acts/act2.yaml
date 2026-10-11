@@ -172,6 +172,46 @@ days:
       headline: LEDGER DAY PREPARATIONS BEGIN EARLY
       sub: Long Hall to open to schoolchildren
     procedural: 7
+    cases:
+      - id: d11.coyle
+        order: 3
+        form: P-4
+        subject: coyle
+        expected: [AMEND]
+        learn: [person.coyle]
+        correction:
+          field: d11-card.name
+          truth: Ruth Coyle
+          sources: [d11-booklet, d11-form]
+          text: "The new card was made out from the wrong bed's line: Coyne, not Coyle."
+        petitioner:
+          portrait: portrait.coyle
+          name: Ruth Coyle
+          greet: It's me again, dear. Two buses. The same two.
+          purpose: "They put me back in your book — thank you — and they've sent me a new card. Only it's got her name on. Mrs Coyne's. From the next bed. The baker says he can't give bread to a dead woman twice."
+          ask: ["Coyne, with an N. She was ever so nice. She had a son in the navy. I hope somebody's told him properly."]
+          after:
+            AMEND: "Coyle. With an L. Like me. Thank you, dear."
+            APPROVE: "So I'm her now? Well. She'd have liked the bread."
+            REJECT: "Two buses, dear."
+            REFER: "The kind gentleman upstairs again. I'll wait."
+        docs:
+          - type: form_p4
+            id: d11-form
+            revision: 2
+            roles: { subject: coyle }
+            values: { name: Ruth Coyle, ledgerNo: FN 2210-4471, birth: 11.VIII.329, cardNo: PC-448120, reason: "Card reissued in the wrong name.", date: "@today", signature: R. Coyle }
+          - type: id_booklet
+            id: d11-booklet
+            roles: { subject: coyle }
+            sealed: true
+            values: { name: Ruth Coyle, ledgerNo: FN 2210-4471, birth: 11.VIII.329, district: Fennick, expiry: 30.VI.390, address: 3 Dyke Road }
+          - type: provision_card
+            id: d11-card
+            roles: { subject: coyle }
+            values: { name: Ruth Coyne, cardNo: PC-448120, district: Fennick, status: REINSTATED }
+        onStamp:
+          AMEND: { flags: { coyleCardCorrected: true }, relationship: { coyle: 1 } }
     calls:
       - id: d11.pim
         via: hatch

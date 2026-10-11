@@ -110,7 +110,13 @@ The plateau above the Rise. Formerly *Ostrel Heights*: reservoir, sanatorium, vi
 | *carbon* | a copycat, or someone who repeats official lines |
 | *lanterned* | remembered on Remembrance Day |
 | *shunted* | (Hallow) moved against your will |
-| *stamp-happy* | a clerk who approves everything |
+| *stamp-happy* | a clerk who records everything |
+| *on the block* / *down line* | (Hallow) waiting / bad news, now everywhere |
+| *pay you ebb, chum* | (Saltmere) later, friend — never |
+| *give us a minute* | (Kessmoor) give me a minute |
+| *a while, dear* | (Fennick) anything from an hour to a year |
+| *ever so*, *our Bettina* | (Varrow) very; names are family property |
+| *one does* | (Corrow) one does |
 
 ## 6. Folklore of the Garden
 
@@ -122,6 +128,8 @@ Ostrel's children (the few left) and its widowers sing about **the Garden**, the
 - **nine steps up and the gate is green** → the Gate Nine stair at Depot 9, painted green;
 - **carts go up with coal and bread, carts come down with nothing said** → the dawn supply carts;
 - **four bells for bread and nine for the gate, one for the heron and none for the late** → the cart bell schedule, and (Act 5) the Heron clearance code **4910**.
+
+Children's rhymes on the street (`content/story/world_events.yaml`, `streetLines`) carry the same details: *"Four bells for bread and nine for the gate…"*; *"Who's in the Ledger? Who's in the book? Not you, not me — go up and look!"*; *"Grey cough, grey cough, where did you go? Up the hill where the orchards grow!"*; *"Heron, heron, standing still, never drinks and never will…"*. From day 16 someone keeps chalking a **heron on the railway arch**, one leg up, beak pointing up the Rise. The Widowers' Choir rehearses the Lantern Carol in St. Ives-by-the-Canal all Remembrance week, Osmund Tale flat on the high note on purpose.
 
 All lyrics are original and live in `content/songs/`.
 
@@ -141,3 +149,22 @@ All lyrics are original and live in `content/songs/`.
 - **Ostrel:** sepia, soot greys, faded ink blue, tired green. Wet brick, gas lamps, canal fog.
 - **Upper Ostrel:** warm saturated greens and golds, seen first only in photographs and documents. The first true color the player sees should feel like a revelation.
 - **Heron:** the hidden district's emblem: watermarks, a stamp, a fountain, a girl's drawing.
+
+## 9. A living world (388)
+
+Dated events that run under the story and change the desk (details in docs/SYSTEMS.md §10 and `content/story/world_events.yaml`):
+
+| Days | Event | At the desk | Elsewhere |
+|---|---|---|---|
+| 3–8 | Bread ration "adjusted" by one ounce | extra P-4 reinstatements | *A SOUND HARVEST* posters; queues at the Coalgate bakery |
+| 10–15 | Kessmoor coal strike | a Kessmoor correction | coal 8 cr; *BANK YOUR FIRE*; the union paper sold politely to nobody |
+| 14–21 | Remembrance approaches | (the Remembrance shift on day 20) | lanterns 4d at the post office; volunteers scrubbing the Wall; the choir rehearsing |
+| 16–19 | Fever scare at the Calloway mill, Varrow | a Varrow death registration | serum queues; "a cough is not a crime — but report it" |
+| 21–27 | The census drive ("BE COUNTED") | an extra change of residence | officers who "could not find" houses on the Rise Road; knocking twice at empty number twelve |
+| 24–28 | Saltmere port flood | rule *Saltmere booklets (flood)*: 30 days' grace on expiry, until day 30 | clerks hanging the Ledger on washing lines; a collection tin of buttons |
+| 29–35 | District council election (polling 4 April) | an extra change of residence | Mrs Imelda Askew (independent, Canal Ward): "Open the Rise Road"; VOTE CONTINUITY; result: continuity |
+
+**The Anselbury Home Service** reads the seven o'clock bulletin every evening: the day's news, then the world's (`broadcasts`). Its register is calm, grateful and slightly wrong (*"for the six hundred and forty-somethingth week"*).
+
+**Neighbours on Cinder Lane:** the Dunnes upstairs (Rosie marries a Hallow signalman's son, Pellow, on day 13); old Mr Corley at 16 (dies day 16, 81, "three Ledger Days and two of them worth it"); the Hadleys at 9 (the boy starts at Lantern Row on day 23); number 12, empty since 372. **Staff at the Customs House:** Mrs Wendle (tube desk, retires day 27), Mr Fell (her replacement from Corrow, a stopwatch), Arno Tibb (porter) and Dilys (canteen), married day 33.
+

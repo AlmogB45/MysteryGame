@@ -35,7 +35,7 @@ npm run build        # production build in dist/
 
 ## Controls
 
-Mouse, or keyboard: **SPACE** next petitioner · **TAB** inspect (click two entries — or the face and the photo — to check them) · **Q** question the petitioner about a discrepancy · **1–5** pick up a stamp, then click the request form or press **ENTER** · **F** fold the paper under the cursor (or click its dog-eared corner, or right-click) · **G** tidy the desk · **B** rulebook · **T** terminal · **M** magnifier · **U** UV lamp · **N** note a paper · **ESC** pause (the Clerk's Handbook is in the pause menu). Keys can be remapped in Settings, which also has tutorial hints (on/off/replay), text size, a high-legibility font, high contrast, pattern highlights, reduced motion and a relaxed or disabled shift timer.
+Mouse, or keyboard: **SPACE** next petitioner · **TAB** the red thread (drag from one entry to another; on the cork board, from card to card or card to blank) · **P** the pen (circle the wrong entry; fill the pink slip) · **Q** question the petitioner about a mismatch · **1** SO RECORDED · **2** CONTESTED · **3** the Heron Seal (Act V) — hold to raise, release to slam, or **ENTER** · **O** Oske's tray · **L** the lamp (and, later, UV) · **N** notebook · **C** fold the focused paper by its corner (**[** / **]** move focus between papers) · **G** tidy · **B** rulebook · **T** terminal · **ESC** pause (the Clerk's Handbook is in the pause menu). Gamepad: bumpers move between papers, Y folds. Keys can be remapped in Settings, which also has deduction (Standard / Gentle), tutorial hints (on/off/replay), text size, a high-legibility font, high contrast, pattern highlights, reduced motion and a relaxed or disabled shift timer.
 
 ## Art & audio
 

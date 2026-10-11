@@ -263,7 +263,7 @@ export class PinboardScene extends BaseScene {
     const type = a.slots[slot]?.type ?? 'person';
     const fits = d.options(type).filter((o) => item.entities.includes(o.id));
     if (!fits.length) {
-      toast(this, `That card says nothing about a ${type} here.`, 'info', 290);
+      toast(this, `That card says nothing about a ${type} here.`, 'info', 250);
       services.audio.sfx('sfx.paper', { volume: 0.3, rate: 0.7 });
       return;
     }
@@ -309,8 +309,9 @@ export class PinboardScene extends BaseScene {
     c.add(this.txt(12, 18, 'YOUR NOTES — drag one to a blank', { face: 'label', size: 4.5, color: PAL.paperLight, wrap: SHEET_X - 22 }));
     this.sim.state.notebook.slice(-26).forEach((n, i) => {
       const y = 32 + i * 12;
-      const t = this.txt(12, y, `· ${this.sim.text(n.title)}`, { face: 'hand', size: 6, color: 0xe6dcc4, wrap: SHEET_X - 22 });
-      if (t.height > 11) t.setScale(1, 11 / t.height);
+      // One line each: long titles are cut short (the whole note is on its card).
+      const t = this.txt(12, y, `· ${this.sim.text(n.title)}`, { face: 'hand', size: 6, color: 0xe6dcc4 });
+      while (t.width > SHEET_X - 22 && t.text.length > 4) t.setText(`${t.text.slice(0, -2)}…`);
       t.setInteractive({ useHandCursor: true });
       t.on('pointerdown', (p: Phaser.Input.Pointer) => {
         this.sheetFrom = n;

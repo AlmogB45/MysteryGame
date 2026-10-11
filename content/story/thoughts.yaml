@@ -78,6 +78,12 @@ thoughts:
     text: "She's standing here. The Ledger says she isn't."
     linger: "If the Ledger can be wrong about a woman standing at his window, what else could it be wrong about? He doesn't let himself finish the thought. Not yet."
 
+  - id: t.d11-coyle
+    when: case
+    case: d11.coyle
+    text: "Back from the dead, and given someone else's name for her trouble."
+    linger: "Somewhere in Saltmere there's a sailor who still doesn't know his mother died. The Ledger made them one woman. It will take two letters to make them two again."
+
   - id: t.d8-marrow
     when: case
     case: d8.marrow

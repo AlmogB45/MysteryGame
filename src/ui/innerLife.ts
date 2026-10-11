@@ -135,19 +135,29 @@ export function playDream(scene: BaseScene, d: Dream, depth: number, done: () =>
   scene.tweens.add({ targets: img, alpha: 0.55, duration: reduced ? 1 : 1600 });
   if (!reduced) scene.tweens.add({ targets: img, scale: 1.16, x: 312, duration: 9000 });
   let i = 0;
+  let auto: Phaser.Time.TimerEvent | null = null;
   const line = scene.txt(320, 290, '', { face: 'hand', size: 9, color: PAL.paperLight, align: 'center', wrap: 460 }).setOrigin(0.5, 0.5).setAlpha(0);
   c.add(line);
   const shade = scene.add.rectangle(0, 0, 640, 360, 0, 0.001).setOrigin(0, 0).setInteractive();
   c.add(shade);
+  let ended = false;
   const show = () => {
+    if (ended) return;
+    auto?.remove();
     const s = d.lines[i];
     if (s === undefined) {
+      ended = true;
+      scene.input.keyboard?.off('keydown-SPACE', show);
+      scene.input.keyboard?.off('keydown-ENTER', show);
       scene.tweens.add({ targets: c, alpha: 0, duration: reduced ? 1 : 1200, onComplete: () => (c.destroy(), done()) });
       return;
     }
-    line.setText(sim.text(s)).setAlpha(0);
+    const text = sim.text(s);
+    line.setText(text).setAlpha(0);
     scene.tweens.add({ targets: line, alpha: 1, duration: reduced ? 1 : 900 });
     i++;
+    // A dream moves on by itself; a click or a key only hurries it.
+    auto = scene.time.delayedCall(Math.max(3200, text.length * 55), show);
   };
   shade.on('pointerup', show);
   scene.input.keyboard?.on('keydown-SPACE', show);
@@ -156,17 +166,30 @@ export function playDream(scene: BaseScene, d: Dream, depth: number, done: () =>
 }
 
 /**
- * A thought in the margin at the desk, in his pencil. Hover (or focus) to linger: the rest of it comes,
- * slowly. Fades by itself after a while.
+ * A thought, pencilled on a scrap of paper tucked into the corner of the window glass. Hover (or click)
+ * to linger: the rest of it comes, slowly. Fades by itself after a while.
  */
 export function showMargin(scene: BaseScene, t: MarginThought, x: number, y: number): Phaser.GameObjects.Container {
-  const c = scene.add.container(x, y).setDepth(1300);
-  const text = scene.txt(0, 0, t.text, { face: 'hand', size: 7, color: PAL.inkBlue, wrap: 120 });
-  c.add(text);
-  const more = t.linger ? scene.txt(0, text.height + 3, '', { face: 'hand', size: 6, color: PAL.inkFaded, wrap: 120 }) : null;
+  const W = 116;
+  const c = scene.add.container(x, y).setDepth(1300).setRotation(-0.025);
+  const bg = scene.add.graphics();
+  const text = scene.txt(6, 8, t.text, { face: 'hand', size: 7, color: PAL.ink, wrap: W - 12 });
+  const more = t.linger ? scene.txt(6, text.y + text.height + 3, '', { face: 'hand', size: 6, color: PAL.inkSoft, wrap: W - 12 }) : null;
+  const paint = () => {
+    const h = Math.max(24, (more && more.text ? more.y + more.height : text.y + text.height) + 6);
+    bg.clear();
+    bg.fillStyle(0x000000, 0.18).fillRect(2, 2, W, h);
+    bg.fillStyle(0xeee4cc, 0.97).fillRect(0, 0, W, h);
+    // A torn bottom edge and a bit of tape.
+    bg.fillStyle(0xeee4cc, 0.97);
+    for (let i = 0; i < W; i += 6) bg.fillTriangle(i, h, i + 6, h, i + 3, h + 2);
+    bg.fillStyle(0xd8d0a0, 0.75).fillRect(W / 2 - 14, -3, 28, 7);
+  };
+  c.add([bg, text]);
   if (more) c.add(more);
+  paint();
   c.setAlpha(0);
-  scene.tweens.add({ targets: c, alpha: 0.95, duration: 1400 });
+  scene.tweens.add({ targets: c, alpha: 1, duration: 1400 });
   let typed = 0;
   let typing: Phaser.Time.TimerEvent | null = null;
   const linger = () => {
@@ -177,16 +200,17 @@ export function showMargin(scene: BaseScene, t: MarginThought, x: number, y: num
       callback: () => {
         typed++;
         more.setText(t.linger!.slice(0, typed));
+        paint();
         if (typed >= t.linger!.length) typing?.remove();
       },
     });
     services.audio.sfx('sfx.paper', { volume: 0.15, rate: 1.4 });
   };
-  const hit = scene.add.zone(-4, -4, 128, text.height + 8).setOrigin(0, 0).setInteractive({ useHandCursor: !!t.linger });
+  const hit = scene.add.zone(0, 0, W, text.y + text.height + 8).setOrigin(0, 0).setInteractive({ useHandCursor: !!t.linger });
   c.add(hit);
   hit.on('pointerover', () => scene.time.delayedCall(600, () => hit.input && linger()));
   hit.on('pointerdown', linger);
   // He doesn't hold on to it forever.
-  scene.time.delayedCall(t.linger ? 45000 : 20000, () => scene.tweens.add({ targets: c, alpha: 0, duration: 3000, onComplete: () => c.destroy() }));
+  scene.time.delayedCall(t.linger ? 45000 : 20000, () => c.active && scene.tweens.add({ targets: c, alpha: 0, duration: 3000, onComplete: () => c.destroy() }));
   return c;
 }

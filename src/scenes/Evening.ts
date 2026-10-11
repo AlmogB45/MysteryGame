@@ -203,4 +203,26 @@ export class EveningScene extends RoomScene {
       btn.container.setDepth(3002);
     });
   }
+
+  // ------------------------------------------------------------------ test hooks
+  testJournal(): void {
+    openJournal(this);
+  }
+  testLetter(): void {
+    openLetterDesk(this);
+  }
+  testMemory(id: string): void {
+    const m = services.content.memories.find((x) => x.id === id);
+    if (m) playMemory(this, m);
+  }
+  testDream(id: string): void {
+    const d = services.content.dreams.find((x) => x.id === id);
+    if (!d) return;
+    this.add.rectangle(0, 0, 640, 360, 0, 1).setOrigin(0, 0).setDepth(3000);
+    playDream(this, d, 3003, () => undefined);
+  }
+  testBroadcast(): string[] {
+    this.broadcast();
+    return broadcastTonight(this.sim);
+  }
 }

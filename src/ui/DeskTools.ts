@@ -207,10 +207,19 @@ export class DeskTools {
     h.setOverlay({ close });
   }
 
+  /** The open map cabinet, if any (tests drive it). */
+  mapPanel: MapPanel | null = null;
+
   openMaps(): void {
     const h = this.host;
     if (h.hasOverlay()) return;
-    const panel = new MapPanel(h, { onClose: () => h.setOverlay(null) });
+    const panel = new MapPanel(h, {
+      onClose: () => {
+        this.mapPanel = null;
+        h.setOverlay(null);
+      },
+    });
+    this.mapPanel = panel;
     h.setOverlay(panel);
   }
 

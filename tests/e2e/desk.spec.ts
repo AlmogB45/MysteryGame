@@ -9,8 +9,8 @@ type DeskApi = {
   currentCase(): { id: string; expected: string[]; docs: { id: string; type: string }[] } | null;
   testOpen(w: string): void;
   testCloseOverlay(): void;
-  testToggleCompare(): void;
-  testSelect(ref: unknown): void;
+  testMode(m: string): void;
+  testThread(a: unknown, b: unknown): string;
 };
 
 async function desk(page: Page) {
@@ -59,12 +59,13 @@ test('day 1 shift: intro, petitioners, stamps, report', async ({ page }) => {
       await waitDeskState(page, 'serving');
     }
     if (i === 1) {
-      await d.evaluate((x) => x.testToggleCompare());
+      // The red thread between the two names.
+      await d.evaluate((x) => x.testMode('thread'));
       const c = await d.evaluate((x) => x.currentCase());
-      await d.evaluate((x, id) => x.testSelect({ kind: 'field', docId: id, field: 'name' }), c!.docs[0]!.id);
+      await d.evaluate((x, [a, b]) => x.testThread({ kind: 'field', docId: a, field: 'name' }, { kind: 'field', docId: b, field: 'name' }), [c!.docs[0]!.id, c!.docs[1]!.id]);
       await page.waitForTimeout(300);
-      await shot(page, '14-desk-compare');
-      await d.evaluate((x) => x.testToggleCompare());
+      await shot(page, '14-desk-thread');
+      await d.evaluate((x) => x.testMode('none'));
     }
     const exp = await d.evaluate((x) => x.currentCase()!.expected[0]!);
     await d.evaluate((x, s) => x.testStamp(s), exp);

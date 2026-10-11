@@ -53,6 +53,35 @@ test('pinboard: cards, string, assertion sheet, batch of three', async ({ page }
   expect(pageErrors(page)).toEqual([]);
 });
 
+test('pinboard: the same red thread — card to card, and card to a blank', async ({ page }) => {
+  await boot(page);
+  await waitForScene(page, 'Title');
+  await setup(page, 12, ['pinboard', 'archive']);
+  await page.evaluate(() => {
+    const s = window.__ledger!.services.session! as unknown as { addNote(n: unknown): boolean };
+    s.addNote({ id: 't.pen', kind: 'desk', title: 'Penhallow: two records, digits swapped', summary: '', day: 2, entities: ['person.penhallow', 'cause.transposed-number'] });
+    s.addNote({ id: 't.pen2', kind: 'desk', title: 'Penhallow: the Kessmoor booklet', summary: '', day: 2, entities: ['person.penhallow', 'district.kessmoor'] });
+    window.__ledger!.goto('Pinboard');
+  });
+  await waitForScene(page, 'Pinboard');
+  await page.waitForTimeout(800);
+  const r = await page.evaluate(() => {
+    const sc = window.__ledger!.game.scene.getScene('Pinboard') as unknown as {
+      testTie(a: string, b: string): void;
+      testOpenSheet(): void;
+      testThreadCard(n: string, a: string, s: number): string;
+    };
+    sc.testTie('t.pen', 't.pen2');
+    const strings = (window.__ledger!.services.session! as unknown as { state: { pinboard: { strings: [string, string][] } } }).state.pinboard.strings;
+    sc.testOpenSheet();
+    return { tied: strings.length, who: sc.testThreadCard('t.pen', 'ch1.penhallow', 0), why: sc.testThreadCard('t.pen', 'ch1.penhallow', 1), nope: sc.testThreadCard('t.pen2', 'ch1.coyle', 1) };
+  });
+  expect(r).toEqual({ tied: 1, who: 'filled', why: 'filled', nope: 'nothing' });
+  await page.waitForTimeout(300);
+  await shot(page, '46-pinboard-thread-sheet');
+  expect(pageErrors(page)).toEqual([]);
+});
+
 test('archive: cabinets, fiche reader', async ({ page }) => {
   await boot(page);
   await waitForScene(page, 'Title');
@@ -95,6 +124,19 @@ test('desk tools: map cabinet and UV', async ({ page }) => {
     d.tools.openMaps();
   });
   await page.waitForTimeout(500);
+  // The thread between editions: the same place, two different maps.
+  const said = await page.evaluate(() => {
+    const d = window.__ledger!.game.scene.getScene('Desk') as unknown as { tools: { mapPanel: { testEditions(l: string, r: string): void; testThread(x: number, y: number): string } } };
+    const m = d.tools.mapPanel;
+    m.testEditions('rev12', 'rev11');
+    const same = m.testThread(400, 50);
+    m.testEditions('rev12', 'rev7');
+    return { same, differ: m.testThread(400, 50) };
+  });
+  expect(said.same).toMatch(/^MATCH/);
+  expect(said.differ).toMatch(/^MISMATCH/);
+  expect(said.differ).toMatch(/Ostrel Heights/);
+  await page.waitForTimeout(300);
   await shot(page, '45-map-cabinet');
   expect(pageErrors(page)).toEqual([]);
 });

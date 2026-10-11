@@ -5,19 +5,19 @@
 > the wall calendar, a rulebook clause in force, the face at the window, the forms notice, or a note from the
 > archive or the Murmur. Every correction must have at least two.
 
-## Seed AUDIT — 72 corrections required
+## Seed AUDIT — 92 corrections required
 
 | Fault | Cases | Fewest routes |
 |---|---|---|
-| address | 3 | 2 |
-| clerical | 30 | 2 |
-| double-death | 1 | 3 |
-| expired | 7 | 2 |
-| identity | 10 | 2 |
-| missing-doc | 5 | 2 |
+| address | 5 | 2 |
+| clerical | 38 | 2 |
+| double-death | 2 | 3 |
+| expired | 8 | 2 |
+| identity | 15 | 2 |
+| missing-doc | 7 | 2 |
 | permit | 1 | 2 |
 | photo | 2 | 2 |
-| revision | 6 | 2 |
+| revision | 7 | 2 |
 | unsealed | 7 | 2 |
 
 ### Story cases
@@ -26,53 +26,59 @@
 |---|---|---|---|---|
 | 1 | d1.c2 | clerical | `f7.name` | ledger, paper:id_booklet, paper:permit |
 | 1 | d1.c3 | expired | `id11.expiry` | calendar, paper:form_r3 |
-| 2 | d2.penhallow | clerical | `d2.pen.form.recordedAs` | paper:id_booklet, ledger |
-| 9 | d9.carbon | identity | `d9.carbon.doc._form` | rulebook, paper:carbon |
-| 10 | d10.forged | identity | `d10.permit._sig` | paper:memo, rulebook |
-| 17 | d17.heronwalk | identity | `d17.form.newAddress` | paper:sheet, notebook:clue.postal-gap, notebook:clue.map-blank |
-| 37 | epi.c3 | identity | `hx455.given` | paper:form_rr1, ledger |
+| 2 | d2.penhallow | clerical | `d2-pen-form.recordedAs` | paper:id_booklet, ledger |
+| 9 | d9.carbon | identity | `d9-carbon-doc._form` | rulebook, paper:carbon |
+| 10 | d10.forged | identity | `d10-permit._sig` | paper:memo, rulebook |
+| 11 | d11.coyle | clerical | `d11-card.name` | paper:id_booklet, paper:form_p4 |
+| 17 | d17.heronwalk | identity | `d17-form.newAddress` | paper:sheet, notebook:clue.postal-gap, notebook:clue.map-blank |
+| 23 | d23.merrin | identity | `d23-card.office` | paper:pension_slip, notebook:clue.postal-gap |
+| 29 | d29.rook | clerical | `d29-form.recordedAs` | paper:ferry_log, notebook:cause.backdated |
+| 37 | epi.c3 | identity | `hx562.given` | paper:form_rr1, ledger |
 
-## Seed ROUTES-2 — 53 corrections required
+## Seed ROUTES-2 — 72 corrections required
 
 | Fault | Cases | Fewest routes |
 |---|---|---|
 | address | 1 | 2 |
-| clerical | 21 | 2 |
+| clerical | 31 | 2 |
 | double-death | 2 | 3 |
-| expired | 6 | 2 |
-| identity | 8 | 2 |
+| expired | 7 | 2 |
+| identity | 10 | 2 |
 | missing-doc | 6 | 2 |
-| permit | 1 | 2 |
-| photo | 2 | 2 |
-| revision | 3 | 2 |
+| permit | 2 | 2 |
+| photo | 4 | 2 |
+| revision | 4 | 2 |
 | underage | 1 | 2 |
-| unsealed | 2 | 2 |
+| unsealed | 4 | 2 |
 
 ### Story cases
 
 | Day | Case | Fault | Circle | Routes |
 |---|---|---|---|---|
-| 1 | d1.c2 | clerical | `f468.name` | ledger, paper:id_booklet |
-| 1 | d1.c3 | expired | `id471.expiry` | calendar, paper:form_r3 |
-| 2 | d2.penhallow | clerical | `d2.pen.form.recordedAs` | paper:id_booklet, ledger |
-| 9 | d9.carbon | identity | `d9.carbon.doc._form` | rulebook, paper:carbon |
-| 10 | d10.forged | identity | `d10.permit._sig` | paper:memo, rulebook |
-| 17 | d17.heronwalk | identity | `d17.form.newAddress` | paper:sheet, notebook:clue.postal-gap, notebook:clue.map-blank |
-| 37 | epi.c3 | identity | `hx912.given` | paper:form_rr1, ledger |
+| 1 | d1.c2 | clerical | `f575.name` | ledger, paper:id_booklet |
+| 1 | d1.c3 | expired | `id578.expiry` | calendar, paper:form_r3 |
+| 2 | d2.penhallow | clerical | `d2-pen-form.recordedAs` | paper:id_booklet, ledger |
+| 9 | d9.carbon | identity | `d9-carbon-doc._form` | rulebook, paper:carbon |
+| 10 | d10.forged | identity | `d10-permit._sig` | paper:memo, rulebook |
+| 11 | d11.coyle | clerical | `d11-card.name` | paper:id_booklet, paper:form_p4 |
+| 17 | d17.heronwalk | identity | `d17-form.newAddress` | paper:sheet, notebook:clue.postal-gap, notebook:clue.map-blank |
+| 23 | d23.merrin | identity | `d23-card.office` | paper:pension_slip, notebook:clue.postal-gap |
+| 29 | d29.rook | clerical | `d29-form.recordedAs` | paper:ferry_log, notebook:cause.backdated |
+| 37 | epi.c3 | identity | `hx1115.given` | paper:form_rr1, ledger |
 
-## Seed ROUTES-3 — 67 corrections required
+## Seed ROUTES-3 — 88 corrections required
 
 | Fault | Cases | Fewest routes |
 |---|---|---|
 | address | 1 | 2 |
-| clerical | 28 | 2 |
+| clerical | 36 | 2 |
 | double-death | 2 | 3 |
-| expired | 4 | 2 |
-| forged-seal | 1 | 2 |
-| identity | 10 | 2 |
-| missing-doc | 4 | 2 |
-| permit | 3 | 2 |
-| photo | 4 | 2 |
+| expired | 5 | 2 |
+| forged-seal | 2 | 2 |
+| identity | 13 | 2 |
+| missing-doc | 7 | 2 |
+| permit | 7 | 2 |
+| photo | 5 | 2 |
 | revision | 6 | 2 |
 | underage | 1 | 2 |
 | unsealed | 2 | 2 |
@@ -82,13 +88,16 @@
 
 | Day | Case | Fault | Circle | Routes |
 |---|---|---|---|---|
-| 1 | d1.c2 | clerical | `f923.name` | ledger, paper:id_booklet |
-| 1 | d1.c3 | expired | `id926.expiry` | calendar, paper:form_r3 |
-| 2 | d2.penhallow | clerical | `d2.pen.form.recordedAs` | paper:id_booklet, ledger |
-| 9 | d9.carbon | identity | `d9.carbon.doc._form` | rulebook, paper:carbon |
-| 10 | d10.forged | identity | `d10.permit._sig` | paper:memo, rulebook |
-| 17 | d17.heronwalk | identity | `d17.form.newAddress` | paper:sheet, notebook:clue.postal-gap, notebook:clue.map-blank |
-| 37 | epi.c3 | identity | `hx1357.given` | paper:form_rr1, ledger |
+| 1 | d1.c2 | clerical | `f1126.name` | ledger, paper:id_booklet, paper:permit |
+| 1 | d1.c3 | expired | `id1130.expiry` | calendar, paper:form_r3 |
+| 2 | d2.penhallow | clerical | `d2-pen-form.recordedAs` | paper:id_booklet, ledger |
+| 9 | d9.carbon | identity | `d9-carbon-doc._form` | rulebook, paper:carbon |
+| 10 | d10.forged | identity | `d10-permit._sig` | paper:memo, rulebook |
+| 11 | d11.coyle | clerical | `d11-card.name` | paper:id_booklet, paper:form_p4 |
+| 17 | d17.heronwalk | identity | `d17-form.newAddress` | paper:sheet, notebook:clue.postal-gap, notebook:clue.map-blank |
+| 23 | d23.merrin | identity | `d23-card.office` | paper:pension_slip, notebook:clue.postal-gap |
+| 29 | d29.rook | clerical | `d29-form.recordedAs` | paper:ferry_log, notebook:cause.backdated |
+| 37 | epi.c3 | identity | `hx1660.given` | paper:form_rr1, ledger |
 
 ## Deduction rules that depend on knowledge from elsewhere
 

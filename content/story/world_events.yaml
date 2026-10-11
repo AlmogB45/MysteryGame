@@ -183,14 +183,14 @@ streetLines:
   - { kind: neighbour, minDay: 30, maxDay: 30, text: "Rosie Dunne — Rosie Pellow now — waving from the upstairs window with a letter: her signalman has been moved to the Rise Spur box. \"Goods only,\" she says. \"Night work. He won't say what goods.\"" }
   - { kind: neighbour, minDay: 34, maxDay: 34, text: "Mrs Hadley at her door, as he passes: \"You look different. Have you been sleeping?\" He hasn't. He says yes." }
   - { kind: colleague, minDay: 2, maxDay: 2, text: "At the hatch: Mrs Wendle on the tube desk has brought a tin of shortbread for her last month before retiring. It is guarded. It is, she says, for people who earn it." }
-  - { kind: colleague, minDay: 4, maxDay: 4, text: "Arno Pask, the porter, has been seen carrying the canteen's Dilys's umbrella. The building knows by ten o'clock." }
+  - { kind: colleague, minDay: 4, maxDay: 4, text: "Arno Tibb, the porter, has been seen carrying the canteen's Dilys's umbrella. The building knows by ten o'clock." }
   - { kind: colleague, minDay: 9, maxDay: 9, text: "Somebody has taken a piece of Mrs Wendle's shortbread. A memo goes round, in her hand, entirely in capitals." }
   - { kind: colleague, minDay: 13, maxDay: 13, text: "Mrs Wendle stops by the hatch with a piece of shortbread for him, without a word, and looks at Pim's empty chair." }
-  - { kind: colleague, minDay: 17, maxDay: 17, text: "Arno Pask proposed to Dilys in the canteen, on one knee, on the wet floor. She said she'd think about it, and then that she'd thought about it." }
-  - { kind: colleague, minDay: 22, maxDay: 22, text: "The canteen has a collection going for Pask and Dilys. Two crowns and a button. The button is from Mrs Wendle, who says it is a good button." }
+  - { kind: colleague, minDay: 17, maxDay: 17, text: "Arno Tibb proposed to Dilys in the canteen, on one knee, on the wet floor. She said she'd think about it, and then that she'd thought about it." }
+  - { kind: colleague, minDay: 22, maxDay: 22, text: "The canteen has a collection going for Tibb and Dilys. Two crowns and a button. The button is from Mrs Wendle, who says it is a good button." }
   - { kind: colleague, minDay: 27, maxDay: 27, text: "Mrs Wendle's last day. A cake with no sugar in it, and a speech from Oske, who gets her years of service right to the month. She cries. So, briefly, does Oske." }
   - { kind: colleague, minDay: 28, maxDay: 31, text: "Mrs Wendle's replacement on the tube desk is a young man from Corrow named Mr Fell who times everybody's capsules with a stopwatch." }
-  - { kind: colleague, minDay: 33, maxDay: 33, text: "Pask and Dilys are married at the registry next door, in their lunch hour. The whole of Closed Records signs the book as witnesses. He signs it too. His hand is quite steady." }
+  - { kind: colleague, minDay: 33, maxDay: 33, text: "Tibb and Dilys are married at the registry next door, in their lunch hour. The whole of Closed Records signs the book as witnesses. He signs it too. His hand is quite steady." }
 
 # The seven o'clock broadcast on the Anselbury Home Service, heard on the wireless at home.
 broadcasts:

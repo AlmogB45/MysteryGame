@@ -250,8 +250,6 @@ export const AuthoredCaseSchema = z.object({
   anyFindingCounts: z.boolean().default(false),
   /** Knowledge learned as soon as the case reaches the desk. */
   learn: z.array(z.string()).default([]),
-  /** A margin thought this case sets off (content/story/thoughts.yaml). */
-  thought: z.string().optional(),
   /**
    * What a correction slip must say, for story cases the analyzer can't read (docs/DESK_REDESIGN.md §4).
    * field: `<authored doc id>.<field key>`; sources: doc ids, `ledger:<citizen>`, `calendar`, `rule:<id>`, `note:<entity>`.

@@ -61,33 +61,33 @@ A document has a type, a title, a form revision, paper/ink/typeface metadata, op
 - `subject`: whose attribute it is (`subject`, `informant`, `physician`, `spouse`, `child`, `doc`)
 - `value` (canonical) and `display` (as printed, possibly with an error)
 
-### Discrepancies
-Generated errors and authored errors share one model: `{kind, docId, fieldKey, truth, shown, severity}`.
+### Discrepancies — and what the clerk can do about them
+Generated and authored faults share one model (`Issue` in `src/sim/cases/types.ts`): `{kind, severity, refs, wrong, truth, truthAttr, sources}` — *which entry is wrong*, *what it should say* (`null` when no value fixes it, e.g. a stranger's photograph), and *every place that proves it*. Since Playtest Round 2 the clerk has **two powers and a tray** (docs/DESK_REDESIGN.md):
 
-| Kind | Example | Severity → verdict |
+| Kind | Example | Action |
 |---|---|---|
-| `transposition` | ID 4471-0923 vs 4471-0932 | clerical → **AMEND** |
-| `misspelling` | Haloran vs Halloran | clerical → **AMEND** |
-| `wrong-revision` | Form R-3 Rev. 4 after Rev. 5 required | substantive → **REJECT** |
-| `expired` | permit expired before today | substantive → **REJECT** |
-| `identity` | DOB differs by years / description mismatch | substantive → **REJECT** |
-| `missing-seal` | no issuing seal | substantive → **REJECT** |
-| `forged-seal` | one ring, lettered SEAI (from day 9) | substantive → **REJECT** |
-| `photo` | the booklet photograph is of somebody else: click the face, then the photo (from day 3) | substantive → **REJECT** |
-| `backdated` | overwritten digit (magnifier) | substantive → **REJECT** (or REFER, by rule) |
-| `ledger-dead` | the subject is recorded dead | restricted → **REFER** |
-| `q-class` | touches a Remembrance file | restricted → **REFER** (Act 1–2 rules) |
+| `transposition`, `misspelling` | ID 4471-0923 vs 4471-0932 · Haloran vs Halloran | **CONTESTED** + correction slip |
+| `wrong-revision`, `expired`, `identity`, `missing-seal`, `forged-seal`, `photo`, `backdated` | Rev. 4 after Rev. 5 · expired booklet · someone else's face · one-ring seal | **CONTESTED** + slip (the slip names the entry and the proof; for a fault with no right value, *"—"*) |
+| `ledger-dead`, `q-class`, anything the rules reserve | the subject is recorded dead · touches a Remembrance file | **Oske's tray** |
+| none | the paper agrees with itself | **SO RECORDED** |
 
-**Verdict priority:** REFER > REJECT > AMEND > APPROVE, then day rules can override (e.g. "Remembrance certificates are issued without referral this week"). When rules contradict, the case's `expected` lists **every acceptable verdict** with a narrative tag for each, so obeying either memo is "correct" for Standing but sets different flags.
+Internally the old rulings survive as the case's `expected` list (APPROVE/AMEND/REJECT/REFER/SEAL), mapped by `src/sim/cases/verdict.ts` (`acceptedActions`, `legacyRuling`), so authored story consequences (`onStamp`) still key off them. When rules contradict, `expected` lists every acceptable ruling; obeying either memo is correct and sets a different flag.
 
-### Inspect mode (discrepancies) — Papers, Please style
-Press **Tab** / click INSPECT. Click one thing, then another — a field on a paper, a rulebook clause, the wall calendar, or **the face at the window** — and the pair is checked at once (`src/sim/cases/crossref.ts`):
-- same `attr` + same person + values differ → **DISCREPANCY**: a red string joins the two, it goes on the pad, and it can be put to the petitioner (**QUESTION**, Q).
-- values agree → **MATCH** (green flash).
-- not about the same thing → **NO CONNECTION** (no penalty).
-- single clicks: an empty or counterfeit seal; a rulebook clause listing required papers.
-- every check costs one game-minute (`TUNING.shift.consistentCheckMinutes` etc.); there is no Standing penalty for a wrong pairing.
-Discrepancies found before the verdict are cited automatically (+1 Standing each, max 2, on a correct non-APPROVE verdict).
+**Red herrings** (`Case.herrings`): a married woman's maiden name on her birth certificate, a Fennick year-only birth, Sallow Street / the Towpath counted to Hallow Junction before 380, an old P-4 revision, a ration-era quarter-day on a Remembrance file, a Saltmere booklet inside the flood grace. Each is explained in the rulebook from the day it can appear; the thread reports them as plain mismatches. Contesting one is a false contest.
+
+### The thread (inspection) and the pen (correction)
+**THREAD (Tab):** drag from one entry to another — fields on any paper, a Ledger extract, the calendar, a rulebook clause, the face at the window, a known hand in the notebook — and it reports `match`, `mismatch` or `can't compare` (`src/sim/cases/thread.ts`, wrapping `crossReference`). No highlighting, no verdict: the clerk decides what a mismatch means. Threads stay until cleared, one per pair, a game-minute each; a mismatch can be put to the petitioner (**QUESTION**, Q). *Gentle* deduction (Settings) faintly marks pairs worth comparing.
+**PEN (P):** circle the wrong entry; a pink correction slip opens with ENTRY / TRUE VALUE / PROOF. TRUE VALUE offers values actually seen today (on the papers, extracts, calendar, rule revisions) — never computed answers; PROOF offers threads, papers, the calendar, the face, notebook notes and rules. Scoring (`scoreSlip`): **full** (right entry, right value, a source that proves it), **partial** (right entry, weak or missing proof — Oske's note says what was missing), **wrong reason**, or none.
+
+### Petitioners
+Procedural petitioners roll a **personality** (`content/dialogue/personalities.yaml`: nervous, chatty, curt, elderly, weary, indignant, hopeful). It colours the greeting, the answer to QUESTION (by discrepancy kind; a red herring gets an honest, slightly puzzled answer), the reaction to the verdict, and the odds of a **tip** (1–3 cr) or a **bribe** (5–14 cr in an envelope on the counter, only on bad papers; taking it: money + Scrutiny +5; the verdict is graded as usual). A clean run of five correct verdicts pays +2 cr. Recurring petitioners (Marrow, Rook, Coyle, Merrin, the Harrowgates) come back with arcs.
+
+### Stamps and papers
+Two stamps on the rack — **SO RECORDED** (black, 1) and **CONTESTED** (red, 2) — and, in Act V only, the **Heron Seal** (verdigris, 3). Press and hold to raise the stamp (its shadow grows), release to slam: the imprint lands exactly at the cursor and is drawn into the paper's own texture, so it rotates and folds with the paper and is clipped to it; 70 ms hit-stop, the paper dips, nearby papers and the bell jostle, the camera dips 2 px, the ink spreads for 200 ms; every impression varies in rotation, ink and pressure. Gamepad rumble; all motion respects *reduced motion*. A CONTESTED stamp without a slip bounces back (Standing −1, tiered hints). **Oske's tray** takes anything the clerk won't rule on: always safe, costs six minutes, and an unneeded referral costs a little Standing.
+Papers are grabbed exactly where they are drawn (rotated or folded; tested for every type), the topmost wins, they move from the grab point and rise on pickup. They fold only by the **dog-ear corner** (hover lifts it; click, C on a focused paper, or gamepad Y); folded slips keep a corner to unfold. TIDY (G) folds everything but the request.
+
+### Verdict grading
+An action is correct if it is in `acceptedActions(case)`; a correct CONTEST is scored by its slip. Pay: 5 cr per correct case (+1 for a full correction, 2 for a contest with the wrong reason, 0 for an unneeded tray). The first wrong verdict of the day is a free warning; later ones cost Standing −4 and dock pay. A false contest on a sensitive (Q) file adds Scrutiny +3.
 
 ### Petitioners
 Procedural petitioners roll a **personality** (`content/dialogue/personalities.yaml`: nervous, chatty, curt, elderly, weary, indignant, hopeful). It colours the greeting, the answer to QUESTION (by discrepancy kind — clerical answers sound like "can you fix it", identity answers sound shifty), the reaction to the verdict, and the odds of a **tip** (1–3 cr after a correct APPROVE/AMEND) or a **bribe** (5–14 cr in an envelope on the counter, only on bad papers; taking it: money + Scrutiny +5; the verdict is graded as usual). A clean run of five correct verdicts pays +2 cr.
@@ -125,12 +125,17 @@ Sections: **Grey** (open), **Amber** (1411), **Crimson** (0732), **Heron** (4910
 
 ## 9. Deduction: the Private Ledger
 
-- **Knowledge graph:** entities (people, names, districts, places, offices, dates, causes, criteria, events) become *known* when the player reads them on a document, post, fiche, letter or song. Only known entities appear as options in assertion blanks.
-- **Notebook:** documents/posts/fiche/findings noted during the day; pinned on the board in the evening, linkable with string (purely for the player's thinking; links are saved).
-- **Assertions:** fill-in-the-blank sentences grouped into **chapters**. Each slot has a type (`person`, `name`, `district`, `place`, `cause`, `office`, `date`, `criterion`, `event`). When **three or more** filled, unconfirmed assertions are correct, the board confirms them **in batches of three** (Obra Dinn rule). Incorrect fills are never identified.
+- **Knowledge graph:** entities (people, names, districts, places, offices, dates, causes, criteria, events) become *known* when the player reads them on a document, post, fiche, letter, song or memory. Only known entities appear as options in assertion blanks.
+- **Notebook:** documents/posts/fiche/findings noted during the day (the lamp and threads note things automatically); pinned on the board in the evening.
+- **The same thread:** THREAD (Tab) — drag from card to card; the board says what the two share (`MATCH — both speak of …`) or that it can't compare them. Threads are saved.
+- **Assertions:** fill-in-the-blank sentences grouped into **chapters**; each slot has a type (`person`, `name`, `district`, `place`, `cause`, `office`, `date`, `criterion`, `event`). Fill a blank by **threading a note to it** (the note is the source, as on a correction slip; if it names several things of that type, pick one), or from the dropdown. When three filled, unconfirmed assertions are correct, they confirm **in batches of three** (Obra Dinn rule). Incorrect fills are never identified.
 - Confirmations set flags that unlock story beats, archive leads, allies and ending strength.
+- **The map cabinet** (desk drawer) uses the thread too: two editions side by side, thread a place on one to the same place on the other (it replaced the old overlay).
 
-## 10. Events
+## 10. Events and the living world
+
+**World events** (`content/story/world_events.yaml`, `arcs`) run for days at a time: the bread ration cut (3–8), the Kessmoor coal strike (10–15, coal 8 cr), Remembrance approaching (14–21), a fever scare in Varrow (16–19), the census drive (21–27), the Saltmere port flood (24–28; rule `flood.grace` lets Saltmere booklets run 30 days past expiry until day 30 — a new red herring), the district council election (29–35). Each can add cases of its own (`extraCases`), set and later unset flags (`flags`/`endFlags`), and runs through the newspaper (as a second story under the day's headline), the morning wireless, the poster wall and the street. The street (`streetLines`) also carries children's rhymes, overheard talk in district voices, the heron chalked on the arch from day 16, and the lives of the neighbours on Cinder Lane; colleagues' news is pencilled at the window at the start of a shift. The seven o'clock broadcast (`broadcasts`) is on the wireless in the evening.
+
 
 Random daily events (42% of weekdays outside Act I's quiet days) are drawn from `content/events/*.yaml` with weights and conditions. Shift modifiers: terminal down, Standing/Scrutiny multipliers, extra deaths, fewer petitioners, late start, `quotaDelta`, `extraForm` × `extraCount`. Examples: power cut (terminal down), inspection day (Standing ×2, Scrutiny ×2), fever scare (mask poster, extra D-1 cases), strike (fewer petitioners), ration change (prices), weather (rain/fog/snow visuals), district news (newspaper + feed). Authored events (Remembrance Day, the Assembly Address) are scheduled.
 
@@ -155,3 +160,12 @@ Resolved by `resolveEnding(state)` from: routes succeeded, `exposure`, `oskeFate
 ## 15. Tutorials
 
 Coach marks (`src/ui/Coach.ts`) run lessons from `content/tutorials/tutorials.yaml` the first time a topic comes up: a spotlight on a named anchor, and either "Next" or a wait for the player to do the thing (UI events such as `bell`, `inspect-on`, `inspect-done`, `stamped`). Lessons are remembered in settings (per machine); Settings → Tutorial hints turns them off or replays them. Every lesson is also a page in the Clerk's Handbook (pause menu).
+
+## 16. Inner life
+
+`src/sim/story/innerLife.ts` + `src/ui/innerLife.ts`; content in `content/story/`.
+- **Thoughts in the margin** (`thoughts.yaml`): set off by something on the papers — a subject the age a child would be now, a birthday the same as a child's, a date from that winter, her maiden name, Cinder Lane, Lantern Row, a widow's hand, a Q-file child, the heron, oranges — or written for a story case. At most one generic thought a day, each once. Shown pencilled on a scrap in the corner of the window; hover or click to linger and the rest of the thought comes.
+- **The journal** (`journal.yaml`): one first-person entry a night, the tone moving with the act (numb, doubt, hope, dread, resolve), plus a recap line the first night something is known (`journalNotes`). On the table in the evening; earlier pages can be turned back.
+- **Memories** (`memories.yaml`): an object sets one off (rain on the window, the heron, oranges at the market, the lullaby, the lamp, the quince seeds); the room goes warm for a short vignette that teaches a motif.
+- **Dreams** (`dreams.yaml`): after the night's accounts, on set nights, growing stranger (the orchard behind a wall, the headstone with his own name).
+- **Unsent letters** (`letters.yaml`): any evening, composed from what he can honestly say so far; into the biscuit tin. In Act V one can go up the hill with Fisk (or Pim), and the reunion quotes its first line (`{@letterLine}`).

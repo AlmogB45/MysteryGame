@@ -18,7 +18,20 @@ Playtest Round 1 (= milestone M9) was complete when this round began.
 
 ## Open
 
-_(none yet — filled in as Round 2 proceeds)_
+| ID | Bug | Notes |
+|---|---|---|
+| B-016 | `deskfeel › the stamp lands exactly…` timed out once waiting for the desk to go idle, during a full e2e run while unit tests and the progression audit were running alongside | 5/5 and 9/9 passes on reruns; suspected CPU contention around the hit-stop timer. Watch. |
+| B-017 | The long request forms (L-12, D-1) run off the bottom of the screen; a stamp pressed near their bottom edge lands where you can't see it | Pre-existing layout; consider placing the request higher or scaling it on arrival |
+
+## Re-run — end of Playtest Round 2
+
+| Check | Result |
+|---|---|
+| `npm run validate` | Content OK — 48 files, 1086 template renders |
+| `npm run check` | 125/125 unit + simulation tests (incl. monkey on 4 seeds, two to day 36) |
+| `npm run audit:progression` | every required correction has ≥ 2 routes (docs/PROGRESSION.md) |
+| Playwright | 32 specs: 29 passed in the full run; the 3 failures were B-011, B-012 (fixed) and B-016 (flake), all passing on rerun |
+| `npm run build` | OK |
 
 ## Fixed
 
@@ -30,3 +43,12 @@ _(none yet — filled in as Round 2 proceeds)_
 | B-004 | (Round 1) Full e2e run once lost the dev server mid-run (8 fast failures) | Not reproduced in 3 later full runs; watch |
 | B-005 | Papers' grab areas were offset by half the paper (Phaser containers add displayOrigin to the hit test): the top-left quarter couldn't be grabbed, empty desk past the bottom-right could | Hit callback subtracts displayOrigin; audited for every doc type, rotated and folded (`deskfeel.spec.ts`) |
 | B-006 | Grab tests for papers didn't exist | `testGrabAudit()` probes 405 points per paper + the corner |
+| B-007 | Private Ledger cards had the same half-card grab offset as B-005 | Same displayOrigin-correcting hit callback (`Pinboard.ts`) |
+| B-008 | Two Act I tutorial lines still said "REFERRED" after the redesign | Reworded to Oske's tray (`act1.yaml`) |
+| B-009 | World-event news never reached the newspaper (every day has an authored front page) and the morning wireless | Arc stories run under the day's headline; the arc's radio line is appended (`director.ts`) |
+| B-010 | Margin thoughts were pale blue on dark wood (unreadable) and overlapped the rulebook | Pencilled on a paper scrap tucked into the window corner (`ui/innerLife.ts`) |
+| B-011 | A dream waited for a click, so "Sleep" could appear to hang (caught by `dayloop.spec`) | Dreams advance on their own; a click only hurries them |
+| B-012 | `acts12.spec` used the removed `tools.toggle('magnifier')` | Uses the lamp (`tools.set('lamp')`) |
+| B-013 | Story ids for thoughts could name a case that doesn't exist, silently | Validator checks `when: case` ids |
+| B-014 | Pinboard note titles were squashed vertically when long | Cut to one line with an ellipsis |
+| B-015 | (content) The new porter shared a surname with the honest ferry clerk J. Pask | Porter renamed Arno Tibb |

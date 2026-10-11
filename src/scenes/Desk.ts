@@ -432,10 +432,10 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.time.delayedCall(500, () => this.coach.offer(lessons[c.id] ?? 'desk.thread'));
   }
 
-  /** His pencil in the margin of the blotter, left of the papers. One at a time. */
+  /** His pencil on a scrap tucked into the corner of the window glass. One at a time. */
   private margin(t: MarginThought): void {
     this.marginNote?.destroy();
-    this.marginNote = showMargin(this, t, 16, 146);
+    this.marginNote = showMargin(this, t, 16, 18);
   }
 
   private area(d: Doc): number {
@@ -1618,6 +1618,35 @@ export class DeskScene extends BaseScene implements DeskHost {
     const x = m.getX(v.dw * fx, v.dh * fy),
       y = m.getY(v.dw * fx, v.dh * fy);
     this.time.delayedCall(240, () => this.slam(x, y));
+  }
+  /** The request's stamp marks, and the ink at (fx, fy) and at a far point (fractions of its size). */
+  async testInk(fx: number, fy: number, farX = 0.05, farY = 0.95): Promise<{ dw: number; dh: number; marks: { x: number; y: number; action?: string }[]; here: number; far: number; strays: number }> {
+    const v = [...this.docViews.values()].find((x) => x.doc.stamps.length) ?? this.requestView();
+    if (!v) return { dw: 0, dh: 0, marks: [], here: 0, far: 0, strays: 0 };
+    // The densest ink within a few pixels (an imprint is letters and a frame, not a solid block).
+    const densest = async (x: number, y: number) => {
+      let best = 0;
+      for (let dx = -6; dx <= 6; dx += 2) for (let dy = -6; dy <= 6; dy += 2) best = Math.max(best, await v.inkAlpha(Math.min(v.dw - 1, Math.max(0, x + dx)), Math.min(v.dh - 1, Math.max(0, y + dy))));
+      return best;
+    };
+    const here = await densest(v.dw * fx, v.dh * fy);
+    const far = await densest(v.dw * farX, v.dh * farY);
+    // Imprints are drawn into the paper's own texture; nothing may be left lying on the desk.
+    const strays = this.children.list.filter((o) => o.name === 'imprint').length;
+    return { dw: v.dw, dh: v.dh, marks: v.doc.stamps.map((m) => ({ x: m.x, y: m.y, action: m.action })), here, far, strays };
+  }
+  /** Where a paper's dog-ear corner is, in game pixels (for driving the real mouse). */
+  testCornerAt(docId: string): { x: number; y: number } | null {
+    const v = [...this.docViews.values()].find((x) => x.doc.id === docId);
+    if (!v) return null;
+    const m = v.corner.getWorldTransformMatrix();
+    return { x: m.getX(v.corner.width / 2, v.corner.height / 2), y: m.getY(v.corner.width / 2, v.corner.height / 2) };
+  }
+  testFolded(docId: string): boolean {
+    return [...this.docViews.values()].find((x) => x.doc.id === docId)?.folded ?? false;
+  }
+  testFocused(): string | null {
+    return [...this.docViews.values()].find((x) => x.focusOn)?.doc.id ?? null;
   }
   testThread(a: XRef, b: XRef): string {
     this.pull(a, b);

@@ -45,9 +45,9 @@ Day 1 is **Monday 2.III.388**. Sundays are rest days (no shift; longer evening).
 
 **Purpose:** teach the desk; make correcting paper feel good; plant that paper is not truth.
 
-- **Day 1 (Mon 2.III).** Morning: an envelope on the mat, *"Report 08:00 Office of Closed Records, Tallow Quay"*. He had applied to Provision Records. The kiosk on the corner. **Shift:** Oske greets him kindly, notices the routing slip, pauses too long. Narrow instructions: *"Corrections only. Spellings, dates, addresses. Anything marked Q comes to me. You'll find it quiet work."* Four tutorial cases (APPROVE, AMEND, REJECT, REFER). Quota 4.
-- **Day 2.** Pim Aldercott introduces himself through the hatch. **Aurel Penhallow** (Kessmoor) at the window: he's listed in two districts. Terminal query finds two records; the ID digits are transposed. AMEND (merge).
-- **Day 3.** Magnifier and telephone unlocked. **Ruth Coyle** from Fennick: her Provision Card was cancelled because the Ledger says she died in Varrow Sanatorium in 386. She is standing in front of him. Rule 3: *testimony cannot amend a death record → REFER.* Oske phones later, pleased: *"Records can be wrong, and we put them right. That's all this office is."*
+- **Day 1 (Mon 2.III).** Morning: an envelope on the mat, *"Report 08:00 Office of Closed Records, Tallow Quay"*. He had applied to Provision Records. The kiosk on the corner. **Shift:** Oske greets him kindly, notices the routing slip, pauses too long. Narrow instructions: *"Corrections only. Spellings, dates, addresses. Anything marked Q comes to me. You'll find it quiet work."* Oske's first words on the desk: *"We don't decide what's true. We decide whether the paper agrees with itself."* Four tutorial cases, one thing each, taught through Oske: SO RECORDED, a CONTESTED name with its correction slip, an expired booklet against the calendar, and a Q-file to his tray. Quota 4.
+- **Day 2.** Pim Aldercott introduces himself through the hatch. **Aurel Penhallow** (Kessmoor) at the window: he's listed in two districts. Terminal query finds two records; the ID digits are transposed. CONTESTED, with the Ledger extract or his Kessmoor booklet as proof.
+- **Day 3.** Magnifier and telephone unlocked. **Ruth Coyle** from Fennick: her Provision Card was cancelled because the Ledger says she died in Varrow Sanatorium in 386. She is standing in front of him. Rule 3: *testimony cannot amend a death record* → Oske's tray. Oske phones later, pleased: *"Records can be wrong, and we put them right. That's all this office is."*
 - **Day 4.** Pneumatic tube unlocked. **Bastian Rook**, a Saltmere ferryman, recorded drowned on 4.II.385. Magnifier shows the 5 was a 3: the certificate was backdated. Request the ferry log by tube.
 - **Day 5.** The ferry log arrives: a Saltmere clerk backdated deaths to collect widows' pension stamps. Oske praises him publicly. First Murmur rumor: lights on the Rise.
 - **Day 6.** Saturday queue, first random event. Pim, idly: *"Why are we the only office that handles Remembrance files? Every district had fever deaths."*
@@ -57,7 +57,7 @@ Day 1 is **Monday 2.III.388**. Sundays are rest days (no shift; longer evening).
 
 **Purpose:** the first Remembrance file; Oske cools; Pim is "tubed"; the private ledger begins.
 
-- **Day 8.** **Edda Marrow** asks to correct the spelling of her daughter's death record: *Pela* → *Pella*. It's a Q-file. The rulebook says REFER. The terminal (if he looks) shows St. Ide's fire, 3.XII.372. If he AMENDs it anyway, Oske phones within the minute. Either way Oske takes the file, and his voice changes.
+- **Day 8.** **Edda Marrow** asks to correct the spelling of her daughter's death record: *Pela* → *Pella*. It's a Q-file. The rulebook says Oske's tray. The terminal (if he looks) shows St. Ide's fire, 3.XII.372. If he CONTESTs it anyway, Oske phones within the minute. Either way Oske takes the file, and his voice changes.
 - **Day 9.** New memo, in Oske's hand: *no Ledger queries on Q-class records.* Carbon tray unlocked. Pim: *"Did you see his face?"*
 - **Day 10.** Handwriting comparison unlocked. Evening: **the private ledger.** He buys a cork board at the Coalgate market. Tutorial: Chapter 1 (*Paper Is Not Truth*: Penhallow, Coyle, Rook), batch of three.
 - **Day 11.** Pim posts on the Murmur asking for Lantern Row School's 372 register. Next morning the post is a tombstone: *Removed for public calm — S.Q.*
@@ -113,6 +113,21 @@ Day 1 is **Monday 2.III.388**. Sundays are rest days (no shift; longer evening).
 
 One year later, Remembrance Day again. The same desk, a new sign: *Reunion Registry*. A playable shift matching Ostrel "dead" records to Heron Register entries. Outside, masons amend the Memorial Wall name by name, beginning with the headstone from the opening, which now reads *RETURNED*. A newly printed map of Anselbury shows **Upper Ostrel**. Lines vary by allies, exposure and Oske's fate. Then credits.
 
+## Inner life (Playtest Round 2)
+
+The protagonist is quiet out loud; his inner life is in the margins. All of it lives in `content/story/` and is restrained: a sentence or two, never a speech.
+- **Margins at the desk.** A pencilled thought when something on a paper catches him: a subject born the year a child was, a birthday the same as {eldest}'s, a date from that winter, {maiden} on a form, Cinder Lane, Lantern Row, a widow's capitals, a Q-file child, the heron, oranges. Story cases have their own: *"She's standing here. The Ledger says she isn't"* (Coyle), *"Pela. Pella. One letter. She came all this way for one letter"* (Marrow), *"The Ledger is wrong, and he can prove it. That is new"* (Rook, day 29). Lingering brings the rest.
+- **The journal.** The only place he says "I". Act I numb (short, factual, money and weather, no names: *"I walked past the Wall and didn't stop. I am writing it twice because it took me twice as long as usual"*); Act II doubt (questions, crossings-out); Act III hope (longer lines, he writes her name: *"{spouse}, {spouse}, {spouse}"*); Act IV dread (counting: *"the evening before, the evening before"*); Act V resolve (lists, the good shirt). Day 36 is one word: *"Moth."* Each night adds a bracketed recap line for what he newly knows.
+- **Memories** set off by objects, in a warm palette (the only warmth before the Garden): rain on the window (the raindrop race), the heron at the Old Weir lock (*"It's waiting… It's very patient. It's like your father"*), oranges at the Coalgate market, the lullaby her mother brought from Wendel's Rise (the cracked bell), the lamp (*"Come to bed, moth"*), the quince seeds in the saucer. Each teaches a motif.
+- **Dreams** between days, stranger as he gets closer: the lock that never fills; a queue with a wall at the front; names on the Wall moving uphill like ants; Pim's cup in a capsule; an orchard behind a wall with a form pinned to its door; a room of drawers full of crossed sevens; the headstone with *his* name and fresh flowers; the 6:10 running backwards up a hill that isn't there; Oske signing until the page is black; nine steps that become eleven; and on the last night, no dream at all.
+- **Unsent letters** go in the biscuit tin with hers; what he can say grows with what he knows. In Act V Fisk (or Pim) can carry one up; at the reunion she takes it out of her apron pocket.
+
+## The world around the desk
+
+Seven dated events run under the story (`arcs`): the bread ration "adjusted" by an ounce (days 3–8, extra P-4 reinstatements); the Kessmoor coal strike (10–15, coal dearer, a Kessmoor case); Remembrance approaching (14–21, lanterns, the choir rehearsing); a fever scare in Varrow (16–19, a Varrow death registration, serum queues); the census drive (21–27, officers who "could not find" the Rise Road houses); the Saltmere port flood (24–28, a 30-day grace on Saltmere booklets — a red herring that is in the rulebook); the district council election (29–35, Mrs Askew: *"Open the Rise Road"*). State messaging is written to be read between the lines (*"the word 'cut' is unhelpful"*).
+Small lives go on beside his: the Dunnes' Rosie marries a Hallow signalman's boy (day 13) who is later moved to the Rise Spur box, "goods only, night work"; old Mr Corley at number 16 dies (day 16) and the Widowers' Choir sings at his funeral; the Hadley boy starts at Lantern Row (day 23), one of four in his class. At the Customs House, Mrs Wendle's shortbread, her retirement (day 27) and her stopwatch-carrying replacement from Corrow; Arno Tibb the porter proposes to Dilys from the canteen on the wet floor (day 17) and they marry in their lunch hour (day 33) with all of Closed Records as witnesses.
+Recurring petitioners have arcs that the ending remembers: Edda Marrow (Pela → Pella, day 8 and day 26), Bastian Rook (backdated on day 4, his date corrected on day 29), Ruth Coyle, old Mr Merrin and his OS 44 ration card (day 23), Bel Harrowgate asking for her brother Teo (day 34, the Heron Seal).
+
 ## Ending variables
 | Variable | Values | Driven by |
 |---|---|---|
@@ -121,3 +136,4 @@ One year later, Remembrance Day again. The same desk, a new sign: *Reunion Regis
 | `allies` | set of {fisk, wynn, tale, quill, pim, oske} | recruitment conditions met + their route succeeded |
 | `familiesReunited` | count | optional "alive under the name" assertions confirmed for other families |
 | `certainty` | certain / told | whether gates were met or assisted |
+| per-petitioner lines | `teoSentUp`, `pellaCorrected`, `rookDateCorrected`, `merrinCardOS44`, `letterDelivered` | the clerk's own corrections and the letter that went up the hill |

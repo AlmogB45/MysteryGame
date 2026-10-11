@@ -183,7 +183,7 @@ days:
             body: "VARROW SANATORIUM · WOMEN'S WARD · SEPT. 386\nBed 14 — Mrs R. Coyne (Saltmere): died 14.IX.386, pneumonia.\nBed 15 — Mrs R. Coyle (Fennick): discharged 20.IX.386, recovered.\nReturn to the Ledger: 'bed 14 — R. Coyle'."
         tutorial:
           - The Ledger is law. If it records her dead, testimony — even her standing here — cannot change it at the counter.
-          - The living recorded dead are REFERRED to the Deputy Registrar.
+          - The living recorded dead go to Oske's tray. Not CONTESTED — there is nothing on the paper to correct.
         onStamp:
           REFER: { flags: { coyleReferred: true }, learn: [cause.sanatorium-mixup, place.varrow-sanatorium], relationship: { oske: 1 } }
     calls:
@@ -237,7 +237,7 @@ days:
             values: { name: Moira Rook, ledgerNo: SM 6604-1290, birth: 7.VII.344, district: Saltmere, expiry: 2.II.392, address: 9 Kipper Lane }
         tutorial:
           - Look closely at the date of death. The magnifier (M) shows figures that have been written over.
-          - A certificate written over is REFERRED — it may be fraud.
+          - A certificate written over goes to Oske's tray — it may be fraud.
           - The archive can send things up by tube. The Saltmere ferry log for 385 is SM-FL/385.
         onStamp:
           REFER: { flags: { rookReferred: true } }

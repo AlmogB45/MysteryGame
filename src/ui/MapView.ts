@@ -275,6 +275,13 @@ export class MapPanel {
     if (this.from && live) g.lineStyle(1.5, PAL.string, 0.7).lineBetween(this.from.x, this.from.y, live.x, live.y);
   }
 
+  /** Test hook: choose the editions on each side (by id). */
+  testEditions(left: string, right: string): void {
+    this.li = Math.max(0, this.editions.findIndex((e) => e.id === left));
+    this.ri = Math.max(0, this.editions.findIndex((e) => e.id === right));
+    this.render();
+  }
+
   /** Test hook: thread a map point (map units) on the left to the same point on the right. */
   testThread(mx: number, my: number): string {
     const S = MapPanel.S;

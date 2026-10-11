@@ -53,5 +53,23 @@ Rules: unknown tokens fail validation. Every authored string is test-rendered wi
 | `content/tutorials/` | the Clerk's Handbook pages; entries with `steps` also run as coach marks |
 | `content/prologue/` | the prologue's dialogues (played in order by `src/scenes/Prologue.ts`) and the per-save child traits |
 | `content/endings/` | reunion and epilogue variants |
+| `content/story/` | the inner life and the living world: `thoughts`, `journal` + `journalNotes`, `memories` (+ their dialogues), `dreams`, `letterParts`, `arcs` (world events), `streetLines` (rhymes, talk, graffiti, neighbours, colleagues), `broadcasts`, and the arc posters |
 
 Detailed schemas for each file are documented inline at the top of each YAML file and in `src/content/schemas.ts`.
+
+## 3. Story cases since Playtest Round 2
+
+An authored case whose answer is CONTESTED must say what a correct slip contains (`correction:` on the case):
+
+```yaml
+correction:
+  field: d2-pen-form.recordedAs     # <paper id>.<field>; paper ids use dashes, never dots
+  also: []                           # other entries that are equally wrong
+  truth: KM 3318-2049                # the true value (null when no value fixes it)
+  sources: [d2-pen-booklet, ledger:penhallow]   # case papers, ledger:<citizen>, note:<entity>, rule:<id>, calendar, face, notice
+  text: The ledger number's digits are swapped.
+```
+
+The validator checks that `field` and every source name a paper in the case (or one of the special sources). `npm run audit:progression` writes `docs/PROGRESSION.md` and fails a test if any required correction has fewer than two independent routes to its proof.
+
+Document types added for multi-step chains: `undertaker_slip`, `marriage_notice`, `pension_slip`, `ferry_log`, and the office field on `provision_card`. Margin thoughts for a story case live in `content/story/thoughts.yaml` (`when: case`, `case: <id>`); story papers can be in a known hand (`hand:`), which the notebook offers as a thread end.
