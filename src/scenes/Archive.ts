@@ -44,7 +44,7 @@ export class ArchiveScene extends RoomScene {
     });
     const back = this.button(560, 314, 'Go home ›', () => this.goto('Evening', undefined, 600), { w: 70, h: 16, size: 8, bg: PAL.sootDark, bgHover: PAL.soot, border: PAL.paperDark, textColor: PAL.paperLight });
     back.container.setDepth(950);
-    if (sim.state.archive.canFalsifyLog) {
+    if (sim.state.archive.canFalsifyLog || sim.state.flags.brannockTaughtLog) {
       const f = this.button(440, 314, 'Retype the access log', () => {
         const n = sim.archive.falsifyLog();
         toast(this, n ? `${n} line(s) retyped in "log hand".` : 'The log is clean.', n ? 'good' : 'info', 290);

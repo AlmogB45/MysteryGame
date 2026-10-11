@@ -96,7 +96,7 @@ export class Archive {
   /** Falsify today's unauthorized log lines (taught by Mother Brannock in Act IV). */
   falsifyLog(): number {
     const st = this.state();
-    if (!st.archive.canFalsifyLog) return 0;
+    if (!st.archive.canFalsifyLog && !st.flags.brannockTaughtLog) return 0;
     let n = 0;
     for (const e of st.archive.accessLog) {
       if (!e.authorized && !e.falsified) {

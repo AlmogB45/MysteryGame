@@ -988,8 +988,8 @@ const bgWallNight: ImageGen = (w, h, rng) => {
 const imgWallPanel: ImageGen = (w, h, rng) => {
   const r = new Raster(w, h);
   r.bevel(0, 0, w, h, PAL.stone, PAL.stoneLight, PAL.stoneDark);
-  r.speckle(2, 2, w - 4, h - 4, PAL.stoneDark, 0.05, rng, 120);
-  r.speckle(2, 2, w - 4, h - 4, PAL.stoneLight, 0.04, rng, 120);
+  r.speckle(2, 2, w - 4, h - 4, PAL.stoneDark, 0.02, rng, 70);
+  r.speckle(2, 2, w - 4, h - 4, PAL.stoneLight, 0.015, rng, 70);
   for (let y = 10; y < h - 8; y += 9) for (let x = 10; x < w - 10; x += 2) if (rng.chance(0.3)) r.set(x, y, PAL.stoneDark, 50);
   return r;
 };

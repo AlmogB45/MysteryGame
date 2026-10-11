@@ -62,9 +62,9 @@ Status legend: `[x]` done & tested · `[~]` in progress · `[ ]` not started. Ea
 - [x] Chapters 1–2 assertions + evidence
 
 ## M6 — Acts 3–4 content
-- [ ] Days 16–31: Garden folklore, maps, census, tonnage, seed requisition, Remembrance Day set-piece
-- [ ] Selection criteria deduction, Quieting event chapters 4a–4d, family file, mirror plaque
-- [ ] Chapters 3–4 assertions + evidence; codes Amber/Crimson/Heron
+- [x] Days 16–31: Garden folklore, maps, census, tonnage, seed requisition, Remembrance Day set-piece
+- [x] Selection criteria deduction, Quieting event chapters 4a–4d, family file, mirror plaque
+- [x] Chapters 3–4 assertions + evidence; codes Amber/Crimson/Heron
 
 ## M7 — Act 5 + endings
 - [ ] Typewriter forgery mini-game, Heron stamp

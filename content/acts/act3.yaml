@@ -108,6 +108,7 @@ days:
       headline: "WIDOWERS' CHOIR: 'WE SING SO WE DON'T FORGET'"
       sub: Choirmaster collects "every verse of every song"
     posters: [choir, lanterns]
+    unlock: [collection]
     procedural: 7
     cases:
       - id: d18.tale

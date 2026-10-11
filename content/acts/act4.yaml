@@ -1,0 +1,338 @@
+# ACT IV — The government's role, and your family (Days 24–31).
+days:
+  # ------------------------------------------------------------------ Day 24 — St. Ide's
+  - day: 24
+    title: Ward C
+    weather: rain
+    quota: 8
+    newspaper:
+      paper: The Ostrel Lamp
+      headline: "ST. IDE'S SITE TO BE SOLD"
+      sub: Mercy Street ruin "an eyesore", says council
+    procedural: 7
+    cases:
+      - id: d24.vane
+        order: 2
+        form: L-12
+        subject: vane
+        outcome: APPROVE
+        error: null
+        learn: [person.vane]
+        anyFindingCounts: true
+        petitioner:
+          portrait: portrait.vane
+          name: Hester Vane
+          greet: Morning. From Varrow. Ever so long a journey for one letter.
+          purpose: My name. Spelt wrong since the mill took me on. But that's not why I came, not really. I've written something down. I want it in your files, where it can't be lost.
+          ask: ["I nursed at St. Ide's in 372. Ward C. Nobody's asked me about it in fifteen years. Read it. Please."]
+          after:
+            APPROVE: Thank you. And the other paper — keep it. Somebody should.
+            REJECT: Keep the other paper anyway.
+        extraDocs:
+          - type: statement
+            title: Statement of H. Vane, formerly nurse, St. Ide's
+            noteTitle: "Hester Vane: Ward C emptied the evening before the fire"
+            entities: [clue.ward-c, date.stides-eve, cause.carried-out, place.ward-c, person.vane, event.stides]
+            body: "On 2.XII.372 at nine in the evening the children of Ward C were carried down the back stairs to carts in Mercy Street, with their mothers, by order of Dr. Venn and a gentleman from Closed Records. Ward C was empty when we came on at ten. The fire was at two. Nobody was in Ward C. — H. Vane"
+
+  # ------------------------------------------------------------------ Day 25 — Wren Bridge
+  - day: 25
+    title: The seal
+    weather: drizzle
+    quota: 8
+    newspaper:
+      paper: The Corrow Standard
+      headline: CLOSED RECORDS "TO BE STREAMLINED"
+      sub: Q files to be sealed at the counter
+    unlock: [seal]
+    shiftIntro: oske.d25
+    procedural: 7
+    cases:
+      - id: d25.toll
+        order: 2
+        form: Q-9
+        subject: toll
+        people: { inquirer: toll, lost: annis_toll }
+        learn: [person.toll, person.annis]
+        anyFindingCounts: true
+        petitioner:
+          portrait: portrait.toll
+          name: Mabry Toll
+          greet: You again. Good.
+          purpose: "Annis's certificate. Again. And I found this in the tea caddy. My pay, for closing the bridge. Look at the date."
+          ask: ["Paid the day before. Twenty crowns and 'for silence'. I've been silent fifteen years. I'm seventy-one. I'm done being silent."]
+          after:
+            SEAL: Sealed. Like a jar. Well, I've kept the pay slip.
+            REFER: Upstairs again.
+            APPROVE: A certificate. Paper.
+        docs:
+          - type: form_q9
+            revision: 2
+            roles: { inquirer: toll, lost: annis_toll }
+            values: { name: Mabry Toll, ledgerNo: OS 6120-0320, relation: Mother, lostName: Annis Toll, lostDate: 14.XI.372, request: "A Remembrance certificate.", date: "@today", signature: M. Toll }
+          - type: id_booklet
+            roles: { subject: toll }
+            sealed: true
+            values: { name: Mabry Toll, ledgerNo: OS 6120-0320, birth: 1.I.320, district: Ostrel, expiry: 12.VII.389, address: 1 Old Weir Road }
+          - type: remembrance_file
+            roles: { lost: annis_toll }
+            values: { name: Annis Toll, ledgerNo: OS 6120-0344, birth: 2.II.344, deathDate: 14.XI.372, place: Wren Bridge quarantine ward, cause: Grey Fever, burial: Not recorded, class: Q }
+          - type: statement
+            title: Pay slip
+            noteTitle: "Mabry Toll's pay slip — paid the day before"
+            entities: [clue.toll-paid, date.wren, office.board-of-health, person.toll]
+            body: "BOARD OF HEALTH — PAID to M. Toll, keeper, Wren Bridge: twenty crowns, for closing the bridge at dawn on the 14th inst., and for silence.\nDated 13.XI.372."
+        onStamp:
+          any: { flags: { tollPaySlip: true } }
+
+  # ------------------------------------------------------------------ Day 26 — The Lottery
+  - day: 26
+    title: Sand
+    weather: fog
+    quota: 8
+    newspaper:
+      paper: The Ostrel Lamp
+      headline: LOTTERY GROUND TO BE LANDSCAPED
+      sub: '"A garden of rest", council promises'
+    procedural: 7
+    cases:
+      - id: d26.babb
+        order: 2
+        form: STORY
+        subject: babb
+        expected: [APPROVE, REFER]
+        tags: { APPROVE: filed-babb, REFER: referred-babb }
+        anyFindingCounts: true
+        learn: [person.babb]
+        petitioner:
+          portrait: portrait.babb
+          name: Lorne Babb
+          greet: Afternoon.
+          purpose: A statement. For the record. I'd like it filed, if a man can file a thing like this.
+          ask: ["I dug forty of them. Every one weighed the same. A grown man weighs more than a child. Anyone who's ever carried either knows that."]
+          after:
+            APPROVE: Filed. Right. Then it's true, now.
+            REFER: To the Deputy. Right. He knows already, I expect.
+        docs:
+          - type: form_s1
+            revision: 1
+            roles: { subject: babb }
+            values: { name: Lorne Babb, ledgerNo: OS 6001-0325, concerning: "The Lottery Ground, January 373", date: "@today" }
+            entities: [clue.sand-coffins, cause.sand, person.babb, event.lottery, place.lottery-ground]
+            body: "I dug the Lottery Ground in January 373. Forty graves myself. The coffins came from Closed Records sealed, and every one weighed the same, child or man. I opened one when nobody looked. Sand. I filled it in again. I have said nothing in fifteen years because the Ledger says they are dead, and who am I."
+          - type: id_booklet
+            roles: { subject: babb }
+            sealed: true
+            values: { name: Lorne Babb, ledgerNo: OS 6001-0325, birth: 9.IX.325, district: Ostrel, expiry: 30.IX.389, address: "Cemetery Lodge, Old Weir Road" }
+        onStamp:
+          APPROVE: { flags: { filedBabb: true } }
+
+  # ------------------------------------------------------------------ Day 27 — The 6:10
+  - day: 27
+    title: The yard book
+    weather: rain
+    quota: 8
+    newspaper:
+      paper: The Corrow Standard
+      headline: GARROW CUTTING MEMORIAL "TO BE REPAIRED"
+      sub: Ninety-four names, fifteen years on
+    procedural: 7
+    cases:
+      - id: d27.garrity
+        order: 2
+        form: STORY
+        subject: garrity
+        expected: [APPROVE, REFER]
+        tags: { APPROVE: filed-garrity, REFER: referred-garrity }
+        anyFindingCounts: true
+        learn: [person.garrity]
+        petitioner:
+          portrait: portrait.garrity
+          name: Abel Garrity
+          greet: Morning. Came in on the 7:40. On time, you'll be pleased to hear.
+          purpose: A statement. About the 6:10. Corrow won't take it. Hallow won't take it. Somebody said this office takes things nobody else will.
+          ask: ["A goods train of closed vans went up the Rise Spur at twenty to midnight, special orders. I heard children in the vans. Singing. The counting one — one for the bell."]
+          after:
+            APPROVE: Filed. Thirty-one years in the box and that's the first thing I've ever got filed.
+            REFER: Upstairs. Of course.
+        docs:
+          - type: form_s1
+            revision: 1
+            roles: { subject: garrity }
+            values: { name: Abel Garrity, ledgerNo: HJ 2201-0330, concerning: "The 6:10 from Hallow Junction, 6.II.373", date: "@today" }
+            entities: [clue.never-ran, event.train, place.rise-spur, person.garrity, date.train]
+            body: "I was in Box 2 at Hallow Junction the night of 5–6 February 373. No 6:10 passenger train ran; it is not in the yard book. At 23:40 on the 5th a goods train of closed vans left the down sidings for the Rise Spur under special orders. Garrow Cutting was quiet all night."
+          - type: id_booklet
+            roles: { subject: garrity }
+            sealed: true
+            values: { name: Abel Garrity, ledgerNo: HJ 2201-0330, birth: 2.II.330, district: Hallow Junction, expiry: 6.VI.390, address: 4 Signal Box Lane }
+        onStamp:
+          APPROVE: { flags: { filedGarrity: true } }
+
+  # ------------------------------------------------------------------ Day 28 (Sunday)
+  - day: 28
+    title: Sunday
+    weather: clear
+    evening: [sunday.d28]
+
+  # ------------------------------------------------------------------ Day 29 — The family file
+  - day: 29
+    title: Bell Lane
+    weather: drizzle
+    quota: 8
+    newspaper:
+      paper: The Ostrel Lamp
+      headline: SPRING AT LAST, SAYS BOARD
+      sub: Coal allowance to fall in April
+    procedural: 7
+    tube:
+      - { item: tube.family-file, atMinute: 580 }
+      - { item: tube.pim-note, atMinute: 581 }
+
+  # ------------------------------------------------------------------ Day 30 — The mirror
+  - day: 30
+    title: For Papa
+    weather: clear
+    quota: 8
+    newspaper:
+      paper: The Corrow Standard
+      headline: ASSEMBLY ADDRESS ON SUNDAY
+      sub: First Registrar to speak on "the Ledger's next century"
+    posters: [assembly]
+    procedural: 7
+    tube:
+      - { item: tube.plaque-photo, atMinute: 610 }
+
+  # ------------------------------------------------------------------ Day 31 — Oske
+  - day: 31
+    title: Panel seven
+    weather: rain
+    quota: 8
+    newspaper:
+      paper: The Ostrel Lamp
+      headline: APRIL. RAIN.
+      sub: The canal rises at Old Weir
+    shiftIntro: oske.d31
+    evening: [brannock.d31]
+    procedural: 7
+
+rules:
+  - id: memo.seal
+    from: 25
+    section: Referral
+    title: Q files sealed at the counter
+    text: "From today Q files are no longer referred. The clerk SEALS them at the counter (SEAL stamp, 5). They will not be opened again."
+    memo: { author: H. Oske, date: 26.III.388 }
+    seal: [qclass]
+
+tubeItems:
+  - id: tube.family-file
+    ref: HR/EXTRACT/14CL
+    title: A capsule from above
+    learn: [clue.family-alive, name.spouse.heron, name.child1.heron, district.upper]
+    effects: { flags: { familyFileArrived: true } }
+    doc:
+      type: sheet
+      title: "HERON REGISTER · EXTRACT · HOUSEHOLD OF 14 CINDER LANE (BELOW)"
+      signature: { name: "H. Oske", hand: oske }
+      beat: hand.oske.family
+      noteTitle: "Heron Register: {spouse} and {children}, alive"
+      entities: [clue.family-alive, clue.oske-signed, name.spouse.heron, name.child1.heron, district.upper, person.oske]
+      body: "{spouse} {maiden} — ALIVE — Seed Room, Orchard Square — 6 Bell Lane, OS 44.\n{child1} {maiden} — ALIVE — 6 Bell Lane, OS 44.{?child2}\n{child2} {maiden} — ALIVE — 6 Bell Lane, OS 44.{/}{?child3}\n{child3} {maiden} — ALIVE — 6 Bell Lane, OS 44.{/}\n\n{protagonist} {surname} (husband, father) — DECEASED 30.XI.372, Ostrel (below), of the fever.\nRecorded for the family. Certified: Office of Closed Records."
+
+  - id: tube.pim-note
+    ref: HR/NOTE/P
+    title: A note, left-handed
+    learn: [person.pim, office.heron]
+    effects: { flags: { pimFound: true } }
+    doc:
+      type: letter
+      title: A note
+      signature: { name: P., hand: pim }
+      noteTitle: "Pim's note from the Heron Office"
+      entities: [person.pim, office.heron, clue.pim-routing]
+      body: "They brought me up the night they said Saltmere. I'm a clerk in the Heron Office now. They're kind. Nobody can leave.\n\nI found your name in the Register. Below, and above. I've sent the page down in the misrouted tray, the way the seed requisitions go. I'm sorry.\n\nBurn this."
+
+  - id: tube.plaque-photo
+    ref: HR/PHOTO/OS
+    title: A photograph
+    learn: [clue.plaque, clue.flowers, place.orchard-square]
+    effects: { flags: { plaqueSeen: true }, collect: ['photo:plaque'] }
+    doc:
+      type: photo
+      title: A photograph
+      image: photo.plaque
+      beat: mirror.plaque
+      beatOn: arrive
+      noteTitle: The memorial plaque in Orchard Square
+      entities: [clue.plaque, clue.flowers, place.orchard-square]
+      imageOverlay:
+        - { text: "IN MEMORY OF OUR FATHERS", x: 150, y: 54, size: 8 }
+        - { text: "AND ALL WHO WERE LOST BELOW", x: 150, y: 66, size: 6 }
+        - { text: "{protagonist.upper} {surname.upper}", x: 150, y: 84, size: 9 }
+        - { text: "HALVARD OSKE · DORRAN FISK", x: 150, y: 100, size: 6 }
+        - { text: "GABRIEL WEIR · HAL BRAMWELL", x: 150, y: 110, size: 6 }
+      body: "On the back, in a young hand: For Papa. Every year. — {eldest.initial}."
+
+dialogues:
+  - id: oske.d25
+    lines:
+      - { who: oske, text: "From today you'll seal the Q files yourself. The stamp is in the rack." }
+      - { who: oske, text: "I won't see them any more. I've seen enough of them." }
+
+  - id: sunday.d28
+    lines:
+      - { who: narrator, text: "Panel seven. Row thirty-two. He had seen the old man's hand on it on Remembrance night." }
+      - { who: narrator, text: "Crimson changes when the Deputy grieves, Brannock had said. He grieves on the Wall." }
+
+  - id: hand.oske.family
+    lines:
+      - { who: narrator, text: "Upright capitals. The H with its long tail. The figures boxed." }
+      - { who: narrator, text: "His own death, fifteen years ago, certified in the hand that signs his wages." }
+      - { who: narrator, text: "Six Bell Lane. {spouse} {maiden}. {children}. Alive." }
+      - { who: narrator, text: "{protagonist} sat at the desk until the bell, and stamped every case correctly, and could not afterwards remember one of them." }
+    effects: { flags: { knowsOskeSigned: true, knowsFamilyAlive: true }, learn: [clue.oske-signed, clue.family-alive] }
+
+  - id: mirror.plaque
+    lines:
+      - { who: narrator, text: "A photograph, in colour. Green grass. A plaque on a low wall, in a square with a fountain." }
+      - { who: narrator, text: "IN MEMORY OF OUR FATHERS. And there, third line, cut into brass: his own name." }
+      - { who: narrator, text: "Under it, fresh flowers. Somebody puts them there." }
+      - { who: narrator, text: "On the back: For Papa. Every year." }
+    effects: { flags: { mirrorSeen: true }, learn: [clue.plaque, clue.flowers] }
+
+  - id: oske.d31
+    lines:
+      - { who: narrator, text: "Oske's door. He knocked, and went in, and put the Heron Register page on the desk between them." }
+      - { who: oske, text: "Ah." }
+      - { who: oske, text: "Sit down. That chair wobbles." }
+    choices:
+      - { text: "\"Why?\"", effects: { flags: { oskeAsked: true }, relationship: { oske: 2 } }, next: oske.d31.liesl }
+      - { text: "\"You buried them alive on paper. You buried me.\"", effects: { flags: { oskeAccused: true }, relationship: { oske: -2 }, scrutiny: 5 }, next: oske.d31.liesl }
+      - { text: Say nothing. Wait., effects: { flags: { oskeSilent: true } }, next: oske.d31.liesl }
+
+  - id: oske.d31.liesl
+    lines:
+      - { who: oske, text: "The fever was taking the children. Not the strong ones — the others. And the famine was coming behind it. We thought we'd lose all of them." }
+      - { who: oske, text: "So we kept the ones who could live, somewhere clean, and we told everyone they were dead, so that nobody would come for them, and nobody would bring the fever up the hill." }
+      - { who: oske, text: "My daughter is up there. Liesl. She was seven. My wife went with her." }
+      - { who: oske, text: "I asked to stay. Somebody had to sign. And I thought one of us should stay where she could be mourned properly." }
+      - { who: oske, text: "I walk past her name every morning. Panel seven. Row thirty-two." }
+      - { who: oske, text: "I'm not going to stop you. I don't think I could. I don't think I want to. But I can't help you, either. Not yet." }
+    effects: { flags: { oskeConfronted: true }, learn: [person.liesl, clue.oske-liesl] }
+
+  - id: brannock.d31
+    lines:
+      - { who: narrator, text: "Mother Brannock, at his door again, with a paper bag of sweets she did not offer." }
+      - { who: brannock, text: "You'll be wanting Heron, now. I don't give numbers." }
+      - { who: brannock, text: "But the wardens up there sing the old songs too, child. The old songs are older than you think." }
+      - { who: brannock, text: "Four bells for bread, and nine for the gate. One for the heron, and none for the late." }
+      - { who: brannock, text: "And the log. You've been leaving lines in my log. Retype them in a clerk's hand, and the Friday man won't see them. I'll show you." }
+    effects: { collect: ['song:four-bells'], learn: [motif.four-bells, clue.four-bells], flags: { brannockTaughtLog: true } }
+
+  - id: assist.act4
+    lines:
+      - { who: brannock, text: "I'll tell you what's in the Crimson cabinet, child, since you won't open it." }
+      - { who: brannock, text: "Ward C was emptied at nine the evening before St. Ide's burned. The bridge-keeper was paid the day before. The Lottery coffins were sand. The 6:10 never ran; the Hallow families went up the Spur by night." }
+      - { who: brannock, text: "And your wife and your children are in Bell Lane, under her old name. And your death up there is in his hand." }
+    effects: { learn: [date.stides-eve, cause.carried-out, place.ward-c, person.vane, person.toll, person.annis, cause.sand, person.babb, event.train, place.rise-spur, person.garrity, name.spouse.heron, name.child1.heron, district.upper, person.liesl, clue.family-alive, clue.oske-signed] }

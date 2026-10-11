@@ -77,6 +77,7 @@ export function playDay(g: Game, o: ClerkOptions = {}): void {
   if (!plan.rest) playShift(g, o);
   else g.state.phase = 'evening';
   // Evening.
+  if (plan.script?.eveningScene === 'Wall') visitWall(g);
   for (const e of plan.script?.evening ?? []) resolveDialogue(g, e, o.pick);
   if (o.archive && g.hasTool('archive')) {
     for (const sec of g.archive.sections()) {
@@ -113,5 +114,15 @@ export function deduceAll(g: Game): string[] {
 
 /** Try the archive codes the story teaches (by their clue entities). */
 export function tryKnownCodes(g: Game): void {
-  if (g.state.knowledge.includes('clue.pim-blotter') && g.state.knowledge.includes('date.wren')) g.archive.tryCode('amber', '1411');
+  const k = (x: string) => g.state.knowledge.includes(x);
+  if (k('clue.pim-blotter') && k('date.wren')) g.archive.tryCode('amber', '1411');
+  if (k('clue.oske-liesl')) g.archive.tryCode('crimson', '0732');
+  if (k('clue.four-bells')) g.archive.tryCode('heron', '4910');
+}
+
+/** The Remembrance-night walk along the Wall (the Wall scene's discoveries). */
+export function visitWall(g: Game): void {
+  g.learn(['clue.family-on-wall', 'person.liesl', 'person.nell', 'person.bel', 'clue.oske-liesl', 'place.memorial-wall']);
+  g.applyEffects({ collect: ['song:lantern-carol'] });
+  resolveDialogue(g, 'wall.oske');
 }

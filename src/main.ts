@@ -18,6 +18,8 @@ import { EveningScene } from './scenes/Evening';
 import { MurmurScene } from './scenes/Murmur';
 import { PinboardScene } from './scenes/Pinboard';
 import { ArchiveScene } from './scenes/Archive';
+import { WallScene } from './scenes/Wall';
+import { CollectionScene } from './scenes/Collection';
 import { PauseScene, SaveLoadScene, SettingsScene, GameOverScene } from './scenes/Overlays';
 import { newSession, sessionFromState } from './app/flow';
 import { defaultFamily } from './sim/state';
@@ -43,6 +45,8 @@ const scenes: Phaser.Types.Scenes.SceneType[] = [
   MurmurScene,
   PinboardScene,
   ArchiveScene,
+  WallScene,
+  CollectionScene,
   makeStub('Infiltration', 'bg.cart_yard', 'Reunion'),
   makeStub('Reunion', 'bg.seed_room', 'Epilogue'),
   makeStub('Epilogue', 'bg.epilogue_wall', 'Credits'),

@@ -34,7 +34,11 @@ export class EveningScene extends RoomScene {
     if (sim.state.collections.some((c) => c.startsWith('mail:'))) this.hotspot(566, 238, 60, 26, 'The post', () => openLetters(this, 'post'));
     if (sim.hasTool('pinboard')) this.hotspot(196, 40, 140, 110, 'The Private Ledger (cork board)', () => this.goto('Pinboard', undefined, 400));
     if (sim.hasTool('archive')) this.hotspot(560, 118, 70, 128, 'Go back to the Customs House (the archive)', () => this.goto('Archive', undefined, 600));
-    if (sim.hasTool('collection')) this.hotspot(520, 100, 90, 10, 'The collection book', () => this.scene.launch('Collection', { from: 'Evening' }));
+    if (sim.hasTool('collection'))
+      this.hotspot(520, 100, 90, 10, 'The collection book', () => {
+        this.scene.launch('Collection', { from: 'Evening' });
+        this.scene.pause();
+      });
     this.hotspot(56, 46, 118, 130, 'Out to the corner kiosk (the Murmur)', () => {
       this.scene.launch('Murmur', { from: 'Evening', minute: 1200 });
       this.scene.pause();

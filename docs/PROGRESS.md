@@ -3,9 +3,13 @@
 > A fresh session should be able to continue from here with no memory of earlier conversations.
 
 ## Current milestone
-**M6 — Acts III–IV content** (M0–M5 done and tagged)
+**M7 — Act V + endings** (M0–M6 done and tagged)
 
 ## Last completed step
+M6: Acts III–IV (content/acts/act3.yaml, act4.yaml), chapters 3 and 4a–4f, songs + Collection scene,
+Wall scene (Remembrance night), seed requisition with hand beat, family file + Oske's hand, plaque photo,
+Oske confrontation, Brannock's Four Bells (Heron 4910). Headless clerk reaches day 32 certain for 1–3 children.
+
 M5: Acts I–II authored (content/acts/act1.yaml, act2.yaml, characters/citizens.yaml, rules/act1_2.yaml,
 assertions/chapter2.yaml, feed posts, mail). Hatch conversations, conditional mail, desk papers at shift
 start, backdated-certificate referral, sim dialogue resolver (src/sim/story/dialogue.ts), headless clerk
@@ -34,26 +38,22 @@ Ledger view with amendments, analyzer (truth), case generator (validated against
 shift engine, story director (day scripts + procedural), idempotent day planning.
 
 ## Exact next step
-M6 continues. DONE in M6 so far: engine hooks (scheduled tube deliveries `tube:` in day scripts, clipped
-images on papers `image`/`imageOverlay`, doc `beat`/`beatOn` dialogues, SEAL verdict via rule `seal:`,
-`shiftEnd`, `eveningScene`), songs (content/songs/songs.yaml), Act III days 16–23 (content/acts/act3.yaml),
-chapter 3, Act III/IV posts, form_s1 + cart_licence doc types, new entities.
-NEXT:
-1. `content/acts/act4.yaml` (days 24–31): d24 Vane (L-12 subject vane APPROVE + statement extraDoc,
-   entities clue.ward-c/date.stides-eve/cause.carried-out/place.ward-c); d25 unlock seal + memo rule with
-   `seal: [qclass]` + Toll Q-9 with pay-slip extraDoc (clue.toll-paid, person.annis); d26 Babb form_s1
-   statement (STORY, expected [APPROVE, REFER], clue.sand-coffins, cause.sand); d27 Garrity form_s1
-   (clue.never-ran, place.rise-spur); d28 Sunday; d29 scheduled tube: family file (Heron Register extract,
-   signature hand oske, beat 'hand.oske.family') + Pim's note; d30 tube: photo doc image photo.plaque with
-   imageOverlay names incl. {protagonist.upper}, back reads "For Papa. Every year."; d31 shiftIntro
-   oske.d31 confrontation (ask/accuse/silent) + evening brannock.d31 giving song four-bells (code 4910);
-   dialogues assist.act4. Chapter 4 (4a–4d + family, gate 9) in content/assertions/chapter4.yaml.
-2. Scenes: `Wall` (Remembrance night, bg.wall_night, img.wall_panel: family on Panel 22; Oske at Panel 7
-   Row 32 → learn clue.oske-liesl + allow Crimson 0732; choir → collect song:lantern-carol) and
-   `Collection` (songs, papers, mail, maps, photos from state.collections). Register both in src/main.ts.
-3. Extend tests/unit/playthrough.ts `tryKnownCodes` (crimson after clue.oske-liesl, heron after
-   clue.four-bells) and add tests/unit/acts34.test.ts like acts12.test.ts. Then commit + tag m6-done.
-Then M7 (Act 5, routes, reunion, epilogue, credits) and M8 (polish, packaging, full play-through).
+M7 (Act V, days 32–36, + epilogue day 37 + credits) per docs/STORY_BIBLE.md:
+1. Sim `src/sim/act5/` : allies (fisk: Nell's Heron record known + relationship; wynn: Bel's record +
+   helpedTeo; tale: metTale + ≥4 songs; quill: ≥2 recovered/pinned deleted posts and not exposed her;
+   pim: protectedPim + pimFound; oske: oskeAsked/silent + shown Liesl's record), Heron stamp acquisition,
+   forgery scoring (form H-2 Rev 4, Vale Pica, verdigris, G.16 date after 21 March, Carrow signature trace,
+   Heron stamp), cart plan (Thursday or 6.IV after the Address, long crate, one warden, Fisk), exposure
+   (leak ≥3 evidence items on 5.IV with Quill or desk empty), resolution + fallback (Oske opens Gate Nine),
+   `resolveEnding()` → exposure / oskeFate / allies / familiesReunited / certainty.
+2. Content `content/acts/act5.yaml`, `content/endings/` (reunion variants by child count, public reunion,
+   epilogue lines), Act V dialogues.
+3. Scenes: `Plan` (route board), `Forgery` (typewriter mini-game on bg.typewriter_desk), `Infiltration`
+   (cart night / leak kiosk / gate), `Reunion` (bg.seed_room → bg.orchard_square, music.reunion),
+   `Epilogue` (Reunion Registry desk shift with RR-1 matching cases, amended Wall + headstone RETURNED,
+   map rev13), `Credits`. Replace stubs in src/main.ts.
+4. Full play-through test on every route (paper, cart, exposure, combos, fallback).
+Then M8 polish (plaque photo caption overflow, juice, audio, accessibility, balancing, packaging).
 
 ## Work in progress
 None.

@@ -1,0 +1,110 @@
+chapters:
+  - id: ch4a
+    title: "St. Ide's"
+    act: 4
+    gate: true
+    opens: tool:pinboard&day>=24
+    blurb: The fire that killed two hundred and twelve.
+    assertions:
+      - id: ch4a.when
+        text: "The children were taken out of [0] on [1]."
+        slots:
+          - { type: place, answer: place.ward-c }
+          - { type: date, answer: date.stides-eve }
+      - id: ch4a.who
+        text: "[0] carried them down to the carts herself."
+        slots:
+          - { type: person, answer: person.vane }
+      - id: ch4a.staged
+        text: "[0] was staged so that they could be recorded dead."
+        slots:
+          - { type: event, answer: event.stides }
+
+  - id: ch4b
+    title: Wren Bridge
+    act: 4
+    gate: true
+    opens: tool:pinboard&day>=25
+    blurb: The bridge that was closed against a fever that hadn't come.
+    assertions:
+      - id: ch4b.paid
+        text: "[0] was paid to close the bridge the day before the fever."
+        slots:
+          - { type: person, answer: person.toll }
+      - id: ch4b.order
+        text: "The bridge was closed on [0] by order of [1]."
+        slots:
+          - { type: date, answer: date.wren }
+          - { type: office, answer: office.board-of-health }
+      - id: ch4b.annis
+        text: "[0] was recorded dead behind the bridge, though nobody there was sick."
+        slots:
+          - { type: person, answer: person.annis }
+
+  - id: ch4c
+    title: The Burial Lottery
+    act: 4
+    gate: true
+    opens: tool:pinboard&day>=26
+    blurb: Graves drawn by lot, so that no family attended.
+    assertions:
+      - id: ch4c.sand
+        text: "The Lottery coffins were filled with [0]."
+        slots:
+          - { type: cause, answer: cause.sand }
+      - id: ch4c.digger
+        text: "[0] dug them, and opened one."
+        slots:
+          - { type: person, answer: person.babb }
+      - id: ch4c.drawn
+        text: "The plots were drawn by [0], not by the families."
+        slots:
+          - { type: office, answer: office.closed-records }
+
+  - id: ch4d
+    title: "The 6:10 from Hallow Junction"
+    act: 4
+    gate: true
+    opens: tool:pinboard&day>=27
+    blurb: A railway accident with ninety-four dead and no train.
+    assertions:
+      - id: ch4d.never
+        text: "[0] never left the yard."
+        slots:
+          - { type: event, answer: event.train }
+      - id: ch4d.spur
+        text: "Its ninety-four went up [0] by night, in closed vans."
+        slots:
+          - { type: place, answer: place.rise-spur }
+      - id: ch4d.box
+        text: "[0] was in the signal box and saw them go."
+        slots:
+          - { type: person, answer: person.garrity }
+
+  - id: ch4f
+    title: Bell Lane
+    act: 4
+    gate: true
+    opens: tool:pinboard&day>=29
+    blurb: The last file.
+    assertions:
+      - id: ch4f.spouse
+        text: "[0] is alive in [1] under the name [2]."
+        slots:
+          - { type: person, answer: person.spouse }
+          - { type: district, answer: district.upper }
+          - { type: name, answer: name.spouse.heron }
+        onConfirm: { flags: { certainFamily: true } }
+      - id: ch4f.child
+        text: "[0] is alive there too, under the name [1]."
+        slots:
+          - { type: person, answer: person.child1 }
+          - { type: name, answer: name.child1.heron }
+      - id: ch4f.signed
+        text: "{protagonist}'s death above was certified by [0]."
+        slots:
+          - { type: person, answer: person.oske }
+      - id: ch4f.liesl
+        text: "The Deputy Registrar mourns [0] at Panel 7, Row 32."
+        slots:
+          - { type: person, answer: person.liesl }

@@ -80,7 +80,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.phoneRinging = false;
     if (!services.session) newSession(defaultFamily(), 'DEVSEED1');
     this.sim = services.session as Game;
-    if (this.sim.state.phase === 'morning' || this.sim.state.phase === 'prologue') this.sim.beginDay();
+    this.sim.beginDay(); // idempotent: applies the day's unlocks, mail and scheduled capsules once
     this.shift = this.sim.shift && this.sim.shift.plan.day === this.sim.day && !this.sim.shift.ended ? this.sim.shift : this.sim.startShift();
 
     this.add.image(0, 0, 'desk.booth').setOrigin(0, 0);
