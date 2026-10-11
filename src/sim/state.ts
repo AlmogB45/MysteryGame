@@ -120,6 +120,8 @@ export interface DayReport {
 
 export interface FeedState {
   deleted: string[];
+  /** Day each deletion happened (for tombstone dates). */
+  deletedOn?: Record<string, number>;
   recovered: string[];
   viewedAuthors: string[];
   viewedPosts: string[];

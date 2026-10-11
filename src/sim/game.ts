@@ -22,6 +22,9 @@ import type { Case, CaseEffects, Stamp } from './cases/types';
 import { evalCondition, type ConditionEnv } from './conditions';
 import type { Rule } from '../content/schemas';
 import { applyNight, gameOverReason, type GameOverReason, type NightReport } from './economy/night';
+import { Murmur } from './feed/feed';
+import type { NotebookItem } from './state';
+import { TUNING } from './tuning';
 
 export const ACT_DAYS: { act: number; first: number; last: number }[] = [
   { act: 1, first: 1, last: 7 },
@@ -61,6 +64,7 @@ export class Game {
   /** Day currently being planned (tags Ledger slips introduced by generation). */
   private planning: number | null = null;
   shift: Shift | null = null;
+  private _murmur: Murmur | null = null;
 
   constructor(
     readonly content: Content,
@@ -179,6 +183,35 @@ export class Game {
       this._director = new StoryDirector(this.content, this.population, () => this.ledger, this.generator, () => this.analysisContext(), () => this.templateContext());
     }
     return this._director;
+  }
+
+  get murmur(): Murmur {
+    if (!this._murmur) {
+      this._murmur = new Murmur(this.content, this.population, this.state.seed, () => this.state, () => this.ledger, () => this.director, () => this.templateContext(), () => this.conditionEnv());
+    }
+    return this._murmur;
+  }
+
+  /** Add an item to the notebook (the Private Ledger's inbox). Returns false if already there. */
+  addNote(item: NotebookItem): boolean {
+    if (this.state.notebook.some((n) => n.id === item.id)) return false;
+    this.state.notebook.push(item);
+    this.learn(item.entities);
+    return true;
+  }
+
+  /** Pin a Murmur post to the notebook; sensitive posts draw a little attention. */
+  pinPost(id: string): NotebookItem | null {
+    const item = this.murmur.pin(id, this.state.day);
+    if (!item) return null;
+    if (this.addNote(item) && item.entities.length) this.adjust('scrutiny', TUNING.scrutiny.pinCensored, 'pinned a post');
+    return item;
+  }
+
+  readPost(id: string): string[] {
+    const fresh = this.murmur.read(id);
+    this.learn(fresh);
+    return fresh;
   }
 
   /** The plan for a day (cached so repeated calls agree). Planning may register Ledger slips. */

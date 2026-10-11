@@ -1,0 +1,115 @@
+# Procedural Murmur chatter. Templates use [pool] fills (from `fills`) and {@vars}:
+#   {@district} {@street} {@given} {@weather} {@weekday} {@paper}
+# Topics are weighted per district (`districtWeights`); `tags` make posts searchable (#tag).
+feedGrammar:
+  fills:
+    queue_place: [the Coalgate yard, the Mercy Street depot, the Provision office, the bakery on Lantern Row, the post office, the tram stop]
+    complaint: [Two hours., Out of bread by ten., They've changed the forms again., Nobody knows anything., The man in front had six cards., Rain the whole time.]
+    small_joy: [Found a shilling in my coat., The baker had currants., My daughter-in-law wrote., The canal looked almost blue., Somebody fixed the lamp on Rook Yard., The tram was warm.]
+    football_team: [Ostrel Canal FC, Kessmoor Colliery, Saltmere Rovers, Corrow Civil Service, Fennick United, Hallow Railway]
+    football_result: [lost again, drew nil-nil in the rain, won for once, had a man sent off, were robbed]
+    cough_cure: [Brannigan's Coal Tablets, Sallow's Linctus, hot water and honey, a mustard poultice, nothing, it's the coal]
+    work: [the mill, the yard, the depot, the office, the dock, the pit, the signal box]
+    remembrance_thing: [a ribbon, a lantern, daffodils, a candle in the window, a cake nobody will eat]
+    weather_word: [grey, wet, foggy, cold, raw, bitter, damp]
+  topics:
+    - id: rations
+      weight: 6
+      tags: [rations]
+      templates:
+        - "Queue at [queue_place] again. [complaint]"
+        - "Coal up again? On whose say-so. #rations"
+        - "Provision Card stamped. Two eggs this week. Two."
+        - "Who decided margarine is a 'fat'. I want a name."
+        - "[complaint] Every week the same at [queue_place]."
+    - id: weather
+      weight: 5
+      tags: [weather]
+      templates:
+        - "{@weather} again in {@district}. Shocking, nobody is shocked."
+        - "Fog so thick on the canal you could lean on it."
+        - "If it rains one more day I'm growing gills."
+        - "[weather_word] {@weekday}. The usual."
+    - id: small
+      weight: 5
+      tags: [life]
+      templates:
+        - "[small_joy]"
+        - "[small_joy] Small things."
+        - "Kettle on. That's the post."
+        - "Back from [work]. Feet are dead, rest of me's undecided."
+    - id: football
+      weight: 3
+      tags: [football]
+      templates:
+        - "[football_team] [football_result]. As predicted by me, in this very kiosk, on Tuesday."
+        - "Anyone see [football_team]? Neither did their defence."
+    - id: cough
+      weight: 3
+      tags: [health]
+      templates:
+        - "Cough's back. [cough_cure], I suppose."
+        - "Everybody in this town coughs. Board of Health says it's normal. Normal for who."
+        - "My lad's chest is bad again. Swears by [cough_cure]."
+    - id: remembrance
+      weight: 2
+      districts: [ostrel]
+      tags: [remembrance]
+      templates:
+        - "Bought [remembrance_thing] for the Wall already. Early this year."
+        - "Fifteen years. Some days it's a long time and some days it's this morning."
+        - "The school on Lantern Row has nine in the top class. Nine."
+        - "Walked past the Wall. Somebody's tied a ribbon to every name on panel twelve."
+    - id: ledger
+      weight: 2
+      tags: [ledger]
+      templates:
+        - "Ledger says my name's spelt with two Ls. It is not. Ledger is law though, isn't it."
+        - "Three hours at the Ledger office to change one letter. ONE."
+        - "My cousin's dead in the Ledger and alive in my kitchen eating my biscuits. One of them is wrong."
+    - id: rumour
+      weight: 1
+      districts: [ostrel]
+      tags: [rise]
+      templates:
+        - "Lights on the Rise again last night. 'Reservoir lamps.' Course they are."
+        - "The dawn cart's gone up the Rise Road again. Every day. Full going up."
+        - "My nan says the good ones go up the hill. My nan says a lot of things."
+    # Event reactions (picked when the day's event carries the tag)
+    - id: power
+      weight: 0
+      tags: [power]
+      templates:
+        - "Lights out on the canal side again. Writing this by candle. Kiosk's on the battery, apparently."
+        - "Power cut. Wireless dead. Read a book like an animal."
+    - id: strike
+      weight: 0
+      tags: [strike, saltmere]
+      templates:
+        - "Dockers out. Good luck to them, chums."
+        - "Herring rotting on the quay because Corrow won't pay a fair rate. Smell's reached the church."
+    - id: fever
+      weight: 0
+      tags: [fever]
+      templates:
+        - "It was measles. MEASLES. You'd think it was the Quieting all over again the way they went on."
+        - "New posters up. 'A cough is not a crime.' Then why does it feel like one."
+    - id: hallow
+      weight: 0
+      tags: [hallow]
+      templates:
+        - "Signal failure at the Junction. Two hours on the block outside Garrow Cutting. Nobody would look out the window."
+        - "Hallow delays again. Running a railway on hope and string."
+    - id: coal
+      weight: 0
+      tags: [coal]
+      templates:
+        - "Coal up two crowns. 'Temporary.' My grandfather's war was temporary."
+  districtWeights:
+    saltmere: { rations: 4, weather: 6, small: 4, football: 4, cough: 2, ledger: 2 }
+    kessmoor: { rations: 4, weather: 4, small: 4, football: 5, cough: 5, ledger: 1 }
+    fennick: { rations: 7, weather: 5, small: 4, football: 2, cough: 2, ledger: 1 }
+    corrow: { rations: 2, weather: 3, small: 5, football: 3, cough: 1, ledger: 4 }
+    hallow: { rations: 4, weather: 4, small: 4, football: 3, cough: 2, ledger: 2 }
+    varrow: { rations: 5, weather: 4, small: 5, football: 3, cough: 4, ledger: 1 }
+    ostrel: { rations: 5, weather: 4, small: 4, football: 3, cough: 3, ledger: 2, remembrance: 3, rumour: 2 }

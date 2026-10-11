@@ -15,6 +15,7 @@ import { DeskScene } from './scenes/Desk';
 import { HomeScene } from './scenes/Home';
 import { CommuteScene } from './scenes/Commute';
 import { EveningScene } from './scenes/Evening';
+import { MurmurScene } from './scenes/Murmur';
 import { PauseScene, SaveLoadScene, SettingsScene, GameOverScene } from './scenes/Overlays';
 import { newSession, sessionFromState } from './app/flow';
 import { defaultFamily } from './sim/state';
@@ -37,6 +38,7 @@ const scenes: Phaser.Types.Scenes.SceneType[] = [
   CommuteScene,
   DeskScene,
   EveningScene,
+  MurmurScene,
   makeStub('Pinboard', 'bg.pinboard', 'Evening'),
   makeStub('Archive', 'bg.archive', 'Evening'),
   makeStub('Infiltration', 'bg.cart_yard', 'Reunion'),

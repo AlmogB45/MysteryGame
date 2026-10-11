@@ -1,0 +1,98 @@
+# Authored Murmur posts, Acts I–II. `day` = first day visible; `time` = minutes after midnight.
+# delete: afterDays N | onViewAuthor | onPin | onFlag <flag>. recover: how a deleted post can be found again.
+# clue: knowledge entities learned when the post is read.
+posts:
+  - id: m.rise-lights
+    day: 5
+    time: 412
+    handle: coalgate_ted
+    district: ostrel
+    text: Lights on the Rise again, three nights running. Little ones, in rows, like a street. There's no street up there.
+    tags: [rise, lights]
+    clue: [rumour.rise-lights]
+    delete: { afterDays: 4 }
+    recover: { via: quill }
+
+  - id: m.dawn-cart
+    day: 6
+    time: 340
+    handle: towpath_annie
+    district: ostrel
+    text: Same old man, same cart, same time. Up the Rise Road at four with coal and bread and linen. Comes down empty at six. Fifteen years. Where's it all going?
+    tags: [rise, carts]
+    clue: [rumour.dawn-cart, person.fisk]
+
+  - id: m.coyle
+    day: 6
+    time: 610
+    handle: fen_ruth
+    district: fennick
+    text: Dead for a year and a half and I've got my bread card back. Some clerk in Ostrel with kind eyes. If you're reading this, dear, thank you.
+    tags: [ledger, fennick]
+    if: flag:coyleReferred
+
+  - id: m.penhallow
+    day: 3
+    time: 1210
+    handle: a.penhallow
+    district: kessmoor
+    text: Turns out I've been living in two districts for eleven years. Paying rates in one. The Ostrel lad sorted it. First Ledger clerk I've met who looked me in the eye.
+    tags: [ledger, kessmoor]
+    if: flag:penhallowMerged
+
+  - id: m.heron-song
+    day: 7
+    time: 1260
+    handle: widowers_choir
+    district: ostrel
+    text: Practice Thursday at St. Ives. We're doing the old one, "Up the Hill", for the Wall. Bring your voice, or bring your ears. Tea after.
+    tags: [choir, songs, remembrance]
+    clue: [song.up-the-hill, person.tale]
+
+  - id: m.pim-registers
+    day: 11
+    time: 1290
+    handle: aldercott
+    district: ostrel
+    text: Does anyone still have the class register for Lantern Row School, spring term 373? Or remember who was in the top two classes in the autumn of 372? For a record I'm checking. Write to the kiosk.
+    tags: [ledger, school, quieting]
+    clue: [clue.school-registers, person.pim]
+    delete: { afterDays: 1 }
+    recover: { via: pinned }
+
+  - id: m.pim-gone
+    day: 13
+    time: 800
+    handle: lantern_landlady
+    district: ostrel
+    text: Young Mr Aldercott who lodged with me left at five this morning with one suitcase and two men to carry it. Didn't say goodbye. Paid to the end of the month, though. Tidy.
+    tags: [pim]
+    clue: [clue.pim-taken]
+    delete: { onViewAuthor: true }
+    recover: { via: quill }
+
+  - id: m.apples
+    day: 9
+    time: 700
+    handle: fen_joss
+    district: fennick
+    text: Apples for sale, March, cheap. Don't ask me where. Market Saturday by the Dyke Road sluice.
+    tags: [fennick, apples]
+    clue: [clue.march-apples]
+
+  - id: m.nine-in-class
+    day: 10
+    time: 1200
+    handle: lantern_row_mum
+    district: ostrel
+    text: Nine in the top class at Lantern Row. In my day it was forty. Where did all the children go? Don't say "up the hill" to me.
+    tags: [school, quieting, remembrance]
+    clue: [clue.missing-generation]
+
+  - id: m.ruth-dead
+    day: 2
+    time: 520
+    handle: fen_ruth
+    district: fennick
+    text: The Provision office says I'm dead. Ledger says so. I'm sat here eating porridge. Going to Ostrel tomorrow to be alive at somebody.
+    tags: [ledger, fennick]

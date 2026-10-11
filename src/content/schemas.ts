@@ -321,6 +321,40 @@ export const EventSchema = z.object({
   feedTags: z.array(z.string()).default([]),
 });
 
+// ---------------- the Murmur ----------------
+export const FeedGrammarSchema = z.object({
+  fills: z.record(z.string(), z.array(z.string())),
+  topics: z.array(
+    z.object({
+      id: Id,
+      weight: z.number().min(0),
+      districts: z.array(z.string()).optional(),
+      tags: z.array(z.string()).default([]),
+      templates: z.array(z.string()).min(1),
+    }),
+  ),
+  districtWeights: z.record(z.string(), z.record(z.string(), z.number())),
+});
+
+export const PostSchema = z.object({
+  id: Id,
+  day: z.number().int().min(1),
+  time: z.number().int().min(0).max(1439).default(600),
+  handle: z.string(),
+  author: z.string().optional(),
+  district: z.string(),
+  text: z.string(),
+  tags: z.array(z.string()).default([]),
+  clue: z.array(z.string()).default([]),
+  if: z.string().optional(),
+  delete: z
+    .object({ afterDays: z.number().int().optional(), onViewAuthor: z.boolean().optional(), onPin: z.boolean().optional(), onFlag: z.string().optional() })
+    .optional(),
+  recover: z.object({ via: z.string() }).optional(),
+  /** Strength as evidence for the Exposure route (1 normal, 2 strong). */
+  weight: z.number().int().default(1),
+});
+
 // ---------------- strings ----------------
 export const StringsSchema = z.record(z.string(), z.string());
 
@@ -343,6 +377,8 @@ export const ContentFileSchema = z
     radioLines: z.array(z.string()).optional(),
     headlines: z.array(HeadlineSchema).optional(),
     events: z.array(EventSchema).optional(),
+    feedGrammar: FeedGrammarSchema.optional(),
+    posts: z.array(PostSchema).optional(),
   })
   .strict();
 
@@ -367,3 +403,5 @@ export type Letter = z.infer<typeof LetterSchema>;
 export type Poster = z.infer<typeof PosterSchema>;
 export type Headline = z.infer<typeof HeadlineSchema>;
 export type GameEvent = z.infer<typeof EventSchema>;
+export type FeedGrammar = z.infer<typeof FeedGrammarSchema>;
+export type AuthoredPost = z.infer<typeof PostSchema>;

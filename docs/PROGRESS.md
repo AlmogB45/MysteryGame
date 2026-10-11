@@ -3,9 +3,14 @@
 > A fresh session should be able to continue from here with no memory of earlier conversations.
 
 ## Current milestone
-**M3 — The Murmur** (M0–M2 done and tagged)
+**M4 — Deduction & archives** (M0–M3 done and tagged)
 
 ## Last completed step
+M3: the Murmur — deterministic procedural chatter per district (grammar in content/feed/grammar.yaml),
+authored story posts (content/feed/posts_*.yaml) with conditions, search (@ # in: day:), profiles,
+censorship (afterDays/onViewAuthor/onPin/onFlag) with tombstones + recovery, copy-to-notebook; kiosk
+scene from Commute (morning) and Evening (night).
+
 M2: Home (post, newspaper, letters tin, wireless), Commute (posters, weather, queue, grey coat), Evening
 (budget with extras, letters, sleep → night report), Game.sleep() economy/health/debt, random events,
 game over (reassigned/collapse/evicted) with checkpoint retry from the morning autosave, Pause/Settings
@@ -19,10 +24,13 @@ Ledger view with amendments, analyzer (truth), case generator (validated against
 shift engine, story director (day scripts + procedural), idempotent day planning.
 
 ## Exact next step
-M3: the Murmur. Sim `src/sim/feed/` (procedural chatter grammar per district from population handles,
-authored posts from `content/feed/`, search by handle/tag/district/date/keyword, profiles, censorship
-delete rules + tombstones + recovery, pin to notebook, reactions to flags). Then a `Murmur` overlay
-scene launched from the Commute kiosk (`CommuteScene.kiosk()` already launches 'Murmur' if registered).
+M4: (1) sim `src/sim/deduction/` — assertions content schema (chapters, slot types, answers), option
+pools from knowledge entities (+ entity catalogue `content/entities/`), batch-of-three confirmation,
+notebook → pinboard pins/strings; (2) `Pinboard` scene (Evening hotspot already wired when tool
+'pinboard' unlocked); (3) archives: catalogue/drawers/fiche content, clearance codes Grey/Amber/Crimson/
+Heron, access log + falsify, `Archive` scene (Evening door when tool 'archive'); (4) desk tools:
+magnifier, UV lamp, carbon scrub, handwriting overlay, pneumatic tube requests/arrivals, map cabinet.
+Note: Murmur posts can be copied into the notebook already (`Game.pinPost`).
 
 ## Work in progress
 None.

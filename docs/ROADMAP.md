@@ -42,10 +42,10 @@ Status legend: `[x]` done & tested · `[~]` in progress · `[ ]` not started. Ea
 - [x] Settings (audio, text size, contrast, font, timer, keys, reduced motion)
 
 ## M3 — The Murmur
-- [ ] Feed simulation (procedural grammar + authored posts) + tests
-- [ ] Kiosk UI: browse, search (handle/tag/district/date/keyword), profiles
-- [ ] Censorship: delete rules, tombstones, recovery
-- [ ] Pin to notebook; reactions to player actions/world flags
+- [x] Feed simulation (procedural grammar + authored posts) + tests
+- [x] Kiosk UI: browse, search (handle/tag/district/date/keyword), profiles
+- [x] Censorship: delete rules, tombstones, recovery
+- [x] Pin to notebook; reactions to player actions/world flags
 
 ## M4 — Deduction & archives
 - [ ] Knowledge graph + notebook + tests

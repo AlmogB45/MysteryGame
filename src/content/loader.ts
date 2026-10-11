@@ -3,7 +3,7 @@
  * Pure: the browser (import.meta.glob), Vitest and Node tools all call `buildContent(files)`.
  */
 import { parse as parseYaml } from 'yaml';
-import { ContentFileSchema, type CitizenDef, type ContentFile, type DocType, type Rule, type PetitionerLines, type Dialogue, type DayScript, type Speaker, type Letter, type Poster, type Headline, type GameEvent, type District, type FamilyNames, type PopulationNames } from './schemas';
+import { ContentFileSchema, type CitizenDef, type ContentFile, type DocType, type Rule, type PetitionerLines, type Dialogue, type DayScript, type Speaker, type Letter, type Poster, type Headline, type GameEvent, type FeedGrammar, type AuthoredPost, type District, type FamilyNames, type PopulationNames } from './schemas';
 import { validateTemplate } from './template';
 
 export interface Content {
@@ -27,6 +27,8 @@ export interface Content {
   radioLines: string[];
   headlines: Headline[];
   events: GameEvent[];
+  feedGrammar: FeedGrammar;
+  posts: AuthoredPost[];
 }
 
 export class ContentError extends Error {
@@ -160,6 +162,13 @@ export function buildContent(files: Record<string, string>): Content {
     for (const e of d.events) if (!events.some((x) => x.id === e)) problems.push(`day ${d.day}: unknown event ${e}`);
   }
   for (const e of events) if (e.poster && !posterIds.has(e.poster)) problems.push(`event ${e.id}: unknown poster ${e.poster}`);
+  const posts = merged.posts ?? [];
+  checkUnique(posts, (p) => p.id, 'post', problems);
+  for (const p of posts) if (!districts.some((d) => d.id === p.district)) problems.push(`post ${p.id}: unknown district ${p.district}`);
+  const grammar = merged.feedGrammar ?? { fills: {}, topics: [], districtWeights: {} };
+  for (const t of grammar.topics)
+    for (const tpl of t.templates)
+      for (const m of tpl.matchAll(/\[(\w+)\]/g)) if (!grammar.fills[m[1] as string]) problems.push(`feed topic ${t.id}: unknown fill [${m[1]}]`);
   for (const dl of dialogues) for (const ch of dl.choices ?? []) if (ch.next && !dialogueIds.has(ch.next)) problems.push(`dialogue ${dl.id}: choice next unknown ${ch.next}`);
 
   for (const [key, value] of Object.entries(merged)) {
@@ -189,5 +198,7 @@ export function buildContent(files: Record<string, string>): Content {
     radioLines: merged.radioLines ?? [],
     headlines: merged.headlines ?? [],
     events,
+    feedGrammar: grammar,
+    posts,
   };
 }
