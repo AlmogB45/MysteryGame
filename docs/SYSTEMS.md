@@ -72,19 +72,28 @@ Generated errors and authored errors share one model: `{kind, docId, fieldKey, t
 | `expired` | permit expired before today | substantive → **REJECT** |
 | `identity` | DOB differs by years / description mismatch | substantive → **REJECT** |
 | `missing-seal` | no issuing seal | substantive → **REJECT** |
+| `forged-seal` | one ring, lettered SEAI (from day 9) | substantive → **REJECT** |
+| `photo` | the booklet photograph is of somebody else: click the face, then the photo (from day 3) | substantive → **REJECT** |
 | `backdated` | overwritten digit (magnifier) | substantive → **REJECT** (or REFER, by rule) |
 | `ledger-dead` | the subject is recorded dead | restricted → **REFER** |
 | `q-class` | touches a Remembrance file | restricted → **REFER** (Act 1–2 rules) |
 
 **Verdict priority:** REFER > REJECT > AMEND > APPROVE, then day rules can override (e.g. "Remembrance certificates are issued without referral this week"). When rules contradict, the case's `expected` lists **every acceptable verdict** with a narrative tag for each, so obeying either memo is "correct" for Standing but sets different flags.
 
-### Cross-reference mode (Findings)
-Press **Tab** / click the magnifying glass to enter cross-ref mode. Click a field, then another (or a rulebook clause, or the desk calendar), then **Assert**:
-- same `attr` + same `subject` + values differ → **Finding** (discrepancy). Findings attach to the case and can be cited.
-- same `attr` + same `subject` + values equal → *"Consistent."* (costs 5 game-minutes)
-- incomparable (different attr/subject) → *wrong assertion*: −10 game-minutes, Standing −1.
-- **n-way:** shift-click up to four fields; a Finding if any pair differs.
-- rule clauses carry a constraint (e.g. `revision == 5` for R-3); calendar carries `today` (for `expiry`).
+### Inspect mode (discrepancies) — Papers, Please style
+Press **Tab** / click INSPECT. Click one thing, then another — a field on a paper, a rulebook clause, the wall calendar, or **the face at the window** — and the pair is checked at once (`src/sim/cases/crossref.ts`):
+- same `attr` + same person + values differ → **DISCREPANCY**: a red string joins the two, it goes on the pad, and it can be put to the petitioner (**QUESTION**, Q).
+- values agree → **MATCH** (green flash).
+- not about the same thing → **NO CONNECTION** (no penalty).
+- single clicks: an empty or counterfeit seal; a rulebook clause listing required papers.
+- every check costs one game-minute (`TUNING.shift.consistentCheckMinutes` etc.); there is no Standing penalty for a wrong pairing.
+Discrepancies found before the verdict are cited automatically (+1 Standing each, max 2, on a correct non-APPROVE verdict).
+
+### Petitioners
+Procedural petitioners roll a **personality** (`content/dialogue/personalities.yaml`: nervous, chatty, curt, elderly, weary, indignant, hopeful). It colours the greeting, the answer to QUESTION (by discrepancy kind — clerical answers sound like "can you fix it", identity answers sound shifty), the reaction to the verdict, and the odds of a **tip** (1–3 cr after a correct APPROVE/AMEND) or a **bribe** (5–14 cr in an envelope on the counter, only on bad papers; taking it: money + Scrutiny +5; the verdict is graded as usual). A clean run of five correct verdicts pays +2 cr.
+
+### Stamps and papers
+Stamps lift from the rack, follow the hand with a little lag, and come down with a squash, a thump, ink spatter and a paper jolt; every impression has its own ink load and gaps. Papers fold to a small slip (dog-ear, right-click or F) and TIDY (G) folds everything except the request and stacks it. Each paper carries random cosmetic wear.
 
 ### Verdict grading
 A stamp is correct if it is in `expected`. A correct non-APPROVE stamp with a supporting Finding cited earns the citation bonus. Each wrong stamp after the first two of the day docks pay; Oske notices patterns.
@@ -123,7 +132,7 @@ Sections: **Grey** (open), **Amber** (1411), **Crimson** (0732), **Heron** (4910
 
 ## 10. Events
 
-Random daily events are drawn from `content/events/events.yaml` with weights and conditions: power cut (terminal down), inspection day (Standing ×2, Scrutiny ×2), fever scare (mask poster, extra D-1 cases), strike (fewer petitioners), ration change (prices), weather (rain/fog/snow visuals), district news (newspaper + feed). Authored events (Remembrance Day, the Assembly Address) are scheduled.
+Random daily events (42% of weekdays outside Act I's quiet days) are drawn from `content/events/*.yaml` with weights and conditions. Shift modifiers: terminal down, Standing/Scrutiny multipliers, extra deaths, fewer petitioners, late start, `quotaDelta`, `extraForm` × `extraCount`. Examples: power cut (terminal down), inspection day (Standing ×2, Scrutiny ×2), fever scare (mask poster, extra D-1 cases), strike (fewer petitioners), ration change (prices), weather (rain/fog/snow visuals), district news (newspaper + feed). Authored events (Remembrance Day, the Assembly Address) are scheduled.
 
 ## 11. Population
 
@@ -136,3 +145,13 @@ Random daily events are drawn from `content/events/events.yaml` with weights and
 ## 13. Endings
 
 Resolved by `resolveEnding(state)` from: routes succeeded, `exposure`, `oskeFate`, `allies`, `familiesReunited`, `certainty`. See STORY_BIBLE "Ending variables".
+
+## 14. Small randomness
+
+- **Per-save world details** (`src/sim/world/worldvars.ts`): the Amber mnemonic on Pim's blotter (four variants pointing at three dates), the panel and row where Oske grieves (the Crimson code), the panel carrying the family's names. Content reads them as `{@vars}`; `Archive.tryCode` resolves `{@amberCode}` / `{@crimsonCode}`.
+- **Front pages and post**: fallback front pages with stories, filler paragraphs, and ordinary post (`pool: true` letters) on 35% of days without scripted mail.
+- **Surprises** (`src/sim/world/surprises.ts`, `content/world/surprises.yaml`): at most one per place (morning, commute, evening) per day — 25% / 30% / 35% — some with choices. Idempotent per day.
+
+## 15. Tutorials
+
+Coach marks (`src/ui/Coach.ts`) run lessons from `content/tutorials/tutorials.yaml` the first time a topic comes up: a spotlight on a named anchor, and either "Next" or a wait for the player to do the thing (UI events such as `bell`, `inspect-on`, `inspect-done`, `stamped`). Lessons are remembered in settings (per machine); Settings → Tutorial hints turns them off or replays them. Every lesson is also a page in the Clerk's Handbook (pause menu).

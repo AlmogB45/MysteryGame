@@ -35,7 +35,7 @@ npm run build        # production build in dist/
 
 ## Controls
 
-Mouse, or keyboard: **SPACE** next petitioner · **1–5** pick up a stamp, then click the request form or press **ENTER** · **TAB** compare mode, **ENTER** assert · **B** rulebook · **T** terminal · **M** magnifier · **U** UV lamp · **N** note a paper · **ESC** pause. Keys can be remapped in Settings, which also has text size, a high-legibility font, high contrast, pattern highlights, reduced motion and a relaxed or disabled shift timer.
+Mouse, or keyboard: **SPACE** next petitioner · **TAB** inspect (click two entries — or the face and the photo — to check them) · **Q** question the petitioner about a discrepancy · **1–5** pick up a stamp, then click the request form or press **ENTER** · **F** fold the paper under the cursor (or click its dog-eared corner, or right-click) · **G** tidy the desk · **B** rulebook · **T** terminal · **M** magnifier · **U** UV lamp · **N** note a paper · **ESC** pause (the Clerk's Handbook is in the pause menu). Keys can be remapped in Settings, which also has tutorial hints (on/off/replay), text size, a high-legibility font, high contrast, pattern highlights, reduced motion and a relaxed or disabled shift timer.
 
 ## Art & audio
 

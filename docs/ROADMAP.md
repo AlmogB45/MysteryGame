@@ -81,3 +81,12 @@ Status legend: `[x]` done & tested · `[~]` in progress · `[ ]` not started. Ea
 - [x] Performance
 - [x] Desktop packaging
 - [x] Automated full play-through (all routes, tests/unit/act5.test.ts) + screenshot set (tests/e2e → screenshots/)
+
+## M9 — Feel, variety, onboarding (post-release request)
+- [x] Desk inspection simplified to Papers, Please pair-clicks; red discrepancy strings; QUESTION
+- [x] Tactile stamps (lift, lag, press, thump, spatter, varied impressions)
+- [x] Fold papers; TIDY
+- [x] Randomness: petitioner personalities, tips, bribes, clean runs; new faults (stranger's photo, counterfeit seal, expired permit); paper wear; more events, front pages, wireless, posters, ordinary post; surprises; per-save story details (Amber, Crimson, the family's panel)
+- [x] Coach-mark tutorials across the desk, tools, evenings, investigation, Act V; the Clerk's Handbook
+- [x] Prologue: the memory at the grave (371 → Monday), two new backgrounds
+- [x] Bug pass: map labels, large-text fields, hotspot cleanup

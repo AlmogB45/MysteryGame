@@ -201,8 +201,8 @@ export class DocumentView extends Phaser.GameObjects.Container {
       const isSig = f.attr === 'signature';
       const face = isSig || this.hand() ? 'hand' : typeFace;
       const size = f.size ?? (face === 'hand' ? 7 : face === 'terminal' ? 8 : 6.5);
-      const vt = bs.txt(f.x, f.y + 5, value, { face, size, color: face === 'terminal' ? PAL.ink : inkColor, wrap: f.w });
-      if (vt.width > f.w) vt.setScale(f.w / vt.width, 1);
+      const vt = bs.txt(f.x, f.y + 5, value, { face, size, color: face === 'terminal' ? PAL.ink : inkColor });
+      if (vt.width > f.w) vt.setScale(f.w / vt.width, Math.max(0.85, f.w / vt.width));
       vt.setAlpha(fade);
       this.addBody(vt);
       this.fieldZone(f.key, new Phaser.Geom.Rectangle(f.x - 1, f.y - 1, f.w + 2, 15));

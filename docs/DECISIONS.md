@@ -42,3 +42,13 @@ UI: *Pixelify Sans*; small caps labels: *Silkscreen*; terminal: *VT323*; typewri
 **D-019 — Act V completability.** Every route can fail (a wrong detail on the forgery, Scrutiny ≥ 75 at the cart yard, a leak posted on the wrong night), but the reunion is canonical: if all chosen routes fail, Oske opens the chained gate himself (`oskeFate = helped`). Covered by tests/unit/act5.test.ts.
 
 **D-020 — The epilogue is day 37, dated 21.III.389** (the next Remembrance Day), not 37 days after 2 March. `dayToDate(37)` returns the epilogue date.
+
+**D-021 — Inspection simplified to a Papers, Please pair-click (user request).** Two clicks check a pair at once; no Assert button, no n-way selections, no Standing penalty for an unrelated pair, one game-minute per check. The rules engine and analyzer are unchanged; only the interaction and the costs. Discrepancies are drawn as red strings and can be put to the petitioner (QUESTION), whose answer depends on their personality and the kind of discrepancy.
+
+**D-022 — Tutorial progress is per machine, not per save.** A returning player starting a new family shouldn't be taught the desk again. Settings → Tutorial hints: off / replay all. e2e tests boot with hints off (`tests/e2e/helpers.ts`) except `deskfeel.spec.ts`.
+
+**D-023 — Per-save story details are template vars, not content forks.** The Amber mnemonic, Oske's panel/row (Crimson) and the family's panel come from the seed (`worldvars.ts`) and are referenced as `{@vars}`. Story beats stay authored and identical; only facts that a replaying player could otherwise remember vary. The Heron code (4910) stays fixed: it is sung in the Garden songs and too entangled with the cart bell schedule to vary safely.
+
+**D-024 — The prologue plays after the headstone, as memory.** The naming deception (sunny portrait → hard cut to the grave) is the brief's signature moment and stays intact; the backstory follows it as a flashback, and is skippable (S).
+
+**D-025 — Bribes don't change grading.** Taking the envelope pays and raises Scrutiny; the verdict is still graded against the papers. Corruption is a temptation about money and attention, not a hidden alternate answer.

@@ -15,6 +15,7 @@ export interface Hotspot {
   zone: Phaser.GameObjects.Zone;
   label: string;
   setEnabled(on: boolean): void;
+  destroy(): void;
 }
 
 export abstract class RoomScene extends BaseScene {
@@ -76,6 +77,7 @@ export abstract class RoomScene extends BaseScene {
       g.clear();
       onClick();
     });
+    const focusBox = this.add.container(x, y).setSize(w, h);
     const h0: Hotspot = {
       zone,
       label,
@@ -83,11 +85,17 @@ export abstract class RoomScene extends BaseScene {
         enabled = on;
         zone.input!.cursor = on ? 'pointer' : 'default';
       },
+      destroy: () => {
+        zone.destroy();
+        g.destroy();
+        focusBox.destroy();
+        this.focusables = this.focusables.filter((f) => f.container !== focusBox);
+      },
     };
     this.hotspots.push(h0);
     // Keyboard access: hotspots are also focusable buttons via TAB.
     this.focusables.push({
-      container: this.add.container(x, y).setSize(w, h),
+      container: focusBox,
       label: this.hoverLabel,
       focusable: true,
       setLabel: () => undefined,
@@ -96,6 +104,13 @@ export abstract class RoomScene extends BaseScene {
       activate: () => enabled && !this.modal && !this.dialogue && onClick(),
     });
     return h0;
+  }
+
+  /** Remove every hotspot (scenes that rebuild their picture). */
+  protected clearHotspots(): void {
+    for (const h of this.hotspots) h.destroy();
+    this.hotspots = [];
+    this.hoverLabel?.setVisible(false);
   }
 
   protected runDialogue(id: string, done?: () => void): void {

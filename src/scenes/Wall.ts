@@ -52,8 +52,7 @@ export class WallScene extends RoomScene {
 
   private build(): void {
     this.layer.removeAll(true);
-    for (const h of this.hotspots) h.zone.destroy();
-    this.hotspots = [];
+    this.clearHotspots();
     const st = STRETCHES[this.stretch]!;
     for (let p = 0; p < 8; p++) {
       const num = st.first + p;

@@ -42,6 +42,7 @@ export function drawMap(scene: BaseScene, ed: MapEdition, x: number, y: number, 
   c.add(g);
   const S = (p: [number, number]) => ({ x: p[0] * scale, y: p[1] * scale });
   const features: DrawnMap['features'] = [];
+  const labels: Phaser.GameObjects.Text[] = [];
   for (const f of ed.features) {
     const pts = f.points.map(S);
     switch (f.kind) {
@@ -54,7 +55,7 @@ export function drawMap(scene: BaseScene, ed: MapEdition, x: number, y: number, 
         g.lineStyle(1, PAL.inkFaded, 0.8).strokePoints(pts, true);
         const cx = pts.reduce((s, p) => s + p.x, 0) / pts.length,
           cy = pts.reduce((s, p) => s + p.y, 0) / pts.length;
-        c.add(scene.txt(cx, cy + 14 * scale, f.name.toUpperCase(), { face: 'label', size: 5 * Math.max(0.8, scale), color: PAL.inkSoft, align: 'center', wrap: 120 * scale }).setOrigin(0.5));
+        labels.push(scene.txt(cx, cy + 14 * scale, f.name.toUpperCase(), { face: 'label', size: 5 * Math.max(0.8, scale), color: PAL.inkSoft, align: 'center', wrap: 120 * scale }).setOrigin(0.5).setStroke('#e4d8bc', 2));
         break;
       }
       case 'blank':
@@ -83,7 +84,8 @@ export function drawMap(scene: BaseScene, ed: MapEdition, x: number, y: number, 
       case 'town': {
         const p = pts[0]!;
         g.fillStyle(PAL.ink, 1).fillCircle(p.x, p.y, 2.5 * Math.max(0.7, scale));
-        c.add(scene.txt(p.x + 4, p.y - 4, f.name, { face: 'news', size: 7 * Math.max(0.8, scale), color: PAL.ink, fixedFace: true }));
+        // Above and to the right of the dot, haloed so rails and roads don't run through the name.
+        labels.push(scene.txt(p.x + 4, p.y - 13 * Math.max(0.8, scale), f.name, { face: 'news', size: 7 * Math.max(0.8, scale), color: PAL.ink, fixedFace: true }).setStroke('#ece2c8', 3));
         break;
       }
       default:
@@ -103,6 +105,8 @@ export function drawMap(scene: BaseScene, ed: MapEdition, x: number, y: number, 
       });
     }
   }
+  // Names go on top of every line on the sheet.
+  c.add(labels);
   c.add(scene.txt(10 * scale, 280 * scale, `${ed.title} · ${ed.revision} · ${ed.year} A.L.`, { face: 'label', size: 5, color: PAL.inkSoft }));
   c.setAlpha(opts.alpha ?? 1);
   return { container: c, features };

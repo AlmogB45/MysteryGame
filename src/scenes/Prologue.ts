@@ -119,8 +119,7 @@ export class PrologueScene extends RoomScene {
 
   private clearStage(): void {
     this.stage.removeAll(true);
-    this.hotspots.forEach((h) => h.zone.destroy());
-    this.hotspots = [];
+    this.clearHotspots();
   }
 
   /** A paper held up to the light: title + typed lines. Click (or SPACE) to put it down. */

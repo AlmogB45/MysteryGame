@@ -25,6 +25,8 @@ The protagonist, his wife and children are named by the player. Every string tha
 | `{?cond}…{:}…{/}` | conditional; `cond` is `children>1`, `children==3`, `child2`, `flag:name`, `!flag:name` | |
 | `{children\|one\|many}` | plural by child count | child / children |
 
+Per-save world details are `{@…}` vars available everywhere (`src/sim/world/worldvars.ts`): `{@amberHint}`, `{@amberCode}`, `{@oskePanel}`, `{@oskeRow}`, `{@oskePanelWord}`, `{@oskeRowWord}`, `{@crimsonCode}`, `{@crimsonSpoken}`, `{@familyPanel}`. Never write the Amber/Crimson codes or the Wall panels literally.
+
 Rules: unknown tokens fail validation. Every authored string is test-rendered with the longest and shortest names in the lists and with 1, 2 and 3 children (`tests/unit/template-coverage.test.ts`).
 
 ## 2. Content folders
@@ -39,13 +41,17 @@ Rules: unknown tokens fail validation. Every authored string is test-rendered wi
 | `content/documents/` | document type definitions (forms, revisions, field layouts) |
 | `content/rules/` | rule clauses and memos |
 | `content/feed/` | authored Murmur posts + procedural grammars |
-| `content/events/` | random daily events |
+| `content/events/` | random daily events (`events.yaml`, `more_events.yaml`) |
 | `content/characters/` | characters, portraits, dialogue lines |
 | `content/maps/` | map editions (district polygons, roads, rail) |
 | `content/archives/` | catalogue cards and fiche |
 | `content/assertions/` | deduction chapters and assertions |
 | `content/songs/` | Garden folk songs |
-| `content/letters/` | the wife's letters (pre-Quieting) and later mail |
+| `content/letters/` | the wife's letters (pre-Quieting), scripted mail, and ordinary post (`pool: true`, drawn on days without scripted mail) |
+| `content/dialogue/personalities.yaml` | petitioner personalities: greetings, answers when questioned (by discrepancy kind), reactions, tip/bribe odds; `coinLines` |
+| `content/world/` | posters, wireless lines, front pages (+ `stories`), `newsStories` filler, `surprises.yaml` (small random happenings) |
+| `content/tutorials/` | the Clerk's Handbook pages; entries with `steps` also run as coach marks |
+| `content/prologue/` | the prologue's dialogues (played in order by `src/scenes/Prologue.ts`) and the per-save child traits |
 | `content/endings/` | reunion and epilogue variants |
 
 Detailed schemas for each file are documented inline at the top of each YAML file and in `src/content/schemas.ts`.

@@ -65,16 +65,23 @@ export class HandbookScene extends BaseScene {
   private renderList(): void {
     this.listLayer.removeAll(true);
     let y = 56;
+    let x = 48;
     let section = '';
     for (const p of this.pages()) {
+      // Two columns on the left page.
+      if (y > 312) {
+        x += 134;
+        y = 56;
+        section = '';
+      }
       if (p.section !== section) {
         section = p.section;
         y += 3;
-        this.listLayer.add(this.txt(48, y, section.toUpperCase(), { face: 'label', size: 5, color: PAL.inkFaded }));
+        this.listLayer.add(this.txt(x, y, section.toUpperCase(), { face: 'label', size: 5, color: PAL.inkFaded }));
         y += 9;
       }
       const on = p.id === this.current;
-      const t = this.txt(56, y, `${on ? '▸ ' : ''}${p.title}`, { face: 'ui', size: 6.5, color: on ? PAL.stampRed : PAL.ink });
+      const t = this.txt(x + 6, y, `${on ? '▸ ' : ''}${p.title}`, { face: 'ui', size: 6.5, color: on ? PAL.stampRed : PAL.ink, wrap: 124 });
       t.setInteractive({ useHandCursor: true }).on('pointerup', () => {
         this.current = p.id;
         services.audio.sfx('sfx.page_turn', { volume: 0.5 });
@@ -82,7 +89,7 @@ export class HandbookScene extends BaseScene {
         this.renderPage();
       });
       this.listLayer.add(t);
-      y += 10;
+      y += Math.max(10, t.height + 1);
     }
   }
 
