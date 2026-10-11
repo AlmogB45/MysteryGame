@@ -3,7 +3,7 @@
  * Pure: the browser (import.meta.glob), Vitest and Node tools all call `buildContent(files)`.
  */
 import { parse as parseYaml } from 'yaml';
-import { ContentFileSchema, type CitizenDef, type ContentFile, type DocType, type Rule, type PetitionerLines, type Dialogue, type DayScript, type Speaker, type District, type FamilyNames, type PopulationNames } from './schemas';
+import { ContentFileSchema, type CitizenDef, type ContentFile, type DocType, type Rule, type PetitionerLines, type Dialogue, type DayScript, type Speaker, type Letter, type Poster, type Headline, type GameEvent, type District, type FamilyNames, type PopulationNames } from './schemas';
 import { validateTemplate } from './template';
 
 export interface Content {
@@ -22,6 +22,11 @@ export interface Content {
   dialogues: Map<string, Dialogue>;
   days: Map<number, DayScript>;
   speakers: Map<string, Speaker>;
+  letters: Map<string, Letter>;
+  posters: Map<string, Poster>;
+  radioLines: string[];
+  headlines: Headline[];
+  events: GameEvent[];
 }
 
 export class ContentError extends Error {
@@ -141,6 +146,20 @@ export function buildContent(files: Record<string, string>): Content {
   const speakers = merged.speakers ?? [];
   const speakerIds = new Set(speakers.map((s) => s.id));
   for (const dl of dialogues) for (const ln of dl.lines) if (!speakerIds.has(ln.who)) problems.push(`dialogue ${dl.id}: unknown speaker ${ln.who}`);
+  const letters = merged.letters ?? [];
+  checkUnique(letters, (l) => l.id, 'letter', problems);
+  const letterIds = new Set(letters.map((l) => l.id));
+  const posters = merged.posters ?? [];
+  checkUnique(posters, (p) => p.id, 'poster', problems);
+  const posterIds = new Set(posters.map((p) => p.id));
+  const events = merged.events ?? [];
+  checkUnique(events, (e) => e.id, 'event', problems);
+  for (const d of days) {
+    for (const m of d.mail) if (!letterIds.has(m)) problems.push(`day ${d.day}: unknown mail ${m}`);
+    for (const p of d.posters) if (!posterIds.has(p)) problems.push(`day ${d.day}: unknown poster ${p}`);
+    for (const e of d.events) if (!events.some((x) => x.id === e)) problems.push(`day ${d.day}: unknown event ${e}`);
+  }
+  for (const e of events) if (e.poster && !posterIds.has(e.poster)) problems.push(`event ${e.id}: unknown poster ${e.poster}`);
   for (const dl of dialogues) for (const ch of dl.choices ?? []) if (ch.next && !dialogueIds.has(ch.next)) problems.push(`dialogue ${dl.id}: choice next unknown ${ch.next}`);
 
   for (const [key, value] of Object.entries(merged)) {
@@ -165,5 +184,10 @@ export function buildContent(files: Record<string, string>): Content {
     dialogues: new Map(dialogues.map((d) => [d.id, d])),
     days: new Map(days.map((d) => [d.day, d])),
     speakers: new Map(speakers.map((s) => [s.id, s])),
+    letters: new Map(letters.map((l) => [l.id, l])),
+    posters: new Map(posters.map((p) => [p.id, p])),
+    radioLines: merged.radioLines ?? [],
+    headlines: merged.headlines ?? [],
+    events,
   };
 }

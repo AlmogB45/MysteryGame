@@ -1,0 +1,105 @@
+/**
+ * The walk to work along Coalgate: posters, weather, the coal queue, the Murmur kiosk, the Rise with
+ * its chained road, and — when Scrutiny is high — a man in a grey coat who is always reading a paper.
+ */
+import { RoomScene } from './RoomScene';
+import { services } from '../app/services';
+import { PAL } from '../ui/palette';
+import { addRain } from '../ui/fx';
+import { TUNING } from '../sim/tuning';
+import type { DayPlan } from '../sim/story/director';
+
+export class CommuteScene extends RoomScene {
+  private plan!: DayPlan;
+
+  constructor() {
+    super('Commute');
+  }
+
+  create(): void {
+    this.setupRoom();
+    const sim = this.sim;
+    this.plan = sim.beginDay();
+    this.add.image(0, 0, 'bg.street').setOrigin(0, 0);
+    this.drawPosters();
+    this.drawPeople();
+    if (this.plan.weather === 'rain' || this.plan.weather === 'drizzle') addRain(this, { count: this.plan.weather === 'rain' ? 160 : 60, alpha: 0.4 });
+    if (this.plan.weather === 'fog') {
+      const fog = this.add.rectangle(0, 0, 640, 360, 0xc8c8c0, 0.35).setOrigin(0, 0).setDepth(600);
+      if (!services.settings.reducedMotion) this.tweens.add({ targets: fog, alpha: 0.5, duration: 4000, yoyo: true, repeat: -1 });
+    }
+    if (this.plan.weather === 'snow') {
+      const snow = this.add.particles(0, -10, 'fx.lantern', { x: { min: 0, max: 640 }, lifespan: 6000, speedY: { min: 20, max: 45 }, speedX: { min: -10, max: 10 }, scale: { min: 0.1, max: 0.25 }, tint: 0xffffff, alpha: 0.8, frequency: 60 });
+      snow.setDepth(600);
+    }
+    this.setupRoomUI();
+
+    this.hotspot(440, 130, 84, 124, 'The Murmur kiosk', () => this.kiosk());
+    this.hotspot(270, 120, 120, 100, 'The poster wall', () => this.setCaption(this.plan.posters.map((p) => p.text).join(' · ')));
+    this.hotspot(470, 80, 70, 70, 'The Rise', () => this.setCaption(this.sim.text('The Rise Road climbs to a chained gate. RESERVOIR LANDS — NO ENTRY. Nobody looks at it for long.')));
+    const sunday = this.plan.rest;
+    const goLabel = sunday ? 'Walk on, past the Memorial Wall' : 'On to the Customs House';
+    const go = this.button(522, 314, sunday ? 'Walk on ›' : 'To work ›', () => this.onward(), { w: 100, h: 16, size: 8, bg: PAL.sootDark, bgHover: PAL.soot, border: PAL.paperDark, textColor: PAL.paperLight });
+    go.container.setDepth(950);
+    void goLabel;
+
+    services.audio.ambience('ambience.street', { fadeMs: 1000 });
+    this.fadeIn(600);
+    const lines: string[] = [];
+    if (this.plan.event) lines.push(this.sim.text(this.plan.event.notice));
+    if (sim.state.meters.scrutiny >= TUNING.scrutiny.thresholds.greyCoat) lines.push('A man in a grey coat by the lamp post. He is reading a newspaper. He was reading it yesterday, too.');
+    this.setCaption(lines.join(' ') || 'Coalgate. Coal smoke and wet brick.');
+  }
+
+  private drawPosters(): void {
+    this.plan.posters.forEach((p, i) => {
+      const x = 276 + i * 38,
+        y = 128 + (i % 2) * 6;
+      const col = parseInt(p.color.slice(1), 16);
+      const g = this.add.graphics();
+      g.fillStyle(PAL.paperLight, 1).fillRect(x, y, 34, 46);
+      g.fillStyle(col, 1).fillRect(x + 2, y + 2, 30, 18);
+      g.lineStyle(1, PAL.paperDark, 1).strokeRect(x + 0.5, y + 0.5, 33, 45);
+      this.txt(x + 17, y + 4, p.text, { face: 'label', size: 3.5, color: PAL.paperLight, align: 'center', wrap: 30 }).setOrigin(0.5, 0);
+      this.txt(x + 17, y + 23, p.sub, { face: 'type', size: 3.5, color: PAL.ink, align: 'center', wrap: 30 }).setOrigin(0.5, 0);
+    });
+  }
+
+  private drawPeople(): void {
+    // The coal queue (weekdays), drawn as quiet silhouettes.
+    if (!this.plan.rest) {
+      for (let i = 0; i < 6; i++) {
+        const x = 30 + i * 22,
+          h = 34 + ((i * 7) % 6);
+        const g = this.add.graphics();
+        g.fillStyle(PAL.sootDark, 0.85);
+        g.fillCircle(x, 268 - h + 4, 4).fillRect(x - 5, 268 - h + 8, 10, h - 14).fillRect(x - 4, 268 - 8, 3, 8).fillRect(x + 1, 268 - 8, 3, 8);
+      }
+    }
+    if (this.sim.state.meters.scrutiny >= TUNING.scrutiny.thresholds.greyCoat) {
+      const g = this.add.graphics();
+      g.fillStyle(0x6a6e72, 1).fillCircle(588, 214, 5).fillRect(582, 219, 12, 34).fillRect(583, 253, 4, 14).fillRect(589, 253, 4, 14);
+      g.fillStyle(0x3a3e44, 1).fillRect(580, 210, 16, 3).fillRect(583, 205, 10, 6);
+      g.fillStyle(PAL.paperLight, 1).fillRect(578, 226, 20, 12);
+      this.hotspot(574, 200, 30, 70, 'A man in a grey coat', () => this.setCaption('He turns a page. He does not look up. He does not need to.'));
+    }
+  }
+
+  private kiosk(): void {
+    if (this.scene.manager.keys['Murmur']) {
+      this.scene.launch('Murmur', { from: 'Commute' });
+      this.scene.pause();
+      return;
+    }
+    this.setCaption('THE MURMUR — the kiosk screen flickers. OUT OF ORDER.');
+  }
+
+  private onward(): void {
+    services.audio.sfx('sfx.footsteps', { volume: 0.6 });
+    if (this.plan.rest) {
+      this.sim.state.phase = 'evening';
+      this.goto('Evening', { sunday: true }, 900);
+    } else this.goto('Desk', undefined, 700);
+  }
+}
+

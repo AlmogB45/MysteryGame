@@ -39,6 +39,7 @@ export class Shift {
     readonly plan: DayPlan,
   ) {
     this.queue = [...plan.cases];
+    this.clock = plan.shiftStart;
   }
 
   get current(): Case | null {

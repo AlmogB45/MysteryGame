@@ -1,0 +1,70 @@
+# Post that arrives on the mat in the morning (day scripts list them under `mail:`).
+# kind: letter | notice | bill | card. face: type (typed) | hand (handwritten).
+letters:
+  - id: appointment
+    from: Ledger Office, Corrow
+    kind: notice
+    face: type
+    title: Notice of appointment
+    body: |
+      CIVIC LEDGER OF ANSELBURY — STAFF DIVISION
+
+      To: {protagonist} {surname}, 14 Cinder Lane, flat 3, OS 22.
+
+      Your application for the post of Clerk (Grade IV) has been approved. You will report at 08:00 on Monday 2.III.388 to:
+
+          OFFICE OF CLOSED RECORDS
+          The Customs House, Tallow Quay, Ostrel
+
+      Bring this notice and your Identity Booklet.
+
+      Routing: PR/IV/388-112 → CR/IV/388-112
+    learn: [place.closed-records]
+
+  - id: rent.notice
+    from: Mr Gorse, landlord
+    kind: bill
+    face: hand
+    title: Rent
+    body: |
+      Mr {surname} — rent is ten a day as before, Saturdays to me in person, no notes under the door. Coal is your own affair. — G.
+
+  - id: coyle.thanks
+    from: Ruth Coyle, Fennick
+    kind: letter
+    face: hand
+    title: A letter from Fennick
+    body: |
+      Dear Sir,
+
+      I do not know your name so I have written "the clerk at the second window" on the envelope and hoped.
+
+      My card came back this morning with a new stamp on it. I have bread. I have been dead a year and a half according to the papers and I want you to know it was not restful.
+
+      Thank you, dear. God keep you.
+
+      Ruth Coyle (living)
+    learn: [person.coyle]
+
+  - id: wynn.note
+    from: Wynn Harrowgate, across the landing
+    kind: letter
+    face: hand
+    title: A note under the door
+    body: |
+      Teo is coughing again. If you have any of the linctus left from the winter I would pay you back Saturday. Don't trouble if not. — W.H.
+
+  - id: pim.postcard
+    from: Saltmere
+    kind: card
+    face: hand
+    title: A postcard from Saltmere
+    body: |
+      Wish you were here, says the card. Nobody has ever wished that about Saltmere.
+
+      Settled in. The registry here is all drowned fishermen and the gulls steal sandwiches.
+
+      Don't look for the 372 school registers. I mean it. — P.
+
+      (Postmark smudged. The stamp is a Corrow stamp.)
+    learn: [person.pim, clue.pim-postmark]

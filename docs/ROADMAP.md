@@ -34,12 +34,12 @@ Status legend: `[x]` done & tested · `[~]` in progress · `[ ]` not started. Ea
 - [x] Screenshots: portrait, cemetery, desk, report
 
 ## M2 — Day loop
-- [ ] Morning: home (newspaper, mail, letters box, radio) → commute (posters, weather, queue, grey coat)
-- [ ] Evening hub: budget, letters reader, sleep
-- [ ] Meters (Standing, Scrutiny, money, fatigue, health) + effects + tests
-- [ ] Random daily events + tests
-- [ ] Autosave at day boundary, checkpoint retry, game-over screen
-- [ ] Settings (audio, text size, contrast, font, timer, keys, reduced motion)
+- [x] Morning: home (newspaper, mail, letters box, radio) → commute (posters, weather, queue, grey coat)
+- [x] Evening hub: budget, letters reader, sleep
+- [x] Meters (Standing, Scrutiny, money, fatigue, health) + effects + tests
+- [x] Random daily events + tests
+- [x] Autosave at day boundary, checkpoint retry, game-over screen
+- [x] Settings (audio, text size, contrast, font, timer, keys, reduced motion)
 
 ## M3 — The Murmur
 - [ ] Feed simulation (procedural grammar + authored posts) + tests

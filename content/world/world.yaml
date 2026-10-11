@@ -1,0 +1,30 @@
+# Ambient world: posters on the commute wall, radio lines, fallback headlines.
+posters:
+  - { id: ledger-is-law, text: "THE LEDGER IS LAW", sub: "What is written is true.", color: '#3b4a6b' }
+  - { id: lanterns, text: "REMEMBER THE LOST", sub: "Lanterns on sale at all Ostrel post offices", color: '#9a3b32' }
+  - { id: fever, text: "A COUGH IS NOT A CRIME", sub: "But report it. Board of Health.", color: '#5e6b52' }
+  - { id: coal, text: "COAL: TWO HUNDREDWEIGHT", sub: "per household per week · Coalgate yard", color: '#3a3836' }
+  - { id: rise, text: "RESERVOIR LANDS", sub: "No entry beyond the Rise Road gate", color: '#6b4a3a' }
+  - { id: murmur, text: "SAY IT ON THE MURMUR", sub: "Kiosks on every corner · Be civil", color: '#3b5a8a' }
+  - { id: provision, text: "BREAD FOR ALL", sub: "Carry your Provision Card at all times", color: '#7a6a50' }
+  - { id: choir, text: "WIDOWERS' CHOIR", sub: "St. Ives-by-the-Canal · Thursdays · All welcome", color: '#4a3a4a' }
+  - { id: assembly, text: "THE FIRST REGISTRAR SPEAKS", sub: "Assembly Address · Sunday 5 April · All wirelesses", color: '#9a3b32' }
+
+radioLines:
+  - "This is the Anselbury Home Service. Rain in the north and west, clearing later in Fennick."
+  - "Shipping forecast. Cold Sound: west four, rain, moderate."
+  - "The Ministry of Provision reminds listeners that Provision Cards must be carried at all times."
+  - "Music for the Evening: the Kessmoor Colliery Band."
+  - "Hallow Junction reports all services running to time. Mostly."
+  - "The Board of Health reports no new cases of the Grey Fever this week, for the six hundred and fortieth week."
+  - "And now, the weather for Ostrel and the canal towns: grey, with grey."
+
+headlines:
+  - { paper: The Corrow Standard, headline: ASSEMBLY DEBATES COAL ALLOWANCE, sub: "Kessmoor members walk out" }
+  - { paper: The Ostrel Lamp, headline: CANAL LOCK REPAIRS DELAYED AGAIN, sub: "Barges wait at Old Weir" }
+  - { paper: The Corrow Standard, headline: LEDGER DAY PREPARATIONS BEGIN EARLY, sub: "Long Hall to open to schoolchildren" }
+  - { paper: The Saltmere Tide, headline: HERRING RUN "BEST IN YEARS", sub: "Dock dispute continues" }
+  - { paper: The Ostrel Lamp, headline: SCHOOL ROLL FALLS AGAIN, sub: "Lantern Row may merge with Mercy Street" }
+  - { paper: The Corrow Standard, headline: FENNICK YIELDS UP A TENTH, sub: "Minister thanks 'the patient farmers'" }
+  - { paper: The Ostrel Lamp, headline: MEMORIAL WALL TO BE CLEANED, sub: "Volunteers sought for Remembrance week" }
+  - { paper: The Corrow Standard, headline: NEW TYPEWRITERS FOR ALL DISTRICT OFFICES, sub: "Tellmark wins contract" }

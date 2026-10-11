@@ -12,6 +12,10 @@ import { DebugOverlay } from './debug/DebugOverlay';
 import { FamilyPortraitScene } from './scenes/FamilyPortrait';
 import { CemeteryScene } from './scenes/Cemetery';
 import { DeskScene } from './scenes/Desk';
+import { HomeScene } from './scenes/Home';
+import { CommuteScene } from './scenes/Commute';
+import { EveningScene } from './scenes/Evening';
+import { PauseScene, SaveLoadScene, SettingsScene, GameOverScene } from './scenes/Overlays';
 import { newSession, sessionFromState } from './app/flow';
 import { defaultFamily } from './sim/state';
 import type { Manifest } from './assets/manifest';
@@ -29,18 +33,20 @@ const scenes: Phaser.Types.Scenes.SceneType[] = [
   DevJumpScene,
   FamilyPortraitScene,
   CemeteryScene,
-  makeStub('Home', 'bg.home_morning', 'Commute'),
-  makeStub('Commute', 'bg.street', 'Desk'),
+  HomeScene,
+  CommuteScene,
   DeskScene,
-  makeStub('Evening', 'bg.home_night', 'Home'),
+  EveningScene,
   makeStub('Pinboard', 'bg.pinboard', 'Evening'),
   makeStub('Archive', 'bg.archive', 'Evening'),
   makeStub('Infiltration', 'bg.cart_yard', 'Reunion'),
   makeStub('Reunion', 'bg.seed_room', 'Epilogue'),
   makeStub('Epilogue', 'bg.epilogue_wall', 'Credits'),
   makeStub('Credits', 'bg.title', 'Title'),
-  makeStub('Settings', null, null),
-  makeStub('SaveLoad', null, null),
+  PauseScene,
+  SaveLoadScene,
+  SettingsScene,
+  GameOverScene,
 ];
 if (__DEV_TOOLS__) scenes.push(DebugOverlay);
 

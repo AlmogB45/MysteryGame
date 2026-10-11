@@ -1,0 +1,59 @@
+# Random daily events. Each weekday the director may draw one (seeded) from those whose conditions hold.
+# effects apply at the start of the day; shift modifiers adjust the desk.
+events:
+  - id: power-cut
+    weight: 5
+    minDay: 3
+    title: Power cut
+    notice: The Customs House is on the old cable. The lights flicker at nine and the terminal goes dark.
+    radio: "The Ostrel Electric Company apologises for interruptions to supply on the canal side."
+    shift: { terminalDown: true }
+    feedTags: [power]
+  - id: inspection
+    weight: 4
+    minDay: 4
+    title: Inspection day
+    notice: A man from the Corrow Registry sits in the corner with a clipboard all day. Mistakes will be noticed. So will good work.
+    shift: { standingMultiplier: 2, scrutinyMultiplier: 2 }
+  - id: fever-scare
+    weight: 3
+    minDay: 5
+    title: Fever scare
+    notice: A child on Mercy Street with a high temperature. It is only measles. The posters go up anyway.
+    poster: fever
+    radio: "The Board of Health asks Ostrel residents to report any fever without delay. There is no cause for alarm."
+    shift: { extraDeaths: 2 }
+    feedTags: [fever]
+  - id: dock-strike
+    weight: 3
+    minDay: 2
+    title: Dock strike
+    notice: Saltmere dockers have walked out. Fewer people make the journey; the hall is quiet.
+    newspaper: { paper: The Saltmere Tide, headline: DOCKERS OUT, sub: "Herring rots on the quay" }
+    shift: { fewerPetitioners: 2 }
+    feedTags: [saltmere, strike]
+  - id: ration-change
+    weight: 3
+    minDay: 3
+    title: Ration change
+    notice: Coal goes up by two crowns at the Coalgate yard. "Temporary," says the sign.
+    effects: { flags: { coalPrice: 7 } }
+    radio: "The Ministry of Provision announces a temporary adjustment to the coal tariff."
+    feedTags: [rations, coal]
+  - id: fog
+    weight: 4
+    title: Canal fog
+    notice: Fog off the canal so thick the trams run with their bells going.
+    weather: fog
+  - id: snow
+    weight: 1
+    maxDay: 15
+    title: Late snow
+    notice: Late snow. Children nobody can remember seeing before throw it at each other on Coalgate. There are so few of them.
+    weather: snow
+  - id: hallow-delay
+    weight: 2
+    title: Trains delayed
+    notice: Signal failure at Hallow Junction. The petitioners from the north arrive late and angry.
+    shift: { lateStartMinutes: 45 }
+    feedTags: [hallow]

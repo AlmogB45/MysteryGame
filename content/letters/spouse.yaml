@@ -1,0 +1,182 @@
+# The wife's letters, kept in a biscuit tin and reread at night. Written when he worked the
+# Hallow Junction secondment four nights a week (365–372). Her habits (the reference samples):
+#   - she writes dates out in words ("the second of March")
+#   - she crosses her sevens
+#   - she signs with her initial and a small drawn moth instead of a full stop
+#   - she calls him "Moth"
+# `traits` are what the handwriting tool can compare; `learn` adds knowledge entities.
+letters:
+  - id: wife.01
+    from: spouse
+    year: 362
+    date: the fourth of May
+    title: The first letter
+    traits: [words-for-dates, moth-signature]
+    learn: [trait.words-for-dates, trait.moth-signature]
+    body: |
+      Dear Mr {surname},
+
+      My mother says a young woman does not write first, so I am writing second, to the letter you were too shy to send. You may consider it received.
+
+      I liked the tea room. I liked that you counted the change twice and then gave the girl back the extra penny she had given you by mistake. You will make an honest clerk and a poor thief.
+
+      Sunday, then. By the lock, at three. I will be the one in the green coat, which is to say the only coat I have.
+
+      {spouse.initial}
+
+  - id: wife.02
+    from: spouse
+    year: 366
+    date: the seventeenth of September
+    title: Hallow Junction
+    traits: [words-for-dates, crossed-sevens, moth-signature, moth-name]
+    learn: [trait.crossed-sevens, trait.moth-name]
+    body: |
+      My Moth,
+
+      Four nights a week is not so long, everyone says, and everyone is wrong. The flat is very large without you in it and the lamp is very small.
+
+      {eldest} has learned to say "train". {eldest.He} says it at every noise, including the kettle. I have not corrected {eldest.him}. Let the kettle be a train.
+
+      They will pay you 7 crowns more for the secondment. I have written the 7 with its little bar the way my father taught me, so you cannot read it as a 1 and spend it on books.
+
+      Come home Friday on the 6:10. We will wait at the bridge.
+
+      {spouse.initial}
+
+  - id: wife.03
+    from: spouse
+    year: 366
+    date: the second of February
+    title: The heron at the lock
+    traits: [words-for-dates, moth-signature, moth-name]
+    learn: [motif.heron]
+    body: |
+      My Moth,
+
+      The heron came back to the lock this morning. The same one, I am certain, with the bent feather. It stood in the water by the second gate for an hour and never once drank. The lock-keeper says it is waiting for something. I said so are we all.
+
+      I have been reading the seed catalogue in bed like a novel. Quince, medlar, a pear called Lantern. One day we will have a garden with an orchard in it and nobody will ever be cold.
+
+      {spouse.initial}
+
+  - id: wife.04
+    from: spouse
+    year: 369
+    date: the twenty-seventh of July
+    title: Small things
+    traits: [words-for-dates, crossed-sevens, moth-signature, moth-name]
+    body: |
+      My Moth,
+
+      {?child2}{child2} has a tooth. {child2.He} is very proud of it and bites everything to show it off, including {eldest}, who is being remarkably patient about it.{:}{eldest} has decided {eldest.he} will be a lock-keeper when {eldest.he} is grown, so that {eldest.he} can open the canal for boats and shut it for herons.{/}
+
+      The rent man came and I gave him 17 shillings and a look. He took both.
+
+      I keep your letters in the biscuit tin with the blue lid. You keep mine somewhere silly, I expect. Keep them anyway.
+
+      {spouse.initial}
+
+  - id: wife.05
+    from: spouse
+    year: 369
+    date: the ninth of November
+    title: Always at the lamp
+    traits: [words-for-dates, moth-signature, moth-name]
+    learn: [trait.moth-name]
+    body: |
+      My Moth,
+
+      Do you know why I call you that? You will say it is because you are grey and quiet, and you are, but it is not why.
+
+      It is because when you are home you sit up at the lamp long after I am asleep, reading something dull from the office, and every night I wake at two and there you are, still at the lamp, as if it might go somewhere without you.
+
+      Come to bed earlier when you are home. The lamp will keep.
+
+      {spouse.initial}
+
+  - id: wife.06
+    from: spouse
+    year: 370
+    date: the third of April
+    title: The seed shop
+    traits: [words-for-dates, crossed-sevens, moth-signature]
+    body: |
+      My Moth,
+
+      Mr Pryce at the seed shop has asked me to keep his books three mornings a week, and to sort the returns. I said yes before he had finished asking. It is the best smell in Ostrel, a seed shop: dust and paper and something green that hasn't happened yet.
+
+      I brought home a twist of quince seed that was too old to sell. They are on the windowsill in a saucer. The children water them with their fingers. Nothing will grow and nobody minds.
+
+      Total for the week: 27 crowns, with the shop. We are rich, very slightly.
+
+      {spouse.initial}
+
+  - id: wife.07
+    from: spouse
+    year: 371
+    date: the twenty-first of March
+    title: The almanac
+    traits: [words-for-dates, moth-signature, moth-name]
+    body: |
+      My Moth,
+
+      {?children==3}{child3} is here and loud and well. {child3.He} has your ears, which I mean as a compliment, mostly. {eldest} holds {child3.him} like a parcel that might go off.{:}{?children==2}{eldest} and {child2} have built a fort under the table and are defending it against me with spoons.{:}{eldest} has read a whole book by {eldest.him}self and told me the ending before I could stop {eldest.him}.{/}{/}
+
+      The almanac says spring begins today. It is snowing. The almanac is not from Ostrel.
+
+      {spouse.initial}
+
+  - id: wife.08
+    from: spouse
+    year: 372
+    date: the twelfth of September
+    title: The mills
+    traits: [words-for-dates, moth-signature, moth-name]
+    learn: [event.fever]
+    body: |
+      My Moth,
+
+      They say the fever is in the Varrow mills now, and two cases on Mercy Street. Mrs Harrowgate across the landing has started boiling the milk twice. I have started boiling it once, which I think is the sensible amount.
+
+      Don't worry. We are all coughing a little, but everybody in Ostrel coughs a little; it is the coal.
+
+      Bring oranges if you see any. You won't see any.
+
+      {spouse.initial}
+
+  - id: wife.09
+    from: spouse
+    year: 372
+    date: the seventeenth of October
+    title: The test
+    traits: [words-for-dates, crossed-sevens, moth-signature, moth-name]
+    learn: [clue.fever-index-card, criterion.f0]
+    body: |
+      My Moth,
+
+      They tested the children at school today for the fever. A nurse from the Board of Health with very cold hands and a tray of little glass tubes. {?children>1}They were all brave. {eldest} went first to show the others.{:}{eldest} was brave.{/}
+
+      Afterwards they gave us a card for each child with a mark on it. F0. The nurse said "F-nought, that's the good one," and smiled as if I had won something. She wrote our address down twice.
+
+      I don't know what it means. I have put the {children|card|cards} in the biscuit tin with your letters.
+
+      {spouse.initial}
+
+  - id: wife.10
+    from: spouse
+    year: 372
+    date: the eighth of November
+    title: The last letter
+    traits: [words-for-dates, moth-signature, moth-name]
+    learn: [clue.sanatorium-rumour]
+    body: |
+      My Moth,
+
+      A man came from the Ledger Office with a list. He was very polite. He asked about the cards and the children's ages and whether I had family outside Ostrel. He asked whether you were at home, and I said Hallow Junction, Thursdays.
+
+      People are saying the Board will move children somewhere safe, up on the Rise where the air is clean, until the fever passes. Mrs Harrowgate says it is nonsense. I hope it is not nonsense.
+
+      If they take us somewhere, I will write the moment I can. Look for my sevens. Keep the lamp lit.
+
+      {spouse.initial}

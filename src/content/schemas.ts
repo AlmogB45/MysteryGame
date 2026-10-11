@@ -278,6 +278,49 @@ export const SpeakerSchema = z.object({
   color: z.string().default('#e6dcc4'),
 });
 
+// ---------------- letters, world, events ----------------
+export const LetterSchema = z.object({
+  id: Id,
+  from: z.string(),
+  kind: z.enum(['letter', 'notice', 'bill', 'card']).default('letter'),
+  face: z.enum(['hand', 'type']).default('hand'),
+  year: z.number().int().optional(),
+  date: z.string().optional(),
+  title: z.string(),
+  body: z.string(),
+  traits: z.array(z.string()).default([]),
+  learn: z.array(z.string()).default([]),
+});
+
+export const PosterSchema = z.object({ id: Id, text: z.string(), sub: z.string().default(''), color: z.string().default('#3b4a6b') });
+export const HeadlineSchema = z.object({ paper: z.string(), headline: z.string(), sub: z.string().optional() });
+
+export const EventSchema = z.object({
+  id: Id,
+  weight: z.number().positive(),
+  minDay: z.number().int().default(1),
+  maxDay: z.number().int().default(99),
+  if: z.string().optional(),
+  title: z.string(),
+  notice: z.string(),
+  radio: z.string().optional(),
+  poster: z.string().optional(),
+  weather: z.enum(['rain', 'drizzle', 'fog', 'clear', 'snow', 'sun']).optional(),
+  newspaper: HeadlineSchema.optional(),
+  effects: EffectsSchema.optional(),
+  shift: z
+    .object({
+      terminalDown: z.boolean().optional(),
+      standingMultiplier: z.number().optional(),
+      scrutinyMultiplier: z.number().optional(),
+      extraDeaths: z.number().int().optional(),
+      fewerPetitioners: z.number().int().optional(),
+      lateStartMinutes: z.number().int().optional(),
+    })
+    .default({}),
+  feedTags: z.array(z.string()).default([]),
+});
+
 // ---------------- strings ----------------
 export const StringsSchema = z.record(z.string(), z.string());
 
@@ -295,6 +338,11 @@ export const ContentFileSchema = z
     dialogues: z.array(DialogueSchema).optional(),
     days: z.array(DaySchema).optional(),
     speakers: z.array(SpeakerSchema).optional(),
+    letters: z.array(LetterSchema).optional(),
+    posters: z.array(PosterSchema).optional(),
+    radioLines: z.array(z.string()).optional(),
+    headlines: z.array(HeadlineSchema).optional(),
+    events: z.array(EventSchema).optional(),
   })
   .strict();
 
@@ -315,3 +363,7 @@ export type AuthoredDoc = z.infer<typeof AuthoredDocSchema>;
 export type DayScript = z.infer<typeof DaySchema>;
 export type Call = z.infer<typeof CallSchema>;
 export type Speaker = z.infer<typeof SpeakerSchema>;
+export type Letter = z.infer<typeof LetterSchema>;
+export type Poster = z.infer<typeof PosterSchema>;
+export type Headline = z.infer<typeof HeadlineSchema>;
+export type GameEvent = z.infer<typeof EventSchema>;

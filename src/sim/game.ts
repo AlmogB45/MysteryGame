@@ -21,6 +21,7 @@ import { Shift } from './shift/shift';
 import type { Case, CaseEffects, Stamp } from './cases/types';
 import { evalCondition, type ConditionEnv } from './conditions';
 import type { Rule } from '../content/schemas';
+import { applyNight, gameOverReason, type GameOverReason, type NightReport } from './economy/night';
 
 export const ACT_DAYS: { act: number; first: number; last: number }[] = [
   { act: 1, first: 1, last: 7 },
@@ -191,7 +192,7 @@ export class Game {
       this.ledger.invalidate();
       this.planning = day;
       try {
-        p = this.director.plan(day, this.state.seed, actForDay(day));
+        p = this.director.plan(day, this.state.seed, actForDay(day), this.conditionEnv());
       } finally {
         this.planning = null;
       }
@@ -208,6 +209,10 @@ export class Game {
 
   adjust(meter: MeterName, delta: number, reason: string): void {
     if (!delta) return;
+    // Inspection days double the consequences at the desk.
+    const mods = this.state.phase === 'shift' ? this.shift?.plan.event?.shift : undefined;
+    if (mods && meter === 'standing' && mods.standingMultiplier) delta *= mods.standingMultiplier;
+    if (mods && meter === 'scrutiny' && mods.scrutinyMultiplier && delta > 0) delta *= mods.scrutinyMultiplier;
     const from = this.state.meters[meter];
     const [lo, hi] = METER_RANGE[meter];
     const to = Math.max(lo, Math.min(hi, Math.round(from + delta)));
@@ -300,11 +305,19 @@ export class Game {
   /** Morning of the current day: apply the script's unlocks and flags. */
   beginDay(): DayPlan {
     const plan = this.planFor();
+    if (this.state.flags[`begun:${this.state.day}`]) return plan; // idempotent (reloads, scene re-entry)
+    this.state.flags[`begun:${this.state.day}`] = true;
     this.state.phase = 'morning';
     if (plan.script) {
       this.unlock(plan.script.unlock);
       for (const [k, v] of Object.entries(plan.script.flags)) this.setFlag(k, v);
     }
+    if (plan.event) {
+      this.applyEffects(plan.event.effects);
+      this.setFlag(`event:${plan.event.id}`, this.state.day);
+      if (plan.event.shift.terminalDown) this.setFlag('powerCut', this.state.day);
+    }
+    for (const m of plan.mail) if (!this.state.collections.includes(`mail:${m}`)) this.state.collections.push(`mail:${m}`);
     this.bus.emit('day.started', { day: this.state.day });
     return plan;
   }
@@ -324,6 +337,24 @@ export class Game {
     this.state.history.push(report);
     this.state.phase = 'evening';
     return report;
+  }
+
+  /** Sleep: pay the night, recover, maybe end the run; otherwise advance to the next morning. */
+  sleep(): NightReport {
+    const report = applyNight(this.state, this.state.budget, (m, d, why) => this.adjust(m, d, why));
+    // Budget extras are one-off purchases.
+    this.state.budget = { ...this.state.budget, extras: [] };
+    if (report.gameOver) return report;
+    this.state.pocketed = [];
+    this.state.day += 1;
+    this.state.phase = 'morning';
+    this.shift = null;
+    this.bus.emit('day.ended', { day: report.day });
+    return report;
+  }
+
+  gameOver(): GameOverReason | null {
+    return gameOverReason(this.state);
   }
 
   /** Dev tools: move to a day and the phase matching a scene; replays unlocks up to that day. */

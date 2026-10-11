@@ -194,24 +194,25 @@ export class DeskScene extends BaseScene {
   private buildInput(): void {
     const kb = this.input.keyboard;
     if (!kb) return;
-    kb.on('keydown-TAB', (e: KeyboardEvent) => {
+    const K = services.settings.keys;
+    kb.on(`keydown-${K.crossRef}`, (e: KeyboardEvent) => {
       e.preventDefault();
       if (this.sim.hasTool('crossref') && !this.overlay) this.toggleCrossRef();
     });
-    kb.on('keydown-SPACE', () => {
+    kb.on(`keydown-${K.next}`, () => {
       if (!this.dialogue && !this.overlay) this.callNext();
     });
-    kb.on('keydown-ENTER', () => {
+    kb.on(`keydown-${K.confirm}`, () => {
       if (this.crossRefOn && !this.overlay && !this.dialogue) this.assert();
     });
-    kb.on('keydown-B', () => !this.overlay && !this.dialogue && this.openRulebook());
-    kb.on('keydown-T', () => !this.overlay && !this.dialogue && this.openTerminal());
-    kb.on('keydown-ESC', () => {
+    kb.on(`keydown-${K.rulebook}`, () => !this.overlay && !this.dialogue && this.openRulebook());
+    kb.on(`keydown-${K.terminal}`, () => !this.overlay && !this.dialogue && this.openTerminal());
+    kb.on(`keydown-${K.pause}`, () => {
       if (this.heldStamp) this.dropStamp();
       else if (this.overlay) this.overlay.close();
       else if (this.crossRefOn) this.toggleCrossRef();
     });
-    const stampKeys: [string, Stamp][] = [['ONE', 'APPROVE'], ['TWO', 'AMEND'], ['THREE', 'REJECT'], ['FOUR', 'REFER'], ['FIVE', 'SEAL'], ['SIX', 'HERON']];
+    const stampKeys: [string, Stamp][] = [[K.stampApprove, 'APPROVE'], [K.stampAmend, 'AMEND'], [K.stampReject, 'REJECT'], [K.stampRefer, 'REFER'], [K.stampSeal, 'SEAL'], ['SIX', 'HERON']];
     for (const [k, s] of stampKeys) kb.on(`keydown-${k}`, () => !this.overlay && !this.dialogue && this.rackStamps.has(s) && this.pickStamp(s));
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
       if (this.stampCursor) this.stampCursor.setPosition(p.worldX, p.worldY);

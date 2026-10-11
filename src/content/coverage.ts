@@ -55,7 +55,8 @@ export function renderAllContentStrings(content: Content, family: FamilyConfig):
     } else if (Array.isArray(value)) {
       value.forEach((v, i) => visit(v, `${where}[${i}]`));
     } else if (value instanceof Map) {
-      return; // indexes duplicate the arrays
+      if (where.endsWith('ById')) return; // indexes duplicate the arrays
+      for (const [k, v] of value) visit(v, `${where}[${String(k)}]`);
     } else if (value && typeof value === 'object') {
       for (const [k, v] of Object.entries(value)) visit(v, `${where}.${k}`);
     }

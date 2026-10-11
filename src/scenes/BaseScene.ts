@@ -87,6 +87,8 @@ export abstract class BaseScene extends Phaser.Scene {
   txt(x: number, y: number, text: string, opts: TextOpts = {}): Phaser.GameObjects.Text {
     const obj = this.add.text(x, y, text, buildStyle(opts, services.settings));
     obj.setResolution(getZoom());
+    // Slanted faces overhang their advance width; pad so the last glyph isn't clipped.
+    if (opts.face === 'hand' || opts.italic) obj.setPadding(1, 0, 3, 1);
     this.texts.push({ obj, opts });
     return obj;
   }

@@ -1,0 +1,96 @@
+/**
+ * Morning in the flat at 14 Cinder Lane: the post on the mat, the newspaper, the biscuit tin of
+ * letters, the wireless, the window. Then the door. Autosaves (the morning checkpoint) on entry.
+ */
+import { RoomScene } from './RoomScene';
+import { services } from '../app/services';
+import { PAL } from '../ui/palette';
+import { addRain } from '../ui/fx';
+import { openLetters, openNewspaper } from '../ui/reading';
+import { formatLong } from '../sim/calendar/calendar';
+import { toast } from '../ui/widgets';
+import type { DayPlan } from '../sim/story/director';
+
+const WEATHER_WORDS: Record<string, string> = {
+  rain: 'Rain on the window, as usual.',
+  drizzle: 'A thin drizzle. The kind that gets in everywhere.',
+  fog: 'Fog off the canal. The street lamps are still on.',
+  clear: 'A clear morning, which in Ostrel means pale grey.',
+  snow: 'Snow on the sill. Late snow.',
+  sun: 'Sun, of all things.',
+};
+
+export class HomeScene extends RoomScene {
+  private plan!: DayPlan;
+
+  constructor() {
+    super('Home');
+  }
+
+  create(): void {
+    this.setupRoom();
+    const sim = this.sim;
+    if (sim.state.phase !== 'morning') sim.state.phase = 'morning';
+    this.plan = sim.beginDay();
+    // The morning checkpoint.
+    services.saves.save(sim.state, 'auto', 'Morning');
+
+    this.add.image(0, 0, 'bg.home_morning').setOrigin(0, 0);
+    if (this.plan.weather === 'rain' || this.plan.weather === 'drizzle') {
+      const rainMask = this.add.graphics().fillRect(60, 50, 110, 120);
+      const rain = addRain(this, { count: this.plan.weather === 'rain' ? 70 : 30, alpha: 0.5, speed: 300, depth: 2 });
+      rain.setMask(rainMask.createGeometryMask());
+      rainMask.setVisible(false);
+    }
+    this.setupRoomUI();
+
+    // Post on the mat
+    const mailCount = this.plan.mail.length;
+    if (mailCount || this.plan.newspaper) {
+      const g = this.add.graphics();
+      g.fillStyle(0xd4d0c4, 1).fillRect(572, 244, 26, 14);
+      g.lineStyle(1, PAL.inkSoft, 1).strokeRect(572.5, 244.5, 25, 13);
+      for (let i = 0; i < mailCount; i++) g.fillStyle(PAL.cream, 1).fillRect(596 + i * 4, 246 - i * 2, 18, 11);
+    }
+    this.hotspot(566, 238, 60, 26, mailCount ? `The post (${mailCount}) and the paper` : 'The newspaper', () => this.readPost());
+    this.hotspot(386, 170, 48, 22, 'The biscuit tin (her letters)', () => openLetters(this, 'tin'));
+    this.hotspot(526, 66, 70, 38, 'The wireless', () => this.radio());
+    this.hotspot(56, 46, 118, 130, 'The window', () => this.setCaption(WEATHER_WORDS[this.plan.weather] ?? ''));
+    const sunday = this.plan.rest;
+    this.hotspot(560, 118, 70, 128, sunday ? 'Go out (Sunday)' : 'Go to work', () => this.leave());
+    this.hotspot(300, 186, 60, 12, 'The table', () => this.setCaption(this.sim.text('Two chairs. He uses one and puts his hat on the other.')));
+
+    services.audio.ambience('ambience.rain', { fadeMs: 1500 });
+    services.audio.stop('music', 1500);
+    this.fadeIn(800);
+    const intro = `${formatLong(this.plan.date)}. ${sunday ? 'Sunday. No office today.' : ''}`;
+    this.setCaption(intro);
+    const beats = this.plan.script?.morning ?? [];
+    if (beats.length) this.time.delayedCall(900, () => this.runDialogues(beats));
+    if (sim.state.daysInDebt > 0) this.time.delayedCall(1200, () => toast(this, 'Rent is owed.', 'bad', 40));
+  }
+
+  private readPost(): void {
+    openNewspaper(this, this.plan);
+    const m = this.modal;
+    if (this.plan.mail.length && m) {
+      const btn = this.button(390, 312, `Open the post (${this.plan.mail.length})`, () => {
+        m.close();
+        openLetters(this, 'post');
+      }, { w: 96, h: 14, size: 7 });
+      m.container?.add(btn.container);
+    }
+  }
+
+  private radio(): void {
+    services.audio.radio('music.radio_dance', { fadeMs: 400 });
+    this.setCaption(this.sim.text(this.plan.radio || 'Static, then the shipping forecast.'));
+    this.time.delayedCall(9000, () => services.audio.stop('radio', 2500));
+  }
+
+  private leave(): void {
+    services.audio.stop('radio', 500);
+    services.audio.sfx('sfx.door', { volume: 0.7 });
+    this.goto('Commute', undefined, 600);
+  }
+}

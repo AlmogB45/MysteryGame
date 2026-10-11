@@ -298,6 +298,9 @@ const bgStreet: ImageGen = (w, h, rng) => {
   r.poly([[0, 150], [200, 92], [420, 80], [640, 100], [640, 160], [0, 160]], mix(PAL.cold, PAL.greenDark, 0.4));
   r.line(470, 150, 520, 92, PAL.coldDark); // Rise Road climbing
   r.rect(516, 88, 10, 6, PAL.sootDark); // the chained gate
+  // distant terraces and the canal wall behind the street
+  terraces(r, 250, rng, { wall: mix(PAL.cold, PAL.brickDark, 0.35), roof: mix(PAL.coldDark, PAL.soot, 0.5), window: mix(PAL.cold, PAL.coldDark, 0.4), lit: PAL.lampDim, chimney: mix(PAL.coldDark, PAL.soot, 0.5) }, { minH: 70, maxH: 100, litChance: 0.05 });
+  r.rect(250, 236, 390, 14, mix(PAL.stoneDark, PAL.cold, 0.3));
   // terraces left
   bricks(r, 0, 60, 260, 190, rng, { base: PAL.brick, dark: PAL.brickDark, light: PAL.brickLight, mortar: mix(PAL.soot, PAL.brick, 0.3) });
   for (let x = 14; x < 250; x += 56) {

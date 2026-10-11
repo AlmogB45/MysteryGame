@@ -3,7 +3,8 @@
  */
 import { Rng } from '../rng/rng';
 import type { Content } from '../../content/loader';
-import type { AuthoredCase, AuthoredDoc, DayScript } from '../../content/schemas';
+import type { AuthoredCase, AuthoredDoc, DayScript, GameEvent, Headline, Poster } from '../../content/schemas';
+import { evalCondition, type ConditionEnv } from '../conditions';
 import { render, type TemplateContext } from '../../content/template';
 import { dayToDate, formatOfficial, isSunday, type GameDate } from '../calendar/calendar';
 import type { Population } from '../population/types';
@@ -21,7 +22,15 @@ export interface DayPlan {
   quota: number;
   cases: Case[];
   weather: DayScript['weather'];
+  event: GameEvent | null;
+  newspaper: Headline & { stories: string[] };
+  posters: Poster[];
+  radio: string;
+  mail: string[];
+  shiftStart: number;
 }
+
+const BASE_POSTERS = ['ledger-is-law', 'coal', 'murmur', 'provision', 'rise'];
 
 export class StoryDirector {
   constructor(
@@ -41,17 +50,29 @@ export class StoryDirector {
     return isSunday(dayToDate(day)) && day < 37;
   }
 
-  plan(day: number, seed: string, act: number): DayPlan {
+  pickEvent(day: number, seed: string, script: DayScript | null, env: ConditionEnv | null): GameEvent | null {
+    if (script?.events.length) return this.content.events.find((e) => e.id === script.events[0]) ?? null;
+    if (this.isRestDay(day) || day < 2 || script?.flags.quiet) return null;
+    const rng = new Rng(seed).fork(`event${day}`);
+    if (!rng.chance(0.32)) return null;
+    const eligible = this.content.events.filter((e) => day >= e.minDay && day <= e.maxDay && (!e.if || (env && evalCondition(e.if, env))));
+    return eligible.length ? rng.weighted(eligible, (e) => e.weight) : null;
+  }
+
+  plan(day: number, seed: string, act: number, env: ConditionEnv | null = null): DayPlan {
     const date = dayToDate(day);
     const script = this.script(day);
     const rest = this.isRestDay(day);
     const rng = new Rng(seed).fork(`day${day}`);
+    const event = this.pickEvent(day, seed, script, env);
+    const mods = event?.shift ?? {};
     const cases: Case[] = [];
     if (!rest) {
       const authored = [...(script?.cases ?? [])].sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
-      const nProc = script ? script.procedural : 5 + Math.min(4, act);
+      const nProc = Math.max(1, (script ? script.procedural : 5 + Math.min(4, act)) - (mods.fewerPetitioners ?? 0));
       const proc: Case[] = [];
       for (let i = 0; i < nProc; i++) proc.push(this.generator.generate(rng.fork(`proc${i}`), day, act));
+      for (let i = 0; i < (mods.extraDeaths ?? 0); i++) proc.splice(1 + i * 2, 0, this.generator.generate(rng.fork(`death${i}`), day, act, { form: 'D-1' }));
       // Interleave: authored cases keep their `order` position; procedural fill the rest.
       const slots: (Case | null)[] = Array(authored.length + proc.length).fill(null);
       for (const a of authored) {
@@ -65,14 +86,26 @@ export class StoryDirector {
       for (let i = 0; i < slots.length; i++) if (slots[i] === null) slots[i] = proc[pi++] ?? null;
       for (const s of slots) if (s) cases.push(s);
     }
+    const paperRng = rng.fork('paper');
+    const fallback = this.content.headlines.length ? paperRng.pick(this.content.headlines) : { paper: 'The Ostrel Lamp', headline: 'NOTHING MUCH HAPPENED', sub: '' };
+    const newspaper = script?.newspaper ?? (event?.newspaper ? { ...event.newspaper, stories: [] } : { ...fallback, stories: [] });
+    const posterIds = [...(script?.posters ?? []), ...(event?.poster ? [event.poster] : []), ...rng.fork('posters').shuffle(BASE_POSTERS)];
+    const posters = [...new Set(posterIds)].slice(0, 3).map((id) => this.content.posters.get(id)).filter((p): p is Poster => !!p);
+    const radio = script?.radio ?? event?.radio ?? (this.content.radioLines.length ? rng.fork('radio').pick(this.content.radioLines) : '');
     return {
       day,
       date,
       script,
       rest,
-      quota: script?.quota ?? Math.min(cases.length, 5 + act),
+      quota: Math.min(script?.quota ?? 5 + act, Math.max(1, cases.length)),
       cases,
-      weather: script?.weather ?? rng.pick(['rain', 'drizzle', 'fog', 'clear'] as const),
+      weather: event?.weather ?? script?.weather ?? rng.pick(['rain', 'drizzle', 'fog', 'clear'] as const),
+      event,
+      newspaper: { ...newspaper, stories: newspaper.stories ?? [] },
+      posters,
+      radio,
+      mail: script?.mail ?? [],
+      shiftStart: 8 * 60 + (mods.lateStartMinutes ?? 0),
     };
   }
 

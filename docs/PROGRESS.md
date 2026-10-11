@@ -3,9 +3,15 @@
 > A fresh session should be able to continue from here with no memory of earlier conversations.
 
 ## Current milestone
-**M2 — Day loop** (M0, M1 done and tagged)
+**M3 — The Murmur** (M0–M2 done and tagged)
 
 ## Last completed step
+M2: Home (post, newspaper, letters tin, wireless), Commute (posters, weather, queue, grey coat), Evening
+(budget with extras, letters, sleep → night report), Game.sleep() economy/health/debt, random events,
+game over (reassigned/collapse/evicted) with checkpoint retry from the morning autosave, Pause/Settings
+(volumes, text size, timer, contrast, readable font, motion, patterns, fullscreen, key remap)/SaveLoad.
+
+## Earlier
 M1: Title → Family Portrait (pickers, random, 1–3 children) → Cemetery (engraved names, rain, wind-down)
 → Desk shift for Day 1 (petitioners, documents, cross-reference Findings, terminal, rulebook, stamps,
 phone call, clock, quota, citations, end-of-day report). Sim: population (~3k, Selection, Heron Register),
@@ -13,10 +19,10 @@ Ledger view with amendments, analyzer (truth), case generator (validated against
 shift engine, story director (day scripts + procedural), idempotent day planning.
 
 ## Exact next step
-M2: build `Home` (morning flat: newspaper, mail, letters box, radio) and `Commute` (posters, weather,
-kiosk stub, grey coat) scenes, then `Evening` hub (budget, letters reader, sleep), then meters/economy
-day-boundary logic in sim (`Game.sleep()`), random events, autosave + checkpoint retry + game over,
-Settings + SaveLoad overlays. Replace the stubs in `src/main.ts` as each is built.
+M3: the Murmur. Sim `src/sim/feed/` (procedural chatter grammar per district from population handles,
+authored posts from `content/feed/`, search by handle/tag/district/date/keyword, profiles, censorship
+delete rules + tombstones + recovery, pin to notebook, reactions to flags). Then a `Murmur` overlay
+scene launched from the Commute kiosk (`CommuteScene.kiosk()` already launches 'Murmur' if registered).
 
 ## Work in progress
 None.

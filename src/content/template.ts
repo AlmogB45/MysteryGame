@@ -133,7 +133,7 @@ function parse(src: string): Node[] {
 // ---------- validation ----------
 
 const PERSON_TOKENS = ['protagonist', 'spouse', 'child1', 'child2', 'child3', 'eldest'] as const;
-const PERSON_MODS = ['pos', 'he', 'him', 'his', 'He', 'His', 'kin', 'age', 'born', 'upper', 'full', 'heron'];
+const PERSON_MODS = ['pos', 'he', 'him', 'his', 'He', 'His', 'kin', 'age', 'born', 'upper', 'full', 'heron', 'initial'];
 const NAME_TOKENS = ['surname', 'maiden'];
 const NAME_MODS = ['pos', 'upper'];
 const CHILDREN_MODS = ['count', 'Count', 'upper', 'pos'];
@@ -243,6 +243,8 @@ function renderPerson(name: string, mod: string | null, ctx: TemplateContext): s
       return p.given.toUpperCase();
     case 'full':
       return `${p.given} ${ctx.surname}`;
+    case 'initial':
+      return p.given.charAt(0);
     case 'heron':
       // How the Heron Register records wife and children: under her maiden surname.
       return role === 'protagonist' ? `${p.given} ${ctx.surname}` : `${p.given} ${ctx.maiden}`;

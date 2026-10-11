@@ -20,7 +20,7 @@ export interface FamilyDates {
 
 /** Eldest-first birth years for 1–3 children, all young at the Quieting (372). */
 const CHILD_YEAR_PLANS: Record<number, number[][]> = {
-  1: [[364], [365], [366]],
+  1: [[364], [365], [364]],
   2: [
     [364, 367],
     [365, 368],
