@@ -6,16 +6,16 @@ Status legend: `[x]` done & tested · `[~]` in progress · `[ ]` not started. Ea
 - [x] Save brief to `docs/ORIGINAL_BRIEF.md`
 - [x] Tooling: package.json, TS strict, Vite, Vitest, Playwright, ESLint, Prettier
 - [x] Docs drafted: GDD, STORY_BIBLE, CHARACTERS, WORLD, SYSTEMS, ART_AUDIO, DECISIONS, ROADMAP, PROGRESS, CONTENT_PIPELINE, CLAUDE.md, README
-- [ ] Seeded RNG (`src/sim/rng`) + tests
-- [ ] Calendar (A.L. dates, formats) + tests
-- [ ] Event bus
-- [ ] Save system (versioned, migrations, slots, storage adapters) + tests
-- [ ] Content loader skeleton (YAML → Zod → registry) + templating engine + tests
-- [ ] Palette + asset manifest + placeholder generator (PNG/WAV) + swap tool + tests
-- [ ] Pixel-perfect integer-zoom viewport + BaseScene + text helper
-- [ ] Scene skeleton (all scenes registered, navigable via debug)
-- [ ] Debug overlay (dev builds)
-- [ ] Playwright smoke + screenshot harness
+- [x] Seeded RNG (`src/sim/rng`) + tests
+- [x] Calendar (A.L. dates, formats) + tests
+- [x] Event bus
+- [x] Save system (versioned, migrations, slots, storage adapters) + tests
+- [x] Content loader skeleton (YAML → Zod → registry) + templating engine + tests
+- [x] Palette + asset manifest + placeholder generator (PNG/WAV) + swap tool + tests
+- [x] Pixel-perfect integer-zoom viewport + BaseScene + text helper
+- [x] Scene skeleton (all scenes registered, navigable via debug)
+- [x] Debug overlay (dev builds)
+- [x] Playwright smoke + screenshot harness
 
 ## M1 — Opening + desk slice
 - [ ] Title screen

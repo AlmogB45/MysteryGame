@@ -3,19 +3,23 @@
 > A fresh session should be able to continue from here with no memory of earlier conversations.
 
 ## Current milestone
-**M0 — Foundation**
+**M1 — Opening + desk slice** (M0 done, tagged `m0-done`)
 
 ## Last completed step
-Docs drafted (GDD, STORY_BIBLE, CHARACTERS, WORLD, SYSTEMS, ART_AUDIO, DECISIONS, ROADMAP, CONTENT_PIPELINE, CLAUDE.md, README). Tooling configured, dependencies installed.
+M0 foundation: RNG, calendar, bus, saves+migrations, templating, content loader/validator, palette,
+asset manifest + placeholder generator (82 images, 44 sounds) + swap tool, integer-zoom viewport,
+BaseScene, Boot/Title, stub scenes for everything else, debug overlay (F1–F4), Playwright smoke.
 
 ## Exact next step
-Implement `src/sim/rng` (seeded RNG with forkable streams) and `src/sim/calendar` with tests, then the save system.
+M1: implement the FamilyPortrait scene (index-card pickers from content/names/family.yaml, random,
+1–3 children, music box) → Cemetery scene (carved names on img.headstone, rain, winddown motif) →
+then the sim for the desk: population generator, ledger, documents, rules, cases, cross-reference.
 
 ## Work in progress
-Nothing half-done.
+None.
 
 ## Known bugs
-None yet.
+None.
 
 ## Open questions
-None (decisions are recorded in DECISIONS.md).
+None.

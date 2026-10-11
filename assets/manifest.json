@@ -1,0 +1,1235 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "key": "ambience.archive",
+      "kind": "audio",
+      "file": "audio/amb_archive.wav",
+      "audio": {
+        "category": "ambience",
+        "loop": true
+      },
+      "notes": "Archive hum.",
+      "status": "placeholder"
+    },
+    {
+      "key": "ambience.canal_night",
+      "kind": "audio",
+      "file": "audio/amb_canal_night.wav",
+      "audio": {
+        "category": "ambience",
+        "loop": true
+      },
+      "notes": "Canal at night.",
+      "status": "placeholder"
+    },
+    {
+      "key": "ambience.garden",
+      "kind": "audio",
+      "file": "audio/amb_garden.wav",
+      "audio": {
+        "category": "ambience",
+        "loop": true
+      },
+      "notes": "Upper Ostrel: breeze, birds.",
+      "status": "placeholder"
+    },
+    {
+      "key": "ambience.office",
+      "kind": "audio",
+      "file": "audio/amb_office.wav",
+      "audio": {
+        "category": "ambience",
+        "loop": true
+      },
+      "notes": "Office room tone, distant typewriters.",
+      "status": "placeholder"
+    },
+    {
+      "key": "ambience.rain",
+      "kind": "audio",
+      "file": "audio/amb_rain.wav",
+      "audio": {
+        "category": "ambience",
+        "loop": true
+      },
+      "notes": "Rain.",
+      "status": "placeholder"
+    },
+    {
+      "key": "ambience.rain_heavy",
+      "kind": "audio",
+      "file": "audio/amb_rain_heavy.wav",
+      "audio": {
+        "category": "ambience",
+        "loop": true
+      },
+      "notes": "Heavy rain (cemetery).",
+      "status": "placeholder"
+    },
+    {
+      "key": "ambience.street",
+      "kind": "audio",
+      "file": "audio/amb_street.wav",
+      "audio": {
+        "category": "ambience",
+        "loop": true
+      },
+      "notes": "Street: wind, footsteps.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.archive",
+      "kind": "image",
+      "file": "img/bg_archive.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Basement archive: card catalogue cabinets for Grey/Amber/Crimson/Heron.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.cart_yard",
+      "kind": "image",
+      "file": "img/bg_cart_yard.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Ostrel depot yard at night with the dawn carts.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.cemetery",
+      "kind": "image",
+      "file": "img/bg_cemetery.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Ostrel cemetery in grey rain. Centre left clear for the headstone.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.epilogue_wall",
+      "kind": "image",
+      "file": "img/bg_epilogue_wall.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The Memorial Wall by day a year later, masons amending names, the Rise open.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.fiche_reader",
+      "kind": "image",
+      "file": "img/bg_fiche_reader.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Microfiche reader housing; viewport (52,26)-(588,302).",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.gate_nine",
+      "kind": "image",
+      "file": "img/bg_gate_nine.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Gate Nine at dawn: nine steps up, the green gate, depot sheds.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.home_morning",
+      "kind": "image",
+      "file": "img/bg_home_morning.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The flat at 14 Cinder Lane, morning: window, stove, table, letter box, radio, door, mat.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.home_night",
+      "kind": "image",
+      "file": "img/bg_home_night.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The flat at night, lamp-lit.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.kiosk",
+      "kind": "image",
+      "file": "img/bg_kiosk.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Murmur kiosk screen housing; screen area (30,26)-(610,334).",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.map_table",
+      "kind": "image",
+      "file": "img/bg_map_table.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Map cabinet drawer / table.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.orchard_square",
+      "kind": "image",
+      "file": "img/bg_orchard_square.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Upper Ostrel, Orchard Square with the heron fountain, quince rows, St. Wendel bell tower. FULL COLOUR.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.pinboard",
+      "kind": "image",
+      "file": "img/bg_pinboard.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The Private Ledger: cork board in the flat at night.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.portrait_table",
+      "kind": "image",
+      "file": "img/bg_portrait_table.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Family Portrait screen: warm wooden table, lace runner, flowers. Sepia, hopeful.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.rise_road_dawn",
+      "kind": "image",
+      "file": "img/bg_rise_road_dawn.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The Rise Road at dawn with the supply cart and lantern.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.seed_room",
+      "kind": "image",
+      "file": "img/bg_seed_room.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The Seed Room interior, warm, window onto the orchard.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.street",
+      "kind": "image",
+      "file": "img/bg_street.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Commute street: terraces, poster wall (posters at runtime), Murmur kiosk, the Rise with the chained road.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.title",
+      "kind": "image",
+      "file": "img/bg_title.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Title: Ostrel rooftops at dusk under the Rise, faint lights on the ridge, canal.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.typewriter_desk",
+      "kind": "image",
+      "file": "img/bg_typewriter_desk.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Desk at night under the lamp, for the forgery mini-game.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.wall_night",
+      "kind": "image",
+      "file": "img/bg_wall_night.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The Memorial Wall on Remembrance night: panels, ribbons, lanterns on the canal.",
+      "status": "placeholder"
+    },
+    {
+      "key": "desk.binder_closed",
+      "kind": "image",
+      "file": "img/desk_binder_closed.png",
+      "width": 70,
+      "height": 86,
+      "notes": "Rulebook binder, closed.",
+      "status": "placeholder"
+    },
+    {
+      "key": "desk.binder_open",
+      "kind": "image",
+      "file": "img/desk_binder_open.png",
+      "width": 420,
+      "height": 270,
+      "notes": "Rulebook binder, open two-page spread.",
+      "status": "placeholder"
+    },
+    {
+      "key": "desk.booth",
+      "kind": "image",
+      "file": "img/desk_booth.png",
+      "width": 640,
+      "height": 144,
+      "notes": "Top band: public hall through the window (x12-332), clock (392,42), calendar (434,14), notice board, tube outlet + basket (596,100).",
+      "status": "placeholder"
+    },
+    {
+      "key": "desk.capsule",
+      "kind": "image",
+      "file": "img/desk_capsule.png",
+      "width": 24,
+      "height": 12,
+      "notes": "Pneumatic tube capsule.",
+      "status": "placeholder"
+    },
+    {
+      "key": "desk.phone",
+      "kind": "image",
+      "file": "img/desk_phone.png",
+      "width": 56,
+      "height": 40,
+      "notes": "Desk telephone.",
+      "status": "placeholder"
+    },
+    {
+      "key": "desk.stamp_rack",
+      "kind": "image",
+      "file": "img/desk_stamp_rack.png",
+      "width": 180,
+      "height": 40,
+      "notes": "Wooden stamp rack.",
+      "status": "placeholder"
+    },
+    {
+      "key": "desk.stamps",
+      "kind": "spritesheet",
+      "file": "img/desk_stamps.png",
+      "width": 168,
+      "height": 34,
+      "frameWidth": 28,
+      "frameHeight": 34,
+      "notes": "Stamp handles: approve, amend, reject, refer, seal, heron.",
+      "status": "placeholder"
+    },
+    {
+      "key": "desk.surface",
+      "kind": "image",
+      "file": "img/desk_surface.png",
+      "width": 640,
+      "height": 216,
+      "notes": "Desk surface below the booth, with leather blotter.",
+      "status": "placeholder"
+    },
+    {
+      "key": "desk.terminal",
+      "kind": "image",
+      "file": "img/desk_terminal.png",
+      "width": 132,
+      "height": 100,
+      "notes": "Ledger terminal (Tellmark CRT); screen (16,10) size 100×52.",
+      "status": "placeholder"
+    },
+    {
+      "key": "desk.tools",
+      "kind": "spritesheet",
+      "file": "img/desk_tools.png",
+      "width": 256,
+      "height": 32,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "notes": "Tool icons: magnifier, UV lamp, carbon, handwriting, map, typewriter, notebook, tube form.",
+      "status": "placeholder"
+    },
+    {
+      "key": "desk.tray",
+      "kind": "image",
+      "file": "img/desk_tray.png",
+      "width": 96,
+      "height": 40,
+      "notes": "Wire in-tray.",
+      "status": "placeholder"
+    },
+    {
+      "key": "desk.typewriter",
+      "kind": "image",
+      "file": "img/desk_typewriter.png",
+      "width": 160,
+      "height": 90,
+      "notes": "The office Tellmark typewriter (Act 5).",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.carbon",
+      "kind": "image",
+      "file": "img/doc_carbon.png",
+      "width": 200,
+      "height": 250,
+      "notes": "Carbon copy onion-skin.",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.card",
+      "kind": "image",
+      "file": "img/doc_card.png",
+      "width": 160,
+      "height": 100,
+      "notes": "Archive catalogue index card.",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.certificate",
+      "kind": "image",
+      "file": "img/doc_certificate.png",
+      "width": 220,
+      "height": 150,
+      "notes": "Certificate paper with border and seal ring.",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.form",
+      "kind": "image",
+      "file": "img/doc_form.png",
+      "width": 200,
+      "height": 250,
+      "notes": "Generic government form paper.",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.heron",
+      "kind": "image",
+      "file": "img/doc_heron.png",
+      "width": 200,
+      "height": 250,
+      "notes": "Heronmark Bond (Upper Ostrel paper), pale green, deckled.",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.heron_watermark",
+      "kind": "image",
+      "file": "img/doc_heron_watermark.png",
+      "width": 80,
+      "height": 80,
+      "notes": "Heron watermark (visible under UV only).",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.id",
+      "kind": "image",
+      "file": "img/doc_id.png",
+      "width": 170,
+      "height": 106,
+      "notes": "Identity booklet, open; photo box at (10,18) 40×50.",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.letter",
+      "kind": "image",
+      "file": "img/doc_letter.png",
+      "width": 200,
+      "height": 260,
+      "notes": "Personal letter paper, aged.",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.manifest",
+      "kind": "image",
+      "file": "img/doc_manifest.png",
+      "width": 220,
+      "height": 250,
+      "notes": "Ruled ledger/manifest sheet with columns.",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.memo",
+      "kind": "image",
+      "file": "img/doc_memo.png",
+      "width": 190,
+      "height": 230,
+      "notes": "Office memorandum paper with red margin.",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.newspaper",
+      "kind": "image",
+      "file": "img/doc_newspaper.png",
+      "width": 300,
+      "height": 220,
+      "notes": "Newsprint (headline at runtime).",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.photo",
+      "kind": "image",
+      "file": "img/doc_photo.png",
+      "width": 160,
+      "height": 130,
+      "notes": "Photograph print border.",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.slip",
+      "kind": "image",
+      "file": "img/doc_slip.png",
+      "width": 180,
+      "height": 110,
+      "notes": "Ledger extract slip from the terminal printer (greenbar, tractor holes).",
+      "status": "placeholder"
+    },
+    {
+      "key": "fig.family",
+      "kind": "spritesheet",
+      "file": "img/fig_family.png",
+      "width": 240,
+      "height": 96,
+      "frameWidth": 48,
+      "frameHeight": 96,
+      "notes": "Sepia family figures: man, woman, tall child, mid child, small child.",
+      "status": "placeholder"
+    },
+    {
+      "key": "fig.mourner",
+      "kind": "image",
+      "file": "img/fig_mourner.png",
+      "width": 40,
+      "height": 100,
+      "notes": "The protagonist from behind, coat and hat, holding daffodils.",
+      "status": "placeholder"
+    },
+    {
+      "key": "fx.heron_emblem",
+      "kind": "image",
+      "file": "img/fx_heron_emblem.png",
+      "width": 48,
+      "height": 48,
+      "notes": "Heron emblem (Heron stamp mark, insignia).",
+      "status": "placeholder"
+    },
+    {
+      "key": "fx.ink_wear",
+      "kind": "image",
+      "file": "img/fx_ink_wear.png",
+      "width": 128,
+      "height": 64,
+      "notes": "Paper-coloured specks laid over stamp marks for worn ink.",
+      "status": "placeholder"
+    },
+    {
+      "key": "fx.lantern",
+      "kind": "image",
+      "file": "img/fx_lantern.png",
+      "width": 16,
+      "height": 16,
+      "notes": "Lantern glow particle.",
+      "status": "placeholder"
+    },
+    {
+      "key": "fx.lens",
+      "kind": "image",
+      "file": "img/fx_lens.png",
+      "width": 96,
+      "height": 96,
+      "notes": "Magnifier lens rim.",
+      "status": "placeholder"
+    },
+    {
+      "key": "fx.rain",
+      "kind": "image",
+      "file": "img/fx_rain.png",
+      "width": 1,
+      "height": 7,
+      "notes": "Rain streak particle.",
+      "status": "placeholder"
+    },
+    {
+      "key": "fx.uv_glow",
+      "kind": "image",
+      "file": "img/fx_uv_glow.png",
+      "width": 128,
+      "height": 128,
+      "notes": "UV lamp spotlight.",
+      "status": "placeholder"
+    },
+    {
+      "key": "fx.vignette",
+      "kind": "image",
+      "file": "img/fx_vignette.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Screen vignette overlay.",
+      "status": "placeholder"
+    },
+    {
+      "key": "img.headstone",
+      "kind": "image",
+      "file": "img/headstone.png",
+      "width": 220,
+      "height": 170,
+      "notes": "Granite headstone; blank face (names engraved at runtime).",
+      "status": "placeholder"
+    },
+    {
+      "key": "img.map_paper",
+      "kind": "image",
+      "file": "img/map_paper.png",
+      "width": 520,
+      "height": 300,
+      "notes": "Map sheet paper; districts are drawn at runtime from content/maps.",
+      "status": "placeholder"
+    },
+    {
+      "key": "img.photo_frame",
+      "kind": "image",
+      "file": "img/photo_frame.png",
+      "width": 324,
+      "height": 224,
+      "notes": "Ornate frame around the portrait photo; transparent centre 300×200 at (12,12).",
+      "status": "placeholder"
+    },
+    {
+      "key": "img.portrait_photo",
+      "kind": "image",
+      "file": "img/portrait_photo.png",
+      "width": 300,
+      "height": 200,
+      "notes": "The sunny-day photograph inside the frame (sepia). Family figures are composited on top.",
+      "status": "placeholder"
+    },
+    {
+      "key": "img.wall_panel",
+      "kind": "image",
+      "file": "img/wall_panel.png",
+      "width": 300,
+      "height": 200,
+      "notes": "Close-up stone panel of the Wall (names at runtime).",
+      "status": "placeholder"
+    },
+    {
+      "key": "music.credits",
+      "kind": "audio",
+      "file": "audio/credits.wav",
+      "audio": {
+        "category": "music",
+        "loop": false
+      },
+      "notes": "Credits.",
+      "status": "placeholder"
+    },
+    {
+      "key": "music.garden_broken",
+      "kind": "audio",
+      "file": "audio/garden_broken.wav",
+      "audio": {
+        "category": "music",
+        "loop": false
+      },
+      "notes": "A broken fragment of the motif (radio, Act 3).",
+      "status": "placeholder"
+    },
+    {
+      "key": "music.garden_motif",
+      "kind": "audio",
+      "file": "audio/garden_motif.wav",
+      "audio": {
+        "category": "music",
+        "loop": true
+      },
+      "notes": "The Garden motif: music-box waltz in D (Family Portrait screen).",
+      "status": "placeholder"
+    },
+    {
+      "key": "music.garden_winddown",
+      "kind": "audio",
+      "file": "audio/garden_winddown.wav",
+      "audio": {
+        "category": "music",
+        "loop": false
+      },
+      "notes": "The motif slowing and detuning to a stop (cemetery cut).",
+      "status": "placeholder"
+    },
+    {
+      "key": "music.radio_dance",
+      "kind": "audio",
+      "file": "audio/radio_dance.wav",
+      "audio": {
+        "category": "radio",
+        "loop": true
+      },
+      "notes": "Dance-band tune heard on the wireless.",
+      "status": "placeholder"
+    },
+    {
+      "key": "music.reunion",
+      "kind": "audio",
+      "file": "audio/reunion.wav",
+      "audio": {
+        "category": "music",
+        "loop": false
+      },
+      "notes": "The motif whole and warm (reunion).",
+      "status": "placeholder"
+    },
+    {
+      "key": "music.strings_low",
+      "kind": "audio",
+      "file": "audio/strings_low.wav",
+      "audio": {
+        "category": "music",
+        "loop": true
+      },
+      "notes": "Sparse low strings ambience.",
+      "status": "placeholder"
+    },
+    {
+      "key": "music.strings_tense",
+      "kind": "audio",
+      "file": "audio/strings_tense.wav",
+      "audio": {
+        "category": "music",
+        "loop": true
+      },
+      "notes": "Uneasy low strings (Act 2+).",
+      "status": "placeholder"
+    },
+    {
+      "key": "photo.plaque",
+      "kind": "image",
+      "file": "img/photo_plaque.png",
+      "width": 300,
+      "height": 200,
+      "notes": "Colour photograph: memorial plaque in Orchard Square with fresh flowers (names at runtime).",
+      "status": "placeholder"
+    },
+    {
+      "key": "photo.seed_packet",
+      "kind": "image",
+      "file": "img/photo_seed_packet.png",
+      "width": 80,
+      "height": 100,
+      "notes": "Colour seed packet from the Seed Room (first real colour).",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.ashe",
+      "kind": "image",
+      "file": "img/portrait_ashe.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: ashe.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.babb",
+      "kind": "image",
+      "file": "img/portrait_babb.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: babb.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.brannock",
+      "kind": "image",
+      "file": "img/portrait_brannock.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: brannock.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.coyle",
+      "kind": "image",
+      "file": "img/portrait_coyle.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: coyle.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.fisk",
+      "kind": "image",
+      "file": "img/portrait_fisk.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: fisk.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.garrity",
+      "kind": "image",
+      "file": "img/portrait_garrity.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: garrity.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.harrow",
+      "kind": "image",
+      "file": "img/portrait_harrow.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: harrow.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.marrow",
+      "kind": "image",
+      "file": "img/portrait_marrow.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: marrow.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.oske",
+      "kind": "image",
+      "file": "img/portrait_oske.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: oske.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.parts",
+      "kind": "spritesheet",
+      "file": "img/portrait_parts.png",
+      "width": 768,
+      "height": 400,
+      "frameWidth": 64,
+      "frameHeight": 80,
+      "notes": "Petitioner face parts (grayscale hair/clothes, tinted at runtime). Layout: src/ui/portraitLayout.ts.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.penhallow",
+      "kind": "image",
+      "file": "img/portrait_penhallow.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: penhallow.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.pim",
+      "kind": "image",
+      "file": "img/portrait_pim.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: pim.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.quill",
+      "kind": "image",
+      "file": "img/portrait_quill.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: quill.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.rook",
+      "kind": "image",
+      "file": "img/portrait_rook.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: rook.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.tale",
+      "kind": "image",
+      "file": "img/portrait_tale.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: tale.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.teo",
+      "kind": "image",
+      "file": "img/portrait_teo.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: teo.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.toll",
+      "kind": "image",
+      "file": "img/portrait_toll.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: toll.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.vane",
+      "kind": "image",
+      "file": "img/portrait_vane.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: vane.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.wynn",
+      "kind": "image",
+      "file": "img/portrait_wynn.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: wynn.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.bell_shift",
+      "kind": "audio",
+      "file": "audio/bell_shift.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "End-of-shift bell.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.cart",
+      "kind": "audio",
+      "file": "audio/cart.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Cart wheels.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.clock_tick",
+      "kind": "audio",
+      "file": "audio/clock_tick.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Clock tick.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.coin",
+      "kind": "audio",
+      "file": "audio/coin.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Coins.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.confirm",
+      "kind": "audio",
+      "file": "audio/confirm.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Three music-box notes: assertions confirmed.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.door",
+      "kind": "audio",
+      "file": "audio/door.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Door.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.drawer_close",
+      "kind": "audio",
+      "file": "audio/drawer_close.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Drawer close.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.drawer_open",
+      "kind": "audio",
+      "file": "audio/drawer_open.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Drawer open.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.footsteps",
+      "kind": "audio",
+      "file": "audio/footsteps.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Footsteps.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.gate",
+      "kind": "audio",
+      "file": "audio/gate.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Iron gate.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.keypad",
+      "kind": "audio",
+      "file": "audio/keypad.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Archive keypad.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.kiosk_beep",
+      "kind": "audio",
+      "file": "audio/kiosk_beep.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Kiosk key beep.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.match",
+      "kind": "audio",
+      "file": "audio/match.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Match struck.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.music_box_wind",
+      "kind": "audio",
+      "file": "audio/music_box_wind.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Music box winding.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.page_turn",
+      "kind": "audio",
+      "file": "audio/page_turn.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Binder page turn.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.paper",
+      "kind": "audio",
+      "file": "audio/paper.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Paper rustle (pick up).",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.paper_slide",
+      "kind": "audio",
+      "file": "audio/paper_slide.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Paper slide (drop/hand back).",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.phone_pickup",
+      "kind": "audio",
+      "file": "audio/phone_pickup.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Receiver lifted.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.phone_ring",
+      "kind": "audio",
+      "file": "audio/phone_ring.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Telephone ring.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.pin",
+      "kind": "audio",
+      "file": "audio/pin.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Push pin into cork.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.stamp",
+      "kind": "audio",
+      "file": "audio/stamp.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Stamp thunk.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.string",
+      "kind": "audio",
+      "file": "audio/string.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "String drawn between pins.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.terminal_key",
+      "kind": "audio",
+      "file": "audio/terminal_key.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Terminal key click.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.terminal_print",
+      "kind": "audio",
+      "file": "audio/terminal_print.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Terminal slip printer.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.tube_whoosh",
+      "kind": "audio",
+      "file": "audio/tube_whoosh.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Pneumatic tube arrival.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.typewriter_bell",
+      "kind": "audio",
+      "file": "audio/typewriter_bell.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Typewriter carriage bell.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.typewriter_key",
+      "kind": "audio",
+      "file": "audio/typewriter_key.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Typewriter key.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.uv_hum",
+      "kind": "audio",
+      "file": "audio/uv_hum.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": true
+      },
+      "notes": "UV lamp hum.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.wrong",
+      "kind": "audio",
+      "file": "audio/wrong.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Wrong assertion / citation.",
+      "status": "placeholder"
+    },
+    {
+      "key": "ui.card",
+      "kind": "image",
+      "file": "img/ui_card.png",
+      "width": 120,
+      "height": 72,
+      "notes": "Index card for pinboard items.",
+      "status": "placeholder"
+    },
+    {
+      "key": "ui.logo",
+      "kind": "image",
+      "file": "img/ui_logo.png",
+      "width": 48,
+      "height": 48,
+      "notes": "Small heron mark for menus.",
+      "status": "placeholder"
+    },
+    {
+      "key": "ui.pin",
+      "kind": "image",
+      "file": "img/ui_pin.png",
+      "width": 8,
+      "height": 8,
+      "notes": "Push pin.",
+      "status": "placeholder"
+    }
+  ]
+}

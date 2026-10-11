@@ -2,6 +2,8 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   base: './',
+  // Art/audio are served from assets/ (placeholder/ and final/), referenced via assets/manifest.json.
+  publicDir: 'assets',
   server: { port: 5173, strictPort: true },
   build: {
     target: 'es2022',
