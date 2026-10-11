@@ -39,6 +39,7 @@ dialogues:
       - { who: narrator, text: "Then she turns." }
       - { who: spouse, text: "Moth." }
       - { who: narrator, text: "That is all either of them says for some time." }
+      - { who: narrator, text: "Later she will take a letter out of her apron pocket, soft from being read, and show him the first line in his own hand: {@letterLine} \"It came up with the bread,\" she says. \"I thought I'd gone mad. I hoped I had.\"", if: "flag:letterDelivered" }
       - { who: narrator, text: "{eldest} comes in from the orchard with a bunch of daffodils for the plaque, because it is the morning {eldest.he} always takes them, and stops in the doorway." }
       - { who: narrator, text: "{eldest.He} is {eldest.age}. {eldest.He} was {?children>1}the eldest, the one who went first at the fever test to show the others{:}seven, and very brave about the nurse's cold hands{/}." }
       - { who: child1, text: "You're on the plaque. I put flowers on you every year." }
@@ -74,6 +75,11 @@ dialogues:
       - { who: narrator, text: "Pim Aldercott runs the Heron Office's half of the Registry, and still eats fish paste.", if: "ally:pim" }
       - { who: narrator, text: "Dorran Fisk still drives the dawn cart. Nell rides up front.", if: "ally:fisk" }
       - { who: narrator, text: "Wynn Harrowgate made Bel a coat for the wedding. Teo's cough is better in the clean air above.", if: "ally:wynn" }
+      - { who: narrator, text: "Teo Harrowgate went up the Rise on a transfer order with a heron on it, a week before anyone else. Bel met him at the gate. She says she knew the stamp was crooked and didn't care.", if: "flag:teoSentUp" }
+      - { who: narrator, text: "Edda Marrow has the corrected record framed: PELLA, two Ls, like a bell. It hangs in the Seed Room, where Pella works.", if: "flag:pellaCorrected" }
+      - { who: narrator, text: "Bastian Rook's widow's pension was paid back, with three years' interest, because a clerk wrote the right date on a slip. He drinks to the clerk every Friday at the Saltmere Arms.", if: "flag:rookDateCorrected" }
+      - { who: narrator, text: "Old Mr Merrin's ration card came back with a postcode nobody had printed in fifteen years: OS 44. He keeps it in his hatband.", if: "flag:merrinCardOS44" }
+      - { who: narrator, text: "Arno and Dilys Pask have a daughter. They called her Wendle, which Mrs Wendle says is not a name, and is secretly delighted by." }
       - { who: narrator, text: "The Widowers' Choir has had to change its name.", if: "ally:tale" }
       - { who: narrator, text: "Sefa Quill kept a file of everything she ever deleted. It is evidence now. She is, she says, very tired, and quite proud.", if: "ally:quill" }
       - { who: narrator, text: "Halvard Oske lives in Bell Lane with his wife, and walks Liesl to the school every morning, though she is twenty-three and teaches there.", if: "flag:oskeFate=helped" }

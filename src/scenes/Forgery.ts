@@ -132,7 +132,7 @@ export class ForgeryScene extends BaseScene {
     row(124, 'DATE', FORGERY_OPTIONS.date, 'date', () => true);
     const stamp = this.button(16, 160, this.choice.stamped ? 'Stamped with the heron' : 'Stamp it with the heron', () => {
       this.choice.stamped = true;
-      services.audio.sfx('sfx.stamp', { volume: 0.9 });
+      services.audio.sfx('sfx.stamp_heron', { volume: 1 });
       this.shake(60, 0.003);
       this.renderRows();
       this.renderSheet();

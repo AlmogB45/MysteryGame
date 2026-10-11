@@ -1,0 +1,207 @@
+# The living world (docs/WORLD.md §9 "A living world"). Ongoing events run for days at a time and change
+# what comes to the window (extraCases), the rules (content/rules/core.yaml flood.grace), the paper,
+# the wireless, the posters on the commute wall and what people say in the street.
+# State messaging is written to be read between the lines.
+arcs:
+  - id: arc.ration
+    from: 3
+    to: 8
+    title: The bread ration is cut
+    headlines:
+      - { paper: The Corrow Standard, headline: "BREAD RATION ADJUSTED", sub: "One ounce 'a small sacrifice for a sound harvest'", stories: ["The Ministry of Provision announced a temporary adjustment of the bread ration by one ounce a day, which it described as a matter of good housekeeping. The Minister stressed that no household would notice the difference."] }
+      - { paper: The Ostrel Lamp, headline: "QUEUES AT COALGATE BAKERY", sub: "Provision cards checked twice", stories: ["Ostrel households queued from six o'clock for the reduced loaf. A Ministry spokesman thanked them for their patience, which he called 'the Ostrel virtue'."] }
+      - { paper: The Ostrel Lamp, headline: "REINSTATEMENTS UP", sub: "Records office 'working through' cancelled cards" }
+    radio:
+      - "The Ministry of Provision wishes to thank listeners for their understanding during the adjustment of the bread ration."
+      - "Listeners are reminded that a Provision Card cancelled in error may be reinstated at any district office on Form P-4."
+      - "The Minister of Provision said today that the adjustment is temporary, and that the word 'cut' is unhelpful."
+    posters: [ration-adjusted]
+    street:
+      - "Two women at the baker's: \"An ounce. They could have said an ounce.\" \"They did say an ounce.\" \"They said adjusted.\""
+      - "A boy with a loaf under his arm, measuring it against the other boy's loaf."
+      - "The baker has chalked BREAD AS USUAL on his board, and someone has added a question mark."
+    extraCases: [{ form: P-4, count: 1 }]
+    flags: { rationCut: true }
+    endFlags: { rationCut: false }
+
+  - id: arc.coal
+    from: 10
+    to: 15
+    title: The Kessmoor coal strike
+    headlines:
+      - { paper: The Corrow Standard, headline: "KESSMOOR MEN 'DOWN TOOLS'", sub: "Minister: 'a dispute about tea breaks'", stories: ["Miners at four Kessmoor collieries did not descend this morning. The Minister for Industry described the dispute as concerning tea breaks. The union described it as concerning the pit-cough, wages, and tea breaks."] }
+      - { paper: The Ostrel Lamp, headline: "COAL PRICE UP AT COALGATE", sub: "Yard 'has stock for a fortnight'" }
+      - { paper: The Corrow Standard, headline: "TALKS CONTINUE", sub: "Both sides 'close'" }
+      - { paper: The Ostrel Lamp, headline: "STRIKE ENDS", sub: "Kessmoor wins a cough allowance; nobody says so" }
+    radio:
+      - "Hallow Junction reports coal trains from Kessmoor are delayed. The Ministry of Industry asks households to bank their fires."
+      - "Music for the Evening is the Kessmoor Colliery Band, who are, we are told, available."
+      - "The Board of Health reminds listeners that the pit-cough is not the Grey Fever, and is not infectious, and is not the Board's concern."
+    posters: [bank-your-fire]
+    street:
+      - "A Kessmoor man selling the union paper outside the station, very politely, to nobody."
+      - "Coalgate yard: a queue round the corner, and the price chalked up and rubbed out and chalked up again."
+      - "Someone has written SOLIDARITY on the canal bridge, and someone else has corrected the spelling."
+    extraCases: [{ form: L-12, count: 1, district: kessmoor }]
+    flags: { coalPrice: 8, coalStrike: true }
+    endFlags: { coalPrice: 5, coalStrike: false }
+
+  - id: arc.remembrance
+    from: 14
+    to: 21
+    title: Remembrance approaches
+    headlines:
+      - { paper: The Ostrel Lamp, headline: "LANTERNS ON SALE", sub: "Post offices report brisk trade", stories: ["Ostrel post offices began selling Remembrance lanterns this week at the usual price of four pence, with a lantern for every name on the Wall promised by Saturday."] }
+      - { paper: The Ostrel Lamp, headline: "WALL VOLUNTEERS SCRUB PANELS", sub: "'We do it for the names'" }
+      - { paper: The Corrow Standard, headline: "FIRST REGISTRAR TO SEND WREATH", sub: "Ostrel 'never forgotten', says Long Hall" }
+    radio:
+      - "Remembrance certificates are available from the Office of Closed Records, Tallow Quay, which will open late on Saturday."
+      - "The Widowers' Choir of Ostrel will sing at the canal on Remembrance evening. Listeners are asked to bring their own matches."
+    posters: [lanterns, choir]
+    street:
+      - "Somebody is scrubbing Panel 3 with a nailbrush and a bucket. Every name, one at a time."
+      - "A child on the towpath counting lanterns in a shop window, lips moving."
+      - "The choir rehearsing in St. Ives-by-the-Canal, the same eight bars of the Lantern Carol, over and over. Osmund Tale's voice above the rest, flat on the high note on purpose."
+
+  - id: arc.fever
+    from: 16
+    to: 19
+    title: A fever scare in Varrow
+    headlines:
+      - { paper: The Corrow Standard, headline: "VARROW: 'NO CAUSE FOR CONCERN'", sub: "Board of Health inspects mill", stories: ["The Board of Health has inspected the Calloway mill in Varrow after three workers fell ill with a fever. A spokesman said there was no cause for concern, and that the mill would be closed until further notice as a precaution against concern."] }
+      - { paper: The Ostrel Lamp, headline: "SERUM QUEUES AT ST. IDE'S CLINIC", sub: "'Just a cold,' says matron" }
+      - { paper: The Corrow Standard, headline: "VARROW MILL REOPENS", sub: "Three workers 'recovered and grateful'" }
+    radio:
+      - "The Board of Health has asked listeners not to repeat rumours about the Varrow mills. There is no Grey Fever in Varrow. Please report a cough."
+      - "A reminder from the Board of Health: a cough is not a crime. But report it."
+    posters: [fever]
+    street:
+      - "Everyone on the tram coughing into their sleeves, and looking round to see who heard."
+      - "A queue outside the clinic for serum. Mothers, mostly. Nobody talks."
+    extraCases: [{ form: D-1, count: 1, district: varrow }]
+    flags: { feverScare: true }
+    endFlags: { feverScare: false }
+
+  - id: arc.census
+    from: 21
+    to: 27
+    title: The census drive
+    headlines:
+      - { paper: The Corrow Standard, headline: "BE COUNTED", sub: "Census officers to call at every door", stories: ["The Central Registry begins its count of every household in Anselbury this week. 'Every person in Anselbury is in the Ledger,' said the First Registrar's office. 'The census is simply a way of saying so out loud.'"] }
+      - { paper: The Ostrel Lamp, headline: "CENSUS OFFICERS 'COULD NOT FIND' RISE ROAD HOUSES", sub: "Officer: 'There are no houses on the Rise Road'" }
+      - { paper: The Corrow Standard, headline: "NATIONAL TOTAL 'IN LINE WITH EXPECTATIONS'", sub: "Some districts still to report" }
+    radio:
+      - "Census officers will call at every door this week. Every household should have its Ledger numbers ready. Every household in every district."
+      - "The Central Registry wishes to thank Ostrel for its prompt returns. Ostrel's figures are the first in, and, the Registry says, the most complete."
+    posters: [be-counted]
+    street:
+      - "A census officer with a clipboard on Cinder Lane, knocking on number twelve twice. Nobody has lived at twelve since 372."
+      - "Two men arguing on the corner about whether a lodger counts as a household."
+    extraCases: [{ form: R-3, count: 1 }]
+    flags: { censusDrive: true }
+    endFlags: { censusDrive: false }
+
+  - id: arc.flood
+    from: 24
+    to: 28
+    title: The Saltmere port flood
+    headlines:
+      - { paper: The Saltmere Tide, headline: "SPRING TIDE OVER THE QUAY", sub: "Registry basement under four feet of water", stories: ["The spring tide and a west gale put the Cold Sound over the Saltmere quay on Tuesday night. The Port Registry's basement, where identity booklets awaiting renewal are kept, was flooded. The Registry has asked other offices to show 'ordinary sense' with Saltmere booklets."] }
+      - { paper: The Corrow Standard, headline: "SALTMERE: GRACE FOR BOOKLETS", sub: "Thirty days, says Long Hall" }
+      - { paper: The Saltmere Tide, headline: "DRYING OUT", sub: "Clerks hang the Ledger on washing lines" }
+    radio:
+      - "Shipping forecast. Cold Sound: west eight, gale, very high. The Saltmere quay is closed."
+      - "The Central Registry has granted thirty days' grace on Saltmere identity booklets that could not be renewed because of the flood."
+      - "Saltmere Port Registry asks for patience. Its records, it says, are drying."
+    posters: [saltmere-relief]
+    street:
+      - "A Saltmere woman on the Ostrel tram with her booklet pressed flat between two dinner plates, to dry it."
+      - "A collection tin for Saltmere outside the Customs House. It rattles with buttons as much as pennies."
+    extraCases: [{ form: L-12, count: 1, district: saltmere }]
+    flags: { saltmereFlood: true }
+    endFlags: { saltmereFlood: false }
+
+  - id: arc.election
+    from: 29
+    to: 35
+    title: The district council election
+    headlines:
+      - { paper: The Ostrel Lamp, headline: "OSTREL VOTES ON THE 4TH", sub: "Four candidates, one promise each" }
+      - { paper: The Ostrel Lamp, headline: "MRS ASKEW: 'OPEN THE RISE ROAD'", sub: "Candidate says gate 'a disgrace'", stories: ["Mrs Imelda Askew, the independent candidate for Canal Ward, told a meeting at the Choir Hall that the Rise Road gate was 'a disgrace to a free district'. The Board of Health said the reservoir lands were closed for reasons of public health and were not a matter for the council."] }
+      - { paper: The Corrow Standard, headline: "OSTREL RESULT: 'CONTINUITY'", sub: "Turnout 'adequate'" }
+      - { paper: The Ostrel Lamp, headline: "ASKEW SECOND", sub: "'I shall keep asking,' she says" }
+    radio:
+      - "Polling stations in Ostrel will be open from seven until seven. Bring your identity booklet. Your name will be read against the Ledger."
+      - "The district council election in Ostrel was conducted in an orderly manner. The result is continuity."
+    posters: [vote-askew, vote-continuity]
+    street:
+      - "A loudspeaker van on the Coalgate: VOTE CONTINUITY. A boy running behind it shouting OPEN THE ROAD."
+      - "Mrs Askew herself, handing out leaflets at the canal bridge, in a hat too good for the weather."
+      - "Someone has pasted an ASKEW sticker over the RESERVOIR LANDS sign on the Rise Road gate."
+    extraCases: [{ form: R-3, count: 1 }]
+    flags: { election: true }
+    endFlags: { election: false }
+
+posters:
+  - { id: ration-adjusted, text: "A SOUND HARVEST", sub: "Thank you for your understanding · Ministry of Provision", color: '#7a6a50' }
+  - { id: bank-your-fire, text: "BANK YOUR FIRE", sub: "Coal is precious. So are you.", color: '#3a3836' }
+  - { id: be-counted, text: "BE COUNTED", sub: "Every person is in the Ledger · Census 388", color: '#3b4a6b' }
+  - { id: saltmere-relief, text: "SALTMERE NEEDS YOU", sub: "Blankets & dry paper · Customs House", color: '#3b5a6b' }
+  - { id: vote-askew, text: "ASKEW FOR CANAL WARD", sub: "Open the Rise Road", color: '#6b5a2a' }
+  - { id: vote-continuity, text: "VOTE CONTINUITY", sub: "Ostrel is in safe hands", color: '#3b4a6b' }
+
+# On the way to work: children's rhymes, overheard talk, and the heron chalked on walls.
+streetLines:
+  - { kind: rhyme, text: "Girls skipping on Mercy Street: \"Four bells for bread and nine for the gate, one for the heron and none for the late…\"" }
+  - { kind: rhyme, text: "A clapping game on the canal steps: \"Who's in the Ledger? Who's in the book? Not you, not me — go up and look!\"" }
+  - { kind: rhyme, text: "A little boy singing to himself, out of tune: \"…nine steps up and the gate is green…\"" }
+  - { kind: rhyme, minDay: 8, text: "Skipping, faster: \"Grey cough, grey cough, where did you go? Up the hill where the orchards grow!\"" }
+  - { kind: rhyme, minDay: 16, text: "A girl with chalk on her knees: \"Heron, heron, standing still, never drinks and never will…\"" }
+  - { kind: overheard, text: "\"…and he said, Corrow-proper, and I said, at least I'm proper something.\"" }
+  - { kind: overheard, text: "Two Saltmere men at the tram stop: \"Pay you ebb, chum.\" \"You said that last ebb.\"" }
+  - { kind: overheard, text: "A Kessmoor voice from the coal yard: \"Give us a minute, I'm not made of minutes.\"" }
+  - { kind: overheard, text: "A Hallow porter on the platform: \"We're on the block till the down line clears. Shunted to Varrow, the lot of us, probably.\"" }
+  - { kind: overheard, text: "A Varrow mill girl to her friend: \"Our Bettina says it's ever so cold up the Rise at night. Lights and all.\"" }
+  - { kind: overheard, text: "A Fennick woman at the market: \"You'll want a while for that, dear. A good while.\"" }
+  - { kind: overheard, minDay: 5, text: "\"Lights on the Rise again last night.\" \"Reservoir lamps.\" \"Reservoir lamps don't move.\"" }
+  - { kind: overheard, minDay: 9, text: "\"She's stamp-happy, that one at the post office. Approve, approve, approve.\" \"Wish she worked at the Ledger.\"" }
+  - { kind: overheard, minDay: 12, text: "\"Did you hear? The young one at Closed Records. Tubed.\" \"Tubed where?\" \"That's the thing about tubed.\"" }
+  - { kind: overheard, minDay: 20, text: "\"Did you see who was at Panel Seven on Saturday? The Deputy himself. Hat off.\"" }
+  - { kind: overheard, minDay: 24, text: "\"There's a carbon on every corner now. Repeats whatever the Lamp says.\"" }
+  - { kind: graffiti, minDay: 16, text: "A heron, in chalk, on the railway arch: one leg up, its beak pointing up the Rise." }
+
+# ---- the neighbours on Cinder Lane (shown on the commute on their days) and the staff of the Customs
+# House (shown at the start of a shift). Small lives going on beside his.
+  - { kind: neighbour, minDay: 2, maxDay: 2, text: "Upstairs, the Dunnes are arguing about a wedding: their Rosie and a Hallow signalman's boy. Mrs Dunne thinks a signalman is not a trade." }
+  - { kind: neighbour, minDay: 6, maxDay: 6, text: "Rosie Dunne on the stairs with a bolt of cheap white cotton. \"Don't tell Mam it's not silk.\"" }
+  - { kind: neighbour, minDay: 13, maxDay: 13, text: "The Dunne wedding. Bunting from window to window across Cinder Lane, made from old ration posters cut into triangles. Somebody has a fiddle." }
+  - { kind: neighbour, minDay: 15, maxDay: 15, text: "Old Mr Corley at number 16 is not at his window. He is always at his window." }
+  - { kind: neighbour, minDay: 16, maxDay: 16, text: "A black ribbon on the door of number 16. Mr Corley, in the night. He was eighty-one. He used to say he'd seen three Ledger Days and two of them were worth it." }
+  - { kind: neighbour, minDay: 18, maxDay: 18, text: "Mr Corley's funeral: six people and the Widowers' Choir, who sing for anyone. Osmund Tale nods to him across the grave." }
+  - { kind: neighbour, minDay: 23, maxDay: 23, text: "The Hadley boy from number 9 setting off for his first day at Lantern Row, in a coat three sizes too big and a cap he keeps taking off to look at. His mother watches him all the way to the corner." }
+  - { kind: neighbour, minDay: 25, maxDay: 25, text: "The Hadley boy again. He announces, to the whole of Cinder Lane, that there are four people in his class and one of them is a girl and she bites." }
+  - { kind: neighbour, minDay: 30, maxDay: 30, text: "Rosie Dunne — Rosie Pellow now — waving from the upstairs window with a letter: her signalman has been moved to the Rise Spur box. \"Goods only,\" she says. \"Night work. He won't say what goods.\"" }
+  - { kind: neighbour, minDay: 34, maxDay: 34, text: "Mrs Hadley at her door, as he passes: \"You look different. Have you been sleeping?\" He hasn't. He says yes." }
+  - { kind: colleague, minDay: 2, maxDay: 2, text: "At the hatch: Mrs Wendle on the tube desk has brought a tin of shortbread for her last month before retiring. It is guarded. It is, she says, for people who earn it." }
+  - { kind: colleague, minDay: 4, maxDay: 4, text: "Arno Pask, the porter, has been seen carrying the canteen's Dilys's umbrella. The building knows by ten o'clock." }
+  - { kind: colleague, minDay: 9, maxDay: 9, text: "Somebody has taken a piece of Mrs Wendle's shortbread. A memo goes round, in her hand, entirely in capitals." }
+  - { kind: colleague, minDay: 13, maxDay: 13, text: "Mrs Wendle stops by the hatch with a piece of shortbread for him, without a word, and looks at Pim's empty chair." }
+  - { kind: colleague, minDay: 17, maxDay: 17, text: "Arno Pask proposed to Dilys in the canteen, on one knee, on the wet floor. She said she'd think about it, and then that she'd thought about it." }
+  - { kind: colleague, minDay: 22, maxDay: 22, text: "The canteen has a collection going for Pask and Dilys. Two crowns and a button. The button is from Mrs Wendle, who says it is a good button." }
+  - { kind: colleague, minDay: 27, maxDay: 27, text: "Mrs Wendle's last day. A cake with no sugar in it, and a speech from Oske, who gets her years of service right to the month. She cries. So, briefly, does Oske." }
+  - { kind: colleague, minDay: 28, maxDay: 31, text: "Mrs Wendle's replacement on the tube desk is a young man from Corrow named Mr Fell who times everybody's capsules with a stopwatch." }
+  - { kind: colleague, minDay: 33, maxDay: 33, text: "Pask and Dilys are married at the registry next door, in their lunch hour. The whole of Closed Records signs the book as witnesses. He signs it too. His hand is quite steady." }
+
+# The seven o'clock broadcast on the Anselbury Home Service, heard on the wireless at home.
+broadcasts:
+  - { day: 1, lines: ["This is the Anselbury Home Service. The seven o'clock news.", "The Assembly sat today to consider the coal allowance. The Kessmoor members asked for a recount of the coal.", "And the weather: grey, with grey."] }
+  - { day: 7, lines: ["Sunday evening on the Home Service. Hymns from St. Wendel's-in-Corrow, recorded last year.", "We are sorry that the bell at the start of the recording is flat. It is the recording."] }
+  - { day: 12, lines: ["The Central Registry has announced a number of routine staff transfers between district offices. Staff are grateful for the opportunity."] }
+  - { day: 20, lines: ["Remembrance evening. The First Registrar's wreath has been laid at the Ostrel Wall by the Deputy Registrar of Closed Records.", "There will now be a minute's silence.", "…", "Thank you."] }
+  - { day: 23, lines: ["The Murmur Kiosk Authority reports a number of posts removed for public calm. The Authority thanks the public for its calm."] }
+  - { day: 31, lines: ["The Board of Health is pleased to report that the Reservoir Lands remain closed and well."] }
+  - { day: 35, lines: ["We now go over to the Long Hall in Corrow for the Assembly Address by the First Registrar.", "\"…the Ledger is not a list of names. It is the promise that every one of us is counted, and none of us is lost…\"", "…", "\"…and none of us is lost.\""] }
+  - { if: "day>=2 & day<=6", lines: ["The Ministry of Provision reminds listeners that Provision Cards must be carried at all times."] }
+  - { if: "day>=8 & day<=15", lines: ["The Office of Closed Records reminds the bereaved that Remembrance files are confidential, and that this is a kindness."] }
+  - { if: "day>=24 & day<=31", lines: ["The Board of Health reports no new cases of the Grey Fever this week, for the six hundred and forty-somethingth week."] }
+  - { if: "day>=32", lines: ["Music for the Evening: the Widowers' Choir of Ostrel, singing Up the Hill. A listener asked for it. Several listeners."] }

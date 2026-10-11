@@ -1,0 +1,114 @@
+# Thoughts in the margin at the desk (docs/STORY_BIBLE.md "Inner life"). Sparing: at most one a day
+# (story-case thoughts aside), each only once, generic ones only some of the time. Restrained: never
+# more than a sentence or two; the linger text is what comes if he stays with it.
+# when: childAge (a subject the age one of his children would be now — {@kidName}, {@kidAge}),
+#       birthday (a date of birth the same day as a child's or hers — {@kidName}),
+#       quietingDate, maiden, cinderLane, lanternRow, widow, qChild, heron, oranges, case (+ case: id),
+#       day (the first case of a day in minDay..maxDay).
+thoughts:
+  - id: t.child-age
+    when: childAge
+    minDay: 2
+    text: "Born the same year as {@kidName}. {@kidAge} now."
+    linger: "He tries to picture {@kidName} at {@kidAge} and can only get as far as the coat {?children>1}they{:}{eldest.he}{/} wore that winter, with the button off. He never did sew it back on."
+
+  - id: t.child-age-2
+    when: childAge
+    minDay: 14
+    text: "The same age. Would {@kidName} have stood like that, in a queue, with papers?"
+    linger: "Somebody taught this one to hold their papers flat and not fold them. Somebody stood behind them in a queue, once, and showed them how."
+
+  - id: t.birthday
+    when: birthday
+    text: "Born the same day of the year as {@kidName}."
+    linger: "A cake, every year, the size of a saucer because of the sugar. Candles from the church. He has the last candle in the biscuit tin, half burnt."
+
+  - id: t.quieting
+    when: quietingDate
+    minDay: 2
+    text: "That winter. He knows the date without looking."
+    linger: "Everybody in Ostrel has a date like that. You don't ask what someone's is. You can tell when they hit it on a form, because they go very still."
+
+  - id: t.quieting-2
+    when: quietingDate
+    minDay: 18
+    text: "The third of December. Or a date near it. They are all near it."
+
+  - id: t.maiden
+    when: maiden
+    text: "{maiden}. Her name, before it was his."
+    linger: "She used to sign the shop's books {spouse.initial}. {maiden} for a whole year after they married, out of habit, and Mr Pryce never said a word."
+
+  - id: t.cinder
+    when: cinderLane
+    text: "Cinder Lane. Three doors down from the flat."
+    linger: "He has walked past that number every day for fifteen years. He couldn't have told you who lives there."
+
+  - id: t.lantern
+    when: lanternRow
+    text: "Lantern Row. The school."
+    linger: "{eldest} went to Lantern Row for two terms. There were thirty-one in the class. The newspaper says there are four now."
+
+  - id: t.widow
+    when: widow
+    minDay: 3
+    text: "She writes her capitals the way {spouse} did. Big, and in a hurry."
+    linger: "Widows all have the same handwriting, his mother used to say. Too large, because there's no one to tell them to make it smaller."
+
+  - id: t.qchild
+    when: qChild
+    minDay: 8
+    text: "A child, in 372. One of the many."
+    linger: "Pure, the nurse had said. F-nought. The good one. He has never once asked what it was good for."
+
+  - id: t.heron
+    when: heron
+    minDay: 16
+    text: "A heron, faint in the paper. It never drinks."
+
+  - id: t.oranges
+    when: oranges
+    text: "Oranges."
+    linger: "\"Bring oranges if you see any. You won't see any.\" He did see some, once, in Corrow, in 374. He stood in front of the barrow until the man asked if he was all right."
+
+  # ---- set off by particular cases
+  - id: t.d3-coyle
+    when: case
+    case: d3.coyle
+    text: "She's standing here. The Ledger says she isn't."
+    linger: "If the Ledger can be wrong about a woman standing at his window, what else could it be wrong about? He doesn't let himself finish the thought. Not yet."
+
+  - id: t.d8-marrow
+    when: case
+    case: d8.marrow
+    text: "Pela. Pella. One letter. She came all this way for one letter."
+    linger: "He would have come for one letter. He would have come for less."
+
+  - id: t.d12-pim
+    when: day
+    minDay: 12
+    maxDay: 12
+    text: "Pim's chair, empty. His cup with the chip, still on the radiator."
+
+  - id: t.d20-remembrance
+    when: case
+    case: d20.q1
+    text: "Remembrance Day. Every one of them has a date like his."
+    linger: "At home, in the biscuit tin, there is a Remembrance certificate he never collected. He paid for it. He never went to fetch it."
+
+  - id: t.d26-pella
+    when: case
+    case: d26.marrow
+    text: "Two Ls, like a bell. He would correct it with his own hand if he could."
+
+  - id: t.d29-rook
+    when: case
+    case: d29.rook
+    text: "The Ledger is wrong, and he can prove it. That is new."
+    linger: "He used to believe in the Ledger the way he believed in the tide. The tide is still there. He isn't sure about the Ledger."
+
+  - id: t.d34-teo
+    when: case
+    case: d34.teo
+    text: "Bel asked for her brother. Of course she did."
+    linger: "Somewhere up the hill Bel Harrowgate filled in a form and waited. Fifteen years, and she still thought a form might work. So did he, once."

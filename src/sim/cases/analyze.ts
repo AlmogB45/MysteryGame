@@ -7,7 +7,7 @@
  */
 import type { Content } from '../../content/loader';
 import type { DocType, Rule } from '../../content/schemas';
-import { compareDates, formatOfficial, parseOfficial, type GameDate } from '../calendar/calendar';
+import { addDays, compareDates, formatOfficial, parseOfficial, type GameDate } from '../calendar/calendar';
 import type { LedgerRecord, Population } from '../population/types';
 import type { RuleParams } from '../rules/rules';
 import { difference } from './compare';
@@ -190,6 +190,9 @@ export function analyzeCase(c: Pick<Case, 'form' | 'docs' | 'people' | 'petition
       if (f.attr !== 'expiry') continue;
       const v = d.values[f.key];
       const dv = v ? parseOfficial(v) : null;
+      // A grace in force (the flood): a booklet from that district a little out of date is fine.
+      const grace = params.grace.find((g) => (d.values.district ?? '').toLowerCase() === districtName(g.district).toLowerCase());
+      if (dv && grace && compareDates(addDays(dv, grace.days), today) >= 0) continue;
       if (dv && compareDates(dv, today) < 0) {
         issues.push({ kind: 'expired', severity: 'substantive', refs: [`${d.id}.${f.key}`, 'calendar'], text: `${t?.title ?? d.type} expired on ${v}.`, wrong: `${d.id}.${f.key}`, truth: formatOfficial(today), truthAttr: 'expiry', sources: ['calendar', ...(req && req !== d ? [req.id] : [])] });
       }

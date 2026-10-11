@@ -14,6 +14,8 @@ import { formatLong } from '../sim/calendar/calendar';
 import type { BudgetChoice } from '../sim/state';
 import { toast } from '../ui/widgets';
 import { actMusic } from '../audio/audio';
+import { broadcastTonight, deliverLetter, dreamTonight, pendingMemory } from '../sim/story/innerLife';
+import { openJournal, openLetterDesk, playDream, playMemory } from '../ui/innerLife';
 
 export class EveningScene extends RoomScene {
   private coach!: Coach;
@@ -58,6 +60,18 @@ export class EveningScene extends RoomScene {
       this.scene.pause();
     });
     this.hotspot(0, 276, 140, 84, 'Sleep', () => this.sleep());
+    this.hotspot(236, 176, 44, 22, 'The journal', () => openJournal(this));
+    this.hotspot(440, 176, 44, 18, 'Write to her', () => openLetterDesk(this));
+    this.hotspot(526, 66, 70, 32, 'The wireless (the seven o\u2019clock news)', () => this.broadcast());
+    // Act V: one letter can go up the hill.
+    const courier = sim.state.allies.includes('fisk') ? 'fisk' : sim.state.allies.includes('pim') ? 'pim' : null;
+    if (sim.act >= 5 && sim.day <= 35 && courier && !sim.state.flags.letterDelivered && sim.state.unsent.some((u) => !u.delivered))
+      this.hotspot(386, 196, 48, 14, courier === 'fisk' ? 'A letter for Fisk\u2019s cart' : 'A letter for Pim to send up', () => {
+        if (deliverLetter(sim, courier)) {
+          services.audio.sfx('sfx.paper', { volume: 0.6 });
+          this.setCaption(courier === 'fisk' ? 'Fisk puts it inside his cap. "Four bells," he says. "She\u2019ll have it by breakfast."' : 'Pim folds it into a seed packet. "They check the capsules," he says. "They don\u2019t check the seeds."');
+        }
+      });
 
     services.audio.ambience('ambience.canal_night', { fadeMs: 1500 });
     services.audio.music(actMusic(sim.act), { fadeMs: 3000 });
@@ -69,7 +83,10 @@ export class EveningScene extends RoomScene {
     const gate = sim.actGateCheck();
     if (gate?.assisted.length) beats.push(`assist.act${gate.act}`);
     const playable = beats.filter((b) => services.content.dialogues.has(b));
-    if (playable.length) this.time.delayedCall(900, () => this.runDialogues(playable));
+    const memory = pendingMemory(sim, 'evening');
+    const remember = () => memory && this.time.delayedCall(800, () => playMemory(this, memory));
+    if (playable.length) this.time.delayedCall(900, () => this.runDialogues(playable, remember));
+    else if (memory) this.time.delayedCall(2000, remember);
   }
 
   // ------------------------------------------------------------------ budget
@@ -131,6 +148,20 @@ export class EveningScene extends RoomScene {
     services.audio.sfx('sfx.page_turn', { volume: 0.5 });
   }
 
+  private broadcast(): void {
+    const lines = broadcastTonight(this.sim);
+    services.audio.radio('music.radio_dance', { fadeMs: 400 });
+    const all = lines.length ? lines : ['Static. Then Music for the Evening, very faint.'];
+    let i = 0;
+    const next = () => {
+      this.setCaption(all[i] ?? '');
+      i++;
+      if (i < all.length) this.time.delayedCall(4200, next);
+      else this.time.delayedCall(6000, () => services.audio.stop('radio', 2500));
+    };
+    next();
+  }
+
   // ------------------------------------------------------------------ sleep
 
   private sleep(): void {
@@ -158,10 +189,16 @@ export class EveningScene extends RoomScene {
     ];
     const t = this.txt(320, 120, lines.join('\n'), { face: 'type', size: 8, color: PAL.paperShadow, align: 'center', wrap: 420, lineSpacing: 3 }).setOrigin(0.5, 0).setAlpha(0).setDepth(3001);
     this.tweens.add({ targets: t, alpha: 1, delay: 1300, duration: 900 });
+    // The night's dream (if any) once the book is settled; then morning.
+    const dream = r.gameOver ? null : dreamTonight(this.sim);
     this.time.delayedCall(2600, () => {
       const btn = this.button(280, 300, r.gameOver ? '…' : 'Sleep', () => {
         if (r.gameOver) this.goto('GameOver', { reason: r.gameOver }, 800);
-        else this.goto('Home', undefined, 1200);
+        else if (dream) {
+          btn.container.destroy();
+          this.tweens.add({ targets: t, alpha: 0, duration: 600 });
+          playDream(this, dream, 3003, () => this.goto('Home', undefined, 1200));
+        } else this.goto('Home', undefined, 1200);
       }, { w: 80, h: 18, size: 9, bg: PAL.sootDark, bgHover: PAL.soot, border: PAL.paperDark, textColor: PAL.paperLight });
       btn.container.setDepth(3002);
     });

@@ -427,7 +427,11 @@ export class CaseGenerator {
         req.values.address = `${rng.int(1, 120)} ${rng.pick(this.content.districtById.get(subject.district)?.streets ?? ['High Street'])}`;
         break;
       case 'expired-id':
-        if (idDoc) idDoc.values.expiry = formatOfficial(addDays(today, -rng.int(3, 400)));
+        if (idDoc) {
+          // Past any grace in force (the flood), or it wouldn't be a fault at all.
+          const grace = this.ctx().params.grace.find((g) => districtName(g.district) === idDoc.values.district)?.days ?? 0;
+          idDoc.values.expiry = formatOfficial(addDays(today, -rng.int(3 + grace, 400 + grace)));
+        }
         break;
       case 'old-revision':
         req.revision = Math.max(1, (req.revision ?? 2) - 1);
@@ -525,6 +529,13 @@ export class CaseGenerator {
     if (form === 'P-4' && day >= 4 && req && rng.chance(0.45)) {
       req.revision = 2;
       out.push('old-p4');
+    }
+    // The flood grace: a Saltmere booklet a few days out of date is fine while the rule stands.
+    const idDoc = docs.find((d) => d.type === 'id_booklet');
+    const grace = idDoc ? this.ctx().params.grace.find((g) => districtName(g.district) === idDoc.values.district) : undefined;
+    if (idDoc && grace && error !== 'expired-id' && rng.chance(0.6)) {
+      idDoc.values.expiry = formatOfficial(addDays(this.ctx().today, -rng.int(2, Math.max(2, grace.days - 2))));
+      out.push('flood-grace');
     }
     if (form === 'Q-9' && day >= 9) {
       const file = docs.find((d) => d.type === 'remembrance_file');

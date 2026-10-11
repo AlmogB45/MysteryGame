@@ -1,6 +1,7 @@
 /**
  * StoryDirector: builds each day's plan from the authored day script plus procedural generation.
  */
+import { activeArcs } from './innerLife';
 import { TUNING } from '../tuning';
 import { Rng } from '../rng/rng';
 import type { Content } from '../../content/loader';
@@ -84,6 +85,11 @@ export class StoryDirector {
       for (let i = 0; i < nProc; i++) proc.push(this.generator.generate(rng.fork(`proc${i}`), day, act));
       for (let i = 0; i < (mods.extraDeaths ?? 0); i++) proc.splice(1 + i * 2, 0, this.generator.generate(rng.fork(`death${i}`), day, act, { form: 'D-1' }));
       if (mods.extraForm) for (let i = 0; i < (mods.extraCount ?? 1); i++) proc.splice(2 + i * 2, 0, this.generator.generate(rng.fork(`extra${i}`), day, act, { form: mods.extraForm }));
+      // Ongoing world events send their own people to the window (a flood, a strike, an election).
+      for (const arc of activeArcs(this.content, day))
+        arc.extraCases.forEach((x, k) => {
+          for (let i = 0; i < x.count; i++) proc.splice(1 + ((k + i) % Math.max(1, proc.length)), 0, this.generator.generate(rng.fork(`arc:${arc.id}:${k}:${i}`), day, act, { form: x.form, district: x.district }));
+        });
       // Interleave: authored cases keep their `order` position; procedural fill the rest.
       const slots: (Case | null)[] = Array(authored.length + proc.length).fill(null);
       for (const a of authored) {
@@ -101,10 +107,16 @@ export class StoryDirector {
     const fallback = this.content.headlines.length ? paperRng.pick(this.content.headlines) : { paper: 'The Ostrel Lamp', headline: 'NOTHING MUCH HAPPENED', sub: '' };
     // Front page: the day's own, an event's, or a random one; filler paragraphs from the stories pool.
     const filler = paperRng.fork('stories').shuffle([...this.content.newsStories]).slice(0, 2);
-    const newspaper = script?.newspaper ? { ...script.newspaper, stories: script.newspaper.stories?.length ? script.newspaper.stories : filler } : (event?.newspaper ? { ...event.newspaper, stories: filler } : { ...fallback, stories: [...(fallback.stories ?? []), ...filler].slice(0, 3) });
-    const posterIds = [...(script?.posters ?? []), ...(event?.poster ? [event.poster] : []), ...rng.fork('posters').shuffle(BASE_POSTERS)];
+    const arcs = activeArcs(this.content, day);
+    const arcPaper = arcs.map((a) => a.headlines[(day - a.from) % Math.max(1, a.headlines.length)]).find(Boolean);
+    // The world's news runs under the day's own headline (or leads, on a quiet day).
+    const arcStories = arcPaper ? [`${arcPaper.headline.toUpperCase()}${arcPaper.sub ? ` — ${arcPaper.sub}` : ''}.`, ...(arcPaper.stories ?? [])] : [];
+    const newspaper = script?.newspaper ? { ...script.newspaper, stories: [...(script.newspaper.stories ?? []), ...arcStories, ...filler].slice(0, Math.max(3, (script.newspaper.stories ?? []).length + 2)) } : arcPaper ? { ...arcPaper, stories: [...(arcPaper.stories ?? []), ...filler].slice(0, 3) } : (event?.newspaper ? { ...event.newspaper, stories: filler } : { ...fallback, stories: [...(fallback.stories ?? []), ...filler].slice(0, 3) });
+    const posterIds = [...(script?.posters ?? []), ...arcs.flatMap((a) => a.posters), ...(event?.poster ? [event.poster] : []), ...rng.fork('posters').shuffle(BASE_POSTERS)];
     const posters = [...new Set(posterIds)].slice(0, 3).map((id) => this.content.posters.get(id)).filter((p): p is Poster => !!p);
-    const radio = script?.radio ?? event?.radio ?? (this.content.radioLines.length ? rng.fork('radio').pick(this.content.radioLines) : '');
+    const arcRadio = arcs.map((a) => a.radio[(day - a.from) % Math.max(1, a.radio.length)]).find(Boolean);
+    const own = script?.radio ?? event?.radio;
+    const radio = [own, arcRadio].filter(Boolean).join(' ') || (this.content.radioLines.length ? rng.fork('radio').pick(this.content.radioLines) : '');
     return {
       day,
       date,

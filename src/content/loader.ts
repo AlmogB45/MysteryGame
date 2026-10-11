@@ -3,7 +3,7 @@
  * Pure: the browser (import.meta.glob), Vitest and Node tools all call `buildContent(files)`.
  */
 import { parse as parseYaml } from 'yaml';
-import { ContentFileSchema, type CitizenDef, type ContentFile, type DocType, type Rule, type PetitionerLines, type Personality, type CoinLines, type Surprise, type Tutorial, type Dialogue, type DayScript, type Speaker, type Letter, type Poster, type Headline, type GameEvent, type FeedGrammar, type AuthoredPost, type Entity, type Chapter, type ArchiveSection, type Card, type TubeItem, type MapEdition, type Hand, type Song, type District, type FamilyNames, type PopulationNames } from './schemas';
+import { ContentFileSchema, type CitizenDef, type ContentFile, type DocType, type Rule, type PetitionerLines, type Personality, type CoinLines, type Surprise, type Tutorial, type Thought, type JournalDay, type JournalNote, type Memory, type Dream, type LetterParts, type Arc, type StreetLine, type Broadcast, type Dialogue, type DayScript, type Speaker, type Letter, type Poster, type Headline, type GameEvent, type FeedGrammar, type AuthoredPost, type Entity, type Chapter, type ArchiveSection, type Card, type TubeItem, type MapEdition, type Hand, type Song, type District, type FamilyNames, type PopulationNames } from './schemas';
 import { validateTemplate } from './template';
 
 export interface Content {
@@ -43,6 +43,15 @@ export interface Content {
   coinLines: CoinLines;
   surprises: Surprise[];
   tutorials: Map<string, Tutorial>;
+  thoughts: Thought[];
+  journal: Map<number, JournalDay>;
+  journalNotes: JournalNote[];
+  memories: Memory[];
+  dreams: Dream[];
+  letterParts: LetterParts;
+  arcs: Arc[];
+  streetLines: StreetLine[];
+  broadcasts: Broadcast[];
 }
 
 export class ContentError extends Error {
@@ -255,6 +264,16 @@ export function buildContent(files: Record<string, string>): Content {
   for (const s of surprises) collectTemplateProblems(s, `surprise ${s.id}`, problems);
   for (const s of tutorials) collectTemplateProblems(s, `tutorial ${s.id}`, problems);
 
+  checkUnique(merged.thoughts ?? [], (t) => t.id, 'thought', problems);
+  checkUnique(merged.memories ?? [], (t) => t.id, 'memory', problems);
+  checkUnique(merged.dreams ?? [], (t) => t.id, 'dream', problems);
+  checkUnique(merged.arcs ?? [], (t) => t.id, 'arc', problems);
+  for (const a of merged.arcs ?? []) for (const p of a.posters) if (!posterIds.has(p)) problems.push(`arc ${a.id}: unknown poster ${p}`);
+  for (const m of merged.memories ?? []) if (!dialogues.some((d) => d.id === m.dialogue)) problems.push(`memory ${m.id}: unknown dialogue ${m.dialogue}`);
+  for (const t of merged.thoughts ?? []) if (t.when === 'case' && !t.case) problems.push(`thought ${t.id}: when: case needs a case id`);
+  for (const t of merged.thoughts ?? []) if (t.when === 'case' && t.case && !caseIds.includes(t.case)) problems.push(`thought ${t.id}: unknown case ${t.case}`);
+  for (const k of ['thoughts', 'journal', 'journalNotes', 'dreams', 'letterParts', 'arcs', 'streetLines', 'broadcasts'] as const) collectTemplateProblems(merged[k], k, problems);
+
   if (problems.length) throw new ContentError(problems);
   return {
     familyNames: merged.familyNames as FamilyNames,
@@ -293,5 +312,14 @@ export function buildContent(files: Record<string, string>): Content {
     coinLines: merged.coinLines ?? { tip: [], bribe: [] },
     surprises,
     tutorials: new Map(tutorials.map((x) => [x.id, x])),
+    thoughts: merged.thoughts ?? [],
+    journal: new Map((merged.journal ?? []).map((j) => [j.day, j])),
+    journalNotes: merged.journalNotes ?? [],
+    memories: merged.memories ?? [],
+    dreams: merged.dreams ?? [],
+    letterParts: merged.letterParts ?? { openings: [], middles: [], closings: [] },
+    arcs: merged.arcs ?? [],
+    streetLines: merged.streetLines ?? [],
+    broadcasts: merged.broadcasts ?? [],
   };
 }

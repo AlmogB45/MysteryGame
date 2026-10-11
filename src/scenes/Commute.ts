@@ -9,6 +9,7 @@ import { PAL } from '../ui/palette';
 import { addRain } from '../ui/fx';
 import { TUNING } from '../sim/tuning';
 import type { DayPlan } from '../sim/story/director';
+import { streetToday } from '../sim/story/innerLife';
 
 export class CommuteScene extends RoomScene {
   private plan!: DayPlan;
@@ -48,6 +49,11 @@ export class CommuteScene extends RoomScene {
     this.fadeIn(600);
     const lines: string[] = [];
     if (this.plan.event) lines.push(this.sim.text(this.plan.event.notice));
+    // The street: neighbours' lives, a rhyme, some talk; the heron in chalk on the arch.
+    const street = streetToday(sim);
+    this.hotspot(150, 210, 110, 60, 'The street', () => this.setCaption(street.lines.join(' ') || 'Coal smoke and wet brick. Nobody says anything worth repeating.'));
+    if (street.graffiti) this.drawHeron();
+    lines.push(...street.lines.slice(0, 2));
     if (sim.state.meters.scrutiny >= TUNING.scrutiny.thresholds.greyCoat) lines.push('A man in a grey coat by the lamp post. He is reading a newspaper. He was reading it yesterday, too.');
     this.setCaption(lines.join(' ') || 'Coalgate. Coal smoke and wet brick.');
     offerSurprise(this, sim, 'commute', 1500, () => !!this.dialogue || !!this.modal);
@@ -65,6 +71,16 @@ export class CommuteScene extends RoomScene {
       this.txt(x + 17, y + 4, p.text, { face: 'label', size: 3.5, color: PAL.paperLight, align: 'center', wrap: 30 }).setOrigin(0.5, 0);
       this.txt(x + 17, y + 23, p.sub, { face: 'type', size: 3.5, color: PAL.ink, align: 'center', wrap: 30 }).setOrigin(0.5, 0);
     });
+  }
+
+  /** A heron chalked on the railway arch: one leg up, its beak pointing up the Rise. */
+  private drawHeron(): void {
+    const g = this.add.graphics().setAlpha(0.75);
+    g.lineStyle(1, 0xe8e4d8, 1);
+    g.lineBetween(214, 150, 214, 168).lineBetween(214, 158, 220, 162); // legs, one bent
+    g.strokeEllipse(214, 144, 16, 9); // body
+    g.lineBetween(220, 141, 226, 128).lineBetween(226, 128, 233, 121); // neck, beak up and right
+    this.hotspot(200, 116, 40, 56, 'Chalk on the arch', () => this.setCaption('A heron, in chalk. One leg up, its beak pointing up the Rise. Somebody draws it again whenever it rains off.'));
   }
 
   private drawPeople(): void {

@@ -127,6 +127,11 @@ export abstract class RoomScene extends BaseScene {
     });
   }
 
+  /** Play a dialogue (for UI helpers outside the scene). */
+  playDialogue(id: string, done?: () => void): void {
+    this.runDialogue(id, done);
+  }
+
   /** Play several dialogues in order. */
   protected runDialogues(ids: string[], done?: () => void): void {
     const queue = [...ids];

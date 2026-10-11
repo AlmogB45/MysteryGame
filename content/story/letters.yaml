@@ -1,0 +1,25 @@
+# Unsent letters (docs/STORY_BIBLE.md "Inner life"). Any evening, he can write to her: an opening, a
+# middle and a closing, chosen from what he can honestly say so far. They go in the biscuit tin.
+# In Act V one can go up the hill with Fisk's cart (or through Pim), and the reunion remembers it.
+letterParts:
+  openings:
+    - text: "Dear {spouse},"
+    - text: "{spouse} —"
+    - { if: "knows:clue.family-alive", text: "My dear, my living {spouse},"}
+    - { if: "knows:trait.moth-name", text: "From your moth,"}
+  middles:
+    - text: "I have a job. I sit at a desk and decide whether the paper agrees with itself. You'd laugh. You always said I could find a mistake in a hymn book."
+    - text: "The flat is the same. I haven't moved the saucer. The seeds are still in it. I don't know whether they would still grow."
+    - text: "I lit the lamp tonight. I light it every night. I don't know who for."
+    - { if: "day>=7", text: "I walked past the Wall on Sunday and didn't stop. I am sorry. I will stop next time." }
+    - { if: "knows:clue.withdrawn-order", text: "A school register says a girl was withdrawn, not dead. I have been thinking about the difference between those two words for three days." }
+    - { if: "knows:clue.map-blank", text: "There is a hole in the map above the Rise. I have started looking at it the way I used to look at the lock gates, waiting for the water to come up." }
+    - { if: "knows:clue.seed-requisition", text: "Your sevens. Your moth. I would know your hand anywhere. I have it in my coat pocket. I take it out on the tram to look at it." }
+    - { if: "knows:clue.family-alive", text: "You are alive. The children are alive. I have read it in their own register, in their green ink, and I am still not sure I am allowed to believe it." }
+    - { if: "knows:clue.plaque", text: "I have seen a photograph of my own name on a plaque, and the flowers under it. Was it you? Is it {eldest}? Please stop. I'm coming." }
+    - { if: "knows:clue.oske-signed", text: "They told you I was dead. A man signed it. I have met him. He is not a monster. That is the hardest thing I have to tell you." }
+  closings:
+    - text: "Yours, as ever."
+    - text: "I can't post this. I'm writing it anyway."
+    - { if: "knows:trait.moth-name", text: "The light will still be there." }
+    - { if: "act>=5", text: "Four bells. Wait for me at the gate." }

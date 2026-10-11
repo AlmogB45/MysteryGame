@@ -30,6 +30,7 @@ import { compareHands, type HandComparison } from './deduction/hands';
 import type { Doc } from './cases/types';
 import type { NotebookItem } from './state';
 import { TUNING } from './tuning';
+import { activeArcs } from './story/innerLife';
 
 export const ACT_DAYS: { act: number; first: number; last: number }[] = [
   { act: 1, first: 1, last: 7 },
@@ -118,7 +119,10 @@ export class Game {
     if (!this.ctxCache || this.ctxCache.key !== key) {
       this.ctxCache = { key, ctx: buildTemplateContext(this.state.seed, this.state.family) };
     }
-    return { ...this.ctxCache.ctx, flags: this.state.flags, vars: { ...this.ctxCache.ctx.vars, ...vars } };
+    // Flags named "var:x" are text the story wrote down (e.g. the letter she received): {@x}.
+    const stateVars: Record<string, string | number> = {};
+    for (const [k, v] of Object.entries(this.state.flags)) if (k.startsWith('var:') && (typeof v === 'string' || typeof v === 'number')) stateVars[k.slice(4)] = v;
+    return { ...this.ctxCache.ctx, flags: this.state.flags, vars: { ...this.ctxCache.ctx.vars, ...stateVars, ...vars } };
   }
 
   /** Render authored text with the family's names. */
@@ -455,6 +459,9 @@ export class Game {
       this.unlock(plan.script.unlock);
       for (const [k, v] of Object.entries(plan.script.flags)) this.setFlag(k, v);
     }
+    this.setFlag('weather', plan.weather);
+    for (const arc of activeArcs(this.content, this.state.day)) for (const [k, v] of Object.entries(arc.flags)) this.setFlag(k, v);
+    for (const arc of this.content.arcs) if (arc.to === this.state.day - 1) for (const [k, v] of Object.entries(arc.endFlags)) this.setFlag(k, v);
     if (plan.event) {
       this.applyEffects(plan.event.effects);
       this.setFlag(`event:${plan.event.id}`, this.state.day);

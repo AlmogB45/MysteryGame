@@ -1,0 +1,135 @@
+# The evening journal (docs/STORY_BIBLE.md "Inner life"). First person: the only place he says "I".
+# The voice moves with the acts: Act I numb, Act II doubt, Act III hope, Act IV dread, Act V resolve.
+# One entry a day; the journalNotes below add a line the first night something is known.
+journal:
+  # ---- Act I: numb. Short sentences. Facts, money, weather. He doesn't write their names.
+  - day: 1
+    text: "Monday. A job. Office of Closed Records, Tallow Quay. Deputy Registrar Oske, who was kind, and looked at my routing slip longer than he needed to. We don't decide what's true, he said. We decide whether the paper agrees with itself. I can do that. I have been doing that for fifteen years."
+  - day: 2
+    text: "Two stamps, one pen, a red thread. A man from Kessmoor was in the Ledger twice because somebody swapped two digits. I found it. It was a small, clean feeling, like a key going all the way in. Ate. Slept badly."
+  - day: 3
+    text: "A woman stood at my window whom the Ledger says is dead. I sent her to Oske's tray, as the rules say. She thanked me. I don't know what for."
+  - day: 4
+    text: "Rain. A ferryman drowned on paper three years before he drowned in the sea, or not at all. The five on his certificate was a three. I keep thinking of the clerk who held that pen."
+  - day: 5
+    text: "Oske praised me in front of the hatch. I hadn't been praised for anything since the lock company. I didn't know what to do with my hands."
+  - day: 6
+    text: "Saturday. A long queue. Most people want the same thing: for the paper to say what they already know. Bought coal. The flat smells of it."
+  - day: 7
+    text: "Sunday. I walked past the Wall and didn't stop. I walked past the Wall and didn't stop. I am writing it twice because it took me twice as long as usual."
+
+  # ---- Act II: doubt. Questions start. He crosses things out.
+  - day: 8
+    text: "A mother wanted one letter changed. Pela to Pella. The rulebook said the tray. Oske's voice changed when he took the file — it went careful, the way you talk near a sleeping child. Why would a spelling need care?"
+  - day: 9
+    text: "A new memo in Oske's own hand: no Ledger queries on Q-class records. I have read it eleven times. It is a perfectly ordinary memo. ~~I don't believe it~~ I have read it eleven times."
+  - day: 10
+    text: "Bought a cork board at the Coalgate market, and pins, and a reel of red thread. I have begun keeping a second ledger, at home, of things I can prove. It is very short. It is the first thing I've made in fifteen years."
+  - day: 11
+    text: "Pim asked the Murmur for the Lantern Row register. A small question. People ask small questions every day."
+  - day: 12
+    text: "Pim's desk is empty. Transferred, the notice says. Tubed, the hatch says. His cup is still on the radiator. Oske asked me if he ever said anything odd. ~~No~~ I said what I said."
+  - day: 13
+    text: "Two memos that contradict each other, from the same office, on the same day. At the lock, when two gates disagree, the water decides. I wonder what decides here."
+  - day: 14
+    text: "Sunday in the archive. A school register. Pella Marrow, withdrawn by order of the Board of Health. Withdrawn. Not deceased. I copied it out four times so my hand would believe it."
+  - day: 15
+    text: "A raise, and a warning, from Oske, in the same breath. Some files are closed because opening them hurts people who have only just stopped bleeding. I haven't stopped. I hadn't noticed."
+
+  # ---- Act III: hope. Longer lines. He lets himself picture things. He writes their names.
+  - day: 16
+    text: "Apples in March, from Fennick. Under the lamp the farmer's invoice had a heron in it, thin as breath. There is no heron paper in Anselbury. Someone is making it."
+  - day: 17
+    text: "The maps. The road goes up the Rise and stops at nothing. The postcodes skip forty to forty-nine as if someone had held their breath. A whole place, drawn as a blank, and the blank is the shape of a place."
+  - day: 18
+    text: "Osmund Tale sang me a song about a heron that never drinks and a bell that rings flat. I have heard it all my life. Tonight it sounded like directions."
+  - day: 19
+    text: "A seed requisition came down the tube by mistake. Crossed sevens. A small moth where the full stop should be. I know that hand. I have known it since I was nineteen. {spouse}. I am writing her name. {spouse}, {spouse}, {spouse}."
+  - day: 20
+    text: "Remembrance Day. I floated a lantern and for the first time it did not feel like goodbye. Oske was at Panel {@oskePanel}, with his hand on one name. We are not so different, he and I. That frightens me more than if we were."
+  - day: 21
+    text: "The Fever Index registers. I laid the chosen beside the left-behind and the pattern stood up off the page: the children, their mothers, the trades a town needs to start again. And the fathers left behind. The fathers left behind."
+  - day: 22
+    text: "Dorran Fisk's cart goes up at four bells and comes down empty. He has done it for fifteen years. He looked at me as if he'd been waiting for me to ask."
+  - day: 23
+    text: "The Murmur is being scrubbed. Quill's initials on every gap. You don't wash a floor that nobody walks on."
+
+  # ---- Act IV: dread. Short again, but awake. He counts things.
+  - day: 24
+    text: "A nurse from St. Ide's. The children were carried out the evening before the fire. The evening before. I keep writing it, the evening before, the evening before, as if it will turn back into the night of."
+  - day: 25
+    text: "Wren Bridge was closed the day before the fever reached it. Someone knew where the fever was going. Someone paid a bridgekeeper to know."
+  - day: 26
+    text: "Sand in the lottery coffins. One light coffin, I remember thinking, at the time. One light coffin. I thought it was because they were small."
+  - day: 27
+    text: "The 6:10 was never in the yard book. Ninety-four people went up the Spur in the dark, and the whole country has been mourning a train that never left."
+  - day: 28
+    text: "Sunday. The Selection Rosters. Oske's signature at the foot of every page, the same patient H. I sat in the archive until the lamp went out."
+  - day: 29
+    text: "They are alive. {spouse}, under her own name, {maiden}. {children}. Alive. And there is a record for me too, up there: dead, 30 November 372, signed H. Oske. She has been told I am dead. She has been mourning me properly."
+  - day: 30
+    text: "A photograph. A plaque in a square full of green, with my name on it, and fresh flowers. Somebody up there has been putting flowers under my name. I didn't know you could be homesick for a place you've never seen."
+  - day: 31
+    text: "I spoke to Oske. His daughter's name is Liesl. He thought one of us should stay where she could be mourned properly. I understand him. I will not forgive him. Both of those are true, and the paper agrees with itself."
+
+  # ---- Act V: resolve. Plain. Lists. He is going.
+  - day: 32
+    text: "The office's old Tellmark is mine now, after hours. I have spent fifteen years making sure paper agreed with itself. It turns out that is exactly the skill you need to make it lie."
+  - day: 33
+    text: "Lists. What I have: a typewriter, a pen, the Heron paper, the cart, the people who'll help. What I need: one more day, one steady hand, one bell."
+  - day: 34
+    text: "Bel Harrowgate asked for her brother through the proper channels, fifteen years on. I did what I could. The paper will say what it says. I have stopped believing it is the last word."
+  - day: 35
+    text: "Sunday. The Assembly Address. The whole country listening to the wireless, and nobody listening to the Murmur. Tomorrow at four bells. I laid out my good shirt. I have not laid out a good shirt in fifteen years."
+  - day: 36
+    text: "Moth."
+
+journalNotes:
+  - id: j.coyle
+    if: knows:person.coyle
+    text: "(What I know: a woman can stand in front of you and be dead on paper. The paper wins. That is the law.)"
+  - id: j.rook
+    if: knows:cause.backdated
+    text: "(Dates can be made to lie. Rook's five was a three.)"
+  - id: j.closed
+    if: knows:clue.closed-records
+    text: "(Only our office handles Remembrance files. Every district had fever deaths. Only ours.)"
+  - id: j.withdrawn
+    if: knows:clue.withdrawn-order
+    text: "(Withdrawn, Board of Health Order 372/118. Not deceased.)"
+  - id: j.pim
+    if: knows:clue.pim-taken
+    text: "(Pim asked one question and was gone the next morning.)"
+  - id: j.blank
+    if: knows:clue.map-blank
+    text: "(The map has a hole in it the shape of a district.)"
+  - id: j.postal
+    if: knows:clue.postal-gap
+    text: "(OS 40 to 49 are missing. Nobody misses ten postcodes by accident.)"
+  - id: j.census
+    if: knows:clue.census-gap
+    text: "(The census doesn't add up. About four thousand people short. About.)"
+  - id: j.heronpaper
+    if: knows:clue.heron-paper
+    text: "(Heron paper. Somewhere, someone has a paper mill.)"
+  - id: j.seed
+    if: knows:clue.seed-requisition
+    text: "(Her sevens. Her moth. G.15: they count the years from us.)"
+  - id: j.oskeliesl
+    if: knows:clue.oske-liesl
+    text: "(Oske lost someone too. Liesl.)"
+  - id: j.ward
+    if: knows:clue.ward-c
+    text: "(Ward C was emptied before the fire.)"
+  - id: j.sand
+    if: knows:clue.sand-coffins
+    text: "(Sand, not bodies.)"
+  - id: j.train
+    if: knows:clue.never-ran
+    text: "(The 6:10 never ran.)"
+  - id: j.alive
+    if: knows:clue.family-alive
+    text: "(Alive. Alive. Alive.)"
+  - id: j.plaque
+    if: knows:clue.plaque
+    text: "(Flowers under my name. Fresh ones.)"

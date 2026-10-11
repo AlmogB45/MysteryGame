@@ -1,0 +1,58 @@
+# Dreams between days (docs/STORY_BIBLE.md "Inner life"). Shown over the sleep fade: a tinted image,
+# a few lines, nearly wordless. They begin as memory and grow stranger as he gets closer.
+dreams:
+  - id: dream.lock
+    night: 2
+    bg: bg.canal_lock
+    tint: '#6a7890'
+    lines: ["The lock gates. He is working the windlass, and the water won't rise. It's quite all right. It never rises."]
+  - id: dream.queue
+    night: 5
+    bg: bg.street
+    tint: '#706858'
+    lines: ["A queue, very long, in the rain. Everyone in it is holding a form. At the front there is no window, only a wall.", "He is at the back. He is also at the front, behind the wall, stamping."]
+  - id: dream.wall
+    night: 9
+    bg: bg.wall_night
+    tint: '#5a6880'
+    lines: ["He walks along the Memorial Wall reading names, and the names are moving, like ants, very slowly, all in one direction. Uphill."]
+  - id: dream.tube
+    night: 12
+    bg: bg.home_night
+    tint: '#58607a'
+    lines: ["A brass capsule arrives in the flat through the wall. Inside it is Pim's cup, still warm.", "He doesn't open the capsule. He doesn't have to; it's a dream, he knows what's inside. That's the worst part."]
+  - id: dream.orchard
+    night: 16
+    bg: bg.orchard_square
+    tint: '#7a8a5a'
+    lines: ["An orchard behind a wall. He can smell it, green and sharp, through the bricks. He walks the wall for hours looking for a door.", "There is a door. It has a form pinned to it. He has to fill it in, and he can't remember his own name."]
+  - id: dream.seeds
+    night: 19
+    bg: bg.seed_room
+    tint: '#8a8a5a'
+    lines: ["A long room full of drawers. Every drawer is labelled in her writing. He opens one and it is full of sevens, crossed, and a small moth asleep in the corner."]
+  - id: dream.headstone
+    night: 22
+    bg: bg.cemetery
+    tint: '#6a6a7a'
+    lines: ["The headstone again, in the rain. He kneels to put the daffodils down, and reads it, and it is wrong.", "IN LOVING MEMORY OF {protagonist} {surname}. GONE UP.", "Someone has left fresh flowers. He wants to tell them it's a mistake. He can't think of the right form."]
+  - id: dream.train
+    night: 26
+    bg: bg.rise_road_dawn
+    tint: '#6a5a6a'
+    lines: ["The 6:10 from Hallow, running backwards up a hill that isn't there. All the windows are lit. Ninety-four faces looking out, none of them sad.", "He is on the bridge with flowers, waiting for it to come in. It doesn't come in. It goes up."]
+  - id: dream.oske
+    night: 29
+    bg: bg.archive
+    tint: '#5a5a6a'
+    lines: ["Oske in the archive, signing his name over and over on the same page until the paper is black. H. Oske. H. Oske.", "\"Somebody had to,\" he says, without looking up. \"Somebody always has to.\""]
+  - id: dream.gate
+    night: 33
+    bg: bg.gate_nine
+    tint: '#7a8a6a'
+    lines: ["Nine steps up, and the gate is green. He climbs them, and they are ten, and then eleven, and the gate gets no closer.", "From the other side, someone is counting with him."]
+  - id: dream.moth
+    night: 35
+    bg: bg.orchard_square
+    tint: '#a09060'
+    lines: ["No dream. For the first time in fifteen years, he sleeps all the way to four bells."]

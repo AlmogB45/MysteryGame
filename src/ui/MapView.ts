@@ -91,7 +91,7 @@ export function drawMap(scene: BaseScene, ed: MapEdition, x: number, y: number, 
       default:
         break;
     }
-    if (f.learn.length || f.note) {
+    {
       const raw = f.points;
       features.push({
         f,
@@ -112,17 +112,42 @@ export function drawMap(scene: BaseScene, ed: MapEdition, x: number, y: number, 
   return { container: c, features };
 }
 
-/** The map cabinet overlay. */
+/** What lies at a map point (in map units): the features there, most specific first. */
+function featuresAt(m: DrawnMap, x: number, y: number): MapFeature[] {
+  const order: Record<string, number> = { town: 0, road: 1, rail: 2, canal: 3, blank: 4, district: 5, water: 6 };
+  return m.features
+    .filter((f) => f.f.kind !== 'water' && f.hit(x, y))
+    .map((f) => f.f)
+    .sort((a, b) => (order[a.kind] ?? 9) - (order[b.kind] ?? 9));
+}
+
+function describe(fs: MapFeature[]): string {
+  if (!fs.length) return 'nothing at all';
+  return fs.map((f) => (f.kind === 'blank' ? 'a blank space' : f.name || f.kind)).join(', ');
+}
+
+/**
+ * The map cabinet (in the desk drawer): two editions side by side. Click a place to read it; pull the
+ * red thread from a place on one edition to the same place on the other and it says whether they agree
+ * (docs/DESK_REDESIGN.md §5 — the thread replaces the old overlay).
+ */
 export class MapPanel {
   readonly container: Phaser.GameObjects.Container;
-  private current: DrawnMap | null = null;
-  private overlay: DrawnMap | null = null;
+  private left: DrawnMap | null = null;
+  private right: DrawnMap | null = null;
   private editions: MapEdition[];
-  private idx: number;
-  private compareIdx: number | null = null;
+  private li = 0;
+  private ri = 1;
   private noteText: Phaser.GameObjects.Text;
   private tabs: Phaser.GameObjects.Container;
   private lastFeature: MapFeature | null = null;
+  private threadG: Phaser.GameObjects.Graphics;
+  private from: { side: 'L' | 'R'; x: number; y: number } | null = null;
+  private threads: { ax: number; ay: number; bx: number; by: number; match: boolean }[] = [];
+  private static readonly S = 0.5;
+  private static readonly LX = 52;
+  private static readonly RX = 330;
+  private static readonly Y = 56;
 
   constructor(
     private scene: BaseScene,
@@ -130,72 +155,137 @@ export class MapPanel {
   ) {
     const sim = services.session!;
     this.editions = services.content.maps.filter((m) => !m.if || sim.test(m.if)).sort((a, b) => b.year - a.year);
-    this.idx = 0;
+    this.ri = Math.min(1, this.editions.length - 1);
     const c = scene.add.container(0, 0).setDepth(3000);
     c.add(scene.add.image(0, 0, 'bg.map_table').setOrigin(0, 0).setInteractive());
     this.container = c;
     this.tabs = scene.add.container(0, 0);
     c.add(this.tabs);
-    this.noteText = scene.txt(40, 334, 'Click a road, the rail, a district, or a space.', { face: 'type', size: 7, color: PAL.paperLight, wrap: 440 });
+    this.noteText = scene.txt(40, 310, 'Click a place to read it. Drag the thread from a place on one edition to the same place on the other.', { face: 'type', size: 7, color: PAL.paperLight, wrap: 470 });
     c.add(this.noteText);
     const close = scene.button(586, 4, 'Close', () => this.close(), { w: 48, h: 14, size: 7 });
-    const cmp = scene.button(490, 4, 'Overlay older', () => this.toggleCompare(), { w: 90, h: 14, size: 7 });
-    const note = scene.button(520, 332, 'Note it', () => this.noteFeature(), { w: 60, h: 14, size: 7 });
-    c.add([close.container, cmp.container, note.container]);
-    const zone = scene.add.zone(60, 26, 520, 300).setOrigin(0, 0).setInteractive({ useHandCursor: true });
-    zone.on('pointerup', (p: Phaser.Input.Pointer) => this.click(p.worldX - 60, p.worldY - 26));
-    c.add(zone);
+    const note = scene.button(520, 334, 'Note it', () => this.noteFeature(), { w: 60, h: 14, size: 7 });
+    c.add([close.container, note.container]);
+    const W = 520 * MapPanel.S,
+      H = 300 * MapPanel.S;
+    for (const side of ['L', 'R'] as const) {
+      const x0 = side === 'L' ? MapPanel.LX : MapPanel.RX;
+      const zone = scene.add.zone(x0, MapPanel.Y, W, H).setOrigin(0, 0).setInteractive({ useHandCursor: true });
+      zone.on('pointerdown', (p: Phaser.Input.Pointer) => (this.from = { side, x: p.worldX, y: p.worldY }));
+      zone.on('pointerup', (p: Phaser.Input.Pointer) => this.release(side, p.worldX, p.worldY));
+      c.add(zone);
+    }
+    this.threadG = scene.add.graphics();
+    c.add(this.threadG);
+    scene.input.on('pointermove', this.onMove, this);
     this.render();
     services.audio.sfx('sfx.drawer_open', { volume: 0.6 });
   }
 
+  private onMove(p: Phaser.Input.Pointer): void {
+    this.drawThreads(this.from && p.isDown ? { x: p.worldX, y: p.worldY } : null);
+  }
+
   private render(): void {
-    this.current?.container.destroy();
-    this.overlay?.container.destroy();
-    const ed = this.editions[this.idx];
-    if (!ed) return;
-    this.current = drawMap(this.scene, ed, 60, 26, 1);
-    this.container.add(this.current.container);
-    if (this.compareIdx !== null) {
-      const older = this.editions[this.compareIdx];
-      if (older) {
-        this.overlay = drawMap(this.scene, older, 60, 26, 1, { alpha: 0.5 });
-        this.container.add(this.overlay.container);
-      }
+    this.left?.container.destroy();
+    this.right?.container.destroy();
+    this.threads = [];
+    const L = this.editions[this.li];
+    const R = this.editions[this.ri];
+    if (L) {
+      this.left = drawMap(this.scene, L, MapPanel.LX, MapPanel.Y, MapPanel.S);
+      this.container.add(this.left.container);
     }
+    if (R && this.ri !== this.li) {
+      this.right = drawMap(this.scene, R, MapPanel.RX, MapPanel.Y, MapPanel.S);
+      this.container.add(this.right.container);
+    } else this.right = null;
+    this.container.bringToTop(this.threadG);
     this.tabs.removeAll(true);
     this.editions.forEach((e, i) => {
-      const b = this.scene.button(40 + i * 82, 4, `${e.revision} (${e.year})`, () => {
-        this.idx = i;
-        this.compareIdx = null;
+      const a = this.scene.button(40 + i * 66, 4, `${e.revision} (${e.year})`, () => {
+        this.li = i;
         this.render();
-      }, { w: 78, h: 14, size: 6 });
-      b.setSelected(i === this.idx);
-      this.tabs.add(b.container);
+      }, { w: 62, h: 13, size: 5.5 });
+      a.setSelected(i === this.li);
+      const b = this.scene.button(318 + i * 66, 22, `${e.revision} (${e.year})`, () => {
+        this.ri = i;
+        this.render();
+      }, { w: 62, h: 13, size: 5.5 });
+      b.setSelected(i === this.ri);
+      this.tabs.add([a.container, b.container]);
     });
+    this.tabs.add(this.scene.txt(40, 24, 'LEFT ▲', { face: 'label', size: 5, color: PAL.paperLight }));
+    this.tabs.add(this.scene.txt(290, 26, 'RIGHT', { face: 'label', size: 5, color: PAL.paperLight }));
+    this.drawThreads(null);
   }
 
-  private toggleCompare(): void {
-    if (this.compareIdx !== null) this.compareIdx = null;
-    else this.compareIdx = Math.min(this.editions.length - 1, this.idx + 1) === this.idx ? null : this.idx + 1;
-    this.render();
+  private mapOf(side: 'L' | 'R'): DrawnMap | null {
+    return side === 'L' ? this.left : this.right;
   }
 
-  private click(x: number, y: number): void {
-    const hit = this.current?.features.find((f) => f.hit(x, y));
-    if (!hit) {
-      this.noteText.setText('Nothing remarkable there.');
-      this.lastFeature = null;
+  private release(side: 'L' | 'R', x: number, y: number): void {
+    const from = this.from;
+    this.from = null;
+    if (!from) return;
+    const x0 = (s: 'L' | 'R') => (s === 'L' ? MapPanel.LX : MapPanel.RX);
+    const here = this.mapOf(side);
+    if (from.side === side && Math.hypot(from.x - x, from.y - y) < 4) {
+      // A click: read the place.
+      const f = here ? (featuresAt(here, x - x0(side), y - MapPanel.Y)[0] ?? null) : null;
+      this.lastFeature = f;
+      this.noteText.setText(f ? services.session!.text(f.note ?? f.name) : 'Nothing remarkable there.');
+      if (f) services.session!.learn(f.learn);
+      this.drawThreads(null);
       return;
     }
-    this.lastFeature = hit.f;
-    this.noteText.setText(services.session!.text(hit.f.note ?? hit.f.name));
-    services.session!.learn(hit.f.learn);
+    const a = this.mapOf(from.side);
+    if (!a || !here || from.side === side) {
+      this.drawThreads(null);
+      return;
+    }
+    const fa = featuresAt(a, from.x - x0(from.side), from.y - MapPanel.Y);
+    const fb = featuresAt(here, x - x0(side), y - MapPanel.Y);
+    const na = describe(fa),
+      nb = describe(fb);
+    const match = na === nb;
+    const edA = this.editions[from.side === 'L' ? this.li : this.ri]!;
+    const edB = this.editions[side === 'L' ? this.li : this.ri]!;
+    this.threads.push({ ax: from.x, ay: from.y, bx: x, by: y, match });
+    services.audio.sfx('sfx.string', { volume: 0.6, rate: match ? 1.4 : 0.85 });
+    const sim = services.session!;
+    if (match) this.noteText.setText(`MATCH — on both: ${na}.`);
+    else {
+      this.noteText.setText(`MISMATCH — ${edA.revision} (${edA.year}): ${na}. ${edB.revision} (${edB.year}): ${nb}.`);
+      // What one edition shows and the other hides is worth remembering.
+      const learn = [...new Set([...fa, ...fb].flatMap((f) => f.learn))];
+      sim.learn(learn);
+      if (learn.length) sim.addNote({ id: `mapthread:${edA.id}:${edB.id}:${na}:${nb}`, kind: 'map', title: `Maps disagree: ${edA.revision} / ${edB.revision}`, summary: `${edA.revision} (${edA.year}): ${na}. ${edB.revision} (${edB.year}): ${nb}.`, day: sim.day, entities: learn });
+    }
+    this.drawThreads(null);
+  }
+
+  private drawThreads(live: { x: number; y: number } | null): void {
+    const g = this.threadG;
+    g.clear();
+    for (const t of this.threads) {
+      g.lineStyle(1.5, t.match ? 0x6a8a5a : PAL.string, 0.9).lineBetween(t.ax, t.ay, t.bx, t.by);
+      g.fillStyle(t.match ? 0x6a8a5a : PAL.string, 1).fillCircle(t.ax, t.ay, 2).fillCircle(t.bx, t.by, 2);
+    }
+    if (this.from && live) g.lineStyle(1.5, PAL.string, 0.7).lineBetween(this.from.x, this.from.y, live.x, live.y);
+  }
+
+  /** Test hook: thread a map point (map units) on the left to the same point on the right. */
+  testThread(mx: number, my: number): string {
+    const S = MapPanel.S;
+    this.from = { side: 'L', x: MapPanel.LX + mx * S, y: MapPanel.Y + my * S };
+    this.release('R', MapPanel.RX + mx * S, MapPanel.Y + my * S);
+    return this.noteText.text;
   }
 
   private noteFeature(): void {
     const f = this.lastFeature;
-    const ed = this.editions[this.idx];
+    const ed = this.editions[this.li];
     const sim = services.session!;
     if (!f || !ed) return;
     const ok = sim.addNote({ id: `map:${ed.id}:${f.name || f.kind}`, kind: 'map', title: `${ed.revision} (${ed.year}): ${f.name || 'a blank space'}`, summary: sim.text(f.note ?? f.name), day: sim.day, entities: f.learn });
@@ -203,6 +293,7 @@ export class MapPanel {
   }
 
   close(): void {
+    this.scene.input.off('pointermove', this.onMove, this);
     services.audio.sfx('sfx.drawer_close', { volume: 0.6 });
     this.container.destroy();
     this.opts.onClose();

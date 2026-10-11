@@ -191,3 +191,11 @@ rules:
     section: Referral
     title: Ration-era dates
     text: Deaths registered between 373 and 376 were dated to the quarter-day of registration. A family's date and the file's date may differ by up to three months. This is not a discrepancy.
+
+  - id: flood.grace
+    from: 24
+    until: 30
+    section: Papers
+    title: Saltmere booklets (flood)
+    text: "By order of the Central Registry, after the Saltmere flood: an identity booklet issued in Saltmere may be up to thirty days past its expiry date and is to be treated as current. Do not contest it. Booklets more than thirty days out of date are expired as usual."
+    graceExpiry: { district: saltmere, days: 30 }

@@ -140,6 +140,8 @@ export const RuleSchema = z.object({
   cite: z.object({ attr: z.string(), form: z.string().optional(), docType: z.string().optional(), value: z.string() }).optional(),
   /** Narrow focus: steer clerks away from something (flag only, shown in italics). */
   steer: z.boolean().default(false),
+  /** An expiry grace: booklets from a district may be this many days out of date (the flood). */
+  graceExpiry: z.object({ district: z.string(), days: z.number().int() }).optional(),
 });
 
 // ---------------- petitioner dialogue ----------------
@@ -248,6 +250,8 @@ export const AuthoredCaseSchema = z.object({
   anyFindingCounts: z.boolean().default(false),
   /** Knowledge learned as soon as the case reaches the desk. */
   learn: z.array(z.string()).default([]),
+  /** A margin thought this case sets off (content/story/thoughts.yaml). */
+  thought: z.string().optional(),
   /**
    * What a correction slip must say, for story cases the analyzer can't read (docs/DESK_REDESIGN.md §4).
    * field: `<authored doc id>.<field key>`; sources: doc ids, `ledger:<citizen>`, `calendar`, `rule:<id>`, `note:<entity>`.
@@ -563,6 +567,87 @@ export const TutorialSchema = z.object({
     .default([]),
 });
 
+// ---------------- the protagonist's inner life (docs/STORY_BIBLE.md "Inner life") ----------------
+/** A thought in the margin at the desk, set off by something on a paper. */
+export const ThoughtSchema = z.object({
+  id: Id,
+  when: z.enum(['childAge', 'birthday', 'quietingDate', 'maiden', 'cinderLane', 'lanternRow', 'widow', 'qChild', 'heron', 'oranges', 'case', 'day']),
+  /** For when: case — the authored case id. */
+  case: z.string().optional(),
+  if: z.string().optional(),
+  minDay: z.number().int().default(1),
+  maxDay: z.number().int().default(37),
+  text: z.string(),
+  /** What he thinks if he lingers on it. */
+  linger: z.string().optional(),
+});
+
+/** The evening journal: one entry per day, first person; the tone moves with the act. */
+export const JournalDaySchema = z.object({ day: z.number().int(), text: z.string() });
+/** A line the journal adds the first night something is known (a recap in his own words). */
+export const JournalNoteSchema = z.object({ id: Id, if: z.string(), text: z.string() });
+
+/** A memory set off by an object: a short vignette in a warmer palette. */
+export const MemorySchema = z.object({
+  id: Id,
+  if: z.string(),
+  where: z.enum(['morning', 'evening']),
+  title: z.string(),
+  bg: z.string(),
+  dialogue: z.string(),
+});
+
+/** A dream between days. Nearly wordless, stranger as he gets closer. */
+export const DreamSchema = z.object({
+  id: Id,
+  /** The night after this day. */
+  night: z.number().int(),
+  if: z.string().optional(),
+  bg: z.string(),
+  tint: z.string().default('#8090b0'),
+  lines: z.array(z.string()).min(1),
+});
+
+/** Unsent letters: he composes them from these parts. */
+const LetterPart = z.object({ if: z.string().optional(), text: z.string() });
+export const LetterPartsSchema = z.object({
+  openings: z.array(LetterPart),
+  middles: z.array(LetterPart),
+  closings: z.array(LetterPart),
+});
+
+/** An ongoing world event: it changes the cases, the paper, the wireless, the posters, the street. */
+export const ArcSchema = z.object({
+  id: Id,
+  from: z.number().int(),
+  to: z.number().int(),
+  title: z.string(),
+  headlines: z.array(HeadlineSchema).default([]),
+  radio: z.array(z.string()).default([]),
+  posters: z.array(z.string()).default([]),
+  street: z.array(z.string()).default([]),
+  extraCases: z.array(z.object({ form: z.enum(['L-12', 'R-3', 'D-1', 'P-4', 'Q-9', 'M-7']), count: z.number().int().default(1), district: z.string().optional() })).default([]),
+  feedTags: z.array(z.string()).default([]),
+  flags: z.record(z.string(), z.union([z.boolean(), z.number(), z.string()])).default({}),
+  /** Flags set the morning after the arc ends (to undo what it did). */
+  endFlags: z.record(z.string(), z.union([z.boolean(), z.number(), z.string()])).default({}),
+});
+
+/**
+ * Things heard and seen: rhymes, talk and chalk on the way to work (random), and the lives of the
+ * neighbours (on the commute) and colleagues (at the desk), which run on their days.
+ */
+export const StreetLineSchema = z.object({
+  kind: z.enum(['rhyme', 'overheard', 'graffiti', 'neighbour', 'colleague']),
+  minDay: z.number().int().default(1),
+  maxDay: z.number().int().default(36),
+  if: z.string().optional(),
+  text: z.string(),
+});
+
+/** The seven o'clock broadcast, read on the wireless in the evening. */
+export const BroadcastSchema = z.object({ day: z.number().int().optional(), if: z.string().optional(), lines: z.array(z.string()).min(1) });
+
 export const StringsSchema = z.record(z.string(), z.string());
 
 // The full set of collections. Later milestones extend this object.
@@ -598,6 +683,15 @@ export const ContentFileSchema = z
     coinLines: CoinLinesSchema.optional(),
     surprises: z.array(SurpriseSchema).optional(),
     tutorials: z.array(TutorialSchema).optional(),
+    thoughts: z.array(ThoughtSchema).optional(),
+    journal: z.array(JournalDaySchema).optional(),
+    journalNotes: z.array(JournalNoteSchema).optional(),
+    memories: z.array(MemorySchema).optional(),
+    dreams: z.array(DreamSchema).optional(),
+    letterParts: LetterPartsSchema.optional(),
+    arcs: z.array(ArcSchema).optional(),
+    streetLines: z.array(StreetLineSchema).optional(),
+    broadcasts: z.array(BroadcastSchema).optional(),
   })
   .strict();
 
@@ -615,6 +709,15 @@ export type Personality = z.infer<typeof PersonalitySchema>;
 export type CoinLines = z.infer<typeof CoinLinesSchema>;
 export type Surprise = z.infer<typeof SurpriseSchema>;
 export type Tutorial = z.infer<typeof TutorialSchema>;
+export type Thought = z.infer<typeof ThoughtSchema>;
+export type JournalDay = z.infer<typeof JournalDaySchema>;
+export type JournalNote = z.infer<typeof JournalNoteSchema>;
+export type Memory = z.infer<typeof MemorySchema>;
+export type Dream = z.infer<typeof DreamSchema>;
+export type LetterParts = z.infer<typeof LetterPartsSchema>;
+export type Arc = z.infer<typeof ArcSchema>;
+export type StreetLine = z.infer<typeof StreetLineSchema>;
+export type Broadcast = z.infer<typeof BroadcastSchema>;
 export type Effects = z.infer<typeof EffectsSchema>;
 export type Dialogue = z.infer<typeof DialogueSchema>;
 export type AuthoredCase = z.infer<typeof AuthoredCaseSchema>;

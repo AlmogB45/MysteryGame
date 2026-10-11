@@ -4,6 +4,8 @@
  * from anything to anything: match, mismatch, can't compare), Oske's tray, the Ledger terminal, the
  * rulebook, the lamp. Papers can be folded by their corner and tidied away. Stamps are heavy.
  */
+import { officeToday, thoughtFor, type MarginThought } from '../sim/story/innerLife';
+import { showMargin } from '../ui/innerLife';
 import Phaser from 'phaser';
 import { BaseScene, type UIButton } from './BaseScene';
 import { services } from '../app/services';
@@ -107,6 +109,8 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.setupScene();
     this.deskState = 'intro';
     this.docViews.clear();
+    this.officeShown = false;
+    this.marginNote = null;
     this.mode = 'none';
     this.threadStart = null;
     this.held = null;
@@ -367,8 +371,17 @@ export class DeskScene extends BaseScene implements DeskHost {
 
   // ------------------------------------------------------------------ flow
 
+  private marginNote: Phaser.GameObjects.Container | null = null;
+  private officeShown = false;
+
   private toIdle(): void {
     this.deskState = 'idle';
+    // What the staff are talking about today, before the first in the queue.
+    if (this.shift.processed === 0 && !this.officeShown) {
+      this.officeShown = true;
+      const office = officeToday(this.sim);
+      if (office.length) this.margin({ id: 'office', text: office.join(' '), linger: null });
+    }
     this.speech.setText('');
     this.speechBg.clear();
     this.refreshTally();
@@ -411,9 +424,18 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.refreshPad();
     this.refreshQuestion();
     this.refreshTruth();
+    // Now and then something on the papers sets him thinking (sparing; see innerLife.thoughtFor).
+    const thought = thoughtFor(this.sim, c);
+    if (thought) this.time.delayedCall(1800, () => this.margin(thought));
     // Day 1: Oske teaches one thing per petitioner.
     const lessons: Record<string, string> = { 'd1.c1': 'desk.first-case', 'd1.c2': 'desk.contest', 'd1.c3': 'desk.calendar', 'd1.c4': 'desk.tray' };
     this.time.delayedCall(500, () => this.coach.offer(lessons[c.id] ?? 'desk.thread'));
+  }
+
+  /** His pencil in the margin of the blotter, left of the papers. One at a time. */
+  private margin(t: MarginThought): void {
+    this.marginNote?.destroy();
+    this.marginNote = showMargin(this, t, 16, 146);
   }
 
   private area(d: Doc): number {

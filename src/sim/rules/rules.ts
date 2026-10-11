@@ -11,6 +11,8 @@ export interface RuleParams {
   requires: Record<string, string[]>;
   permitDistricts: Set<string>;
   allow: { form?: string; when?: string; verdict: string; tag: string; ruleId: string }[];
+  /** Booklets from these districts may be this many days out of date (the Saltmere flood). */
+  grace: { district: string; days: number; ruleId: string }[];
 }
 
 export function activeRules(content: Content, day: number, extra: string[] = [], suppressed: string[] = []): Rule[] {
@@ -21,7 +23,7 @@ export function activeRules(content: Content, day: number, extra: string[] = [],
 }
 
 export function mergeParams(rules: Rule[]): RuleParams {
-  const p: RuleParams = { refer: new Set(), seal: new Set(), revision: {}, requires: {}, permitDistricts: new Set(), allow: [] };
+  const p: RuleParams = { refer: new Set(), seal: new Set(), revision: {}, requires: {}, permitDistricts: new Set(), allow: [], grace: [] };
   for (const r of rules) {
     for (const c of r.refer) p.refer.add(c);
     for (const c of r.seal) p.seal.add(c);
@@ -29,6 +31,7 @@ export function mergeParams(rules: Rule[]): RuleParams {
     Object.assign(p.requires, r.requires);
     for (const d of r.permitDistricts) p.permitDistricts.add(d);
     for (const a of r.allow) p.allow.push({ ...a, ruleId: r.id });
+    if (r.graceExpiry) p.grace.push({ ...r.graceExpiry, ruleId: r.id });
   }
   return p;
 }

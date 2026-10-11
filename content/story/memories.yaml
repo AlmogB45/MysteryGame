@@ -1,0 +1,50 @@
+# Memories set off by objects (docs/STORY_BIBLE.md "Inner life"): short vignettes shown in a warm
+# palette, the only warm colour in Ostrel before the Garden is found. Each seeds a motif or a clue.
+memories:
+  - { id: mem.rain, where: morning, if: "flag:weather=rain & day>=3", title: "Rain on the window", bg: bg.home_morning, dialogue: memory.rain }
+  - { id: mem.heron, where: morning, if: "knows:clue.heron-paper|flag:thought:t.heron", title: "The heron at Old Weir", bg: bg.canal_lock, dialogue: memory.heron }
+  - { id: mem.oranges, where: evening, if: "day>=10", title: "Oranges", bg: bg.street, dialogue: memory.oranges }
+  - { id: mem.lullaby, where: evening, if: "knows:song.up-the-hill", title: "The lullaby", bg: bg.home_night, dialogue: memory.lullaby }
+  - { id: mem.lamp, where: evening, if: "day>=15", title: "The lamp", bg: bg.home_night, dialogue: memory.lamp }
+  - { id: mem.quince, where: morning, if: "knows:clue.seed-requisition", title: "Quince seeds", bg: bg.home_morning, dialogue: memory.quince }
+
+dialogues:
+  - id: memory.rain
+    lines:
+      - { who: narrator, text: "Rain on the window, the same rain. {spouse} at the glass with {eldest} on her hip, making a game of it: pick a drop, the first one down wins." }
+      - { who: narrator, text: "\"Mine's winning.\" \"Yours is cheating. It's eating the others.\" \"That's how you win, in Ostrel.\"" }
+      - { who: narrator, text: "He could never pick the winner. She always could. She said the trick was to choose the one nobody else was watching." }
+
+  - id: memory.heron
+    lines:
+      - { who: narrator, text: "Sundays at the Old Weir lock. The heron in the shallows by the sluice, one leg up, so still the children thought it was painted." }
+      - { who: narrator, text: "\"Why doesn't it drink?\" {eldest} asked. \"It's waiting,\" said {spouse}. \"For what?\" \"For the right fish. It's very patient. It's like your father.\"" }
+      - { who: narrator, text: "He had laughed. He has been standing very still for fifteen years. He had not thought of it as waiting." }
+    effects: { learn: [motif.heron-still] }
+
+  - id: memory.oranges
+    lines:
+      - { who: narrator, text: "At the Coalgate market a barrow had a single crate of oranges, Corrow price, with a man guarding it like a bank." }
+      - { who: narrator, text: "Winter, 371. {spouse} sending him out with the ration book: \"Bring oranges if you see any. You won't see any.\" He didn't. He brought a tin of pilchards and she laughed so hard she had to sit down." }
+      - { who: narrator, text: "He stood in front of the barrow until the man asked if he was all right. He bought one. It is on the table at home. He hasn't peeled it." }
+
+  - id: memory.lullaby
+    lines:
+      - { who: narrator, text: "Osmund Tale's song again, in his head, and under it another voice: {spouse} at the cot, half asleep herself, singing the only lullaby her mother knew." }
+      - { who: narrator, text: "\"…the bell rings flat on the far side of the hill, and the heron stands and the water's still…\"" }
+      - { who: narrator, text: "Her mother came from Wendel's Rise, before it was the Reservoir Lands. He had forgotten that. He had made himself forget a great many things that turn out to be addresses." }
+    effects: { learn: [motif.cracked-bell] }
+
+  - id: memory.lamp
+    lines:
+      - { who: narrator, text: "He trims the lamp wick, as he does every night, and remembers why." }
+      - { who: narrator, text: "\"My moth,\" {spouse} used to call him, because he could never go to bed while a lamp was lit; he'd sit by it with a book long after she'd gone through. \"Come to bed, moth. The light will still be there.\"" }
+      - { who: narrator, text: "The lamp has been lit every night since. In case. He has never said in case of what." }
+    effects: { learn: [trait.moth-name] }
+
+  - id: memory.quince
+    lines:
+      - { who: narrator, text: "The quince seeds in the saucer on the windowsill, drying. {spouse} saving them for the garden they didn't have." }
+      - { who: narrator, text: "\"When we have a garden.\" She said it the way other people say God willing. Every spring she potted three and every spring the cold took them." }
+      - { who: narrator, text: "A seed requisition from a place called the Seed Room. Quince, it said, among other things. Orchards where there's never any frost." }
+    effects: { learn: [motif.no-frost] }

@@ -12,6 +12,8 @@ import { openLetters, openNewspaper } from '../ui/reading';
 import { formatLong } from '../sim/calendar/calendar';
 import { toast } from '../ui/widgets';
 import type { DayPlan } from '../sim/story/director';
+import { pendingMemory } from '../sim/story/innerLife';
+import { playMemory } from '../ui/innerLife';
 
 const WEATHER_WORDS: Record<string, string> = {
   rain: 'Rain on the window, as usual.',
@@ -74,7 +76,11 @@ export class HomeScene extends RoomScene {
     const intro = `${formatLong(this.plan.date)}. ${sunday ? 'Sunday. No office today.' : ''}`;
     this.setCaption(intro);
     const beats = this.plan.script?.morning ?? [];
-    if (beats.length) this.time.delayedCall(900, () => this.runDialogues(beats));
+    // An object, and a memory with it, after the morning's own beats.
+    const memory = pendingMemory(sim, 'morning');
+    const remember = () => memory && this.time.delayedCall(600, () => playMemory(this, memory));
+    if (beats.length) this.time.delayedCall(900, () => this.runDialogues(beats, remember));
+    else if (memory) this.time.delayedCall(1400, remember);
     if (sim.state.daysInDebt > 0) this.time.delayedCall(1200, () => toast(this, 'Rent is owed.', 'bad', 40));
     if (sim.day <= 35) offerSurprise(this, sim, 'morning', 2200, () => this.coach.active || !!this.dialogue || !!this.modal);
   }

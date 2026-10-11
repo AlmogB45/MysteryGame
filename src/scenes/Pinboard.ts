@@ -1,6 +1,8 @@
 /**
- * The Private Ledger: a cork board in the flat. Notebook items become pinned index cards, joined with
- * red string. The assertion sheet holds the fill-in-the-blank deductions, confirmed in threes.
+ * The Private Ledger: a cork board in the flat. Notebook items become pinned index cards. The same red
+ * thread as at the desk (docs/DESK_REDESIGN.md §5): drag from card to card and it says what they share.
+ * The assertion sheet holds the fill-in-the-blank deductions, confirmed in threes; a blank is filled by
+ * threading a card to it — the card is the source, as on a correction slip.
  */
 import Phaser from 'phaser';
 import { BaseScene } from './BaseScene';
@@ -16,6 +18,8 @@ import { TUNING } from '../sim/tuning';
 const CARD_W = 120,
   CARD_H = 72;
 const BOARD = { x: 18, y: 16, w: 604, h: 300 };
+/** The assertion sheet starts here; the notes column sits to its left. */
+const SHEET_X = 168;
 
 export class PinboardScene extends BaseScene {
   private coach!: Coach;
@@ -38,7 +42,8 @@ export class PinboardScene extends BaseScene {
     this.setupScene();
 
     this.coach = new Coach(this);
-    this.time.delayedCall(1000, () => this.coach.offer('pinboard.intro'));    this.sim = services.session as Game;
+    this.time.delayedCall(1000, () => this.coach.offer('pinboard.intro'));
+    this.sim = services.session as Game;
     this.cards.clear();
     this.sheet = null;
     this.dropdown = null;
@@ -56,7 +61,14 @@ export class PinboardScene extends BaseScene {
 
     const bar = this.add.container(0, 0).setDepth(900);
     const sheetBtn = this.button(18, 324, 'ASSERTIONS', () => this.openSheet(), { w: 96, h: 18, size: 8, face: 'label', bg: PAL.lamp, bgHover: PAL.highlight, border: PAL.ink });
-    this.stringBtn = this.button(120, 324, 'STRING', () => this.toggleString(), { w: 70, h: 18, size: 8, face: 'label', bg: PAL.paper, bgHover: PAL.paperLight, border: PAL.ink });
+    this.stringBtn = this.button(120, 324, `THREAD (${services.settings.keys.thread})`, () => this.toggleString(), { w: 80, h: 18, size: 8, face: 'label', bg: PAL.paper, bgHover: PAL.paperLight, border: PAL.ink });
+    this.input.keyboard?.on(`keydown-${services.settings.keys.thread}`, (e: KeyboardEvent) => {
+      e.preventDefault();
+      if (!this.sheet && !this.detail) this.toggleString();
+    });
+    this.dragLine = this.add.graphics().setDepth(1900);
+    this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.drawDragLine(p));
+    this.input.on('pointerup', (p: Phaser.Input.Pointer) => this.dropThread(p));
     const back = this.button(546, 324, 'Done', () => this.leave(), { w: 76, h: 18, size: 8, bg: PAL.paper, bgHover: PAL.paperLight, border: PAL.ink });
     bar.add([sheetBtn.container, this.stringBtn.container, back.container]);
     const status = this.status();
@@ -75,7 +87,7 @@ export class PinboardScene extends BaseScene {
     if (!this.sim.state.flags.pinboardTutorial) {
       this.sim.setFlag('pinboardTutorial');
       this.time.delayedCall(500, () =>
-        toast(this, 'Drag cards to arrange them. STRING joins two cards. ASSERTIONS holds what you can prove: fill the blanks; correct answers confirm three at a time.', 'info', 290),
+        toast(this, 'Drag cards to arrange them. THREAD joins two cards and says what they share. ASSERTIONS: thread a card to a blank to fill it; right answers confirm three at a time.', 'info', 290),
       );
     }
   }
@@ -108,13 +120,23 @@ export class PinboardScene extends BaseScene {
     const pin = this.add.image(CARD_W / 2, 1, 'ui.pin');
     c.add([bg, band, title, sum, pin]);
     c.setSize(CARD_W, CARD_H);
-    c.setInteractive(new Phaser.Geom.Rectangle(0, 0, CARD_W, CARD_H), Phaser.Geom.Rectangle.Contains);
+    // Containers offset their hit area by half their size; undo it (the same fix as the desk papers).
+    c.setInteractive(new Phaser.Geom.Rectangle(0, 0, CARD_W, CARD_H), (area: Phaser.Geom.Rectangle, x: number, y: number, go: Phaser.GameObjects.GameObject) => {
+      const k = go as Phaser.GameObjects.Container;
+      return Phaser.Geom.Rectangle.Contains(area, x - k.displayOriginX, y - k.displayOriginY);
+    });
     this.input.setDraggable(c);
     c.on('pointerdown', () => {
       this.moved = false;
       c.setDepth(400);
+      // With the thread in hand, pressing a card starts a thread from it.
+      if (this.stringMode && !this.stringFrom) {
+        this.stringFrom = item.id;
+        c.setAlpha(0.8);
+      }
     });
     c.on('drag', (_p: Phaser.Input.Pointer, x: number, y: number) => {
+      if (this.stringMode) return;
       this.moved = true;
       c.setPosition(Phaser.Math.Clamp(x, BOARD.x, BOARD.x + BOARD.w - CARD_W), Phaser.Math.Clamp(y, BOARD.y, BOARD.y + BOARD.h - CARD_H));
       this.drawStrings();
@@ -162,19 +184,91 @@ export class PinboardScene extends BaseScene {
   private stringClick(id: string): void {
     if (!this.stringFrom) {
       this.stringFrom = id;
-      this.cards.get(id)?.setAlpha(0.7);
+      this.cards.get(id)?.setAlpha(0.8);
       return;
     }
     const a = this.stringFrom;
+    if (a === id) return; // a click: the start stays held until the second card
+    this.tie(a, id);
+  }
+
+  /** Tie (or cut) a thread between two cards, and say what they share. */
+  private tie(a: string, b: string): void {
     this.cards.get(a)?.setAlpha(1);
     this.stringFrom = null;
-    if (a === id) return;
     const s = this.sim.state.pinboard.strings;
-    const i = s.findIndex(([x, y]) => (x === a && y === id) || (x === id && y === a));
-    if (i >= 0) s.splice(i, 1);
-    else s.push([a, id]);
-    services.audio.sfx('sfx.string', { volume: 0.6 });
+    const i = s.findIndex(([x, y]) => (x === a && y === b) || (x === b && y === a));
+    if (i >= 0) {
+      s.splice(i, 1);
+      services.audio.sfx('sfx.string', { volume: 0.4, rate: 0.7 });
+      toast(this, 'Thread cut.', 'info', 290);
+    } else {
+      s.push([a, b]);
+      services.audio.sfx('sfx.string', { volume: 0.6 });
+      const ia = this.sim.state.notebook.find((n) => n.id === a);
+      const ib = this.sim.state.notebook.find((n) => n.id === b);
+      const shared = (ia?.entities ?? []).filter((e) => ib?.entities.includes(e)).map((e) => this.sim.deduction.label(e));
+      toast(this, shared.length ? `MATCH — both speak of ${shared.slice(0, 3).join(', ')}.` : "CAN'T COMPARE — nothing in common that you can see. Yet.", shared.length ? 'good' : 'info', 290);
+    }
     this.drawStrings();
+  }
+
+  // ------------------------------------------------------------------ dragging a thread
+
+  private dragLine!: Phaser.GameObjects.Graphics;
+  /** In the assertion sheet: the card a thread is being drawn from. */
+  private sheetFrom: NotebookItem | null = null;
+  private sheetFromAt: { x: number; y: number } | null = null;
+  /** Blanks on the sheet, in screen space (for dropping a thread on). */
+  private blanks: { a: Assertion; slot: number; rect: Phaser.Geom.Rectangle }[] = [];
+
+  private drawDragLine(p: Phaser.Input.Pointer): void {
+    const g = this.dragLine;
+    g.clear();
+    if (!p.isDown) return;
+    let from: { x: number; y: number } | null = null;
+    if (this.sheetFrom && this.sheetFromAt) from = this.sheetFromAt;
+    else if (this.stringFrom && !this.sheet) {
+      const c = this.cards.get(this.stringFrom);
+      if (c) from = { x: c.x + CARD_W / 2, y: c.y + 1 };
+    }
+    if (from) g.lineStyle(1.5, PAL.string, 0.85).lineBetween(from.x, from.y, p.worldX, p.worldY).fillStyle(PAL.string, 1).fillCircle(from.x, from.y, 2);
+  }
+
+  private dropThread(p: Phaser.Input.Pointer): void {
+    this.dragLine.clear();
+    if (this.sheetFrom) {
+      const item = this.sheetFrom;
+      this.sheetFrom = null;
+      this.sheetFromAt = null;
+      const b = this.blanks.find((x) => x.rect.contains(p.worldX, p.worldY));
+      if (b) this.fillFromCard(b.a, b.slot, item, p.worldX, p.worldY);
+      return;
+    }
+    if (this.stringMode && this.stringFrom && !this.sheet) {
+      // Let go over another card: tie them.
+      for (const [id, c] of this.cards) {
+        if (id === this.stringFrom) continue;
+        if (p.worldX >= c.x && p.worldX < c.x + CARD_W && p.worldY >= c.y && p.worldY < c.y + CARD_H) {
+          this.tie(this.stringFrom, id);
+          return;
+        }
+      }
+    }
+  }
+
+  /** A card threaded to a blank: the blank takes what the card says of that kind. */
+  private fillFromCard(a: Assertion, slot: number, item: NotebookItem, x: number, y: number): void {
+    const d = this.sim.deduction;
+    const type = a.slots[slot]?.type ?? 'person';
+    const fits = d.options(type).filter((o) => item.entities.includes(o.id));
+    if (!fits.length) {
+      toast(this, `That card says nothing about a ${type} here.`, 'info', 290);
+      services.audio.sfx('sfx.paper', { volume: 0.3, rate: 0.7 });
+      return;
+    }
+    if (fits.length === 1) this.choose(a, slot, fits[0]!.id);
+    else this.openDropdown(a, slot, x, y + 8, fits.map((o) => o.id));
   }
 
   private openDetail(item: NotebookItem): void {
@@ -206,11 +300,27 @@ export class PinboardScene extends BaseScene {
     const shade = this.add.rectangle(0, 0, 640, 360, 0x000000, 0.45).setOrigin(0, 0).setInteractive();
     c.add(shade);
     const g = this.add.graphics();
-    g.fillStyle(0xeee4cc, 1).fillRect(40, 14, 560, 332);
-    g.lineStyle(1, PAL.ink, 1).strokeRect(40.5, 14.5, 559, 331);
-    for (let y = 40; y < 340; y += 12) g.lineStyle(1, 0x8aa0c0, 0.25).lineBetween(48, y, 592, y);
+    g.fillStyle(0xeee4cc, 1).fillRect(SHEET_X, 14, 600 - SHEET_X, 332);
+    g.lineStyle(1, PAL.ink, 1).strokeRect(SHEET_X + 0.5, 14.5, 599 - SHEET_X, 331);
+    for (let y = 40; y < 340; y += 12) g.lineStyle(1, 0x8aa0c0, 0.25).lineBetween(SHEET_X + 8, y, 592, y);
+    // The sources: your notes, down the left. Drag one onto a blank.
+    g.fillStyle(0x2a2620, 0.92).fillRect(6, 14, SHEET_X - 12, 332);
     c.add(g);
-    c.add(this.txt(52, 20, 'WHAT I CAN PROVE', { face: 'label', size: 7, color: PAL.stampRed }));
+    c.add(this.txt(12, 18, 'YOUR NOTES — drag one to a blank', { face: 'label', size: 4.5, color: PAL.paperLight, wrap: SHEET_X - 22 }));
+    this.sim.state.notebook.slice(-26).forEach((n, i) => {
+      const y = 32 + i * 12;
+      const t = this.txt(12, y, `· ${this.sim.text(n.title)}`, { face: 'hand', size: 6, color: 0xe6dcc4, wrap: SHEET_X - 22 });
+      if (t.height > 11) t.setScale(1, 11 / t.height);
+      t.setInteractive({ useHandCursor: true });
+      t.on('pointerdown', (p: Phaser.Input.Pointer) => {
+        this.sheetFrom = n;
+        this.sheetFromAt = { x: SHEET_X - 8, y: y + 5 };
+        this.drawDragLine(p);
+        services.audio.sfx('sfx.string', { volume: 0.35, rate: 1.3 });
+      });
+      c.add(t);
+    });
+    c.add(this.txt(SHEET_X + 12, 20, 'WHAT I CAN PROVE', { face: 'label', size: 7, color: PAL.stampRed }));
     c.add(this.txt(588, 20, 'Three right answers confirm together.', { face: 'hand', size: 7, color: PAL.inkSoft, align: 'right' }).setOrigin(1, 0));
     const close = this.button(552, 330, 'Close', () => this.closeSheet(), { w: 44, h: 12, size: 7 });
     c.add(close.container);
@@ -228,11 +338,12 @@ export class PinboardScene extends BaseScene {
     const d = this.sim.deduction;
     let y = 38;
     const chapters = d.openChapters();
-    if (!chapters.length) body.add(this.txt(56, y, 'Nothing to prove yet.', { face: 'hand', size: 9, color: PAL.inkSoft }));
+    this.blanks = [];
+    if (!chapters.length) body.add(this.txt(SHEET_X + 16, y, 'Nothing to prove yet.', { face: 'hand', size: 9, color: PAL.inkSoft }));
     for (const ch of chapters) {
       y = this.renderChapter(body, ch, y) + 8;
     }
-    const mask = this.make.graphics({}).fillRect(44, 34, 552, 292);
+    const mask = this.make.graphics({}).fillRect(SHEET_X + 4, 34, 596 - SHEET_X, 292);
     body.setMask(mask.createGeometryMask());
     this.sheet.add(body);
     this.sheetBody = body;
@@ -248,10 +359,10 @@ export class PinboardScene extends BaseScene {
   private renderChapter(body: Phaser.GameObjects.Container, ch: Chapter, y: number): number {
     const d = this.sim.deduction;
     const st = d.chapterStatus(ch);
-    body.add(this.txt(52, y, `${ch.title.toUpperCase()}  ·  ${st.confirmed}/${st.total}`, { face: 'label', size: 6, color: PAL.ink }));
+    body.add(this.txt(SHEET_X + 12, y, `${ch.title.toUpperCase()}  ·  ${st.confirmed}/${st.total}`, { face: 'label', size: 6, color: PAL.ink }));
     y += 11;
     if (ch.blurb) {
-      body.add(this.txt(52, y, this.sim.text(ch.blurb), { face: 'hand', size: 7, color: PAL.inkSoft, wrap: 520 }));
+      body.add(this.txt(SHEET_X + 12, y, this.sim.text(ch.blurb), { face: 'hand', size: 7, color: PAL.inkSoft, wrap: 590 - SHEET_X - 20 }));
       y += 12;
     }
     for (const a of d.assertions(ch)) y = this.renderAssertion(body, a, y) + 4;
@@ -265,12 +376,12 @@ export class PinboardScene extends BaseScene {
     const assisted = !!this.sim.state.assertions[a.id]?.assisted;
     const fills = d.fills(a.id);
     const parts = this.sim.text(a.text).split(/(\[\d\])/);
-    let x = 60;
+    let x = SHEET_X + 20;
     let lineY = y;
     const maxX = 540;
     const put = (obj: Phaser.GameObjects.Text) => {
       if (x + obj.width > maxX) {
-        x = 60;
+        x = SHEET_X + 20;
         lineY += 12;
       }
       obj.setPosition(x, lineY);
@@ -293,6 +404,7 @@ export class PinboardScene extends BaseScene {
         if (!confirmed) {
           const ul = this.add.rectangle(t.x, t.y + t.height, t.width, 1, PAL.inkFaded).setOrigin(0, 0);
           body.add(ul);
+          this.blanks.push({ a, slot, rect: new Phaser.Geom.Rectangle(t.x - 4, t.y - this.sheetScroll - 3, t.width + 8, t.height + 6) });
         }
       } else {
         for (const word of p.split(/(\s+)/)) {
@@ -312,11 +424,11 @@ export class PinboardScene extends BaseScene {
     return lineY + 12;
   }
 
-  private openDropdown(a: Assertion, slot: number, x: number, y: number): void {
+  private openDropdown(a: Assertion, slot: number, x: number, y: number, only?: string[]): void {
     this.closeDropdown();
     const d = this.sim.deduction;
     const type = a.slots[slot]?.type ?? 'person';
-    const opts = d.options(type);
+    const opts = d.options(type).filter((o) => !only || only.includes(o.id));
     const c = this.add.container(0, 0).setDepth(1800);
     const shade = this.add.rectangle(0, 0, 640, 360, 0x000000, 0.001).setOrigin(0, 0).setInteractive();
     shade.on('pointerup', () => this.closeDropdown());
@@ -387,6 +499,18 @@ export class PinboardScene extends BaseScene {
   /** Test hooks */
   testOpenSheet(): void {
     this.openSheet();
+  }
+  /** Thread a notebook card to a blank; returns the confirmed ids. */
+  testThreadCard(noteId: string, assertionId: string, slot: number): string {
+    const item = this.sim.state.notebook.find((n) => n.id === noteId);
+    const a = this.sim.deduction.find(assertionId)?.a;
+    if (!item || !a) return 'none';
+    const before = JSON.stringify(this.sim.deduction.fills(a.id));
+    this.fillFromCard(a, slot, item, 300, 200);
+    return JSON.stringify(this.sim.deduction.fills(a.id)) !== before ? 'filled' : this.dropdown ? 'choose' : 'nothing';
+  }
+  testTie(a: string, b: string): void {
+    this.tie(a, b);
   }
   testFill(id: string, slot: number, ent: string): string[] {
     const a = this.sim.deduction.find(id)?.a;

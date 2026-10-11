@@ -189,9 +189,13 @@ export interface GameState {
   act5: Act5State;
   /** Count of game-overs (for flavour + stats). */
   setbacks: number;
+  /** The evening journal, one entry a night (state v2). */
+  journal: { day: number; text: string }[];
+  /** Letters he wrote and couldn't send; one may go up the hill in Act V (state v2). */
+  unsent: { day: number; text: string; delivered: boolean }[];
 }
 
-export const STATE_VERSION = 1;
+export const STATE_VERSION = 2;
 
 export function defaultFamily(): FamilyConfig {
   return {
@@ -242,5 +246,7 @@ export function createInitialState(seed: string, family: FamilyConfig): GameStat
     pocketed: [],
     act5: { routes: [], heronStamp: false, forgery: null, cart: null, leak: null, results: {} },
     setbacks: 0,
+    journal: [],
+    unsent: [],
   };
 }
