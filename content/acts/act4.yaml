@@ -272,7 +272,7 @@ tubeItems:
         - { text: "{protagonist.upper} {surname.upper}", x: 150, y: 84, size: 9 }
         - { text: "HALVARD OSKE · DORRAN FISK", x: 150, y: 100, size: 6 }
         - { text: "GABRIEL WEIR · HAL BRAMWELL", x: 150, y: 110, size: 6 }
-      body: "On the back, in a young hand: For Papa. Every year. — {eldest.initial}."
+      body: "For Papa. Every year. — {eldest.initial}."
 
 dialogues:
   - id: oske.d25

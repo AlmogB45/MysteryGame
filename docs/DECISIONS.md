@@ -36,3 +36,9 @@ UI: *Pixelify Sans*; small caps labels: *Silkscreen*; terminal: *VT323*; typewri
 **D-016 — Act 5 completability fallback.** If every chosen route fails, Oske opens Gate Nine himself on Day 36 (`oskeFate = helped`, `exposure = none`). The reunion is canonical; only its circumstances vary.
 
 **D-017 — Verdicts on contradictory memos.** When two active memos contradict, both verdicts are graded correct; the choice is stored as an obedience flag that later dialogue reads. Choosing which rule to obey is a narrative act, not a trap.
+
+**D-018 — Desktop packaging: Electron.** Tauri needs a Rust toolchain, which this machine doesn't have; Electron runs the same production build (`dist/`) with no code changes. `npm run desktop` builds and opens the game in a window (`desktop/main.cjs`). An installer can be produced later with electron-builder (`npx electron-builder --win`) without touching game code.
+
+**D-019 — Act V completability.** Every route can fail (a wrong detail on the forgery, Scrutiny ≥ 75 at the cart yard, a leak posted on the wrong night), but the reunion is canonical: if all chosen routes fail, Oske opens the chained gate himself (`oskeFate = helped`). Covered by tests/unit/act5.test.ts.
+
+**D-020 — The epilogue is day 37, dated 21.III.389** (the next Remembrance Day), not 37 days after 2 March. `dayToDate(37)` returns the epilogue date.

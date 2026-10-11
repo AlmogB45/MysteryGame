@@ -288,5 +288,5 @@ docTypes:
   - id: photo
     title: Photograph
     stock: doc.photo
-    body: { x: 8, y: 106, w: 134, face: hand, size: 6 }
+    body: { x: 8, y: 108, w: 134, face: hand, size: 5.5 }
     fields: []

@@ -83,7 +83,9 @@ export class HomeScene extends RoomScene {
   }
 
   private radio(): void {
-    services.audio.radio('music.radio_dance', { fadeMs: 400 });
+    // From the seed requisition on, the wireless sometimes plays a tune he half knows.
+    const broken = this.sim.state.flags.seedReqArrived && this.sim.day % 2 === 0;
+    services.audio.radio(broken ? 'music.garden_broken' : 'music.radio_dance', { fadeMs: 400 });
     this.setCaption(this.sim.text(this.plan.radio || 'Static, then the shipping forecast.'));
     this.time.delayedCall(9000, () => services.audio.stop('radio', 2500));
   }

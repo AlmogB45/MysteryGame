@@ -11,6 +11,7 @@ import { TUNING } from '../sim/tuning';
 import { formatLong } from '../sim/calendar/calendar';
 import type { BudgetChoice } from '../sim/state';
 import { toast } from '../ui/widgets';
+import { actMusic } from '../audio/audio';
 
 export class EveningScene extends RoomScene {
   private budgetSeen = false;
@@ -51,7 +52,7 @@ export class EveningScene extends RoomScene {
     this.hotspot(0, 276, 140, 84, 'Sleep', () => this.sleep());
 
     services.audio.ambience('ambience.canal_night', { fadeMs: 1500 });
-    services.audio.music('music.strings_low', { fadeMs: 3000 });
+    services.audio.music(actMusic(sim.act), { fadeMs: 3000 });
     this.fadeIn(800);
     this.setCaption(`${formatLong(this.sim.today)}. Evening. ${this.sunday ? 'A whole day of his own.' : ''}`);
     const beats = (sim.planFor().script?.evening ?? []).filter((id) => !sim.state.flags[`seen:${id}`]);

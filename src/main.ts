@@ -27,7 +27,17 @@ import { newSession, sessionFromState } from './app/flow';
 import { defaultFamily } from './sim/state';
 import type { Manifest } from './assets/manifest';
 
-const manifest = (await fetch('manifest.json').then((r) => r.json())) as Manifest;
+/** XHR rather than fetch: it also works from file:// (the desktop build). */
+function loadJson<T>(url: string): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('GET', url);
+    xhr.onload = () => (xhr.status === 0 || (xhr.status >= 200 && xhr.status < 300) ? resolve(JSON.parse(xhr.responseText) as T) : reject(new Error(`${url}: ${xhr.status}`)));
+    xhr.onerror = () => reject(new Error(`${url}: network error`));
+    xhr.send();
+  });
+}
+const manifest = await loadJson<Manifest>('manifest.json');
 services.init(manifest);
 
 const z0 = windowZoom();

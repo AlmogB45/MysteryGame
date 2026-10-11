@@ -20,7 +20,10 @@
     "assets:swap": "tsx tools/assets.ts swap",
     "assets:revert": "tsx tools/assets.ts revert",
     "population": "tsx tools/population-preview.ts",
-    "check": "npm run validate && npm run typecheck && npm run lint && npm run test"
+    "check": "npm run validate && npm run typecheck && npm run lint && npm run test",
+    "desktop": "npm run build && electron .",
+    "desktop:run": "electron .",
+    "desktop:smoke": "npm run build && node tools/desktop-smoke.mjs"
   },
   "dependencies": {
     "phaser": "^3.90.0",
@@ -40,6 +43,7 @@
     "@playwright/test": "^1.64.0",
     "@types/node": "^26.6.5",
     "@types/pngjs": "^6.0.5",
+    "electron": "^44.7.0",
     "eslint": "^10.12.0",
     "pngjs": "^7.0.0",
     "prettier": "^3.9.10",
@@ -50,6 +54,8 @@
     "vitest": "^5.0.3"
   },
   "allowScripts": {
-    "esbuild@0.28.2": true
-  }
+    "esbuild@0.28.2": true,
+    "electron@44.7.0": true
+  },
+  "main": "desktop/main.cjs"
 }

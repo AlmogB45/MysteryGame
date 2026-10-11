@@ -143,3 +143,9 @@ export class AudioManager {
     this.fades = this.fades.filter((f) => f.t < f.dur);
   }
 }
+
+/** The evening/home score for an act: quiet in Act I, uneasy through the middle, quiet again at the end. */
+export function actMusic(act: number): string {
+  if (act >= 2 && act <= 4) return 'music.strings_tense';
+  return 'music.strings_low';
+}
