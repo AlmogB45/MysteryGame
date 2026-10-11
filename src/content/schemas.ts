@@ -235,10 +235,16 @@ export const AuthoredCaseSchema = z.object({
   tags: z.record(z.string(), z.string()).optional(),
   tutorial: z.array(z.string()).default([]),
   onStamp: z.record(z.string(), EffectsSchema).default({}),
+  /** Story cases: any Finding the player makes counts toward the citation bonus. */
+  anyFindingCounts: z.boolean().default(false),
+  /** Knowledge learned as soon as the case reaches the desk. */
+  learn: z.array(z.string()).default([]),
 });
 
 export const CallSchema = z.object({
   id: Id,
+  /** phone: the telephone rings; hatch: someone speaks through the window when the desk is idle. */
+  via: z.enum(['phone', 'hatch']).default('phone'),
   at: z.number().optional(),
   after: z.string().optional(),
   afterStamp: z.string().optional(),
@@ -262,6 +268,8 @@ export const DaySchema = z.object({
   cases: z.array(AuthoredCaseSchema).default([]),
   procedural: z.number().int().default(4),
   calls: z.array(CallSchema).default([]),
+  /** Papers already on the desk when the shift starts (they stay all day). */
+  deskDocs: z.array(AuthoredDocSchema).default([]),
   tube: z.array(z.object({ item: z.string(), atMinute: z.number() })).default([]),
   evening: z.array(z.string()).default([]),
   feed: z.array(z.string()).default([]),

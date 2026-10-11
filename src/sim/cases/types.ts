@@ -127,6 +127,8 @@ export interface Case {
   onStamp: Partial<Record<Stamp | 'any', CaseEffects>>;
   /** Ledger records involved (for the terminal and analysis). */
   ledgerKeys: string[];
+  anyFindingCounts?: boolean;
+  learn?: string[];
   /** Debug: what the generator intended. */
   intent: { outcome: Stamp; error: string | null };
 }

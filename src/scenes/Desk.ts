@@ -93,6 +93,11 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.tools.build();
     // Whatever came up the tube overnight is waiting in the basket.
     this.tools.tick(this.shift.clock);
+    // Papers left on the desk for today.
+    this.shift.plan.deskDocs.forEach((d, i) => {
+      if (!this.shift.references.get('')?.some((r) => r.id === d.id)) this.shift.receive(d, true);
+      this.placeDoc({ ...d, reference: true, persistent: true }, 156 + i * 150, 150 + i * 12, false);
+    });
 
     services.audio.stop('music', 1500);
     services.audio.ambience('ambience.office', { fadeMs: 1200 });
@@ -634,6 +639,17 @@ export class DeskScene extends BaseScene implements DeskHost {
       this.updateClock();
     }
     if (this.shift.hasCalls() && this.deskState === 'idle') this.checkPhone();
+    if (this.deskState === 'idle' && !this.dialogue && !this.overlay) {
+      const hatch = this.shift.takeHatch();
+      if (hatch.length) {
+        services.audio.sfx('sfx.door', { volume: 0.3, rate: 1.4 });
+        const next = () => {
+          const id = hatch.shift();
+          if (id) this.runDialogue(id, 'Through the hatch', next);
+        };
+        next();
+      }
+    }
     this.tools.tick(this.shift.clock);
     if (this.phoneRinging) {
       this.ringTimer += dt;

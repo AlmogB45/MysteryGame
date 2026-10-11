@@ -31,6 +31,7 @@ export class Shift {
   standingDelta = 0;
   private extraCount = 0;
   private dueCalls: string[] = [];
+  private dueHatch: string[] = [];
   private firedCalls = new Set<string>();
   ended = false;
 
@@ -66,15 +67,22 @@ export class Shift {
   tick(minutes: number): void {
     this.clock = Math.min(this.endMinute, this.clock + minutes);
     for (const call of this.plan.script?.calls ?? []) {
-      if (call.at !== undefined && this.clock >= call.at) this.queueCall(call.id, call.dialogue, call.if);
+      if (call.at !== undefined && this.clock >= call.at) this.queueCall(call.id, call.dialogue, call.if, call.via);
     }
   }
 
-  private queueCall(id: string, dialogue: string, cond?: string): void {
+  private queueCall(id: string, dialogue: string, cond?: string, via: 'phone' | 'hatch' = 'phone'): void {
     if (this.firedCalls.has(id)) return;
     if (!evalCondition(cond, this.game.conditionEnv())) return;
     this.firedCalls.add(id);
-    this.dueCalls.push(dialogue);
+    (via === 'hatch' ? this.dueHatch : this.dueCalls).push(dialogue);
+  }
+
+  /** Conversations through the hatch waiting for a quiet moment. */
+  takeHatch(): string[] {
+    const out = this.dueHatch;
+    this.dueHatch = [];
+    return out;
   }
 
   /** Calls waiting to ring. Taking them clears the queue. */
@@ -98,7 +106,10 @@ export class Shift {
       this.queue.push(this.game.director.extraCase(this.plan.day, this.game.state.seed, this.game.act, this.extraCount++));
     }
     const c = this.current;
-    if (c) this.game.bus.emit('case.opened', { caseId: c.id });
+    if (c) {
+      this.game.learn(c.learn ?? []);
+      this.game.bus.emit('case.opened', { caseId: c.id });
+    }
     return c;
   }
 
@@ -177,7 +188,7 @@ export class Shift {
     if (!c || this.verdicts.some((v) => v.caseId === c.id)) return null;
     const findings = this.findings.get(c.id) ?? [];
     const correct = c.expected.length === 0 || c.expected.includes(stamp);
-    const cited = Math.min(TUNING.standing.maxCitedPerCase, findings.filter((f) => f.relevant).length);
+    const cited = Math.min(TUNING.standing.maxCitedPerCase, findings.filter((f) => f.relevant || c.anyFindingCounts).length);
     const tag = c.tags[stamp] ?? null;
     const verdict: Verdict = { caseId: c.id, stamp, correct, cited, expected: c.expected, tag };
     this.verdicts.push(verdict);
@@ -206,8 +217,8 @@ export class Shift {
       if (e.call) this.queueCall(`${c.id}:${e.call}`, e.call);
     }
     for (const call of this.plan.script?.calls ?? []) {
-      if (call.after === c.id) this.queueCall(call.id, call.dialogue, call.if);
-      if (call.afterStamp === `${c.id}:${stamp}`) this.queueCall(call.id, call.dialogue, call.if);
+      if (call.after === c.id) this.queueCall(call.id, call.dialogue, call.if, call.via);
+      if (call.afterStamp === `${c.id}:${stamp}`) this.queueCall(call.id, call.dialogue, call.if, call.via);
     }
     this.game.bus.emit('case.closed', { caseId: c.id, stamp, correct });
     const response = c.petitioner?.after[stamp] ?? '';

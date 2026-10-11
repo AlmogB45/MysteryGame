@@ -137,6 +137,8 @@ entities:
   - { id: song.up-the-hill, type: song, label: '"Up the Hill"' }
   - { id: clue.withdrawn-order, type: clue, label: "children 'withdrawn — B.o.H. Order 372/118'" }
   - { id: clue.pim-routing, type: clue, label: "Pim's transfer routed CR → HR" }
+  - { id: clue.pim-blotter, type: clue, label: "Pim's blotter: 'AMB = bridge day, d then m'" }
+  - { id: clue.oske-panel7, type: clue, label: Oske stands at Panel 7 of the Wall every morning }
   - { id: clue.map-blank, type: clue, label: a blank space on the map above Ostrel }
   - { id: clue.road-ends, type: clue, label: the Rise Road ends at nothing }
   - { id: clue.spur-ends, type: clue, label: the Rise Spur stops at a buffer in nowhere }

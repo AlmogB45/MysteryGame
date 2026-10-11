@@ -1,0 +1,368 @@
+# Authored citizens injected into the simulated population (fixed ids, records and fates).
+# `ledger` overrides the civic record; `heron` adds a Heron Register entry; `extraRecords` adds civic
+# records (duplicates, errors). The player's family is injected separately (src/sim/population).
+citizens:
+  # ---------------- Act I
+  - id: penhallow
+    given: Aurel
+    surname: Penhallow
+    sex: m
+    born: 2.IV.351
+    district: kessmoor
+    address: 14 Slate Row
+    postal: KM 12
+    occupation: miner
+    ledgerNo: KM 3318-2049
+    fever: 2
+    handle: a.penhallow
+    extraRecords:
+      - ledgerNo: OS 3318-2094
+        district: ostrel
+        address: 6 Coalgate
+        postal: OS 18
+        notes: ['Entered 377 from a Kessmoor transfer slip (number as written).']
+
+  - id: coyle
+    given: Ruth
+    surname: Coyle
+    sex: f
+    born: 11.VIII.329
+    district: fennick
+    address: 3 Dyke Road
+    postal: FN 7
+    occupation: retired
+    ledgerNo: FN 2210-4471
+    fever: 3
+    handle: fen_ruth
+    ledger: { status: dead, deathDate: 14.IX.386, cause: Pneumonia, place: Varrow Sanatorium, notes: ['Sanatorium return, bed 14.'] }
+
+  - id: rook
+    given: Bastian
+    surname: Rook
+    sex: m
+    born: 3.V.340
+    district: saltmere
+    address: 9 Kipper Lane
+    postal: SM 4
+    occupation: ferryman
+    ledgerNo: SM 6604-1187
+    fever: 2
+    truth: dead
+    trueDeath: 5.II.385
+    trueCause: Drowned
+    ledger: { status: dead, deathDate: 3.II.385, cause: Drowned, place: Cold Sound off Gull Point }
+
+  - id: moira_rook
+    given: Moira
+    surname: Rook
+    sex: f
+    born: 7.VII.344
+    district: saltmere
+    address: 9 Kipper Lane
+    postal: SM 4
+    occupation: net mender
+    ledgerNo: SM 6604-1290
+    spouse: rook
+    maiden: Gull
+
+  - id: mast
+    given: Lew
+    surname: Mast
+    sex: m
+    born: 30.I.349
+    district: saltmere
+    address: 2 Harbour Steps
+    postal: SM 2
+    occupation: registry clerk
+    ledgerNo: SM 1150-7781
+
+  # ---------------- The office
+  - id: oske
+    given: Halvard
+    surname: Oske
+    sex: m
+    born: 14.VI.327
+    district: ostrel
+    address: 3 Customs Lane
+    postal: OS 11
+    occupation: Deputy Registrar
+    ledgerNo: OS 1002-0417
+    fever: 2
+    spouse: marit_oske
+    heron: { status: dead, deathDate: 2.XII.372, cause: Grey Fever, place: Ostrel (below), notes: ['Recorded for the family, at his own request.'] }
+
+  - id: marit_oske
+    given: Marit
+    surname: Oske
+    sex: f
+    born: 2.III.331
+    district: ostrel
+    address: 3 Customs Lane
+    postal: OS 11
+    occupation: piano teacher
+    ledgerNo: OS 1002-0533
+    fever: 1
+    truth: upper
+    maiden: Brandt
+    spouse: oske
+    ledger: { status: dead, deathDate: 3.XII.372, cause: Fire, place: "St. Ide's Hospital, Ostrel", qclass: true }
+    heron: { surname: Brandt, address: 5 Bell Lane, postal: OS 44, ledgerNo: HR 5501-0331 }
+
+  - id: liesl_oske
+    given: Liesl
+    surname: Oske
+    sex: f
+    born: 20.VII.365
+    district: ostrel
+    address: 3 Customs Lane
+    postal: OS 11
+    occupation: teacher
+    ledgerNo: OS 1002-0688
+    fever: 0
+    truth: upper
+    parents: [oske, marit_oske]
+    ledger: { status: dead, deathDate: 3.XII.372, cause: Fire, place: "St. Ide's Hospital, Ostrel", qclass: true }
+    heron: { surname: Brandt, address: 5 Bell Lane, postal: OS 44, ledgerNo: HR 5501-0365, notes: ['Teacher, the Garden school.'] }
+
+  - id: pim
+    given: Pim
+    surname: Aldercott
+    sex: m
+    born: 1.II.362
+    district: ostrel
+    address: 17 Lantern Row
+    postal: OS 31
+    occupation: clerk
+    ledgerNo: OS 7713-2045
+    fever: 1
+    handle: aldercott
+    heron: { status: alive, address: 'Heron Office, Orchard Square', postal: OS 40, ledgerNo: HR 9000-0388, notes: ['Admitted 12.III.388 by order of the Office of Closed Records. Clerk, Heron Office.'] }
+
+  - id: brannock
+    given: Ilse
+    surname: Brannock
+    sex: f
+    born: 3.XI.306
+    district: ostrel
+    address: 1 Customs Lane
+    postal: OS 11
+    occupation: archivist
+    ledgerNo: OS 1000-0112
+
+  # ---------------- The town
+  - id: marrow
+    given: Edda
+    surname: Marrow
+    sex: f
+    born: 6.I.343
+    district: ostrel
+    address: 22 Lantern Row
+    postal: OS 31
+    occupation: laundress
+    ledgerNo: OS 5521-0337
+    fever: 4
+    handle: lantern_row_mum
+
+  - id: pella
+    given: Pella
+    surname: Marrow
+    sex: f
+    born: 9.VI.365
+    district: ostrel
+    address: 22 Lantern Row
+    postal: OS 31
+    occupation: pupil
+    ledgerNo: OS 5521-0365
+    fever: 0
+    truth: upper
+    parents: [marrow]
+    ledger: { status: dead, given: Pela, deathDate: 3.XII.372, cause: Fire, place: "St. Ide's Hospital, Ostrel", qclass: true }
+    heron: { given: Pella, address: 12 Quince Rows, postal: OS 41, ledgerNo: HR 5521-0365, notes: ['Garden choir.'] }
+
+  - id: fisk
+    given: Dorran
+    surname: Fisk
+    sex: m
+    born: 4.X.319
+    district: ostrel
+    address: 9 Rook Yard
+    postal: OS 27
+    occupation: carter
+    ledgerNo: OS 3090-1214
+    fever: 2
+    heron: { status: dead, deathDate: 30.XI.372, cause: Grey Fever, place: Ostrel (below) }
+
+  - id: nell_fisk
+    given: Nell
+    surname: Fisk
+    sex: f
+    born: 12.IV.363
+    district: ostrel
+    address: 9 Rook Yard
+    postal: OS 27
+    occupation: pupil
+    ledgerNo: OS 3090-1363
+    fever: 0
+    truth: upper
+    parents: [fisk]
+    ledger: { status: dead, deathDate: 3.XII.372, cause: Fire, place: "St. Ide's Hospital, Ostrel", qclass: true }
+    heron: { surname: Ashdown, address: 'Gate Nine linen store', postal: OS 49, ledgerNo: HR 3090-1363 }
+
+  - id: wynn
+    given: Wynn
+    surname: Harrowgate
+    sex: f
+    born: 1.XII.344
+    district: ostrel
+    address: 14 Cinder Lane, flat 4
+    postal: OS 22
+    occupation: seamstress
+    ledgerNo: OS 2240-0144
+    fever: 3
+    handle: wynn_h
+
+  - id: teo
+    given: Teo
+    surname: Harrowgate
+    sex: m
+    born: 3.I.371
+    district: ostrel
+    address: 14 Cinder Lane, flat 4
+    postal: OS 22
+    occupation: apprentice
+    ledgerNo: OS 2240-0371
+    fever: 3
+    parents: [wynn]
+
+  - id: bel
+    given: Bel
+    surname: Harrowgate
+    sex: f
+    born: 17.V.367
+    district: ostrel
+    address: 14 Cinder Lane, flat 4
+    postal: OS 22
+    occupation: pupil
+    ledgerNo: OS 2240-0367
+    fever: 0
+    truth: upper
+    parents: [wynn]
+    ledger: { status: dead, deathDate: 3.XII.372, cause: Fire, place: "St. Ide's Hospital, Ostrel", qclass: true }
+    heron: { surname: Corey, address: 3 Quince Rows, postal: OS 41, ledgerNo: HR 2240-0367, notes: ['Orchard apprentice.'] }
+
+  - id: tale
+    given: Osmund
+    surname: Tale
+    sex: m
+    born: 1.I.322
+    district: ostrel
+    address: 2 Canal Terrace
+    postal: OS 19
+    occupation: choirmaster
+    ledgerNo: OS 4410-0022
+    handle: widowers_choir
+
+  - id: quill
+    given: Sefa
+    surname: Quill
+    sex: f
+    born: 19.IX.353
+    district: corrow
+    address: 40 Registry Row
+    postal: CR 3
+    occupation: moderator
+    ledgerNo: CR 8812-0353
+
+  - id: ashe
+    given: Corwin
+    surname: Ashe
+    sex: m
+    born: 8.VIII.340
+    district: corrow
+    address: 7 Chancery Steps
+    postal: CR 9
+    occupation: inspector
+    ledgerNo: CR 4400-0340
+
+  - id: toll
+    given: Mabry
+    surname: Toll
+    sex: f
+    born: 1.I.320
+    district: ostrel
+    address: 1 Old Weir Road
+    postal: OS 35
+    occupation: lock keeper (retired)
+    ledgerNo: OS 6120-0320
+
+  - id: annis_toll
+    given: Annis
+    surname: Toll
+    sex: f
+    born: 2.II.344
+    district: ostrel
+    address: Wren Cottages
+    postal: OS 38
+    occupation: teacher
+    ledgerNo: OS 6120-0344
+    fever: 1
+    parents: [toll]
+    truth: upper
+    ledger: { status: dead, deathDate: 14.XI.372, cause: Grey Fever, place: Wren Bridge quarantine ward, qclass: true }
+    heron: { address: 'The Garden school', postal: OS 42, ledgerNo: HR 6120-0344, notes: ['Teacher (trade).'] }
+
+  - id: wexley
+    given: Celia
+    surname: Wexley
+    sex: f
+    born: 23.X.356
+    district: ostrel
+    address: 31 Sallow Street
+    postal: OS 25
+    occupation: typist
+    ledgerNo: OS 8841-0356
+
+  - id: garrity
+    given: Abel
+    surname: Garrity
+    sex: m
+    born: 2.II.330
+    district: hallow
+    address: 4 Signal Box Lane
+    postal: HJ 3
+    occupation: signalman
+    ledgerNo: HJ 2201-0330
+
+  - id: vane
+    given: Hester
+    surname: Vane
+    sex: f
+    born: 5.V.338
+    district: varrow
+    address: 11 Spindle Street
+    postal: VR 6
+    occupation: mill hand
+    ledgerNo: VR 7310-0338
+
+  - id: babb
+    given: Lorne
+    surname: Babb
+    sex: m
+    born: 9.IX.325
+    district: ostrel
+    address: Cemetery Lodge, Old Weir Road
+    postal: OS 36
+    occupation: gravedigger
+    ledgerNo: OS 6001-0325
+
+  - id: harrow
+    given: Joss
+    surname: Harrow
+    sex: m
+    born: 6.VI.348
+    district: fennick
+    address: Fen End Farm
+    postal: FN 30
+    occupation: farmer
+    ledgerNo: FN 5150-0348
+    handle: fen_joss

@@ -153,7 +153,8 @@ export function analyzeCase(c: Pick<Case, 'form' | 'docs' | 'people' | 'petition
     }
     if (d.overwritten && Object.keys(d.overwritten).length) {
       for (const [k, under] of Object.entries(d.overwritten)) {
-        issues.push({ kind: 'backdated', severity: 'substantive', refs: [`${d.id}.${k}`], text: `A figure in "${k}" has been written over (${under} beneath).` });
+        const refer = ctx.params.refer.has('backdated');
+        issues.push({ kind: 'backdated', severity: refer ? 'restricted' : 'substantive', category: 'backdated', refs: [`${d.id}.${k}`], text: `A figure in "${k}" has been written over (${under} beneath).` });
       }
     }
   }
@@ -327,7 +328,9 @@ function decide(form: FormCode, issues: Issue[], params: RuleParams): Analysis {
   else base = 'APPROVE';
   const expected: Stamp[] = [base];
   const tags: Partial<Record<Stamp, string>> = {};
+  const substantive = issues.some((i) => i.severity === 'substantive');
   for (const a of params.allow) {
+    if (substantive) break; // an alternative verdict only applies to an otherwise clean case
     if (a.form && a.form !== form) continue;
     if (a.when && !issues.some((i) => i.category === a.when || i.kind === a.when)) continue;
     const v = a.verdict as Stamp;

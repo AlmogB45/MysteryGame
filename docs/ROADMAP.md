@@ -57,9 +57,9 @@ Status legend: `[x]` done & tested · `[~]` in progress · `[ ]` not started. Ea
 - [x] Magnifier, UV lamp, carbon scrub, handwriting overlay tools
 
 ## M5 — Acts 1–2 content
-- [ ] Days 1–15 authored scripts, cases, memos, calls, posts, letters
-- [ ] Oske's behavior change, Pim's transfer, report/protect choice
-- [ ] Chapters 1–2 assertions + evidence
+- [x] Days 1–15 authored scripts, cases, memos, calls, posts, letters
+- [x] Oske's behavior change, Pim's transfer, report/protect choice
+- [x] Chapters 1–2 assertions + evidence
 
 ## M6 — Acts 3–4 content
 - [ ] Days 16–31: Garden folklore, maps, census, tonnage, seed requisition, Remembrance Day set-piece

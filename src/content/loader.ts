@@ -165,7 +165,7 @@ export function buildContent(files: Record<string, string>): Content {
   const events = merged.events ?? [];
   checkUnique(events, (e) => e.id, 'event', problems);
   for (const d of days) {
-    for (const m of d.mail) if (!letterIds.has(m)) problems.push(`day ${d.day}: unknown mail ${m}`);
+    for (const m of d.mail) if (!letterIds.has(m.split(' if ')[0]!.trim())) problems.push(`day ${d.day}: unknown mail ${m}`);
     for (const p of d.posters) if (!posterIds.has(p)) problems.push(`day ${d.day}: unknown poster ${p}`);
     for (const e of d.events) if (!events.some((x) => x.id === e)) problems.push(`day ${d.day}: unknown event ${e}`);
   }

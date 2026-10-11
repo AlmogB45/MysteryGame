@@ -28,6 +28,7 @@ export interface DayPlan {
   radio: string;
   mail: string[];
   shiftStart: number;
+  deskDocs: Doc[];
 }
 
 const BASE_POSTERS = ['ledger-is-law', 'coal', 'murmur', 'provision', 'rise'];
@@ -104,8 +105,13 @@ export class StoryDirector {
       newspaper: { ...newspaper, stories: newspaper.stories ?? [] },
       posters,
       radio,
-      mail: script?.mail ?? [],
+      // Mail entries may be conditional: "coyle.thanks if flag:coyleReferred".
+      mail: (script?.mail ?? [])
+        .map((m) => m.split(' if '))
+        .filter(([, cond]) => !cond || (env ? evalCondition(cond, env) : false))
+        .map(([id]) => (id as string).trim()),
       shiftStart: 8 * 60 + (mods.lateStartMinutes ?? 0),
+      deskDocs: (script?.deskDocs ?? []).map((d) => ({ ...this.buildDoc(d, date), reference: true, persistent: true })),
     };
   }
 
@@ -224,6 +230,8 @@ export class StoryDirector {
     } else c.petitioner = null;
     c.tutorial = a.tutorial.map((t) => this.resolveValue(t, today));
     c.onStamp = a.onStamp as Case['onStamp'];
+    c.anyFindingCounts = a.anyFindingCounts;
+    c.learn = a.learn;
     const an = analyzeCase(c, this.analysisCtx());
     c.issues = an.issues;
     c.expected = (a.expected as Stamp[] | undefined) ?? an.expected;

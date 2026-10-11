@@ -47,7 +47,10 @@ export class EveningScene extends RoomScene {
     this.setCaption(`${formatLong(this.sim.today)}. Evening. ${this.sunday ? 'A whole day of his own.' : ''}`);
     const beats = (sim.planFor().script?.evening ?? []).filter((id) => !sim.state.flags[`seen:${id}`]);
     for (const b of beats) sim.setFlag(`seen:${b}`);
-    if (beats.length) this.time.delayedCall(900, () => this.runDialogues(beats));
+    const gate = sim.actGateCheck();
+    if (gate?.assisted.length) beats.push(`assist.act${gate.act}`);
+    const playable = beats.filter((b) => services.content.dialogues.has(b));
+    if (playable.length) this.time.delayedCall(900, () => this.runDialogues(playable));
   }
 
   // ------------------------------------------------------------------ budget

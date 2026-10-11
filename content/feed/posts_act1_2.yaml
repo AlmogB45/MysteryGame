@@ -96,3 +96,40 @@ posts:
     district: fennick
     text: The Provision office says I'm dead. Ledger says so. I'm sat here eating porridge. Going to Ostrel tomorrow to be alive at somebody.
     tags: [ledger, fennick]
+
+  - id: m.oske-wall
+    day: 12
+    time: 480
+    handle: towpath_annie
+    district: ostrel
+    text: The Deputy Registrar from the Customs House stands at the Wall every morning at seven. Same panel every day, the seventh. Hat off. Then he goes to work.
+    tags: [remembrance, wall]
+    clue: [clue.oske-panel7]
+
+  - id: m.wall-volunteers
+    day: 9
+    time: 900
+    handle: widowers_choir
+    district: ostrel
+    text: Cleaning the Wall Saturday from eight. Bring a soft brush, no wire. Mind the names, they're shallow on the old panels.
+    tags: [remembrance, wall, choir]
+
+  - id: m.toll
+    day: 13
+    time: 1260
+    handle: old_weir_mabry
+    district: ostrel
+    text: Kept Wren Bridge thirty years. They had me close it the day BEFORE the fever got there. I've said it for fifteen years and I'll say it in the kiosk. Nobody on the Rise side was sick.
+    tags: [wren, quieting, rise]
+    clue: [place.wren-bridge, event.wren]
+    delete: { afterDays: 1 }
+    recover: { via: quill }
+
+  - id: m.pella-wall
+    day: 9
+    time: 1100
+    handle: lantern_row_mum
+    district: ostrel
+    text: Asked the Customs House to put the second L on our Pella's name before Remembrance. One letter. They've taken the file "upstairs".
+    tags: [remembrance, ledger]
+    if: flag:marrowReferred

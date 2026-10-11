@@ -1,0 +1,39 @@
+chapters:
+  - id: ch2
+    title: The Remembrance File
+    act: 2
+    gate: true
+    opens: tool:pinboard
+    blurb: The children of St. Ide's, and the young man who asked about them.
+    assertions:
+      - id: ch2.pella
+        text: "[0] was taken out of [1] by [2]."
+        slots:
+          - { type: person, answer: person.pella }
+          - { type: place, answer: place.lantern-row-school }
+          - { type: cause, answer: cause.transfer }
+      - id: ch2.child
+        text: "[0] was withdrawn from Lantern Row by the same order as Pella Marrow."
+        slots:
+          - { type: person, answer: person.child1 }
+        onConfirm: { flags: { knowsChildWithdrawn: true } }
+      - id: ch2.register
+        text: "The register calls the children withdrawn, yet [0] was not until [1]."
+        slots:
+          - { type: event, answer: event.stides }
+          - { type: date, answer: date.stides }
+      - id: ch2.pim
+        text: "[0] was sent away the day after [1]."
+        slots:
+          - { type: person, answer: person.pim }
+          - { type: cause, answer: cause.questions }
+      - id: ch2.qfiles
+        text: "Q files are kept by [0] for the dead of the Quieting in [1]."
+        slots:
+          - { type: office, answer: office.closed-records }
+          - { type: district, answer: district.ostrel }
+      - id: ch2.wren
+        text: "[0] was closed on [1]."
+        slots:
+          - { type: place, answer: place.wren-bridge }
+          - { type: date, answer: date.wren }

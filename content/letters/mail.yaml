@@ -68,3 +68,14 @@ letters:
 
       (Postmark smudged. The stamp is a Corrow stamp.)
     learn: [person.pim, clue.pim-postmark]
+
+  - id: brannock.note
+    from: I. Brannock, Archive
+    kind: letter
+    face: hand
+    title: A note from the archive
+    body: |
+      Mr Aldercott's boxes need carrying back down to the archive. Evenings, after six. The side door on Customs Lane. Bring a torch; the bulb is old and so am I.
+
+      — I. Brannock
+    learn: [person.brannock]

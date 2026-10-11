@@ -159,7 +159,7 @@ archive:
               ref: G-5/0031
               title: "Transfer — P. Aldercott"
               if: day>=12
-              learn: [person.pim, place.saltmere-registry, clue.pim-routing]
+              learn: [person.pim, place.saltmere-registry, clue.pim-routing, cause.questions]
               fiche:
                 kind: text
                 title: STAFF DIVISION · TRANSFER

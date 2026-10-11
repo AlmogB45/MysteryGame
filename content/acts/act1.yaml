@@ -1,5 +1,6 @@
 # ACT I — The records can be wrong (Days 1–7). See docs/STORY_BIBLE.md.
 days:
+  # ------------------------------------------------------------------ Day 1
   - day: 1
     title: The misfiled form
     weather: rain
@@ -13,10 +14,11 @@ days:
         - Kessmoor colliery band keeps the Coal Sunday cup.
         - Remembrance lanterns on sale at all Ostrel post offices.
     mail: [appointment]
-    unlock: [stamps, crossref, rulebook, terminal]
+    unlock: [stamps, crossref, rulebook, terminal, notebook]
     shiftIntro: oske.d1.intro
     shiftOutro: oske.d1.outro
     procedural: 2
+    flags: { quiet: true }
     cases:
       - id: d1.c1
         order: 1
@@ -64,6 +66,226 @@ days:
         after: d1.c4
         dialogue: oske.d1.qcall
 
+  # ------------------------------------------------------------------ Day 2
+  - day: 2
+    title: A man in two districts
+    weather: drizzle
+    quota: 5
+    newspaper:
+      paper: The Ostrel Lamp
+      headline: SCHOOL ROLL FALLS AGAIN
+      sub: Lantern Row "may merge" with Mercy Street
+      stories:
+        - Canal lock repairs delayed at Old Weir; barges wait.
+        - Coalgate yard queue "under review".
+    mail: [rent.notice]
+    shiftIntro: pim.d2.intro
+    procedural: 4
+    flags: { quiet: true }
+    cases:
+      - id: d2.penhallow
+        order: 2
+        form: L-12
+        subject: penhallow
+        learn: [person.penhallow]
+        anyFindingCounts: true
+        expected: [AMEND]
+        petitioner:
+          portrait: portrait.penhallow
+          greet: Now then.
+          purpose: "Ostrel Rates Office says I owe eleven years' rates on a house on Coalgate. I've never lived in Ostrel. Never wanted to, no offence."
+          ask: ["There's two of us in your book, they said. I said there's only one of us in my boots."]
+          after:
+            AMEND: Merged. Like a pit seam. Ta.
+            REJECT: So I'm two men and both of them owe money. Grand.
+            APPROVE: Right. Is that it sorted, then?
+        docs:
+          - type: form_l12
+            revision: 3
+            roles: { subject: penhallow }
+            values:
+              name: Aurel Penhallow
+              ledgerNo: KM 3318-2049
+              birth: 2.IV.351
+              field: Duplicate entry
+              recordedAs: "OS 3318-2094 (Ostrel, 6 Coalgate)"
+              correctValue: "KM 3318-2049 (Kessmoor) only"
+              reason: "I have never lived in Ostrel. Ostrel says I owe rates."
+              date: "@today"
+              signature: A. Penhallow
+          - type: id_booklet
+            roles: { subject: penhallow }
+            sealed: true
+            values: { name: Aurel Penhallow, ledgerNo: KM 3318-2049, birth: 2.IV.351, district: Kessmoor, expiry: 9.VIII.391, address: 14 Slate Row }
+          - type: statement
+            title: Rates demand
+            body: "OSTREL RATES OFFICE — DEMAND\nTo: A. Penhallow, 6 Coalgate, Ostrel.\nLedger No. OS 3318-2094.\nArrears 377–388: 132 crowns.\nPay within 14 days."
+        tutorial:
+          - Search the terminal by his name. How many of him are there?
+          - Compare the two Ledger numbers. A transposition is a clerical slip — AMEND merges the duplicate.
+        onStamp:
+          AMEND:
+            flags: { penhallowMerged: true }
+            learn: [cause.transposed-number]
+            amend: [{ citizen: penhallow, field: 'civic:penhallow:x0:note', to: 'Duplicate. Merged into KM 3318-2049 by Closed Records.' }]
+
+  # ------------------------------------------------------------------ Day 3
+  - day: 3
+    title: The living recorded dead
+    weather: rain
+    quota: 5
+    newspaper:
+      paper: The Corrow Standard
+      headline: FENNICK YIELDS UP A TENTH
+      sub: "Minister thanks 'the patient farmers'"
+      stories:
+        - Varrow Sanatorium to close its east wing "for economy".
+    unlock: [magnifier, phone]
+    procedural: 4
+    flags: { quiet: true }
+    cases:
+      - id: d3.coyle
+        order: 2
+        form: P-4
+        subject: coyle
+        learn: [person.coyle]
+        petitioner:
+          portrait: portrait.coyle
+          greet: Good morning, dear. I came on the first bus. Two buses.
+          purpose: "The Provision office in Fennick won't give me bread because your book says I'm dead. I've brought myself, so you can see."
+          ask: ["I was in the Sanatorium in Varrow with my chest, the September before last. There was a Mrs Coyne in the next bed, from Saltmere. She went. I came home."]
+          after:
+            REFER: The Deputy Registrar. Is he kind? He'll want to see me, I expect. I'll wait.
+            APPROVE: Oh, thank you, dear. Thank you.
+            REJECT: But I'm here. I'm standing here.
+        docs:
+          - type: form_p4
+            revision: 1
+            roles: { subject: coyle }
+            values: { name: Ruth Coyle, ledgerNo: FN 2210-4471, birth: 11.VIII.329, cardNo: PC-448120, reason: "Cancelled — holder deceased. I am not deceased.", date: "@today", signature: R. Coyle }
+          - type: id_booklet
+            roles: { subject: coyle }
+            sealed: true
+            values: { name: Ruth Coyle, ledgerNo: FN 2210-4471, birth: 11.VIII.329, district: Fennick, expiry: 30.VI.390, address: 3 Dyke Road }
+          - type: provision_card
+            roles: { subject: coyle }
+            values: { name: Ruth Coyle, cardNo: PC-448120, district: Fennick, status: "CANCELLED — HOLDER DECEASED" }
+          - type: statement
+            title: Varrow Sanatorium discharge slip
+            entities: [cause.sanatorium-mixup, place.varrow-sanatorium]
+            body: "VARROW SANATORIUM · WOMEN'S WARD · SEPT. 386\nBed 14 — Mrs R. Coyne (Saltmere): died 14.IX.386, pneumonia.\nBed 15 — Mrs R. Coyle (Fennick): discharged 20.IX.386, recovered.\nReturn to the Ledger: 'bed 14 — R. Coyle'."
+        tutorial:
+          - The Ledger is law. If it records her dead, testimony — even her standing here — cannot change it at the counter.
+          - The living recorded dead are REFERRED to the Deputy Registrar.
+        onStamp:
+          REFER: { flags: { coyleReferred: true }, learn: [cause.sanatorium-mixup, place.varrow-sanatorium], relationship: { oske: 1 } }
+    calls:
+      - id: d3.call.coyle
+        afterStamp: d3.coyle:REFER
+        dialogue: oske.d3.coyle
+
+  # ------------------------------------------------------------------ Day 4
+  - day: 4
+    title: Written over
+    weather: fog
+    quota: 6
+    newspaper:
+      paper: The Saltmere Tide
+      headline: PENSION OFFICE "LOOKING INTO" DELAYS
+      sub: Widows wait weeks for payments
+    unlock: [tube]
+    procedural: 5
+    flags: { quiet: true }
+    cases:
+      - id: d4.rook
+        order: 3
+        form: L-12
+        subject: rook
+        people: { subject: rook, applicant: moira_rook }
+        learn: [person.rook]
+        anyFindingCounts: true
+        expected: [REFER]
+        petitioner:
+          name: Moira Rook
+          greet: Morning, chum. Sorry. Sir.
+          purpose: "My Bastian went into the Sound off Gull Point. The book says the third of February. He crossed on the fourth — I waved him off myself. The pension office won't pay that week because the dates don't match."
+          ask: ["The clerk at the Port Registry said not to fuss. Mr Mast. He was very keen I didn't fuss."]
+          after:
+            REFER: Upstairs. Right. Everything goes upstairs.
+            AMEND: The fifth. Thank you. Thank you.
+            REJECT: Then he died on a day he wasn't dead. Suit yourselves.
+        docs:
+          - type: form_l12
+            revision: 3
+            roles: { subject: rook }
+            values: { name: Bastian Rook, ledgerNo: SM 6604-1187, birth: 3.V.340, field: Date of death, recordedAs: 3.II.385, correctValue: 5.II.385, reason: "He crossed on the 4th. I waved him off.", date: "@today", signature: M. Rook }
+          - type: death_cert
+            roles: { deceased: rook }
+            sealed: true
+            overwritten: { deathDate: '5' }
+            values: { name: Bastian Rook, birth: 3.V.340, deathDate: 3.II.385, cause: Drowned, physician: Dr. Seddon, issued: 6.II.385 }
+          - type: id_booklet
+            roles: { subject: moira_rook }
+            sealed: true
+            values: { name: Moira Rook, ledgerNo: SM 6604-1290, birth: 7.VII.344, district: Saltmere, expiry: 2.II.392, address: 9 Kipper Lane }
+        tutorial:
+          - Look closely at the date of death. The magnifier (M) shows figures that have been written over.
+          - A certificate written over is REFERRED — it may be fraud.
+          - The archive can send things up by tube. The Saltmere ferry log for 385 is SM-FL/385.
+        onStamp:
+          REFER: { flags: { rookReferred: true } }
+    calls:
+      - id: d4.call.coyle
+        at: 600
+        if: flag:coyleReferred
+        dialogue: oske.d4.coyle
+
+  # ------------------------------------------------------------------ Day 5
+  - day: 5
+    title: Praise
+    weather: drizzle
+    quota: 6
+    newspaper:
+      paper: The Ostrel Lamp
+      headline: "LIGHTS ON THE RISE: 'RESERVOIR LAMPS', SAYS BOARD"
+      sub: Residents report "rows of lights" on clear nights
+    mail: ['coyle.thanks if flag:coyleReferred']
+    procedural: 6
+    calls:
+      - id: d5.call.rook
+        at: 540
+        if: flag:rookReferred
+        dialogue: oske.d5.rook
+
+  # ------------------------------------------------------------------ Day 6
+  - day: 6
+    title: Saturday
+    weather: rain
+    quota: 7
+    newspaper:
+      paper: The Corrow Standard
+      headline: ASSEMBLY DEBATES COAL ALLOWANCE
+      sub: Kessmoor members walk out
+      stories: [Saltmere dockers vote on strike action.]
+    procedural: 7
+    calls:
+      - id: d6.pim
+        via: hatch
+        at: 750
+        dialogue: pim.d6.lunch
+
+  # ------------------------------------------------------------------ Day 7 (Sunday)
+  - day: 7
+    title: Sunday
+    weather: clear
+    morning: [sunday.d7]
+    evening: [wynn.d7]
+    newspaper:
+      paper: The Ostrel Lamp
+      headline: "REMEMBRANCE: LANTERN SALES BEGIN"
+      sub: Memorial Wall volunteers sought for cleaning
+    posters: [lanterns]
+
 dialogues:
   - id: oske.d1.intro
     lines:
@@ -90,3 +312,58 @@ dialogues:
       - { who: oske, text: "First day done. Tidy work.", if: "standing>=52" }
       - { who: oske, text: "First day done. It gets easier. It mostly gets easier.", if: "standing<52" }
       - { who: oske, text: "Go home. Have your tea. Don't take the place home with you, if you can help it." }
+
+  - id: pim.d2.intro
+    lines:
+      - { who: narrator, text: "A face at the hatch between the clerks' room and the hall: young, ink on the cuff, a tie done up by someone in a hurry." }
+      - { who: pim, text: "You're the new one. Pim Aldercott, the other half of Closed Records. Well, the other third. Oske's the big third." }
+      - { who: pim, text: "Tip: when somebody says the Ledger's got them twice, believe them. Search the name, not the number. Numbers lie. People mostly only exaggerate." }
+      - { who: pim, text: "And when Oske says 'quiet work', he means it. I've been here two years. It's very quiet." }
+      - { who: narrator, text: "He was gone before {protagonist} could say his own name, which seemed, on reflection, a kindness." }
+    effects: { learn: [person.pim], relationship: { pim: 1 } }
+
+  - id: oske.d3.coyle
+    lines:
+      - { who: oske, text: "Oske. Mrs Coyle, from Fennick." }
+      - { who: oske, text: "The Sanatorium sent the Ledger the wrong bed. A Mrs Coyne died; Mrs Coyle went home and had her bread stopped for eighteen months." }
+      - { who: oske, text: "I've put her right. She'll have her card by the weekend." }
+      - { who: oske, text: "Records can be wrong, and we put them right. That's all this office is. Remember that." }
+    effects: { amend: [{ citizen: coyle, field: status, to: alive }], standing: 2 }
+
+  - id: oske.d4.coyle
+    lines:
+      - { who: oske, text: "Oske again. Mrs Coyle wants to know your name. I've told her you're the second window." }
+      - { who: oske, text: "That's how it should be in this office. Nobody's name. Just the work." }
+
+  - id: oske.d5.rook
+    lines:
+      - { who: oske, text: "Oske. The Rook certificate." }
+      - { who: oske, text: "There's a clerk at the Saltmere Port Registry — Mast — who has been writing drowned men's deaths a day or two early to line them up with the pension weeks. Taking the difference." }
+      - { who: oske, text: "Eleven widows. I've told Corrow. Mast will be out by Monday." }
+      - { who: oske, text: "Well spotted, lad." }
+      - { who: narrator, text: "It was the only time he ever called {protagonist} that." }
+    effects: { standing: 4, learn: [cause.pension-fraud, person.saltmere-clerk, cause.backdated], flags: { rookSolvedPublic: true }, relationship: { oske: 1 } }
+
+  - id: pim.d6.lunch
+    lines:
+      - { who: pim, text: "Sandwich? It's fish paste. It's always fish paste." }
+      - { who: pim, text: "Can I ask you something daft. Why are we the only office that does Remembrance files?" }
+      - { who: pim, text: "Every district had fever deaths. Saltmere, Varrow, Kessmoor. But the Q files all come here. Every one. Not one from Corrow." }
+      - { who: pim, text: "Oske says it's because Ostrel was worst. Was Ostrel worst?" }
+    choices:
+      - { text: "\"Ostrel was worst.\"", effects: { relationship: { pim: 0 } } }
+      - { text: "\"I've wondered that too.\"", effects: { relationship: { pim: 1 }, flags: { wonderedWithPim: true } } }
+      - { text: "\"Eat your sandwich, Pim.\"", effects: { relationship: { pim: -1 } } }
+
+  - id: sunday.d7
+    lines:
+      - { who: narrator, text: "Sunday. No office. He walked the long way round by the canal, the way he always did on Sundays, so that he would not walk past the Memorial Wall, and then walked past the Memorial Wall." }
+
+  - id: wynn.d7
+    lines:
+      - { who: narrator, text: "A knock. Mrs Harrowgate from across the landing. Fifteen years on the same stairs and they had spoken perhaps forty words, most of them about the coal." }
+      - { who: wynn, text: "I'm sorry to bother you on a Sunday. It's Teo. His chest." }
+      - { who: wynn, text: "Have you any of the linctus left? Sallow's? I'd pay you back. The chemist on Coalgate won't give credit, not since the winter." }
+    choices:
+      - { text: "\"I'll get some tomorrow.\"", effects: { flags: { metWynn: true, wynnAskedLinctus: true }, relationship: { wynn: 1 } } }
+      - { text: "\"I'm sorry. I've none.\"", effects: { flags: { metWynn: true, wynnAskedLinctus: true } } }

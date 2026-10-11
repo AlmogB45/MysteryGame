@@ -1,0 +1,351 @@
+# ACT II — Doubt (Days 8–15). The first Remembrance file; Oske cools; Pim is "tubed"; the private ledger.
+days:
+  # ------------------------------------------------------------------ Day 8
+  - day: 8
+    title: Two Ls
+    weather: rain
+    quota: 6
+    newspaper:
+      paper: The Ostrel Lamp
+      headline: MEMORIAL WALL TO BE CLEANED
+      sub: Volunteers sought for Remembrance week
+    procedural: 5
+    evening: [night.d8]
+    cases:
+      - id: d8.marrow
+        order: 2
+        form: L-12
+        subject: pella
+        people: { subject: pella, applicant: marrow }
+        learn: [person.marrow, person.pella]
+        petitioner:
+          portrait: portrait.marrow
+          name: Edda Marrow
+          greet: Good morning. I'm told this is where the Remembrance files are.
+          purpose: "My daughter, Pella. They've spelt her name with one L on the Wall, and in the book. It should be two. Before Remembrance, if you can. I'd like her to be right on the Wall."
+          ask: ["She was seven. She sang all the time. Badly. She'd be twenty-three now."]
+          after:
+            REFER: "The Deputy Registrar? Is there something the matter with it?"
+            AMEND: Two Ls. Thank you. Thank you.
+            APPROVE: Two Ls. Thank you.
+            REJECT: It's one letter.
+        docs:
+          - type: form_l12
+            revision: 3
+            roles: { subject: pella }
+            values: { name: Pella Marrow, ledgerNo: OS 5521-0365, birth: 9.VI.365, field: Name, recordedAs: Pela Marrow, correctValue: Pella Marrow, reason: "Spelt wrong on the Wall and in your book. Two Ls.", date: "@today", signature: E. Marrow }
+          - type: birth_cert
+            roles: { subject: pella }
+            sealed: true
+            values: { name: Pella Marrow, birth: 9.VI.365, district: Ostrel, father: Not recorded, mother: Edda Marrow, ledgerNo: OS 5521-0365 }
+          - type: id_booklet
+            roles: { subject: marrow }
+            sealed: true
+            values: { name: Edda Marrow, ledgerNo: OS 5521-0337, birth: 6.I.343, district: Ostrel, expiry: 1.IV.389, address: 22 Lantern Row }
+        onStamp:
+          REFER: { flags: { marrowReferred: true }, relationship: { oske: 1 } }
+          AMEND: { flags: { marrowAmended: true }, scrutiny: 6 }
+          APPROVE: { flags: { marrowAmended: true }, scrutiny: 6 }
+    calls:
+      - id: d8.call.referred
+        afterStamp: d8.marrow:REFER
+        dialogue: oske.d8.referred
+      - id: d8.call.amended
+        afterStamp: d8.marrow:AMEND
+        dialogue: oske.d8.amended
+      - id: d8.call.approved
+        afterStamp: d8.marrow:APPROVE
+        dialogue: oske.d8.amended
+
+  # ------------------------------------------------------------------ Day 9
+  - day: 9
+    title: The memo
+    weather: drizzle
+    quota: 7
+    newspaper:
+      paper: The Corrow Standard
+      headline: NEW TYPEWRITERS FOR ALL DISTRICT OFFICES
+      sub: Tellmark wins contract
+    unlock: [carbon]
+    flags: { qQueriesForbidden: true }
+    procedural: 6
+    cases:
+      - id: d9.carbon
+        order: 3
+        form: R-3
+        subject: wexley
+        petitioner: false
+        anyFindingCounts: true
+        expected: [REJECT]
+        docs:
+          - type: carbon
+            title: "Carbon of Form R-3 (original missing)"
+            roles: { subject: wexley }
+            body: "Found in the post tray with a note: 'original lost in the post — please process from the carbon. J.W.'"
+            carbon: "FORM R-3 · REV. 5 · CHANGE OF RESIDENCE\nJ. Weir, OS 7710-0354, 4 Mercy Street, Ostrel\n→ 30 Gilt Street, Corrow\nPermit: none enclosed\nSigned: J. Weir"
+        tutorial:
+          - Only a carbon came. Rub it with the carbon tool (hold and move) to raise what was typed.
+          - "Today's memo: carbons are not originals. REJECT until the original is found."
+    calls:
+      - id: d9.pim
+        via: hatch
+        at: 620
+        dialogue: pim.d9.face
+
+  # ------------------------------------------------------------------ Day 10
+  - day: 10
+    title: A cork board
+    weather: rain
+    quota: 7
+    newspaper:
+      paper: The Ostrel Lamp
+      headline: CHOIR TO SING "UP THE HILL" AT THE WALL
+      sub: Widowers' Choir "proud of the old songs"
+    unlock: [handwriting]
+    procedural: 6
+    evening: [ledger.start]
+    cases:
+      - id: d10.forged
+        order: 2
+        form: R-3
+        subject: wexley
+        anyFindingCounts: true
+        expected: [REJECT]
+        learn: []
+        petitioner:
+          name: Celia Wexley
+          greet: Good afternoon. I've everything, I think. Even the permit. It took me a week.
+          purpose: Change of residence. Corrow. A typing post at the Long Hall — my first proper job.
+          ask: ["A man at the Corrow office said he could get the permit signed quicker for two crowns. I didn't ask how."]
+          after:
+            REJECT: Two crowns. I paid him two crowns.
+            APPROVE: Thank you!
+        docs:
+          - type: form_r3
+            revision: 5
+            roles: { subject: wexley }
+            values: { name: Celia Wexley, ledgerNo: OS 8841-0356, birth: 23.X.356, address: 31 Sallow Street, newAddress: 12 Pale Street, newDistrict: Corrow, date: "@today", signature: C. Wexley }
+          - type: id_booklet
+            roles: { subject: wexley }
+            sealed: true
+            values: { name: Celia Wexley, ledgerNo: OS 8841-0356, birth: 23.X.356, district: Ostrel, expiry: 4.XI.390, address: 31 Sallow Street }
+          - type: permit
+            roles: { subject: wexley }
+            sealed: true
+            signature: { name: "for Closed Records — H. Oske", hand: clerk }
+            values: { name: Celia Wexley, ledgerNo: OS 8841-0356, district: Corrow, expiry: 1.XII.388 }
+        tutorial:
+          - This permit carries the Deputy Registrar's name. Is it his hand?
+          - Use the handwriting tool to set the signature beside a known hand (his memos).
+          - "Today's memo: forged signatures are REJECTED."
+    calls:
+      - id: d10.pim
+        via: hatch
+        at: 900
+        dialogue: pim.d10
+
+  # ------------------------------------------------------------------ Day 11
+  - day: 11
+    title: Sixty-one
+    weather: fog
+    quota: 7
+    newspaper:
+      paper: The Corrow Standard
+      headline: LEDGER DAY PREPARATIONS BEGIN EARLY
+      sub: Long Hall to open to schoolchildren
+    procedural: 7
+    calls:
+      - id: d11.pim
+        via: hatch
+        at: 600
+        dialogue: pim.d11
+      - id: d11.door
+        via: hatch
+        at: 690
+        dialogue: office.d11.door
+
+  # ------------------------------------------------------------------ Day 12
+  - day: 12
+    title: Tubed
+    weather: rain
+    quota: 7
+    newspaper:
+      paper: The Ostrel Lamp
+      headline: CANAL LOCK REPAIRS DELAYED AGAIN
+      sub: Barges wait at Old Weir
+    mail: [brannock.note]
+    unlock: [archive]
+    shiftIntro: oske.d12.pim
+    procedural: 7
+    deskDocs:
+      - type: memo
+        title: MEMORANDUM — STAFF
+        signature: { name: H. Oske, hand: oske }
+        body: "P. Aldercott, Clerk IV, is transferred to the Saltmere Port Registry with effect from today.\n\nHis duties pass to {protagonist} {surname}.\n\nHis desk is to be cleared by Friday."
+        noteTitle: "Memo: Pim transferred (12.III.388)"
+        entities: [person.pim, place.saltmere-registry]
+      - type: carbon
+        title: Pim's blotter
+        body: "The green blotter from Pim's desk, inked all over with the backs of other papers. Most of it is nonsense the wrong way round."
+        carbon: "… 212 entered / 61 under twelve …\n… Lantern Row, spring term 373 — G-4 ask Brannock …\n… AMB = bridge day, d then m. Don't write it down, Pim …\n… CR → HR ??"
+        noteTitle: Pim's blotter (carbon)
+        entities: [clue.pim-blotter]
+
+  # ------------------------------------------------------------------ Day 13
+  - day: 13
+    title: Remembrance season
+    weather: drizzle
+    quota: 8
+    newspaper:
+      paper: The Ostrel Lamp
+      headline: REMEMBRANCE WEEK BEGINS
+      sub: Lanterns, ribbons and the old songs
+    posters: [lanterns, choir]
+    procedural: 7
+    cases:
+      - id: d13.toll
+        order: 2
+        form: Q-9
+        subject: toll
+        people: { inquirer: toll, lost: annis_toll }
+        learn: [person.toll, place.wren-bridge, event.wren]
+        petitioner:
+          portrait: portrait.toll
+          name: Mabry Toll
+          greet: Morning. You're new. Good. The last one would only say "quite".
+          purpose: "My daughter Annis. Taught at the little school on the Rise side of Wren Bridge. They say she died behind the bridge, of the fever, in the quarantine. I'd like the certificate. And to know where she's buried."
+          ask: ["I kept Wren Bridge thirty years. They paid me to close it on the fourteenth of November, the day before the fever got there. Nobody on that side was sick. Nobody. I'd know. I was there."]
+          after:
+            REFER: Upstairs. It's always upstairs.
+            APPROVE: A certificate. Well. It's paper.
+            REJECT: Thirty years I kept that bridge.
+        docs:
+          - type: form_q9
+            revision: 2
+            roles: { inquirer: toll, lost: annis_toll }
+            values: { name: Mabry Toll, ledgerNo: OS 6120-0320, relation: Mother, lostName: Annis Toll, lostDate: 14.XI.372, request: "A Remembrance certificate, and the place of burial.", date: "@today", signature: M. Toll }
+          - type: id_booklet
+            roles: { subject: toll }
+            sealed: true
+            values: { name: Mabry Toll, ledgerNo: OS 6120-0320, birth: 1.I.320, district: Ostrel, expiry: 12.VII.389, address: 1 Old Weir Road }
+          - type: remembrance_file
+            roles: { lost: annis_toll }
+            values: { name: Annis Toll, ledgerNo: OS 6120-0344, birth: 2.II.344, deathDate: 14.XI.372, place: Wren Bridge quarantine ward, cause: Grey Fever, burial: Not recorded, class: Q }
+        onStamp:
+          REFER: { flags: { tollReferred: true } }
+          APPROVE: { flags: { tollIssued: true } }
+
+  # ------------------------------------------------------------------ Day 14 (Sunday)
+  - day: 14
+    title: Sunday
+    weather: clear
+    mail: [wynn.note]
+    evening: [sunday.d14]
+
+  # ------------------------------------------------------------------ Day 15
+  - day: 15
+    title: A warning
+    weather: rain
+    quota: 8
+    newspaper:
+      paper: The Corrow Standard
+      headline: "FIRST REGISTRAR: 'THE LEDGER HOLDS'"
+      sub: Assembly Address set for 5 April
+    shiftIntro: oske.d15
+    procedural: 7
+
+dialogues:
+  - id: oske.d8.referred
+    lines:
+      - { who: oske, text: "Oske. The Marrow file. Thank you." }
+      - { who: narrator, text: "A long pause on the line. Paper being moved." }
+      - { who: oske, text: "Did you read it? The file?" }
+    choices:
+      - { text: "\"Only the name, sir.\"", effects: { flags: { marrowToldOnlyName: true } }, next: oske.d8.referred2 }
+      - { text: "\"The date. The ward.\"", effects: { flags: { marrowToldRead: true }, scrutiny: 3 }, next: oske.d8.referred2 }
+
+  - id: oske.d8.referred2
+    lines:
+      - { who: oske, text: "Mm." }
+      - { who: oske, text: "Mrs Marrow will have her two Ls. I'll see to it myself." }
+      - { who: narrator, text: "His voice had changed. Not unkind. Careful, the way you carry a full cup." }
+
+  - id: oske.d8.amended
+    lines:
+      - { who: oske, text: "Oske. You amended a Q file at the counter." }
+      - { who: oske, text: "It's one letter. I know. I know it's one letter." }
+      - { who: oske, text: "Bring me the Marrow file. Now, please. And the slip from the terminal, if you printed one." }
+      - { who: narrator, text: "He did not shout. He never shouted. That was worse." }
+
+  - id: night.d8
+    lines:
+      - { who: narrator, text: "He sat at the lamp until two." }
+      - { who: narrator, text: "The Marrow girl died in the St. Ide's fire. So did {spouse}. So did {children}. Fifteen years, and he had never asked which ward." }
+
+  - id: pim.d9.face
+    lines:
+      - { who: pim, text: "Did you see his face? Yesterday. When the Marrow woman came." }
+      - { who: pim, text: "And this morning, a memo: no Q queries at the terminal, 'for any reason'. In his own hand. He never writes memos. He hates memos." }
+      - { who: pim, text: "I want to look at the St. Ide's list. The whole thing, not the Wall. Will you look too? Two pairs of eyes." }
+    choices:
+      - { text: "\"I'll look.\"", effects: { flags: { promisedPim: true }, relationship: { pim: 2 } } }
+      - { text: "\"Leave it, Pim. Please.\"", effects: { flags: { warnedPim: true }, relationship: { pim: -1 } } }
+
+  - id: pim.d10
+    lines:
+      - { who: pim, text: "Two hundred and twelve on the St. Ide's list. Sixty-one of them under twelve." }
+      - { who: pim, text: "St. Ide's didn't have a children's ward. It had a Ward C that was being painted. I asked the old porter. Painted, the whole of that winter." }
+      - { who: pim, text: "Where do you put sixty-one children in a ward that's being painted?" }
+
+  - id: pim.d11
+    lines:
+      - { who: pim, text: "I've asked Brannock for the Lantern Row registers. Spring term, 373. She said 'G-4' and looked at me like I'd asked for her teeth." }
+      - { who: pim, text: "If the children were dead in December, they won't be on the register in January. If they're on it…" }
+      - { who: pim, text: "I've put a notice up on the Murmur. Somebody's mum will have kept a class photograph. Somebody always does." }
+    effects: { learn: [clue.school-registers] }
+
+  - id: office.d11.door
+    lines:
+      - { who: narrator, text: "At half past eleven Oske came out of his office and said, quite gently, 'Mr Aldercott. A moment.' Pim went in. The frosted door stayed shut for an hour." }
+      - { who: narrator, text: "When Pim came out he did not look at the hatch. He sat at his desk and wrote nothing until the bell." }
+
+  - id: oske.d12.pim
+    lines:
+      - { who: narrator, text: "Pim's desk is bare. Someone has taken his pencils, his calendar, the photograph of the Corrow football team. Only the green blotter is left, and someone has put it on your desk." }
+      - { who: oske, text: "Mr Aldercott has gone to Saltmere. A good post, for a young man. Sea air." }
+      - { who: oske, text: "You'll take his share." }
+      - { who: oske, text: "Did he ever say anything to you that struck you as… odd? About the work?" }
+    choices:
+      - { text: "\"He asked about the St. Ide's list.\"", effects: { flags: { reportedPim: true }, standing: 5, scrutiny: -10, relationship: { oske: 2, pim: -5 }, learn: [cause.questions] } }
+      - { text: "\"No. He talked about football.\"", effects: { flags: { protectedPim: true }, scrutiny: 3, relationship: { pim: 3 } } }
+      - { text: "Say nothing.", effects: { flags: { silentAboutPim: true }, scrutiny: 5 } }
+
+  - id: ledger.start
+    lines:
+      - { who: narrator, text: "At the Coalgate market, on the way home, he bought a cork board and a card of drawing pins for four crowns, and did not quite know why." }
+      - { who: narrator, text: "He put it on the wall by the window, where the photograph had been until he couldn't look at it any more." }
+      - { who: narrator, text: "A clerk keeps a ledger. This one would be his own." }
+    effects: { money: -4, unlock: [pinboard], flags: { ledgerStarted: true } }
+
+  - id: sunday.d14
+    lines:
+      - { who: narrator, text: "Sunday. The basement of the Customs House has a side door onto Customs Lane, and Mother Brannock's note said evenings." }
+      - { who: narrator, text: "Sundays, presumably, were evenings too." }
+
+  - id: oske.d15
+    lines:
+      - { who: oske, text: "A word, before you start." }
+      - { who: oske, text: "Your work is good. Very good. I've put you up a grade — ten crowns, and a little more each week." }
+      - { who: oske, text: "And I'll say this once, because I liked Mr Aldercott, and I like you." }
+      - { who: oske, text: "Some files are closed because opening them hurts people who've only just stopped bleeding. Fifteen years is not very long. Not for that." }
+      - { who: oske, text: "Leave the Q files to me. Please." }
+    effects: { money: 10, standing: 3, flags: { raised: true } }
+
+  - id: assist.act2
+    lines:
+      - { who: narrator, text: "A knock at the archive's side door would have been odd. Mother Brannock, at his own door on Cinder Lane, at nine at night, was odder." }
+      - { who: brannock, text: "You read the register. G-4. I saw the card was out." }
+      - { who: brannock, text: "Withdrawn, child. Not deceased. By an order of the Board, in October. And then a fire in December, and they were all in it." }
+      - { who: brannock, text: "And the young man who asked about it is in Saltmere, they say. Saltmere's routing code is SM. His slip said HR." }
+      - { who: brannock, text: "I don't give numbers. I file things. Goodnight." }
+    effects: { learn: [person.pella, cause.transfer, place.lantern-row-school, cause.questions, event.stides, date.stides, place.wren-bridge, date.wren] }
