@@ -1,0 +1,38 @@
+# DECISIONS
+
+Decisions made where the brief was silent or where a trade-off was needed. Newest at the bottom. Format: **D-NNN — title** — decision — why.
+
+**D-001 — Engine: Phaser 3.90, pinned.** `npm install phaser` resolved to Phaser 4; the brief specifies Phaser 3 and the Phaser 3 API is stable and well documented. Pinned `phaser@^3.90.0`. TypeScript 6 strict, Vite 8, Vitest 5, Zod 4.
+
+**D-002 — Hybrid pixel rendering.** All art is authored at the internal resolution **640×360** and drawn with nearest-neighbour filtering at an **integer zoom** (letterboxed). The canvas itself is sized to `640·z × 360·z` and every camera is zoomed by `z` from the top-left, rather than CSS-upscaling a 640×360 canvas. Text objects render at `resolution = z`, so they stay crisp at native screen resolution. *Why:* this is a reading game. A 640×360 canvas makes text-scaling, the dyslexia font and handwriting legibility impossible. Pixel art remains pixel-perfect; only glyphs get extra resolution. (Papers, Please gets away with bitmap fonts because it has far less text.)
+
+**D-003 — Fonts (all SIL OFL / Apache, bundled via @fontsource).**
+UI: *Pixelify Sans*; small caps labels: *Silkscreen*; terminal: *VT323*; typewriter: *Special Elite*; handwriting: *Caveat* (legible at 2×); carved stone & headstone: *Cinzel*; newspaper headlines: *IM Fell English*; dyslexia-friendly / high-legibility option: *Atkinson Hyperlegible* (OpenDyslexic isn't packaged on npm; Atkinson is designed for low-vision legibility and is the closest maintained option).
+
+**D-004 — Asset pipeline and swap workflow (user requirement).** Every art and audio asset is declared once in `assets/manifest.json` with key, kind, intended size/format and status (`placeholder` | `final`). `npm run assets:gen` writes generated placeholders to `assets/placeholder/` (PNG via pngjs, WAV via a tiny synth). At runtime the Boot scene loads `assets/final/<file>` when the entry's status is `final`, otherwise `assets/placeholder/<file>`. `npm run assets:swap <key> <file>` validates a final file (format, dimensions, frame grid, audio sample rate) against the manifest, copies it into `assets/final/`, and flips the status. `assets:revert <key>` goes back. *No code changes are ever needed to swap art.* See `ART_AUDIO.md` § Swap workflow (written so a future Claude session can follow it unaided).
+
+**D-005 — Calendar.** Years are *A.L.* (Anno Ledgeri). Present is 388 A.L.; the Quieting was 372–373. Official dates `2.III.388`; Upper Ostrel dates `2 March, G.15`. *Why:* avoids accidental real-world historical associations (1940s), and the two date conventions are a deduction and forgery mechanic.
+
+**D-006 — Content format and loading.** Content is YAML under `content/`. The browser and Vitest load it with `import.meta.glob('/content/**/*.yaml', { query: '?raw' })`; Node tools load the same files with `fs`. Both feed one pure function `buildContent(files)` that parses, validates with Zod and cross-checks ids. *Why:* one code path, validated everywhere, no build step.
+
+**D-007 — Name templating syntax.** `{protagonist}`, `{spouse}`, `{child1}`…, `{surname}`, `{maiden}`; modifiers after a dot: `{spouse.pos}` (possessive), `{child1.he}`/`.him`/`.his`/`.He`, `{child1.kin}` (son/daughter), `{children}` (Oxford-less list "A, B and C"), `{children.count}` ("two"), `{eldest}`; conditionals `{?children>1}…{:}…{/}` and `{?child2}…{/}`; plurals `{children|child|children}`. Unknown tokens are a validation error.
+
+**D-008 — Possessives.** Names ending in *s* take an apostrophe only (*Agnes'*), others *'s*. Era-appropriate style; consistent everywhere.
+
+**D-009 — The player also names the family surname and the wife's maiden name** (both from lists). The maiden name matters: the Heron Register records the wife and children under it, which is a deduction (look up the marriage record).
+
+**D-010 — Children's sex comes from which list the name was picked from** (sons / daughters), which drives pronouns. Ages are derived deterministically from the seed and the child's position (eldest first).
+
+**D-011 — Soft act gates.** The calendar never stalls. If an act's assertion gate isn't met by its last day, an "assist" beat (Mother Brannock or an ally) supplies the missing truth and the state records `certainty: told` for that chapter. *Why:* dates are load-bearing (Remembrance Day, cart schedule, the Assembly Address), and the brief requires every playthrough to be completable. Confirmations still gate the *optional* beats, the archive leads and the strength of the ending.
+
+**D-012 — Sundays are rest days** (no shift, two evening actions). Gives investigation room without punishing the desk loop.
+
+**D-013 — Population size ≈ 3,200** citizens across 8 districts (incl. Upper Ostrel). Large enough that any name is lookup-able and the Memorial Wall feels huge; small enough to generate in <100 ms on every load (not saved; regenerated from the seed + amendments).
+
+**D-014 — Currency is the crown (cr).** Small integers keep the budget screen legible.
+
+**D-015 — Tuning constants live in `src/sim/tuning.ts`**, never inline.
+
+**D-016 — Act 5 completability fallback.** If every chosen route fails, Oske opens Gate Nine himself on Day 36 (`oskeFate = helped`, `exposure = none`). The reunion is canonical; only its circumstances vary.
+
+**D-017 — Verdicts on contradictory memos.** When two active memos contradict, both verdicts are graded correct; the choice is stored as an obedience flag that later dialogue reads. Choosing which rule to obey is a narrative act, not a trap.

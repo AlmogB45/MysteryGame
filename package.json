@@ -1,0 +1,55 @@
+{
+  "name": "ledger-of-ostrel",
+  "private": true,
+  "version": "0.1.0",
+  "description": "The Ledger of Ostrel - a narrative deduction game at a records desk.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run validate && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "validate": "tsx tools/validate-content.ts",
+    "assets:gen": "tsx tools/gen-assets.ts",
+    "assets:status": "tsx tools/assets.ts status",
+    "assets:swap": "tsx tools/assets.ts swap",
+    "assets:revert": "tsx tools/assets.ts revert",
+    "population": "tsx tools/population-preview.ts",
+    "check": "npm run validate && npm run typecheck && npm run lint && npm run test"
+  },
+  "dependencies": {
+    "phaser": "^3.90.0",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@fontsource/atkinson-hyperlegible": "^5.3.0",
+    "@fontsource/caveat": "^5.3.0",
+    "@fontsource/cinzel": "^5.3.0",
+    "@fontsource/im-fell-english": "^5.3.0",
+    "@fontsource/pixelify-sans": "^5.3.0",
+    "@fontsource/silkscreen": "^5.3.0",
+    "@fontsource/special-elite": "^5.3.0",
+    "@fontsource/vt323": "^5.3.0",
+    "@playwright/test": "^1.64.0",
+    "@types/node": "^26.6.5",
+    "@types/pngjs": "^6.0.5",
+    "eslint": "^10.12.0",
+    "pngjs": "^7.0.0",
+    "prettier": "^3.9.10",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.71.1",
+    "vite": "^8.3.4",
+    "vitest": "^5.0.3"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}
