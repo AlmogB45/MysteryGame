@@ -1,0 +1,59 @@
+# UI string table (English). Keys are dotted; values may use name tokens and {@vars}.
+strings:
+  game.title: THE LEDGER OF OSTREL
+  menu.new: New Game
+  menu.continue: Continue
+  menu.load: Load
+  menu.settings: Settings
+  menu.quit: Quit
+  menu.credits: Credits
+  menu.back: Back
+  menu.resume: Resume
+  menu.save: Save
+  menu.title: Return to Title
+  portrait.heading: Who waits for you at home?
+  portrait.sub: A good life is mostly small things.
+  portrait.surname: Family name
+  portrait.husband: You
+  portrait.wife: Your wife
+  portrait.maiden: née
+  portrait.children: Children
+  portrait.son: Son
+  portrait.daughter: Daughter
+  portrait.random: Surprise me
+  portrait.confirm: Begin
+  portrait.childCount: How many little ones?
+  cemetery.line: Fifteen years, on Sunday. {protagonist} brought daffodils; they were cheaper than roses.
+  cemetery.continue: Continue
+  common.continue: Continue
+  common.close: Close
+  common.yes: Yes
+  common.no: No
+  common.cancel: Cancel
+  common.ok: All right
+  save.saved: Saved.
+  save.failed: The save could not be written.
+  save.autosaved: Autosaved.
+  save.empty: Empty
+  save.slot: Slot {@n}
+  save.auto: Autosave
+  save.day: Day {@day}
+  settings.title: Settings
+  settings.master: Master volume
+  settings.music: Music
+  settings.ambience: Ambience
+  settings.sfx: Sound effects
+  settings.ui: Interface sounds
+  settings.radio: Radio
+  settings.textSize: Text size
+  settings.contrast: High contrast
+  settings.font: Readable font
+  settings.timer: Shift timer
+  settings.timer.normal: Normal
+  settings.timer.relaxed: Relaxed
+  settings.timer.off: Off
+  settings.motion: Reduced motion
+  settings.colorblind: Pattern highlights
+  settings.keys: Controls
+  settings.fullscreen: Fullscreen
+  debug.title: DEBUG

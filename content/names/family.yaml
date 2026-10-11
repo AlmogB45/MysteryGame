@@ -1,0 +1,155 @@
+# Curated, era-appropriate name lists for the Family Portrait screen.
+# Every name here must render on the headstone (tests render the longest and shortest).
+# Children: the list a name is picked from decides the child's pronouns.
+familyNames:
+  
+  surnames:
+    - Halloran
+    - Ashby
+    - Brennick
+    - Calloway
+    - Dunmore
+    - Elling
+    - Farrow
+    - Gaskell
+    - Hale
+    - Ivers
+    - Kettering
+    - Lockwood
+    - Marchbank
+    - Nightingale
+    - Orme
+    - Pennick
+    - Quarry
+    - Radley
+    - Sallow
+    - Thorne
+    - Underhill
+    - Varley
+    - Whitlock
+    - Yarrow
+    - Fairweather-Holt
+    - Bly
+  
+  maiden:
+    - Vey
+    - Aldous
+    - Bramley
+    - Coates
+    - Delane
+    - Emmerich
+    - Fenwick
+    - Garland
+    - Hartigan
+    - Innes
+    - Larkspur
+    - Merriweather
+    - Nash
+    - Ostler
+    - Pryce
+    - Rowntree
+    - Severn
+    - Tull
+    - Wainwright
+    - Ash
+  
+  husband:
+    - Edmund
+    - Albert
+    - Ambrose
+    - Arthur
+    - Bertram
+    - Casimir
+    - Clement
+    - Conrad
+    - Desmond
+    - Emil
+    - Felix
+    - Gideon
+    - Harold
+    - Ivo
+    - Jonas
+    - Laurence
+    - Leopold
+    - Matthias
+    - Oswin
+    - Percival
+    - Rupert
+    - Silas
+    - Tobias
+    - Walter
+    - Bartholomew
+    - Max
+  
+  wife:
+    - Margit
+    - Agnes
+    - Beatrix
+    - Clara
+    - Dorothea
+    - Elsbeth
+    - Frieda
+    - Greta
+    - Hilde
+    - Ida
+    - Johanna
+    - Lotte
+    - Mathilde
+    - Nora
+    - Ottilie
+    - Rosamund
+    - Sabine
+    - Vera
+    - Winifred
+    - Wilhelmina
+    - Eva
+    - Iris
+    - May
+  
+  sons:
+    - Tomas
+    - Albie
+    - Benedict
+    - Cedric
+    - Dominic
+    - Eli
+    - Francis
+    - Georgie
+    - Hugo
+    - Jasper
+    - Kit
+    - Lucas
+    - Milo
+    - Nathaniel
+    - Oscar
+    - Peter
+    - Rafe
+    - Simon
+    - Theo
+    - Wilfred
+    - Bartholomew
+    - Ned
+  
+  daughters:
+    - Ada
+    - Bettina
+    - Cora
+    - Delphine
+    - Edie
+    - Florence
+    - Hazel
+    - Imogen
+    - June
+    - Kitty
+    - Lise
+    - Mabel
+    - Netta
+    - Olive
+    - Pearl
+    - Rosalind
+    - Sylvie
+    - Tess
+    - Violet
+    - Winnie
+    - Clementine
+    - Bo

@@ -1,0 +1,92 @@
+# Districts of Anselbury. `listed: false` means absent from every official list (Upper Ostrel).
+# postal: inclusive ranges of postal numbers. occupations: weighted pool for the population.
+
+districts:
+  - id: corrow
+    name: Corrow
+    prefix: CR
+    listed: true
+    postal: [[1, 30]]
+    blurb: The capital. Pale stone, ministries, trams, and the Long Hall where the master Ledger is kept.
+    dialect: Precise. "One does." Calls everything "proper".
+    economy: Government, law, printing, the Assembly.
+    streets: [Assembly Walk, Registry Row, Ledger Square, Pale Street, Tramline Avenue, Minister's Lane, Long Hall Yard, Corbel Street, Chancery Steps, Gilt Street]
+    occupations: { clerk: 6, typist: 4, civil servant: 5, printer: 2, tram conductor: 2, porter: 2, lawyer: 1, shopkeeper: 2, teacher: 1, nurse: 1, retired: 2 }
+    mortality: 0.10
+  - id: saltmere
+    name: Saltmere
+    prefix: SM
+    listed: true
+    postal: [[1, 25]]
+    blurb: The grey port on the Cold Sound. Herring, coal barges, a dry dock with a ship that was never finished.
+    dialect: '"Ebb" for later; everyone is "chum".'
+    economy: Fishing, shipping, dockwork, a little smuggling.
+    streets: [Netmakers Row, Brine Street, Harbour Steps, Cold Sound Parade, Kipper Lane, Dry Dock Road, Gull Yard, Ropewalk, Tidewater Street, Lighthouse Lane]
+    occupations: { fisherman: 6, docker: 5, net mender: 3, ferryman: 1, sailmaker: 1, publican: 1, shopkeeper: 2, clerk: 1, retired: 2 }
+    mortality: 0.14
+  - id: kessmoor
+    name: Kessmoor
+    prefix: KM
+    listed: true
+    postal: [[1, 40]]
+    blurb: Coal and slate under a permanent drizzle. Brass bands, union halls, Coal Sunday.
+    dialect: '"Us" for me, "nowt", "the black" for the pit.'
+    economy: Coal, slate, the railway to Hallow Junction.
+    streets: [Pithead Road, Slate Row, Union Street, Lamp Room Lane, Collier's Walk, Winding Gear Terrace, Black Lane, Band Hall Street, Tipside, Haulage Way]
+    occupations: { miner: 8, slate cutter: 2, winder: 1, banksman: 1, colliery clerk: 1, shopkeeper: 2, teacher: 1, nurse: 1, retired: 2 }
+    mortality: 0.13
+  - id: fennick
+    name: Fennick
+    prefix: FN
+    listed: true
+    postal: [[1, 35]]
+    blurb: Flat beet and barley country under huge skies. The famine was worst here.
+    dialect: 'Slow and polite. Strangers are "dear". "A while" can mean a year.'
+    economy: Farming, ration depots, drainage.
+    streets: [Dyke Road, Windmill Lane, Barley Row, Sluice Gate Road, Requisition Street, Long Drove, Beet Lane, Fen End, Sedge Way, Granary Yard]
+    occupations: { farmhand: 7, farmer: 3, depot hand: 2, thatcher: 1, miller: 1, shopkeeper: 1, teacher: 1, retired: 2 }
+    mortality: 0.18
+  - id: hallow
+    name: Hallow Junction
+    prefix: HJ
+    listed: true
+    postal: [[1, 15]]
+    blurb: Where four lines meet. Signal boxes, freight yards, a station hotel with a famous clock.
+    dialect: '"On the block" (waiting), "down line" (bad news), "shunted".'
+    economy: Railway, freight, the station hotel.
+    streets: [Station Approach, Signal Box Lane, Goods Yard Road, Turntable Street, Platform Row, Up Line Terrace, Down Line Terrace, Clockhouse Square, Siding Street, Ballast Lane]
+    occupations: { signalman: 3, porter: 3, fireman: 2, driver: 2, platelayer: 3, booking clerk: 1, hotel maid: 2, retired: 2 }
+    mortality: 0.12
+  - id: varrow
+    name: Varrow
+    prefix: VR
+    listed: true
+    postal: [[1, 20]]
+    blurb: Wool and flax mills on the Varrow river, and the Sanatorium on its green hill.
+    dialect: '"Ever so", and "our" before names ("our Bettina").'
+    economy: Mills, the Sanatorium, dye works.
+    streets: [Mill Race Road, Spindle Street, Dye Works Lane, Sanatorium Hill, Weaver's Row, Flax Walk, Bobbin Lane, Shuttle Street, River Terrace, Carding Yard]
+    occupations: { mill hand: 7, weaver: 3, dyer: 1, nurse: 2, orderly: 1, shopkeeper: 1, teacher: 1, retired: 2 }
+    mortality: 0.16
+  - id: ostrel
+    name: Ostrel
+    prefix: OS
+    listed: true
+    postal: [[10, 39], [50, 59]]
+    blurb: A canal town of brick terraces under the long ridge called the Rise. The schools are half-empty.
+    dialect: '"Gone up" or "lost", never "died". "Ta" for thanks.'
+    economy: Canal haulage, the coal yard, the depot, the Office of Closed Records.
+    streets: [Tallow Quay, Coalgate, Lantern Row, Cinder Lane, Mercy Street, Canal Terrace, Rook Yard, Sallow Street, Old Weir Road, Towpath Walk, Customs Lane, Rise Road]
+    occupations: { canal hand: 4, coal yard man: 3, depot hand: 2, clerk: 2, laundress: 2, seamstress: 2, shopkeeper: 2, lock keeper: 1, teacher: 1, nurse: 1, retired: 3 }
+    mortality: 0.22
+  - id: upper
+    name: Upper Ostrel
+    prefix: HR
+    listed: false
+    postal: [[40, 49]]
+    blurb: Off the record. Orchards, a heron fountain, a cracked bell, a curfew at nine.
+    dialect: Careful. Says "below" for Ostrel, "the Garden" for home.
+    economy: Orchards, the seed room, school, the Heron Office.
+    streets: [Orchard Square, Quince Rows, Bell Lane, Heron Walk, Reservoir Road, Seed Room Yard, School Path, Concert Green, Gate Nine Stair, Wendel's Rise]
+    occupations: { orchard hand: 4, seed room hand: 2, teacher: 2, nurse: 1, warden: 1, Heron Office clerk: 1, baker: 1, student: 4 }
+    mortality: 0.0
