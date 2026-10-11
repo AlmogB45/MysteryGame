@@ -6,6 +6,7 @@ import type { Rule } from '../../content/schemas';
 
 export interface RuleParams {
   refer: Set<string>;
+  seal: Set<string>;
   revision: Record<string, number>;
   requires: Record<string, string[]>;
   permitDistricts: Set<string>;
@@ -20,9 +21,10 @@ export function activeRules(content: Content, day: number, extra: string[] = [],
 }
 
 export function mergeParams(rules: Rule[]): RuleParams {
-  const p: RuleParams = { refer: new Set(), revision: {}, requires: {}, permitDistricts: new Set(), allow: [] };
+  const p: RuleParams = { refer: new Set(), seal: new Set(), revision: {}, requires: {}, permitDistricts: new Set(), allow: [] };
   for (const r of rules) {
     for (const c of r.refer) p.refer.add(c);
+    for (const c of r.seal) p.seal.add(c);
     Object.assign(p.revision, r.revision);
     Object.assign(p.requires, r.requires);
     for (const d of r.permitDistricts) p.permitDistricts.add(d);

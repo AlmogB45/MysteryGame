@@ -41,7 +41,9 @@ export function playShift(g: Game, o: ClerkOptions = {}): void {
       if (d.card) g.archive.viewCard(d.card);
       if (d.item) {
         g.learn(d.item.learn);
+        g.learn(d.item.doc.entities ?? []);
         g.applyEffects(d.item.effects);
+        if (d.item.doc.beat) resolveDialogue(g, d.item.doc.beat, o.pick);
       }
     }
     n++;
@@ -66,7 +68,9 @@ export function playDay(g: Game, o: ClerkOptions = {}): void {
     g.archive.markDelivered(d.itemId);
     if (d.item) {
       g.learn(d.item.learn);
+      g.learn(d.item.doc.entities ?? []);
       g.applyEffects(d.item.effects);
+      if (d.item.doc.beat) resolveDialogue(g, d.item.doc.beat, o.pick);
     }
     if (d.card) g.archive.viewCard(d.card);
   }

@@ -366,3 +366,30 @@ citizens:
     occupation: farmer
     ledgerNo: FN 5150-0348
     handle: fen_joss
+
+  - id: quayle_hal
+    given: Hal
+    surname: Quayle
+    sex: m
+    born: 4.IV.351
+    district: ostrel
+    address: 8 Rook Yard
+    postal: OS 27
+    occupation: coal yard man
+    ledgerNo: OS 7720-0351
+
+  - id: tale_wife
+    given: Hilda
+    surname: Tale
+    sex: f
+    born: 9.IX.326
+    district: ostrel
+    address: 2 Canal Terrace
+    postal: OS 19
+    occupation: seamstress
+    ledgerNo: OS 4410-0029
+    spouse: tale
+    truth: dead
+    trueDeath: 18.I.373
+    trueCause: Grey Fever
+    ledger: { status: dead, deathDate: 18.I.373, cause: Grey Fever, place: Ostrel (Lottery Ground), qclass: true }

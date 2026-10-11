@@ -49,6 +49,11 @@ export interface Doc {
   reference?: boolean;
   /** Stays on the desk across cases (tube deliveries, story papers). */
   persistent?: boolean;
+  /** An image clipped to the paper. */
+  image?: string;
+  beat?: string;
+  beatOn?: 'arrive' | 'hand';
+  imageOverlay?: { text: string; x: number; y: number; size: number; face: string; color: string }[];
 }
 
 export type IssueKind =

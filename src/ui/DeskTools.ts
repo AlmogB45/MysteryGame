@@ -23,6 +23,7 @@ export interface DeskHost extends BaseScene {
   placeReference(doc: Doc): void;
   setOverlay(o: { close(): void } | null): void;
   hasOverlay(): boolean;
+  playBeat(dialogueId: string): void;
 }
 
 const TOOL_FRAMES: Record<string, number> = { magnifier: 0, uv: 1, carbon: 2, handwriting: 3, maps: 4, typewriter: 5, note: 6, tube: 7 };
@@ -221,8 +222,18 @@ export class DeskTools {
         const res = sim.compareHands(q.signature!.hand, r.id);
         services.audio.sfx(res.same ? 'sfx.confirm' : 'sfx.paper', { volume: 0.6 });
         if (res.same) {
+          const first = !sim.state.flags[`handMatch:${q.signature!.hand}`];
           sim.setFlag(`handMatch:${q.signature!.hand}:${q.id}`);
           sim.setFlag(`handMatch:${q.signature!.hand}`);
+          const beat = q.beatOn !== 'arrive' && q.beat ? q.beat : `hand.${q.signature!.hand}`;
+          const once = q.beat ? !sim.state.flags[`beat:${q.beat}`] : first;
+          if (q.beat) sim.setFlag(`beat:${q.beat}`);
+          if (once && services.content.dialogues.has(beat)) {
+            this.host.time.delayedCall(600, () => {
+              close();
+              this.host.playBeat(beat);
+            });
+          }
           sim.addNote({ id: `finding:hand:${q.id}`, kind: 'finding', title: `Same hand: ${sim.text(r.name)}`, summary: `${sim.text(q.noteTitle ?? q.title ?? '')} — written by the same hand as ${sim.text(r.name)}.`, day: sim.day, entities: q.entities ?? [] });
         }
         verdict.setText(res.verdict + (res.shared.length && !res.same ? ` In common: ${res.shared.join(', ')}.` : ''));
@@ -332,13 +343,25 @@ export class DeskTools {
           watermark: it.doc.watermark,
           carbon: it.doc.carbon,
           entities: [...(it.doc.entities ?? []), ...it.learn],
-          noteTitle: it.title,
+          noteTitle: it.doc.noteTitle ?? it.title,
+          image: it.doc.image,
+          imageOverlay: it.doc.imageOverlay?.map((o) => ({ ...o, text: h.sim.text(o.text) })),
+          beat: it.doc.beat,
+          beatOn: it.doc.beatOn,
           reference: true,
         };
+        if (doc.signature) doc.signature = { ...doc.signature, name: h.sim.text(doc.signature.name) };
         h.sim.learn(it.learn);
         h.sim.applyEffects(it.effects);
       }
-      if (doc) h.placeReference(doc);
+      if (doc) {
+        h.placeReference(doc);
+        if (doc.beat && doc.beatOn === 'arrive' && !h.sim.state.flags[`beat:${doc.beat}`]) {
+          h.sim.setFlag(`beat:${doc.beat}`);
+          const beat = doc.beat;
+          h.time.delayedCall(700, () => h.playBeat(beat));
+        }
+      }
     }
     services.audio.sfx('sfx.paper_slide', { volume: 0.6 });
     this.capsule?.destroy();

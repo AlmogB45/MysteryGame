@@ -130,6 +130,8 @@ export const RuleSchema = z.object({
   revision: z.record(z.string(), z.number().int()).default({}),
   /** Supporting documents required per form, e.g. { D-1: [death_cert, id_booklet] }. */
   requires: z.record(z.string(), z.array(z.string())).default({}),
+  /** Restricted categories the clerk now SEALS himself instead of referring. */
+  seal: z.array(z.string()).default([]),
   /** Districts for which a Residence Permit is required on R-3. */
   permitDistricts: z.array(z.string()).default([]),
   /** An extra acceptable verdict (contradicting memos). */
@@ -201,9 +203,16 @@ export const AuthoredDocSchema = z.object({
   typeface: z.enum(['imperial', 'vale']).optional(),
   signature: z.object({ name: z.string(), hand: z.string() }).optional(),
   photo: z.string().optional(),
+  /** An image clipped to the paper (seed packet, photograph). Asset key. */
+  image: z.string().optional(),
+  /** Text drawn over the image (e.g. names on the plaque), positions in image pixels. */
+  imageOverlay: z.array(z.object({ text: z.string(), x: z.number(), y: z.number(), size: z.number().default(7), face: z.string().default('stone'), color: z.string().default('#3a3020') })).optional(),
   entities: z.array(z.string()).optional(),
   noteTitle: z.string().optional(),
   reference: z.boolean().optional(),
+  /** A dialogue that plays when this paper arrives ('arrive') or its hand is recognized ('hand'). */
+  beat: z.string().optional(),
+  beatOn: z.enum(['arrive', 'hand']).default('hand'),
 });
 
 export const AuthoredCaseSchema = z.object({
@@ -257,6 +266,10 @@ export const DaySchema = z.object({
   title: z.string().optional(),
   weather: z.enum(['rain', 'drizzle', 'fog', 'clear', 'snow', 'sun']).default('rain'),
   quota: z.number().int().default(6),
+  /** The bell rings early (minutes after midnight), e.g. Remembrance Day. */
+  shiftEnd: z.number().int().optional(),
+  /** Evening takes place somewhere other than the flat (scene key, e.g. 'Wall'). */
+  eveningScene: z.string().optional(),
   newspaper: z.object({ paper: z.string(), headline: z.string(), sub: z.string().optional(), stories: z.array(z.string()).default([]) }).optional(),
   radio: z.string().optional(),
   mail: z.array(z.string()).default([]),
@@ -461,6 +474,16 @@ export const HandSchema = z.object({
   sample: z.string(),
 });
 
+// ---------------- songs ----------------
+export const SongSchema = z.object({
+  id: Id,
+  title: z.string(),
+  kind: z.string(),
+  origin: z.string(),
+  lyrics: z.string(),
+  learn: z.array(z.string()).default([]),
+});
+
 // ---------------- strings ----------------
 export const StringsSchema = z.record(z.string(), z.string());
 
@@ -491,6 +514,7 @@ export const ContentFileSchema = z
     tubeItems: z.array(TubeItemSchema).optional(),
     maps: z.array(MapEditionSchema).optional(),
     hands: z.array(HandSchema).optional(),
+    songs: z.array(SongSchema).optional(),
   })
   .strict();
 
@@ -527,3 +551,4 @@ export type TubeItem = z.infer<typeof TubeItemSchema>;
 export type MapEdition = z.infer<typeof MapEditionSchema>;
 export type MapFeature = z.infer<typeof MapFeatureSchema>;
 export type Hand = z.infer<typeof HandSchema>;
+export type Song = z.infer<typeof SongSchema>;

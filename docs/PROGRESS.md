@@ -34,16 +34,26 @@ Ledger view with amendments, analyzer (truth), case generator (validated against
 shift engine, story director (day scripts + procedural), idempotent day planning.
 
 ## Exact next step
-M6: write `content/acts/act3.yaml` (days 16–23) and `act4.yaml` (24–31) per docs/STORY_BIBLE.md:
-UV + heron watermark (Joss Harrow, d16), map cabinet unlock (d17) + census/tonnage/postal sheets,
-Tale + songs (`content/songs/`, collection book scene `Collection`), the seed requisition in the wife's
-hand (d19, handwriting match → first colour, `photo.seed_packet`), Remembrance Day set-piece (d20: special
-shift + Memorial Wall evening scene `Wall`, Oske at Panel 7 Row 32 → Crimson 0732), Amber archive criteria,
-Fisk + cart manifest (d22), deletion spree (d23); Act 4 case chapters 4a–4d (Vane, Toll, Babb, Garrity),
-SEAL stamp (d25), Crimson rosters (d28), family file + Oske signature (d29, via Pim's capsule), mirror
-plaque photo (d30, `photo.plaque` with protagonist's name overlay), Oske confrontation (d31) + Heron code
-rhyme (4910). Chapters 3 and 4a–4d + family assertions; gate assists `assist.act3`, `assist.act4`.
-Headless test pattern: tests/unit/acts12.test.ts + tests/unit/playthrough.ts (extend `tryKnownCodes`).
+M6 continues. DONE in M6 so far: engine hooks (scheduled tube deliveries `tube:` in day scripts, clipped
+images on papers `image`/`imageOverlay`, doc `beat`/`beatOn` dialogues, SEAL verdict via rule `seal:`,
+`shiftEnd`, `eveningScene`), songs (content/songs/songs.yaml), Act III days 16–23 (content/acts/act3.yaml),
+chapter 3, Act III/IV posts, form_s1 + cart_licence doc types, new entities.
+NEXT:
+1. `content/acts/act4.yaml` (days 24–31): d24 Vane (L-12 subject vane APPROVE + statement extraDoc,
+   entities clue.ward-c/date.stides-eve/cause.carried-out/place.ward-c); d25 unlock seal + memo rule with
+   `seal: [qclass]` + Toll Q-9 with pay-slip extraDoc (clue.toll-paid, person.annis); d26 Babb form_s1
+   statement (STORY, expected [APPROVE, REFER], clue.sand-coffins, cause.sand); d27 Garrity form_s1
+   (clue.never-ran, place.rise-spur); d28 Sunday; d29 scheduled tube: family file (Heron Register extract,
+   signature hand oske, beat 'hand.oske.family') + Pim's note; d30 tube: photo doc image photo.plaque with
+   imageOverlay names incl. {protagonist.upper}, back reads "For Papa. Every year."; d31 shiftIntro
+   oske.d31 confrontation (ask/accuse/silent) + evening brannock.d31 giving song four-bells (code 4910);
+   dialogues assist.act4. Chapter 4 (4a–4d + family, gate 9) in content/assertions/chapter4.yaml.
+2. Scenes: `Wall` (Remembrance night, bg.wall_night, img.wall_panel: family on Panel 22; Oske at Panel 7
+   Row 32 → learn clue.oske-liesl + allow Crimson 0732; choir → collect song:lantern-carol) and
+   `Collection` (songs, papers, mail, maps, photos from state.collections). Register both in src/main.ts.
+3. Extend tests/unit/playthrough.ts `tryKnownCodes` (crimson after clue.oske-liesl, heron after
+   clue.four-bells) and add tests/unit/acts34.test.ts like acts12.test.ts. Then commit + tag m6-done.
+Then M7 (Act 5, routes, reunion, epilogue, credits) and M8 (polish, packaging, full play-through).
 
 ## Work in progress
 None.

@@ -145,6 +145,32 @@ export class DocumentView extends Phaser.GameObjects.Container {
       const sig = bs.txt(this.dw - 12, this.dh - 22, d.signature.name, { face: 'hand', size: 8, color: inkColor, align: 'right' });
       sig.setOrigin(1, 0);
       this.add(sig);
+      if (d.signature.hand === 'spouse') {
+        // Her full stop: a small drawn moth.
+        const mx = this.dw - 8,
+          my = this.dh - 15;
+        const g = bs.add.graphics();
+        g.fillStyle(inkColor, 0.9).fillEllipse(mx, my, 2, 4).fillTriangle(mx, my, mx - 4, my - 3, mx - 3, my + 2).fillTriangle(mx, my, mx + 4, my - 3, mx + 3, my + 2);
+        this.add(g);
+      }
+    }
+    // An image clipped to the paper (seed packet, photograph).
+    if (d.image && bs.textures.exists(d.image)) {
+      const isPhoto = d.type === 'photo';
+      const img = bs.add.image(isPhoto ? 8 : this.dw - 6, 8, d.image).setOrigin(isPhoto ? 0 : 1, 0);
+      if (isPhoto) img.setDisplaySize(this.dw - 16, Math.min(this.dh - 24, (img.height * (this.dw - 16)) / img.width));
+      else img.setRotation(0.06);
+      this.add(img);
+      const sx = img.displayWidth / img.width;
+      for (const o of d.imageOverlay ?? []) {
+        const t = bs.txt(img.x + o.x * sx, img.y + o.y * sx, o.text, { face: o.face as 'stone', size: o.size * sx, color: parseInt(o.color.slice(1), 16), align: 'center', fixedFace: true });
+        t.setOrigin(0.5, 0);
+        this.add(t);
+      }
+      if (!isPhoto) {
+        const clip = bs.add.rectangle(this.dw - 30, 6, 3, 12, PAL.steel).setOrigin(0, 0);
+        this.add(clip);
+      }
     }
     // UV-only marks
     for (const u of d.uv ?? []) {

@@ -1,0 +1,127 @@
+# Garden folk songs, rhymes and hymns (original lyrics for this game). Collected in the Collection Book.
+# Their oddly specific details match real places and documents in Upper Ostrel.
+songs:
+  - id: up-the-hill
+    title: Up the Hill
+    kind: lullaby
+    origin: Ostrel; sung by mothers, and by the Widowers' Choir at the Wall.
+    learn: [song.up-the-hill, motif.heron-still, motif.cracked-bell, motif.no-frost]
+    lyrics: |
+      Hush now, the lamp's turned low,
+      up the hill where the good ones go;
+      there's a heron stands in the water still,
+      and he never drinks, on the far side of the hill.
+
+      Hush now, the coal's gone grey,
+      up the hill where the loved ones stay;
+      there's apples hang where there's never frost,
+      and nobody's cold, and nobody's lost.
+
+      Hush now, the bell rings flat,
+      up the hill, and they wait for that;
+      when it rings at nine it's the gate shut tight —
+      so sleep, my love. They'll keep you right.
+
+  - id: cracked-bell
+    title: The Cracked Bell (counting rhyme)
+    kind: skipping rhyme
+    origin: Varrow mill girls, carried to Ostrel. Children still skip to it on Coalgate.
+    learn: [motif.cracked-bell, motif.green-gate]
+    lyrics: |
+      One for the bell with the crack in its side,
+      two for the heron that the water can't hide,
+      three for the apples and four for the bread,
+      five for the cart going up ahead,
+      six for the gate and it's painted green,
+      seven for the faces that nobody's seen,
+      eight for the lamp and nine for the stair —
+      count them again, and you'll never get there.
+
+  - id: nine-steps
+    title: Nine Steps Up
+    kind: clapping game
+    origin: Ostrel schoolyards (what is left of them).
+    learn: [motif.green-gate, motif.nine-steps]
+    lyrics: |
+      Nine steps up and the gate is green,
+      the cleanest yard you've ever seen;
+      knock once soft and knock once more —
+      the heron keeps the garden door.
+
+  - id: dawn-carts
+    title: The Dawn Carts
+    kind: work song
+    origin: Canal hands and coal-yard men, Ostrel. Sung under the breath.
+    learn: [rumour.dawn-cart, motif.four-bells]
+    lyrics: |
+      Carts go up with coal and bread,
+      carts come down with nothing said;
+      up the road at the fourth bell's chime,
+      down again by breakfast time.
+
+      Who's the bread for? Don't you ask.
+      Who's the coal for? Mind your task.
+      Carts go up and carts come down,
+      and nothing comes back to Ostrel town.
+
+  - id: lantern-carol
+    title: The Lantern Carol
+    kind: hymn
+    origin: Sung at the Memorial Wall on Remembrance Day.
+    learn: [place.memorial-wall]
+    lyrics: |
+      Float them down, float them down,
+      little lights from Ostrel town;
+      the canal is long and the night is cold —
+      carry the names that the Wall can hold.
+
+      A ribbon tied for every name,
+      and none of them will come again;
+      but sing it low and sing it plain:
+      up the hill, they're out of the rain.
+
+      Float them down to the weir and the sea —
+      you that we lost, remember me.
+
+  - id: orchard-song
+    title: The Orchard Song
+    kind: Garden song
+    origin: "Not from Ostrel. Written out in a round, quick hand on the back of a seed requisition from 'the Seed Room, Orchard Square'."
+    learn: [place.orchard-square, motif.lantern-pear]
+    lyrics: |
+      Quince in the Quince Rows, pear on the wall,
+      a pear called Lantern, the best of them all;
+      we've bread and we've coal and we've never a cough —
+      so why do we look where the lights go off?
+
+      Down in the town where the dead folk live,
+      somebody's lighting a lamp to give;
+      sing for the dead below the hill —
+      somebody down there's reading still.
+
+  - id: four-bells
+    title: Four Bells
+    kind: rhyme
+    origin: "Brannock says the wardens sing it too. 'The old songs are older than you think.'"
+    learn: [motif.four-bells, clue.four-bells]
+    lyrics: |
+      Four bells for bread and nine for the gate,
+      one for the heron, and none for the late;
+      ring them in order and ring them by heart,
+      and the green door opens, and the heron will start.
+
+  - id: widowers-hymn
+    title: The Widowers' Hymn
+    kind: hymn
+    origin: The Widowers' Choir of St. Ives-by-the-Canal.
+    learn: []
+    lyrics: |
+      Lord of the lock and the low canal,
+      keep them we could not keep;
+      we have laid their names in the long stone wall,
+      and we have learned to sleep.
+
+      Lord of the coal and the grey cough,
+      lend us the patient will
+      to bear the lamp when the light goes off,
+      and to keep it burning still.

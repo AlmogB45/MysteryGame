@@ -1,0 +1,283 @@
+# ACT III — The Garden is real (Days 16–23).
+days:
+  # ------------------------------------------------------------------ Day 16
+  - day: 16
+    title: Heronmark
+    weather: drizzle
+    quota: 8
+    newspaper:
+      paper: The Ostrel Lamp
+      headline: MARCH APPLES "A MYSTERY", SAY GREENGROCERS
+      sub: Fennick stalls sell keepers at a third of the price
+    mail: [pim.postcard]
+    unlock: [uv]
+    procedural: 7
+    cases:
+      - id: d16.harrow
+        order: 2
+        form: P-4
+        subject: harrow
+        outcome: APPROVE
+        error: null
+        learn: [person.harrow, clue.march-apples]
+        petitioner:
+          portrait: portrait.harrow
+          name: Joss Harrow
+          greet: Morning, dear. Fen End. Long way, this.
+          purpose: "Provision Card. They stopped it — said I'd been selling unrationed. It's apples, dear. Keepers. You can't ration an apple in March, there aren't any."
+          ask: ["I buy them off a lorry at the Ostrel depot. Six crates. Man with a heron painted on his tailgate. I don't ask. Here, that's his invoice."]
+          after:
+            APPROVE: Bless you. Have an apple. No — have two.
+            REJECT: No apples for you, then.
+        extraDocs:
+          - type: heron_form
+            title: Invoice
+            ink: verdigris
+            watermark: heron
+            entities: [clue.heron-paper, place.depot9]
+            uv: [{ text: 'DEPOT 9 · GARDEN SURPLUS · NOT FOR RETURN BELOW', x: 18, y: 150 }]
+            body: "Received of J. Harrow, Fen End, forty crowns, for six crates apples (keepers, quince-stock), from the store.\n\nNo receipt to be kept."
+        tutorial:
+          - Hold the UV lamp (U) over his papers. Some paper carries a mark you only see in that light.
+
+  # ------------------------------------------------------------------ Day 17
+  - day: 17
+    title: The white space
+    weather: fog
+    quota: 8
+    newspaper:
+      paper: The Corrow Standard
+      headline: CENSUS TABLES PUBLISHED
+      sub: '"A nation of two million eight hundred thousand", says First Registrar'
+    unlock: [maps]
+    procedural: 7
+    deskDocs:
+      - type: sheet
+        title: CENSUS OF ANSELBURY, 387 — SUMMARY TABLE (extract)
+        noteTitle: Census 387 — districts don't sum
+        entities: [clue.census-gap]
+        body: "Corrow ............. 812,300\nSaltmere ........... 304,100\nKessmoor ........... 388,900\nFennick ............ 297,600\nHallow Junction .... 141,200\nVarrow ............. 266,400\nOstrel ............. 660,900\n--------------------------------\nTotal of districts  2,871,400\nNATIONAL TOTAL ..... 2,875,500\n\n(The difference is not explained.)"
+      - type: sheet
+        title: OSTREL DEPOT — COAL & PROVISION RETURN, FEB. 388
+        noteTitle: Ostrel depot return — tonnage to Depot 9
+        entities: [clue.tonnage, place.depot9]
+        body: "Coal received (rail) ........ 1,240 t\nCoal issued (Ostrel yards) ..... 980 t\nCoal forwarded — Depot 9 ....... 260 t\nBread forwarded — Depot 9 ... 11,600 loaves\nLinen forwarded — Depot 9 ..... 40 bales\n\nDepot 9: see standing instruction. Not for publication."
+      - type: sheet
+        title: POSTAL DISTRICTS OF OSTREL (Post Office guide, 386)
+        noteTitle: Ostrel postal guide — OS 40–49 missing
+        entities: [clue.postal-gap]
+        body: "OS 10–19 ... Tallow Quay, Customs Lane, Canal Terrace\nOS 20–29 ... Coalgate, Cinder Lane, Rook Yard\nOS 30–39 ... Lantern Row, Old Weir, Mercy Street\nOS 50–59 ... Towpath, Sallow Street, the Rise Road\n\n(OS 40–49 — not in use.)"
+    cases:
+      - id: d17.heronwalk
+        order: 3
+        form: R-3
+        subject: quayle_hal
+        anyFindingCounts: true
+        expected: [REJECT]
+        learn: [clue.postal-gap]
+        petitioner:
+          name: Hal Quayle
+          greet: Morning. It's a change of address. Probably.
+          purpose: "A man at the depot said there's rooms going up above the Rise, for the right sort. Clean air. He gave me the address. I need it ledgered, he said."
+          ask: ["He said not to tell anyone. I'm telling you because you're the Ledger. That's different, isn't it?"]
+          after:
+            REJECT: No such place. That's what I thought. That's what I thought.
+            APPROVE: Really? Well. Well!
+        docs:
+          - type: form_r3
+            revision: 5
+            roles: { subject: quayle_hal }
+            values: { name: Hal Quayle, ledgerNo: OS 7720-0351, birth: 4.IV.351, address: 8 Rook Yard, newAddress: "7 Heron Walk, OS 46", newDistrict: Ostrel, date: "@today", signature: H. Quayle }
+          - type: id_booklet
+            roles: { subject: quayle_hal }
+            sealed: true
+            values: { name: Hal Quayle, ledgerNo: OS 7720-0351, birth: 4.IV.351, district: Ostrel, expiry: 3.III.390, address: 8 Rook Yard }
+        tutorial:
+          - Check the new address against the postal guide on your desk. Is there such a place?
+          - An address that does not exist is a REJECT.
+        onStamp:
+          REJECT: { flags: { heronWalkRejected: true } }
+
+  # ------------------------------------------------------------------ Day 18
+  - day: 18
+    title: The old songs
+    weather: rain
+    quota: 8
+    newspaper:
+      paper: The Ostrel Lamp
+      headline: "WIDOWERS' CHOIR: 'WE SING SO WE DON'T FORGET'"
+      sub: Choirmaster collects "every verse of every song"
+    posters: [choir, lanterns]
+    procedural: 7
+    cases:
+      - id: d18.tale
+        order: 2
+        form: Q-9
+        subject: tale
+        people: { inquirer: tale, lost: tale_wife }
+        learn: [person.tale]
+        petitioner:
+          portrait: portrait.tale
+          name: Osmund Tale
+          greet: Good morning. Tale. I run the Widowers' Choir, if you've heard us. Most people have heard us; it's a small town.
+          purpose: "A certificate for Hilda. My wife. Lottery Ground. I've had one every year for fourteen years — I like to have it new for the Wall."
+          ask: ["Do you know the old songs? 'Up the Hill'? There's a verse nobody sings now — the bell rings flat, the gate shut at nine. Who'd put a gate in a lullaby? Here — I copy them out for anyone who'll take them."]
+          after:
+            REFER: Upstairs. Ah well. Take the songs anyway.
+            APPROVE: Thank you. Take the songs. Somebody should have them.
+            REJECT: Ah. Well. Take the songs anyway.
+        docs:
+          - type: form_q9
+            revision: 2
+            roles: { inquirer: tale, lost: tale_wife }
+            values: { name: Osmund Tale, ledgerNo: OS 4410-0022, relation: Husband, lostName: Hilda Tale, lostDate: 18.I.373, request: A Remembrance certificate (yearly), date: "@today", signature: O. Tale }
+          - type: id_booklet
+            roles: { subject: tale }
+            sealed: true
+            values: { name: Osmund Tale, ledgerNo: OS 4410-0022, birth: 1.I.322, district: Ostrel, expiry: 15.V.389, address: 2 Canal Terrace }
+          - type: remembrance_file
+            roles: { lost: tale_wife }
+            values: { name: Hilda Tale, ledgerNo: OS 4410-0029, birth: 9.IX.326, deathDate: 18.I.373, place: Ostrel (Lottery Ground), cause: Grey Fever, burial: Lottery Ground plot D-14, class: Q }
+        onStamp:
+          any: { flags: { metTale: true }, relationship: { tale: 1 }, collect: ['song:up-the-hill', 'song:cracked-bell', 'song:nine-steps', 'song:dawn-carts', 'song:widowers-hymn'], learn: [song.up-the-hill, motif.heron-still, motif.cracked-bell, motif.no-frost, motif.green-gate, motif.nine-steps, rumour.dawn-cart, motif.four-bells] }
+
+  # ------------------------------------------------------------------ Day 19
+  - day: 19
+    title: The seventh bundle
+    weather: drizzle
+    quota: 8
+    newspaper:
+      paper: The Ostrel Lamp
+      headline: LANTERNS SOLD OUT AT THREE POST OFFICES
+      sub: '"More every year," says postmistress'
+    procedural: 7
+    tube:
+      - { item: tube.seed-req, atMinute: 620 }
+
+  # ------------------------------------------------------------------ Day 20 — Remembrance Day
+  - day: 20
+    title: Remembrance Day
+    weather: clear
+    quota: 5
+    shiftEnd: 900
+    eveningScene: Wall
+    newspaper:
+      paper: The Ostrel Lamp
+      headline: REMEMBRANCE DAY
+      sub: Fifteen years since the Quiet Morning. Lanterns from dusk.
+      stories: [The Widowers' Choir will sing at the Wall at seven., The Office of Closed Records closes at three.]
+    posters: [lanterns, choir]
+    shiftIntro: oske.d20
+    flags: { quiet: true }
+    procedural: 3
+    cases:
+      - { id: d20.q1, order: 1, form: Q-9 }
+      - { id: d20.q2, order: 2, form: Q-9 }
+      - { id: d20.q3, order: 4, form: Q-9 }
+
+  # ------------------------------------------------------------------ Day 21 (Sunday)
+  - day: 21
+    title: Sunday
+    weather: clear
+    evening: [sunday.d21]
+
+  # ------------------------------------------------------------------ Day 22
+  - day: 22
+    title: The cart
+    weather: fog
+    quota: 8
+    newspaper:
+      paper: The Corrow Standard
+      headline: PROVISION MINISTRY "MEETING ALL DEMAND"
+      sub: Depot returns "never better"
+    procedural: 7
+    cases:
+      - id: d22.fisk
+        order: 3
+        form: STORY
+        subject: fisk
+        expected: [APPROVE]
+        anyFindingCounts: true
+        learn: [person.fisk]
+        petitioner:
+          portrait: portrait.fisk
+          name: Dorran Fisk
+          greet: Licence.
+          purpose: "Carter's licence. Renewal. The Ministry sends us to any Ledger counter now. Saves them a counter."
+          ask: ["Fifteen years I've driven that cart. Up at four, down by six. I don't go past the green gate. They take it from me at the top.", "There's a girl at the linen store up at the gate. Grown woman now. She — no. Nothing. Stamp it, please."]
+          after:
+            APPROVE: Right.
+            REJECT: Then who drives the cart.
+        docs:
+          - type: cart_licence
+            roles: { subject: fisk }
+            sealed: true
+            values: { name: Dorran Fisk, ledgerNo: OS 3090-1214, licence: CL-0099, route: "Ostrel Depot → Rise Road → Depot 9", expiry: "@today" }
+          - type: id_booklet
+            roles: { subject: fisk }
+            sealed: true
+            values: { name: Dorran Fisk, ledgerNo: OS 3090-1214, birth: 4.X.319, district: Ostrel, expiry: 1.I.390, address: 9 Rook Yard }
+          - type: sheet
+            title: CART MANIFEST (carbon kept by the carter)
+            noteTitle: Fisk's cart manifest — Depot 9, Gate Nine, four bells
+            entities: [clue.cart-manifest, place.depot9, place.gate9, motif.four-bells]
+            body: "Carter: D. Fisk. Cart no. 3.\nDepart Ostrel Depot 04:00 (fourth bell).\nRise Road — the chained gate (key no. 9).\nDeliver: DEPOT 9, GATE NINE.\nLoad: coal 3 cwt; bread 40; linen (medical) — 1 long crate, Thursdays.\nReturn empty. Do not wait. Do not speak to the wardens."
+        onStamp:
+          APPROVE: { flags: { metFisk: true }, relationship: { fisk: 1 }, learn: [clue.cart-manifest, place.gate9] }
+
+  # ------------------------------------------------------------------ Day 23
+  - day: 23
+    title: Removed for public calm
+    weather: rain
+    quota: 8
+    newspaper:
+      paper: The Corrow Standard
+      headline: KIOSK AUTHORITY PRAISES "CALM AND CIVIL" MURMUR
+      sub: Moderation Desk "working long hours"
+    flags: { spree: true }
+    procedural: 7
+
+tubeItems:
+  - id: tube.seed-req
+    ref: SR/G15/0319
+    title: A misrouted capsule
+    learn: [clue.seed-requisition, place.seed-room, place.orchard-square]
+    effects: { collect: ['song:orchard-song'], flags: { seedReqArrived: true } }
+    doc:
+      type: heron_form
+      title: SEED ROOM · ORCHARD SQUARE · REQUISITION
+      ink: verdigris
+      watermark: heron
+      image: photo.seed_packet
+      signature: { name: '{spouse.initial}', hand: spouse }
+      beat: hand.spouse
+      noteTitle: "Seed requisition, Orchard Square — the nineteenth of March, G.15"
+      entities: [clue.seed-requisition, place.seed-room, place.orchard-square, motif.lantern-pear]
+      body: "To the Depot, below.\n\nquince stock (Portugal) — 7 bundles\nmedlar — 2\npear, 'Lantern' — 4 grafts\nsweet pea — 1 packet, for the school\n\nwritten the nineteenth of March, G.15\n\n(On the back, in the same hand: 'somebody down there's reading still.')"
+
+dialogues:
+  - id: hand.spouse
+    lines:
+      - { who: narrator, text: "The sevens are crossed." }
+      - { who: narrator, text: "The date is written out in words — the nineteenth of March — the way nobody in any office in Anselbury writes a date." }
+      - { who: narrator, text: "And where a full stop should be, after the initial, there is a small moth." }
+      - { who: narrator, text: "{protagonist} sat very still at the desk with the paper in both hands, for long enough that a petitioner rang the bell twice." }
+      - { who: narrator, text: "Then he folded the seed packet into his notebook, and called the next one, and did not make a single mistake for the rest of the day." }
+    effects: { flags: { knowsSpouseHand: true }, learn: [person.spouse, clue.seed-requisition] }
+
+  - id: oske.d20
+    lines:
+      - { who: oske, text: "Remembrance Day. We close at three." }
+      - { who: oske, text: "They'll want certificates. Some of them will want to talk. Let them, if the queue allows." }
+      - { who: oske, text: "Be gentle with them. It's the one day they're allowed to be sad in public." }
+
+  - id: sunday.d21
+    lines:
+      - { who: narrator, text: "The lanterns had gone down the canal and over the weir in the night. In the morning there were a few caught in the reeds at Old Weir, burnt out, and boys fishing them out to sell the wire." }
+
+  - id: assist.act3
+    lines:
+      - { who: brannock, text: "You've been asking the songs questions, child. Good. They answer, if you know the drawers." }
+      - { who: brannock, text: "There's a place on the Rise that was called Ostrel Heights before the maps went white. The carts go to Depot 9 at the top of the Rise Road. The heron's a fountain in a square." }
+      - { who: brannock, text: "And the Board marked the children: F0 went, with their mothers, and a teacher or two, a baker. Fathers stayed. That's all in Amber. You should have read Amber." }
+    effects: { learn: [place.rise, place.depot9, place.orchard-square, criterion.f0, criterion.mothers, criterion.trades, criterion.fathers-left, person.spouse] }

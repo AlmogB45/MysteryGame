@@ -1,0 +1,46 @@
+chapters:
+  - id: ch3
+    title: The Garden
+    act: 3
+    gate: true
+    opens: tool:pinboard
+    blurb: The place the songs describe, and who was sent there.
+    assertions:
+      - id: ch3.where
+        text: "There is a district on [0], left off every map since 381."
+        slots:
+          - { type: place, answer: place.rise }
+      - id: ch3.depot
+        text: "[0] supplies it, though no list of depots names it."
+        slots:
+          - { type: place, answer: place.depot9 }
+      - id: ch3.fountain
+        text: "The heron that never drinks is a fountain in [0]."
+        slots:
+          - { type: place, answer: place.orchard-square }
+      - id: ch3.taken
+        text: "Those taken first were [0], under twelve."
+        slots:
+          - { type: criterion, answer: criterion.f0 }
+      - id: ch3.with
+        text: "With each child went [0]."
+        slots:
+          - { type: criterion, answer: criterion.mothers }
+      - id: ch3.trades
+        text: "Also taken, whatever their family: [0]."
+        slots:
+          - { type: criterion, answer: criterion.trades }
+      - id: ch3.left
+        text: "Left behind were [0]."
+        slots:
+          - { type: criterion, answer: criterion.fathers-left }
+      - id: ch3.spouse
+        text: "The seed requisition from Orchard Square was written by [0]."
+        slots:
+          - { type: person, answer: person.spouse }
+        onConfirm: { flags: { certainSpouseAlive: true } }
+      - id: ch3.corrupt
+        text: "Some were taken who were never Pure: [0]."
+        slots:
+          - { type: criterion, answer: criterion.officials }
+        onConfirm: { flags: { knowsCorruption: true } }

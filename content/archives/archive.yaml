@@ -274,6 +274,16 @@ archive:
                   The Reservoir Lands are closed to the public. Supply by Depot 9, at the head of the Rise Road, by cart only.
 
                   The new depot is not to appear in Provision returns.
+            - id: a.heights-map
+              ref: A-2/0130
+              title: "Ostrel Heights — survey map (369)"
+              learn: [clue.ostrel-heights, place.rise, place.orchard-square]
+              effects: { flags: { map.rev7: true }, collect: ['map:rev7'] }
+              fiche:
+                kind: map
+                title: "ANSELBURY · OFFICIAL MAP · REV. 7 · 369 (withdrawn 377)"
+                map: rev7
+                caption: "Ostrel Heights, Wendel's Rise, the sanatorium, the reservoir. Withdrawn from issue in 377. A copy now sits in your map cabinet." 
 
     # ------------------------------------------------------------------ CRIMSON
     - id: crimson

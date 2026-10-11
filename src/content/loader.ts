@@ -3,7 +3,7 @@
  * Pure: the browser (import.meta.glob), Vitest and Node tools all call `buildContent(files)`.
  */
 import { parse as parseYaml } from 'yaml';
-import { ContentFileSchema, type CitizenDef, type ContentFile, type DocType, type Rule, type PetitionerLines, type Dialogue, type DayScript, type Speaker, type Letter, type Poster, type Headline, type GameEvent, type FeedGrammar, type AuthoredPost, type Entity, type Chapter, type ArchiveSection, type Card, type TubeItem, type MapEdition, type Hand, type District, type FamilyNames, type PopulationNames } from './schemas';
+import { ContentFileSchema, type CitizenDef, type ContentFile, type DocType, type Rule, type PetitionerLines, type Dialogue, type DayScript, type Speaker, type Letter, type Poster, type Headline, type GameEvent, type FeedGrammar, type AuthoredPost, type Entity, type Chapter, type ArchiveSection, type Card, type TubeItem, type MapEdition, type Hand, type Song, type District, type FamilyNames, type PopulationNames } from './schemas';
 import { validateTemplate } from './template';
 
 export interface Content {
@@ -37,6 +37,7 @@ export interface Content {
   tubeItems: TubeItem[];
   maps: MapEdition[];
   hands: Map<string, Hand>;
+  songs: Map<string, Song>;
 }
 
 export class ContentError extends Error {
@@ -207,7 +208,15 @@ export function buildContent(files: Record<string, string>): Content {
   for (const c of cards) for (const e of c.learn) learnRefs.push([`card ${c.id}`, e]);
   for (const t of tubeItems) for (const e of t.learn) learnRefs.push([`tube ${t.id}`, e]);
   for (const m of maps) for (const f of m.features) for (const e of f.learn) learnRefs.push([`map ${m.id}`, e]);
+  const songs = merged.songs ?? [];
+  checkUnique(songs, (x) => x.id, 'song', problems);
+  for (const so of songs) for (const e of so.learn) learnRefs.push([`song ${so.id}`, e]);
   for (const [where, e] of learnRefs) if (!entityIds.has(e)) problems.push(`${where}: unknown entity ${e}`);
+  for (const d of days) for (const t of d.tube) if (!tubeItems.some((x) => x.id === t.item)) problems.push(`day ${d.day}: unknown tube item ${t.item}`);
+  for (const d of days) for (const c of d.cases) for (const e of c.learn) if (!entityIds.has(e)) problems.push(`case ${c.id}: unknown entity ${e}`);
+  for (const d of days) for (const doc of d.deskDocs) for (const e of doc.entities ?? []) if (!entityIds.has(e)) problems.push(`day ${d.day} deskDoc: unknown entity ${e}`);
+  for (const d of days) for (const c of d.cases) for (const doc of [...(c.docs ?? []), ...(c.extraDocs ?? [])]) for (const e of doc.entities ?? []) if (!entityIds.has(e)) problems.push(`case ${c.id} doc: unknown entity ${e}`);
+  for (const t of tubeItems) for (const e of t.doc.entities ?? []) if (!entityIds.has(e)) problems.push(`tube ${t.id} doc: unknown entity ${e}`);
 
   const grammar = merged.feedGrammar ?? { fills: {}, topics: [], districtWeights: {} };
   for (const t of grammar.topics)
@@ -252,5 +261,6 @@ export function buildContent(files: Record<string, string>): Content {
     tubeItems,
     maps,
     hands: new Map(hands.map((h) => [h.id, h])),
+    songs: new Map(songs.map((x) => [x.id, x])),
   };
 }

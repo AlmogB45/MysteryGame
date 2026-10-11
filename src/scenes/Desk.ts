@@ -755,7 +755,8 @@ export class DeskScene extends BaseScene implements DeskHost {
 
   private leave(): void {
     services.audio.stop('ambience', 800);
-    this.goto('Evening', undefined, 700);
+    const elsewhere = this.shift.plan.script?.eveningScene;
+    this.goto(elsewhere && this.scene.manager.keys[elsewhere] ? elsewhere : 'Evening', undefined, 700);
   }
 
   // ------------------------------------------------------------------ DeskHost
@@ -786,6 +787,10 @@ export class DeskScene extends BaseScene implements DeskHost {
 
   hasOverlay(): boolean {
     return !!this.overlay || !!this.dialogue;
+  }
+
+  playBeat(dialogueId: string): void {
+    this.runDialogue(dialogueId, undefined);
   }
 
   // ------------------------------------------------------------------ test hooks

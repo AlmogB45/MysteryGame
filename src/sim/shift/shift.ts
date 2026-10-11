@@ -56,7 +56,7 @@ export class Shift {
   }
 
   get endMinute(): number {
-    return TUNING.shift.endMinute;
+    return this.plan.shiftEnd ?? TUNING.shift.endMinute;
   }
 
   get over(): boolean {

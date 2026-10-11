@@ -201,6 +201,31 @@ docTypes:
       - { key: burial, label: Burial, attr: burial, role: lost, x: 28, y: 112, w: 130 }
       - { key: class, label: Class, attr: recordClass, role: lost, x: 28, y: 130, w: 64 }
 
+  - id: cart_licence
+    title: Carter's Licence
+    stock: doc.card
+    header: MINISTRY OF PROVISION · CARTER'S LICENCE
+    seal: { x: 124, y: 70 }
+    fields:
+      - { key: name, label: Carter, attr: name, role: subject, x: 8, y: 20, w: 134 }
+      - { key: ledgerNo, label: Ledger No., attr: ledgerNo, role: subject, x: 8, y: 36, w: 70 }
+      - { key: licence, label: Licence, attr: cardNo, role: doc, x: 82, y: 36, w: 60 }
+      - { key: route, label: Route, attr: route, role: doc, x: 8, y: 52, w: 110, size: 5 }
+      - { key: expiry, label: Valid until, attr: expiry, role: doc, x: 8, y: 68, w: 70 }
+
+  - id: form_s1
+    title: Statement for the Record
+    stock: doc.form
+    code: S-1
+    header: FORM S-1 · STATEMENT FOR THE RECORD
+    hand: true
+    body: { x: 10, y: 92, w: 156, face: hand, size: 6.5 }
+    fields:
+      - { key: name, label: Name, attr: name, role: subject, x: 10, y: 34, w: 156 }
+      - { key: ledgerNo, label: Ledger No., attr: ledgerNo, role: subject, x: 10, y: 52, w: 76 }
+      - { key: concerning, label: Concerning, attr: concerning, role: doc, x: 10, y: 70, w: 156 }
+      - { key: date, label: Date, attr: formDate, role: doc, x: 10, y: 190, w: 70 }
+
   # Free-text documents (letters, memos, logs, story papers). Body is wrapped text.
   - id: letter
     title: Letter

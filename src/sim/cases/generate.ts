@@ -59,6 +59,9 @@ const ERRORS: Record<string, Record<string, string[]>> = {
     'P-4': ['ledger-dead'],
     'Q-9': ['qclass'],
   },
+  SEAL: {
+    'Q-9': ['qclass'],
+  },
 };
 
 /** Transactional access to the Ledger's error overlay, so discarded attempts leave no trace. */
@@ -100,7 +103,7 @@ export class CaseGenerator {
     for (let attempt = 0; attempt < 30; attempt++) {
       const form = opts.form ?? (rng.weighted(FORM_WEIGHTS_BY_ACT[act] ?? FORM_WEIGHTS_BY_ACT[1]!, ([, w]) => w)[0] as FormCode);
       let outcome = opts.outcome ?? (rng.weighted(OUTCOME_WEIGHTS, ([, w]) => w)[0] as Stamp);
-      if (form === 'Q-9') outcome = this.ctx().params.refer.has('qclass') ? 'REFER' : outcome;
+      if (form === 'Q-9') outcome = this.ctx().params.seal.has('qclass') ? 'SEAL' : this.ctx().params.refer.has('qclass') ? 'REFER' : outcome;
       const errs = outcome === 'APPROVE' ? [] : ERRORS[outcome]?.[form] ?? [];
       if (outcome !== 'APPROVE' && !errs.length) continue;
       const error = opts.error ?? (errs.length ? rng.pick(errs) : null);

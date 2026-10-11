@@ -28,6 +28,7 @@ export interface DayPlan {
   radio: string;
   mail: string[];
   shiftStart: number;
+  shiftEnd: number;
   deskDocs: Doc[];
 }
 
@@ -111,6 +112,7 @@ export class StoryDirector {
         .filter(([, cond]) => !cond || (env ? evalCondition(cond, env) : false))
         .map(([id]) => (id as string).trim()),
       shiftStart: 8 * 60 + (mods.lateStartMinutes ?? 0),
+      shiftEnd: script?.shiftEnd ?? 17 * 60,
       deskDocs: (script?.deskDocs ?? []).map((d) => ({ ...this.buildDoc(d, date), reference: true, persistent: true })),
     };
   }
@@ -154,6 +156,10 @@ export class StoryDirector {
       typeface: d.typeface,
       signature: d.signature ? { name: this.resolveValue(d.signature.name, today), hand: d.signature.hand } : undefined,
       entities: d.entities,
+      image: d.image,
+      beat: d.beat,
+      beatOn: d.beatOn,
+      imageOverlay: d.imageOverlay?.map((o) => ({ ...o, text: this.resolveValue(o.text, today) })),
       noteTitle: d.noteTitle ? this.resolveValue(d.noteTitle, today) : undefined,
       reference: d.reference,
       stamps: [],

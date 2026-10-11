@@ -1,0 +1,94 @@
+posts:
+  - id: m.heron-drawing
+    day: 16
+    time: 820
+    handle: coalgate_ted
+    district: ostrel
+    text: Found a child's drawing in the bottom of a coal sack from the depot. A bird in a fountain, in green crayon. A heron, I'd say. Whose child draws herons? There aren't any children to speak of.
+    tags: [rise, heron]
+    clue: [motif.heron-still]
+    weight: 2
+    delete: { onFlag: spree }
+    recover: { via: quill }
+
+  - id: m.flat-bell
+    day: 18
+    time: 1290
+    handle: towpath_annie
+    district: ostrel
+    text: Nine o'clock last night a bell rang up on the Rise. Flat. Like a cracked one. There's no church up there. There's no anything up there.
+    tags: [rise, bell]
+    clue: [motif.cracked-bell]
+    weight: 2
+    delete: { onFlag: spree }
+    recover: { via: quill }
+
+  - id: m.lights-street
+    day: 21
+    time: 1320
+    handle: coalgate_ted
+    district: ostrel
+    text: Rows of lights on the Rise. Clear night, I counted. Eleven in a line, then a gap, then eleven. That's a street. I'm not mad and I'm not drunk.
+    tags: [rise, lights]
+    clue: [rumour.rise-lights]
+    weight: 2
+    delete: { onFlag: spree }
+    recover: { via: quill }
+
+  - id: m.wall-night
+    day: 20
+    time: 1230
+    handle: lantern_row_mum
+    district: ostrel
+    text: Lanterns all down the canal tonight. Six thousand nine hundred and twelve names and a light for every one. Pella's got her two Ls.
+    tags: [remembrance, wall]
+    if: flag:marrowReferred
+
+  - id: m.wall-night2
+    day: 20
+    time: 1240
+    handle: widowers_choir
+    district: ostrel
+    text: Thank you all who sang. "Up the Hill" never sounded better. Same time next year, and every year.
+    tags: [remembrance, choir, songs]
+
+  - id: m.moderation
+    day: 23
+    time: 540
+    handle: moderation_desk
+    district: corrow
+    text: "Notice: posts spreading rumours about the Reservoir Lands will be removed for public calm. The Murmur is for civil conversation. — S.Q., Moderation Desk"
+    tags: [moderation, rise]
+    clue: [clue.deletions, person.quill]
+
+  - id: m.apples-gone
+    day: 23
+    time: 900
+    handle: fen_joss
+    district: fennick
+    text: No more apples. Lorry didn't come. Man said "orders". Sorry to my regulars.
+    tags: [fennick, apples]
+
+  - id: m.vane
+    day: 24
+    time: 1300
+    handle: hester_v
+    district: varrow
+    text: I nursed at St. Ide's in 372. I've told the Ledger man what I saw on the second of December. It's written down now, somewhere other than my head.
+    tags: [quieting, stides]
+    clue: [clue.ward-c]
+    weight: 3
+    delete: { afterDays: 1 }
+    recover: { via: quill }
+
+  - id: m.garrity
+    day: 27
+    time: 1310
+    handle: hj_signalbox
+    district: hallow
+    text: Thirty-one years in Box 2 at Hallow Junction. The 6:10 on the sixth of February 373 is not in the yard book because it never left the yard. Write that down, Corrow.
+    tags: [hallow, quieting, train]
+    clue: [clue.never-ran, event.train]
+    weight: 3
+    delete: { afterDays: 1 }
+    recover: { via: quill }

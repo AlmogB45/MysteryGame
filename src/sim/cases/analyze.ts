@@ -319,10 +319,12 @@ function siblings(pop: Population, id: string): string[] {
 }
 
 function decide(form: FormCode, issues: Issue[], params: RuleParams): Analysis {
-  const restricted = issues.filter((i) => i.severity === 'restricted' && i.category && params.refer.has(i.category));
+  const restricted = issues.filter((i) => i.severity === 'restricted' && i.category && (params.refer.has(i.category) || params.seal.has(i.category)));
   // Restrictions that no active rule refers become ordinary (they are simply not the clerk's concern).
   let base: Stamp;
-  if (restricted.length) base = 'REFER';
+  const sealOnly = restricted.length > 0 && restricted.every((i) => params.seal.has(i.category as string));
+  if (sealOnly) base = 'SEAL';
+  else if (restricted.length) base = 'REFER';
   else if (issues.some((i) => i.severity === 'substantive')) base = 'REJECT';
   else if (issues.some((i) => i.severity === 'clerical')) base = 'AMEND';
   else base = 'APPROVE';

@@ -144,6 +144,36 @@ entities:
   - { id: clue.spur-ends, type: clue, label: the Rise Spur stops at a buffer in nowhere }
   - { id: clue.reservoir-lands, type: clue, label: "'Reservoir Lands (restricted)' on the 377 map" }
   - { id: clue.ostrel-heights, type: clue, label: "'Ostrel Heights' on the 369 map" }
+  - { id: motif.heron-still, type: motif, label: "a heron that stands in the water and never drinks" }
+  - { id: motif.cracked-bell, type: motif, label: a bell that rings flat }
+  - { id: motif.no-frost, type: motif, label: orchards where there's never frost }
+  - { id: motif.green-gate, type: motif, label: a green gate }
+  - { id: motif.nine-steps, type: motif, label: nine steps up }
+  - { id: motif.four-bells, type: motif, label: "four bells for bread" }
+  - { id: motif.lantern-pear, type: motif, label: "a pear called Lantern" }
+  - { id: clue.four-bells, type: clue, label: "'four, nine, one, none'" }
+  - { id: clue.heron-paper, type: clue, label: heron watermark on a Fennick invoice }
+  - { id: clue.census-gap, type: clue, label: "the census districts don't add up (4,100 short)" }
+  - { id: clue.tonnage, type: clue, label: coal leaves Ostrel for a depot that isn't listed }
+  - { id: clue.postal-gap, type: clue, label: Ostrel postal codes skip OS 40–49 }
+  - { id: clue.seed-requisition, type: clue, label: a seed requisition from Orchard Square }
+  - { id: clue.cart-manifest, type: clue, label: "the cart manifest: Depot 9, Gate Nine, four bells" }
+  - { id: clue.oske-liesl, type: clue, label: "Oske at Panel 7, Row 32: Liesl Oske" }
+  - { id: clue.family-on-wall, type: clue, label: "your family's names, Panel 22" }
+  - { id: clue.ward-c, type: clue, label: "Ward C emptied at nine the evening before" }
+  - { id: clue.toll-paid, type: clue, label: "Mabry Toll's pay slip, dated the day before" }
+  - { id: clue.sand-coffins, type: clue, label: "the Lottery coffins weighed the same" }
+  - { id: clue.never-ran, type: clue, label: "the 6:10 was never in the yard book" }
+  - { id: clue.family-alive, type: clue, label: "the Heron Register: your family, alive" }
+  - { id: clue.oske-signed, type: clue, label: "your death above, certified H. Oske" }
+  - { id: clue.plaque, type: clue, label: your name on the plaque in Orchard Square }
+  - { id: clue.flowers, type: clue, label: "'For Papa. Every year.'" }
+  - { id: clue.deletions, type: clue, label: the Moderation Desk's deletions }
+  - { id: person.annis, type: person, label: Annis Toll }
+  - { id: cause.sand, type: cause, label: sand }
+  - { id: cause.carried-out, type: cause, label: carried out of the ward by cart }
+  - { id: place.rise-spur, type: place, label: the Rise Spur }
+  - { id: place.ward-c, type: place, label: "Ward C of St. Ide's" }
   - { id: code.amber, type: code, label: Amber 1411 }
   - { id: code.crimson, type: code, label: Crimson 0732 }
   - { id: code.heron, type: code, label: Heron 4910 }

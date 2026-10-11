@@ -421,6 +421,13 @@ export class Game {
       if (plan.event.shift.terminalDown) this.setFlag('powerCut', this.state.day);
     }
     for (const m of plan.mail) if (!this.state.collections.includes(`mail:${m}`)) this.state.collections.push(`mail:${m}`);
+    // Scheduled (unrequested) capsules: misrouted papers, things sent down from above.
+    for (const t of plan.script?.tube ?? []) {
+      if (this.state.archive.tube.some((x) => x.itemId === t.item)) continue;
+      this.state.archive.tube.push({ itemId: t.item, requestedDay: this.state.day, requestedMinute: 0, arrivesAt: this.state.day * 1440 + t.atMinute, delivered: false });
+    }
+    // Today's newspaper goes in the collection book.
+    if (!plan.rest || plan.script?.newspaper) this.state.collections.push(`paper:${this.state.day}`);
     this.bus.emit('day.started', { day: this.state.day });
     return plan;
   }
