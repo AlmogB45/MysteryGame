@@ -2,7 +2,6 @@
  * The naming deception, part 2. Silence. The music box winds down. Grey rain over an Ostrel
  * cemetery; the names the player just chose are carved on the headstone. One line. Then Monday.
  */
-import Phaser from 'phaser';
 import { BaseScene } from './BaseScene';
 import { services } from '../app/services';
 import { t } from '../i18n/i18n';
@@ -10,7 +9,6 @@ import { PAL } from '../ui/palette';
 import { addRain } from '../ui/fx';
 import { engrave, type EngraveLine } from '../ui/engrave';
 import { familyDates } from '../sim/family/family';
-import { formatLong, dayToDate } from '../sim/calendar/calendar';
 
 export const HEADSTONE = { x: 196, y: 150, w: 250, h: 200 };
 
@@ -73,7 +71,8 @@ export class CemeteryScene extends BaseScene {
     const advance = () => {
       if (advanced || line.alpha < 0.5) return;
       advanced = true;
-      this.toMonday();
+      // The memory: everything that led to this stone.
+      this.goto('Prologue', undefined, 2200);
     };
     this.time.delayedCall(10000, () => {
       const hint = this.txt(632, 350, '▸', { size: 10, color: PAL.paperShadow }).setOrigin(1, 1).setDepth(700);
@@ -82,33 +81,5 @@ export class CemeteryScene extends BaseScene {
     this.input.on('pointerup', advance);
     this.input.keyboard?.on('keydown-SPACE', advance);
     this.input.keyboard?.on('keydown-ENTER', advance);
-  }
-
-  private toMonday(): void {
-    const cam = this.cameras.main;
-    services.audio.stop('ambience', 2500);
-    cam.fadeOut(2000, 0, 0, 0);
-    cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-      this.children.removeAll(true);
-      cam.resetFX();
-      cam.setBackgroundColor('#000000');
-      const card = this.txt(320, 170, formatLong(dayToDate(1)), { face: 'type', size: 12, color: PAL.paperShadow, align: 'center' });
-      card.setOrigin(0.5).setAlpha(0);
-      this.tweens.add({
-        targets: card,
-        alpha: 1,
-        duration: 1200,
-        hold: 1600,
-        yoyo: true,
-        onComplete: () => {
-          const s = services.session;
-          if (s) {
-            s.state.phase = 'morning';
-            s.state.day = 1;
-          }
-          this.scene.start('Home');
-        },
-      });
-    });
   }
 }

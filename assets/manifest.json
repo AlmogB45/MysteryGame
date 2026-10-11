@@ -88,6 +88,15 @@
       "status": "placeholder"
     },
     {
+      "key": "bg.canal_lock",
+      "kind": "image",
+      "file": "img/bg_canal_lock.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Prologue (371): the Old Weir lock on a Sunday, sepia and warm; the heron standing by the second gate.",
+      "status": "placeholder"
+    },
+    {
       "key": "bg.cart_yard",
       "kind": "image",
       "file": "img/bg_cart_yard.png",
@@ -211,6 +220,15 @@
       "width": 640,
       "height": 360,
       "notes": "The Seed Room interior, warm, window onto the orchard.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.st_ides",
+      "kind": "image",
+      "file": "img/bg_st_ides.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Prologue (372): St. Ide's Hospital on Mercy Street at night; railings in front, Ward C's blinds down.",
       "status": "placeholder"
     },
     {

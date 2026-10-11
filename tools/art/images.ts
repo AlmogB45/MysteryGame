@@ -1071,6 +1071,85 @@ const bgGateNine: ImageGen = (w, h, rng) => {
   return r;
 };
 
+/** Prologue: the Old Weir lock on a Sunday in 371 — sepia, warm, the heron by the second gate. */
+const bgCanalLock: ImageGen = (w, h, rng) => {
+  const r = new Raster(w, h);
+  r.vgrad(0, 0, w, 170, PAL.sepiaHighlight, PAL.sepiaLight, 8);
+  // far bank: terraces and the Rise
+  r.poly([[0, 150], [180, 104], [420, 96], [640, 112], [640, 170], [0, 170]], mix(PAL.sepia, PAL.sepiaLight, 0.5));
+  terraces(r, 190, rng, { wall: mix(PAL.sepia, PAL.sepiaDark, 0.3), roof: PAL.sepiaDark, window: mix(PAL.sepiaDark, PAL.sepia, 0.4), lit: PAL.sepiaHighlight, chimney: PAL.sepiaDark }, { minH: 30, maxH: 60, litChance: 0 });
+  // towpath and grass
+  r.rect(0, 190, w, 40, mix(PAL.sepiaLight, PAL.sepia, 0.35));
+  for (let i = 0; i < 300; i++) r.set(rng.int(0, w), rng.int(190, 230), mix(PAL.sepia, PAL.sepiaDark, 0.3));
+  // the canal and the lock chamber
+  r.vgrad(0, 230, w, 130, mix(PAL.sepia, PAL.sepiaLight, 0.2), PAL.sepiaDark, 6);
+  for (let i = 0; i < 70; i++) r.rect(rng.int(0, w), rng.int(236, 356), rng.int(6, 24), 1, PAL.sepiaHighlight, rng.int(40, 110));
+  r.rect(0, 226, w, 6, PAL.sepiaDark);
+  // lock gates (two pairs) with balance beams
+  for (const gx of [150, 470]) {
+    r.rect(gx, 214, 14, 110, mix(PAL.sepiaDark, PAL.wood, 0.4));
+    r.rect(gx + 2, 214, 2, 110, PAL.sepiaDark);
+    r.line(gx + 7, 214, gx - 70, 196, PAL.sepiaDark);
+    r.line(gx + 7, 215, gx - 70, 197, PAL.sepiaDark);
+  }
+  // lock-keeper's cottage
+  r.rect(540, 130, 80, 62, mix(PAL.sepiaLight, PAL.sepia, 0.2));
+  r.poly([[532, 130], [628, 130], [580, 104]], PAL.sepiaDark);
+  r.rect(560, 150, 14, 16, PAL.sepiaDark);
+  r.rect(596, 160, 12, 32, PAL.sepiaDark);
+  // the heron, by the second gate, standing in the water
+  heron(r, 420, 236, 46, PAL.sepiaDark);
+  // a willow
+  tree(r, 70, 200, 120, PAL.sepiaDark, mix(PAL.sepia, PAL.sepiaDark, 0.2), rng);
+  r.speckle(0, 0, w, h, PAL.sepiaHighlight, 0.004, rng, 140);
+  vignette(r, 120);
+  return r;
+};
+
+/** Prologue: St. Ide's Hospital on Mercy Street at night, railings in front, Ward C's blinds down. */
+const bgStIdes: ImageGen = (w, h, rng) => {
+  const r = new Raster(w, h);
+  r.vgrad(0, 0, w, 280, PAL.night, mix(PAL.nightBlue, PAL.coldDark, 0.4), 8);
+  // neighbouring terraces, dark
+  r.rect(0, 120, 60, 160, mix(PAL.sootDark, PAL.night, 0.3));
+  r.rect(580, 110, 60, 170, mix(PAL.sootDark, PAL.night, 0.3));
+  // the hospital: a long brick front, three floors
+  bricks(r, 60, 50, 520, 230, rng, { base: mix(PAL.brickDark, PAL.night, 0.35), dark: mix(PAL.brickDark, PAL.night, 0.6), light: mix(PAL.brick, PAL.night, 0.35), mortar: mix(PAL.soot, PAL.night, 0.4) });
+  r.rect(52, 40, 536, 12, mix(PAL.stoneDark, PAL.night, 0.4));
+  r.poly([[280, 40], [360, 40], [320, 14]], mix(PAL.stoneDark, PAL.night, 0.4));
+  for (let floor = 0; floor < 3; floor++)
+    for (let i = 0; i < 9; i++) {
+      const x = 80 + i * 56,
+        y = 70 + floor * 66;
+      if (floor === 2 && i === 4) continue; // the door
+      r.rect(x, y, 26, 40, mix(PAL.stone, PAL.night, 0.5));
+      // blinds down; a few lit at the edges
+      r.rect(x + 2, y + 2, 22, 36, mix(PAL.paperShadow, PAL.night, floor === 1 ? 0.55 : 0.35));
+      if (rng.chance(0.3) && floor !== 1) r.rect(x + 2, y + 34, 22, 4, PAL.lampDim, 160);
+    }
+  // ST. IDE'S over the door
+  r.rect(296, 226, 48, 54, mix(PAL.woodDark, PAL.night, 0.3));
+  r.rect(292, 214, 56, 8, mix(PAL.stone, PAL.night, 0.3));
+  // street, lamp, and the railings in front
+  r.rect(0, 280, w, 80, mix(PAL.soot, PAL.night, 0.3));
+  for (let i = 0; i < 200; i++) r.set(rng.int(0, w), rng.int(282, 360), mix(PAL.sootLight, PAL.night, 0.4));
+  r.rect(0, 296, w, 3, PAL.sootDark);
+  for (let x = 4; x < w; x += 9) {
+    r.rect(x, 250, 2, 48, PAL.sootDark);
+    r.poly([[x - 1, 250], [x + 3, 250], [x + 1, 244]], PAL.sootDark);
+  }
+  r.rect(0, 262, w, 2, PAL.sootDark);
+  r.rect(600, 160, 4, 120, PAL.sootDark);
+  r.rect(594, 152, 16, 10, PAL.sootDark);
+  r.rect(597, 160, 10, 4, PAL.lamp);
+  for (let y = 150; y < 300; y++) for (let x = 520; x < 640; x++) {
+    const d = Math.hypot(x - 602, y - 165) / 90;
+    if (d < 1) r.set(x, y, PAL.lamp, Math.floor((1 - d) * (1 - d) * 60));
+  }
+  vignette(r, 170);
+  return r;
+};
+
 const bgSeedRoom: ImageGen = (w, h, rng) => {
   const r = new Raster(w, h);
   r.fill(0xe8d8a8);
@@ -1314,6 +1393,8 @@ export const IMAGE_GENERATORS: Record<string, ImageGen> = {
   'bg.orchard_square': bgOrchardSquare,
   'bg.gate_nine': bgGateNine,
   'bg.seed_room': bgSeedRoom,
+  'bg.canal_lock': bgCanalLock,
+  'bg.st_ides': bgStIdes,
   'bg.rise_road_dawn': bgRiseRoadDawn,
   'photo.plaque': photoPlaque,
   'photo.seed_packet': photoSeedPacket,

@@ -58,6 +58,8 @@ export const ASSET_DEFS: Def[] = [
   img('bg.orchard_square', 'bg_orchard_square', 640, 360, 'Upper Ostrel, Orchard Square with the heron fountain, quince rows, St. Wendel bell tower. FULL COLOUR.'),
   img('bg.gate_nine', 'bg_gate_nine', 640, 360, 'Gate Nine at dawn: nine steps up, the green gate, depot sheds.'),
   img('bg.seed_room', 'bg_seed_room', 640, 360, 'The Seed Room interior, warm, window onto the orchard.'),
+  img('bg.canal_lock', 'bg_canal_lock', 640, 360, 'Prologue (371): the Old Weir lock on a Sunday, sepia and warm; the heron standing by the second gate.'),
+  img('bg.st_ides', 'bg_st_ides', 640, 360, "Prologue (372): St. Ide's Hospital on Mercy Street at night; railings in front, Ward C's blinds down."),
   img('bg.rise_road_dawn', 'bg_rise_road_dawn', 640, 360, 'The Rise Road at dawn with the supply cart and lantern.'),
   img('bg.cart_yard', 'bg_cart_yard', 640, 360, 'Ostrel depot yard at night with the dawn carts.'),
   img('bg.typewriter_desk', 'bg_typewriter_desk', 640, 360, 'Desk at night under the lamp, for the forgery mini-game.'),
