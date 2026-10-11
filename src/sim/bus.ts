@@ -8,6 +8,7 @@ export interface SimEvents {
   'case.opened': { caseId: string };
   'case.closed': { caseId: string; stamp: string; correct: boolean };
   'finding.added': { caseId: string; findingId: string; text: string };
+  'thread.pulled': { caseId: string; threadId: string; result: string };
   'assertion.confirmed': { ids: string[] };
   'feed.deleted': { postId: string };
   'tube.arrived': { itemId: string };

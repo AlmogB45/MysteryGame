@@ -221,7 +221,7 @@ rules:
     from: 25
     section: Referral
     title: Q files sealed at the counter
-    text: "From today Q files are no longer referred. The clerk SEALS them at the counter (SEAL stamp, 5). They will not be opened again."
+    text: "From today Q files are no longer to come to my tray. Record them as they stand (SO RECORDED). They will not be opened again."
     memo: { author: H. Oske, date: 26.III.388 }
     seal: [qclass]
 

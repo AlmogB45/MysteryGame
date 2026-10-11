@@ -264,6 +264,11 @@ export class CaseGenerator {
             stamps: [],
           });
         docs.push(idBooklet(irec, informant, today, rng));
+        // The deceased's booklet is surrendered, and the undertaker's slip comes with it.
+        const dbook = idBooklet(drec, deceased, today, rng);
+        dbook.title = "Identity Booklet (of the deceased)";
+        docs.push(dbook);
+        docs.push({ id: docId('us'), type: 'undertaker_slip', roles: { deceased: deceased.id }, values: { name: `${drec.given} ${drec.surname}`, deathDate: formatOfficial(deathDate), firm: `${rng.pick(['Pallister', 'Gaunt', 'Ashby', 'Merrow'])} & Sons, ${districtName(deceased.district)}` }, stamps: [] });
         vars = { relation: relation.toLowerCase(), deceased: `${drec.given} ${drec.surname}` };
         // The petitioner is the informant.
         subject = informant;
@@ -334,6 +339,9 @@ export class CaseGenerator {
         const ceremony = addDays(today, rng.int(3, 20));
         docs.push(formDoc({ nameA: `${ra.given} ${ra.surname}`, ledgerNoA: ra.ledgerNo, birthA: formatOfficial(ra.birth), nameB: `${rb.given} ${rb.surname}`, ledgerNoB: rb.ledgerNo, birthB: formatOfficial(rb.birth), ceremony: formatOfficial(ceremony) }, { partyA: a.id, partyB: bCit.id }, `${ra.given} ${ra.surname}`));
         docs.push({ id: docId('bn'), type: 'banns', roles: { partyA: a.id, partyB: bCit.id }, values: { nameA: `${ra.given} ${ra.surname}`, nameB: `${rb.given} ${rb.surname}`, ceremony: formatOfficial(error === 'banns-date' ? addDays(ceremony, rng.int(7, 30)) : ceremony) }, sealed: error !== 'unsealed-banns', stamps: [] });
+        // Both parties bring their booklets, and the notice that was posted at the church door.
+        docs.push(idBooklet(ra, a, today, rng), idBooklet(rb, bCit, today, rng));
+        docs.push({ id: docId('mn'), type: 'marriage_notice', roles: { partyA: a.id, partyB: bCit.id }, values: { nameA: `${ra.given} ${ra.surname}`, nameB: `${rb.given} ${rb.surname}`, ceremony: formatOfficial(ceremony) }, stamps: [] });
         break;
       }
       case 'RR-1': {

@@ -10,6 +10,10 @@ export type FormCode = 'L-12' | 'R-3' | 'D-1' | 'P-4' | 'Q-9' | 'M-7' | 'RR-1' |
 
 export interface StampMark {
   stamp: Stamp;
+  /** Round 2: the clerk's stamp that made it (SO RECORDED / CONTESTED / the Heron Seal). */
+  action?: 'RECORD' | 'CONTEST' | 'TRAY' | 'HERON';
+  /** How hard it came down (0.7 … 1.15): bigger, darker spread. */
+  pressure?: number;
   x: number;
   y: number;
   rot: number;
@@ -96,6 +100,16 @@ export interface Issue {
   text: string;
   /** Restriction category (for REFER rules). */
   category?: string;
+  /** The field a correction slip must circle: `${docId}.${fieldKey}` or `face`. */
+  wrong?: string;
+  /** Other fields that are equally at fault (e.g. either side of a mismatched date). */
+  alsoWrong?: string[];
+  /** The true value (null: a fault with no value, like a missing seal). */
+  truth?: string | null;
+  /** Attribute used to compare a chosen value with the truth. */
+  truthAttr?: string;
+  /** What proves it: doc ids, `ledger:<citizenId>`, `calendar`, `rule:<id>`, `face`, `notice`, `note:<entityId>`. */
+  sources?: string[];
 }
 
 export interface Petitioner {
@@ -151,6 +165,8 @@ export interface Case {
   ledgerKeys: string[];
   anyFindingCounts?: boolean;
   learn?: string[];
+  /** Innocent mismatches planted on purpose (married name, the 380 boundary…), for tests and debug. */
+  herrings?: string[];
   /** Debug: what the generator intended. */
   intent: { outcome: Stamp; error: string | null };
 }
@@ -167,6 +183,13 @@ export interface Finding {
 
 export interface Verdict {
   caseId: string;
+  /** What the clerk did. */
+  action: import('./verdict').Action;
+  /** The correction slip attached to a contest. */
+  slip: import('./slip').CorrectionSlip | null;
+  /** How the slip scored (contests only). */
+  slipResult: import('./slip').SlipResult | null;
+  /** The ruling the action stands for (story effects, tags). */
   stamp: Stamp;
   correct: boolean;
   cited: number;

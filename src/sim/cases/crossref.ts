@@ -13,7 +13,9 @@ export type XRef =
   | { kind: 'rule'; ruleId: string }
   | { kind: 'calendar' }
   /** The person at the window. */
-  | { kind: 'face' };
+  | { kind: 'face' }
+  /** A known hand from the pocket notebook (her letters, Oske's memos…). */
+  | { kind: 'hand'; handId: string };
 
 export interface XResult {
   result: 'finding' | 'consistent' | 'wrong' | 'explained';
@@ -43,6 +45,7 @@ function family(attr: string): string {
 
 function resolve(content: Content, c: Case, docs: Doc[], ref: XRef, today: GameDate): Resolved | null {
   if (ref.kind === 'calendar') return { ref: 'calendar', attr: 'today', person: null, value: formatOfficial(today), label: 'Calendar' };
+  if (ref.kind === 'hand') return { ref: `hand:${ref.handId}`, attr: 'hand', person: null, value: ref.handId, label: `${content.hands.get(ref.handId)?.name ?? 'A known hand'}` };
   if (ref.kind === 'face') return c.petitioner ? { ref: 'face', attr: 'face', person: null, value: c.petitioner.citizenId, label: 'The person at the window' } : null;
   if (ref.kind === 'rule') {
     const r = content.ruleById.get(ref.ruleId);
@@ -56,6 +59,8 @@ function resolve(content: Content, c: Case, docs: Doc[], ref: XRef, today: GameD
   if (ref.field === '_rev') return { ref: `${d.id}._rev`, attr: 'revision', person: null, value: String(d.revision ?? ''), label: `${t?.code ?? ''} revision`, doc: d, form: t?.code };
   if (ref.field === '_seal') return { ref: `${d.id}._seal`, attr: 'seal', person: null, value: d.sealed === false ? 'none' : d.sealForged ? 'forged' : 'sealed', label: `${t?.title ?? ''} seal`, doc: d };
   // The photograph shows whoever it shows; if nobody tampered with it, that is the person at the window.
+  if (ref.field === '_sig') return d.signature ? { ref: `${d.id}._sig`, attr: 'hand', person: null, value: d.signature.hand, label: `${t?.title ?? d.title ?? 'Paper'}: signature`, doc: d } : null;
+  if (ref.field === '_form') return { ref: `${d.id}._form`, attr: 'paper', person: null, value: d.type, label: t?.title ?? d.title ?? 'Paper', doc: d };
   if (ref.field === '_photo') return { ref: `${d.id}._photo`, attr: 'face', person: null, value: d.photoOf ?? c.petitioner?.citizenId ?? d.roles.subject ?? '', label: `${t?.title ?? ''} photograph`, doc: d };
   const f = t?.fields.find((x) => x.key === ref.field);
   if (!f) return null;
@@ -115,6 +120,11 @@ export function crossReference(content: Content, c: Case, desk: Doc[], refs: XRe
   }
   if (fams.size !== 1) return { result: 'wrong', text: 'Those entries describe different things.' };
   const fam = [...fams][0] as string;
+  if (fam === 'hand') {
+    const ids = new Set(rs.map((r) => r.value));
+    return ids.size > 1 ? finding(c, rs, 'Not the same hand.', 'identity') : { result: 'consistent', text: 'The same hand. Every habit is there.' };
+  }
+  if (fam === 'paper') return { result: 'wrong', text: 'Those can\u2019t be compared.' };
   if (fam === 'face') {
     const ids = new Set(rs.map((r) => r.value));
     return ids.size > 1 ? finding(c, rs, 'The photograph is of somebody else.', 'photo') : { result: 'consistent', text: 'The photograph is of the person at the window.' };

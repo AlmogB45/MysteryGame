@@ -1,6 +1,7 @@
 /**
  * StoryDirector: builds each day's plan from the authored day script plus procedural generation.
  */
+import { TUNING } from '../tuning';
 import { Rng } from '../rng/rng';
 import type { Content } from '../../content/loader';
 import type { AuthoredCase, AuthoredDoc, DayScript, GameEvent, Headline, Poster } from '../../content/schemas';
@@ -30,6 +31,12 @@ export interface DayPlan {
   shiftStart: number;
   shiftEnd: number;
   deskDocs: Doc[];
+}
+
+/** Quotas scale down to 3–5: time to think. */
+export function scaledQuota(q: number): number {
+  if (q <= 4) return q; // the first, teaching days keep their quota
+  return Math.min(TUNING.days.maxQuota, Math.max(TUNING.days.minQuota, Math.round(q * TUNING.days.caseFactor)));
 }
 
 const BASE_POSTERS = ['ledger-is-law', 'coal', 'murmur', 'provision', 'rise'];
@@ -71,7 +78,8 @@ export class StoryDirector {
     const cases: Case[] = [];
     if (!rest) {
       const authored = [...(script?.cases ?? [])].sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
-      const nProc = Math.max(1, (script ? script.procedural : 5 + Math.min(4, act)) - (mods.fewerPetitioners ?? 0));
+      // Round 2: fewer, deeper cases (docs/DESK_REDESIGN.md §7).
+      const nProc = Math.max(1, Math.round((script ? script.procedural : 5 + Math.min(4, act)) * TUNING.days.caseFactor) - (mods.fewerPetitioners ?? 0));
       const proc: Case[] = [];
       for (let i = 0; i < nProc; i++) proc.push(this.generator.generate(rng.fork(`proc${i}`), day, act));
       for (let i = 0; i < (mods.extraDeaths ?? 0); i++) proc.splice(1 + i * 2, 0, this.generator.generate(rng.fork(`death${i}`), day, act, { form: 'D-1' }));
@@ -102,7 +110,7 @@ export class StoryDirector {
       date,
       script,
       rest,
-      quota: Math.max(1, Math.min((script?.quota ?? 5 + act) + (mods.quotaDelta ?? 0), cases.length)),
+      quota: Math.max(1, Math.min(scaledQuota(script?.quota ?? 5 + act) + (mods.quotaDelta ?? 0), cases.length)),
       cases,
       weather: event?.weather ?? script?.weather ?? rng.pick(['rain', 'drizzle', 'fog', 'clear'] as const),
       event,
@@ -253,6 +261,15 @@ export class StoryDirector {
     c.learn = a.learn;
     const an = analyzeCase(c, this.analysisCtx());
     c.issues = an.issues;
+    if (a.correction) {
+      // The authored correction leads: it is what the story case is about.
+      const k = a.correction;
+      const clerical = (a.expected ?? an.expected).includes('AMEND');
+      c.issues = [
+        { kind: clerical ? 'clerical' : 'identity', severity: clerical ? 'clerical' : 'substantive', refs: [k.field], text: this.resolveValue(k.text, today), wrong: k.field, alsoWrong: k.also, truth: k.truth === null ? null : this.resolveValue(k.truth, today), truthAttr: k.truthAttr, sources: k.sources },
+        ...c.issues,
+      ];
+    }
     c.expected = (a.expected as Stamp[] | undefined) ?? an.expected;
     c.tags = { ...an.tags, ...((a.tags ?? {}) as Case['tags']) };
     return c;

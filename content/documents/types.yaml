@@ -172,6 +172,24 @@ docTypes:
       - { key: nameB, label: Second party, attr: name, role: partyB, x: 8, y: 36, w: 134 }
       - { key: ceremony, label: To be married on, attr: ceremonyDate, role: doc, x: 8, y: 52, w: 90 }
 
+  - id: marriage_notice
+    title: Notice of Marriage
+    stock: doc.card
+    header: NOTICE OF MARRIAGE · AS POSTED
+    fields:
+      - { key: nameA, label: Between, attr: name, role: partyA, x: 8, y: 20, w: 134 }
+      - { key: nameB, label: And, attr: name, role: partyB, x: 8, y: 36, w: 134 }
+      - { key: ceremony, label: On, attr: ceremonyDate, role: doc, x: 8, y: 52, w: 90 }
+
+  - id: undertaker_slip
+    title: Undertaker's Slip
+    stock: doc.card
+    header: FUNERAL FURNISHERS · RECEIPT
+    fields:
+      - { key: name, label: For the late, attr: name, role: deceased, x: 8, y: 20, w: 134 }
+      - { key: deathDate, label: Died, attr: deathDate, role: deceased, x: 8, y: 36, w: 70 }
+      - { key: firm, label: Furnisher, attr: firm, role: doc, x: 8, y: 52, w: 134, size: 5.5 }
+
   - id: ledger_extract
     title: Ledger Extract
     stock: doc.slip

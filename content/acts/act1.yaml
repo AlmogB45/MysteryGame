@@ -28,9 +28,8 @@ days:
         district: ostrel
         tutorial:
           - A Correction of Record. Read the request first.
-          - The Certificate of Birth is the authority. Does it show the "Correct entry"?
-          - The terminal (T) prints what the Ledger holds. Search by the Ledger No.
-          - If the request is sound and the papers agree, APPROVE. Stamp the request form.
+          - "THE THREAD: drag from the \"Correct entry\" to the Born date on the Certificate of Birth. Does it match?"
+          - If the papers agree with themselves, stamp SO RECORDED (1), anywhere on the request. Hold to raise the stamp; let go to bring it down.
       - id: d1.c2
         order: 2
         form: R-3
@@ -38,9 +37,10 @@ days:
         error: form-name
         district: ostrel
         tutorial:
-          - INSPECT (TAB), then click the Name on the form and the Name on the booklet.
-          - Where they disagree, a red string marks a discrepancy. A slip of the pen is AMENDED, not rejected.
-          - Discrepancies you find count in your favour. QUESTION (Q) asks the petitioner about one.
+          - Thread the Name on the request to the Name on the booklet.
+          - "A mismatch. To contest it: take the PEN (P) and circle the entry that is wrong. A correction slip clips to the form."
+          - "On the slip: the true value (from the paper that has it right) and the source (that paper, or your thread). Then stamp CONTESTED (2)."
+          - QUESTION (Q) asks the petitioner about a mismatch.
       - id: d1.c3
         order: 3
         form: R-3
@@ -48,16 +48,15 @@ days:
         error: expired-id
         district: kessmoor
         tutorial:
-          - Papers have to be in date. The calendar is on the wall.
-          - In inspect mode, click the booklet's expiry date, then the calendar on the wall.
-          - An expired booklet is a REJECT.
+          - Papers have to be in date. Thread the booklet's "Valid until" to the calendar on the wall.
+          - An expired booklet is CONTESTED. Circle the date; the true value is today's date; the source is the calendar.
       - id: d1.c4
         order: 4
         form: Q-9
         outcome: REFER
         tutorial:
           - A Remembrance Inquiry. Look at the file's Class.
-          - Q files go to the Deputy Registrar. REFER, and don't touch it.
+          - Q files are not ours. Drag the request into Oske's tray, by the door. Don't stamp it.
         onStamp:
           REFER: { flags: { d1ReferredQ: true }, relationship: { oske: 1 } }
           APPROVE: { flags: { d1KeptQ: true }, relationship: { oske: -1 } }
@@ -99,8 +98,15 @@ days:
             AMEND: Merged. Like a pit seam. Ta.
             REJECT: So I'm two men and both of them owe money. Grand.
             APPROVE: Right. Is that it sorted, then?
+        correction:
+          field: d2.pen.form.recordedAs
+          truth: KM 3318-2049
+          truthAttr: ledgerNo
+          sources: [d2.pen.booklet, 'ledger:penhallow']
+          text: "OS 3318-2094 is a duplicate: the same man, two digits swapped. His number is KM 3318-2049."
         docs:
           - type: form_l12
+            id: d2.pen.form
             revision: 3
             roles: { subject: penhallow }
             values:
@@ -114,6 +120,7 @@ days:
               date: "@today"
               signature: A. Penhallow
           - type: id_booklet
+            id: d2.pen.booklet
             roles: { subject: penhallow }
             sealed: true
             values: { name: Aurel Penhallow, ledgerNo: KM 3318-2049, birth: 2.IV.351, district: Kessmoor, expiry: 9.VIII.391, address: 14 Slate Row }
@@ -122,7 +129,7 @@ days:
             body: "OSTREL RATES OFFICE — DEMAND\nTo: A. Penhallow, 6 Coalgate, Ostrel.\nLedger No. OS 3318-2094.\nArrears 377–388: 132 crowns.\nPay within 14 days."
         tutorial:
           - Search the terminal by his name. How many of him are there?
-          - Compare the two Ledger numbers. A transposition is a clerical slip — AMEND merges the duplicate.
+          - "Thread his booklet's Ledger No. to the 'Recorded as' number on his form. Two digits swapped, a slip. Circle 'Recorded as' and CONTEST: the true number is on his booklet."
         onStamp:
           AMEND:
             flags: { penhallowMerged: true }
@@ -293,8 +300,10 @@ dialogues:
       - { who: oske, text: "Provision Records, your slip says." }
       - { who: narrator, text: "Deputy Registrar Oske looked at the routing slip for longer than it took to read it." }
       - { who: oske, text: "Well. The slip has brought you here, and here you are. The Office of Closed Records." }
-      - { who: oske, text: "Corrections only. Spellings, dates, addresses. People bring papers to the window; you put the papers right, or you send them away." }
-      - { who: oske, text: "Anything marked Q comes to me. You'll find it quiet work." }
+      - { who: oske, text: "Corrections only. Spellings, dates, addresses. People bring papers to the window, and you read them." }
+      - { who: oske, text: "You have two stamps. Two powers. SO RECORDED, in black: the papers agree, the record goes through. CONTESTED, in red: they don't, and you write a slip to say where, and what's true, and how you know." }
+      - { who: oske, text: "We don't decide what's true. We decide whether the paper agrees with itself." }
+      - { who: oske, text: "Anything marked Q goes in my tray, there, by the door. You'll find it quiet work." }
       - { who: oske, text: "Rulebook on your left. Terminal on your right. The bell goes at five." }
       - { who: narrator, text: "He folded the slip once, and then again, and put it in his waistcoat pocket." }
 

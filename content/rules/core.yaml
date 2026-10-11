@@ -4,26 +4,26 @@ rules:
   - id: core.stamps
     from: 1
     section: Verdicts
-    title: The four stamps
+    title: The clerk's two powers
     text: |
-      APPROVE — the request is in order and every paper agrees. File it as written.
-      AMEND — the request is in order but the papers carry a clerical slip. Correct it from the authoritative paper and file.
-      REJECT — the request cannot be granted: papers expired, superseded, unsealed, missing, or describing someone else.
-      REFER — the matter is restricted. Send it to the Deputy Registrar, untouched.
+      A clerk of Closed Records may AFFIRM a record or CONTEST it. Nothing else. What is true is the Ledger's business; the clerk decides only whether the paper agrees with itself.
+      SO RECORDED (black) — the papers agree. The request goes to the Ledger as written.
+      CONTESTED (red) — the papers do not agree. Every contest carries a correction slip: the entry at fault, the true value, and the paper that proves it. A contest without a slip is sent back.
+      Matters restricted to the Deputy Registrar go in his tray, untouched.
 
   - id: core.findings
     from: 1
     section: Verdicts
-    title: Discrepancies
+    title: The thread
     text: |
-      Where two papers disagree, set them side by side. A discrepancy noted before the verdict is worth more than a feeling.
+      Where two papers may disagree, run a thread between them. The thread says whether they agree. It does not say whether it matters: that is the clerk's work, and this binder's.
       Look at the person, too. The photograph in an Identity Booklet must be of the bearer.
 
   - id: core.photo
     from: 3
     section: Papers
     title: Photographs
-    text: An Identity Booklet whose photograph is not of the person at the window is REJECTED, whatever else it says. Compare the face with the photograph.
+    text: An Identity Booklet whose photograph is not of the person at the window is CONTESTED, whatever else it says. Circle the photograph; the proof is the face in front of you.
 
   - id: core.seals
     from: 9
@@ -31,7 +31,7 @@ rules:
     title: The Registry seal
     text: |
       The Registry seal is two red rings with SEAL lettered across them. A single ring, a brown ring, or anything else lettered there is not the Registry's.
-      A certificate under a false seal is REJECTED.
+      A certificate under a false seal is CONTESTED. Circle the seal; compare it with a true one, or cite this clause.
 
   - id: core.authority
     from: 1
@@ -45,33 +45,33 @@ rules:
     from: 1
     section: Verdicts
     title: Clerical slips
-    text: A misspelt name, two digits the wrong way round, a day out — these are clerical. Such papers are AMENDED, not rejected.
+    text: A misspelt name, two digits the wrong way round, a day out — these are clerical. CONTEST them with the correct entry, taken from the paper that has it right. The request then goes through, corrected.
 
   - id: core.identity
     from: 1
     section: Verdicts
     title: Wrong person
-    text: Papers that describe a different person — another name, another number, a birth years apart — are REJECTED.
+    text: Papers that describe a different person — another name, another number, a birth years apart — are CONTESTED. The Ledger, printed at the terminal, says who the person is.
 
   - id: core.expiry
     from: 1
     section: Papers
     title: In date
-    text: Identity booklets and permits must be valid on the day of application. Check the calendar.
+    text: Identity booklets and permits must be valid on the day of application. Check the calendar, or the date on the request. An expired paper is CONTESTED with today's date.
     cite: { attr: expiry, value: today }
 
   - id: core.q
     from: 1
     section: Referral
     title: Closed Records (Q)
-    text: Any record marked Q belongs to the Office of Closed Records. It is REFERRED to the Deputy Registrar. Clerks do not amend Q files.
+    text: Any record marked Q belongs to the Office of Closed Records. It goes in the Deputy Registrar's tray. Clerks do not contest Q files.
     refer: [qclass]
 
   - id: core.dead
     from: 1
     section: Referral
     title: The living recorded dead
-    text: If the Ledger records as dead a person who is applying in person, REFER. Testimony cannot amend a death record.
+    text: If the Ledger records as dead a person who is applying in person, the papers go in the Deputy Registrar's tray. Testimony cannot amend a death record.
     refer: [ledgerDead]
 
   - id: req.l12
@@ -160,3 +160,34 @@ rules:
     memo: { author: H. Oske, date: 7.III.388 }
     permitDistricts: [saltmere]
     cite: { attr: newDistrict, form: R-3, value: 'permit:Saltmere' }
+
+  # ---------------------------------------------------------------- innocent mismatches (red herrings)
+  - id: herring.married
+    from: 1
+    section: Papers
+    title: Married names
+    text: A Certificate of Birth is never amended for marriage. A married woman's certificate shows the surname she was born with; the Ledger and her booklet show her married name. This is not a discrepancy.
+
+  - id: herring.fennick
+    from: 2
+    section: Papers
+    title: Fennick births
+    text: Fennick registers births by year only ("c. 351"). Where a Fennick certificate gives a year and the Ledger a full date in that year, they agree.
+
+  - id: herring.boundary
+    from: 3
+    section: The Ledger
+    title: The boundary of 380
+    text: In the redraw of 380 Sallow Street and the Towpath passed from Ostrel to Hallow Junction. Booklets issued before the redraw still say Ostrel. The Ledger says Hallow Junction. Both are right.
+
+  - id: herring.p4
+    from: 4
+    section: Papers
+    title: Provision forms
+    text: Form P-4 is accepted in any revision. Old forms are still in every post office and nobody is to be sent home for them.
+
+  - id: herring.ration
+    from: 9
+    section: Referral
+    title: Ration-era dates
+    text: Deaths registered between 373 and 376 were dated to the quarter-day of registration. A family's date and the file's date may differ by up to three months. This is not a discrepancy.

@@ -90,3 +90,52 @@ Status legend: `[x]` done & tested · `[~]` in progress · `[ ]` not started. Ea
 - [x] Coach-mark tutorials across the desk, tools, evenings, investigation, Act V; the Clerk's Handbook
 - [x] Prologue: the memory at the grave (371 → Monday), two new backgrounds
 - [x] Bug pass: map labels, large-text fields, hotspot cleanup
+
+## P2 — Playtest Round 2 (desk redesign, lore, feel)
+Round 1 = M9 (finished, tagged `m9-done`). Rationale: docs/DESK_REDESIGN.md.
+### 0. Continuity
+- [ ] Baseline: all tests + play-through run, results in docs/BUGS.md
+- [ ] docs/DESK_REDESIGN.md written before implementation
+### 1. Desk: two stamps, one pen, one thread
+- [ ] Oske explains the two powers on Day 1 ("whether the paper agrees with itself")
+- [ ] SO RECORDED / CONTESTED stamps; old stamps removed; Heron Seal (Act V) with its own ink, sound, weight
+- [ ] Oske's tray (refer as a physical action; always safe; costs time and Standing)
+- [ ] Pen: circle a field → correction slip (field / true value from seen values / source)
+- [ ] Slip scoring: full / partial (Oske's note) / wrong reason / false contest (+Scrutiny on Q files)
+- [ ] Thread: one drag gesture (match / mismatch / can't compare), persists, citable; replaces inspect, handwriting overlay, map overlay
+- [ ] Desk holds only papers, 2 stamps, pen, thread, terminal, rulebook, lamp; drawer for map cabinet + tube form; carbon and note tools cut (decision recorded)
+### 2. Harder, fairer deduction
+- [ ] No automatic highlighting
+- [ ] Red herrings with lore reasons (married names, 380 boundary, ration-era dates, old revisions, Fennick ages) + rulebook/world explanations
+- [ ] Multi-step chain cases
+- [ ] Source authority; late cases where the Ledger is wrong and a lower source is right
+- [ ] Fewer, deeper cases; clock rebalanced
+- [ ] Evening assertions use the thread and slip grammar; batch-of-three kept
+- [ ] Difficulty: Gentle mode (thread hints)
+### 3. Lore and inner life
+- [ ] Inner voice in the margins at the desk (sparing; can linger)
+- [ ] Evening journal, first person, tone by act, discoveries recap
+- [ ] Object memories (heron, lullaby, oranges, rain) in a warm palette
+- [ ] Dreams between days, growing stranger
+- [ ] Unsent letters; one delivered late
+- [ ] Ongoing world events that change cases, rules, feed, paper, street
+- [ ] Recurring petitioners with arcs; neighbours' lives; colleagues' dramas
+- [ ] Nightly radio broadcast; articles; posters that change
+- [ ] District voices; folklore in the street (rhymes, choir, heron graffiti)
+- [ ] STORY_BIBLE.md and WORLD.md updated
+### 4. Stamping
+- [ ] Imprint at the cursor anywhere, clipped to the paper
+- [ ] Hold to wind up, release to slam; hit-stop; paper dip; jostle; camera dip; ink spread; variation
+- [ ] Layered sounds (record / contest / heron); gamepad rumble; reduced motion
+### 5. Paper handling
+- [ ] Exact grab areas (rotated, folded); topmost wins; grab-point drag; rise; hover lift
+- [ ] Fold only by the corner (own hit area); folded slips keep a corner; keyboard/gamepad focus + activate
+- [ ] Tests: grab areas vs rendered bounds for every document type, rotated and folded
+### 6. Tutorial
+- [ ] Day 1 through Oske, one thing at a time; Handbook updated; tiered hints on the correction flow
+### 7. Testing
+- [ ] Save migration from the old stamp/tool model
+- [ ] docs/PROGRESSION.md: every required correction solvable by two routes (+ test)
+- [ ] Tests: slip scoring, thread, red herrings, grab areas, corner folding, stamp placement/clipping, journal & inner-voice triggers, world events
+- [ ] Full play-through on all Act V routes + randomized monkey test
+- [ ] Bugs fixed, docs/BUGS.md updated; Playwright screenshots of the new desk

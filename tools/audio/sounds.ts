@@ -206,6 +206,33 @@ export const AUDIO_GENERATORS: Record<string, AudioGen> = {
     tr.mix(filtered(noise(0.08, rng, { decay: 0.02 }), 200, 2500), 0, 0.6);
     return tr.normalize(0.9).fadeEdges(0.001, 0.05);
   },
+  // Round 2: layered stamps — a deep thunk, the desk's wooden resonance, the paper's crunch.
+  'sfx.stamp_record': (rng) => {
+    const tr = new Track(0.6);
+    tr.mix(tone(55, 0.4, { wave: 'sine', decay: 0.09, pitchDrop: 10 }), 0, 1);
+    tr.mix(tone(110, 0.25, { wave: 'sine', decay: 0.05, pitchDrop: 6 }), 0.002, 0.35);
+    tr.mix(filtered(noise(0.5, rng, { decay: 0.16 }), 90, 420), 0.004, 0.55); // wood
+    tr.mix(filtered(noise(0.07, rng, { decay: 0.02 }), 1800, 6500), 0, 0.45); // paper
+    return tr.room(0.18, 0.6).normalize(0.95).fadeEdges(0.001, 0.08);
+  },
+  'sfx.stamp_contest': (rng) => {
+    const tr = new Track(0.6);
+    tr.mix(tone(62, 0.35, { wave: 'sine', decay: 0.07, pitchDrop: 12 }), 0, 1);
+    tr.mix(tone(180, 0.12, { wave: 'square', decay: 0.03, pitchDrop: 10 }), 0, 0.22); // a harsher edge
+    tr.mix(filtered(noise(0.45, rng, { decay: 0.12 }), 110, 520), 0.003, 0.6);
+    tr.mix(filtered(noise(0.1, rng, { decay: 0.03 }), 2200, 8000), 0, 0.7);
+    return tr.room(0.15, 0.5).normalize(0.98).fadeEdges(0.001, 0.08);
+  },
+  'sfx.stamp_heron': (rng) => {
+    // Heavier, wetter, with a ring that lingers: the stamp he was never meant to hold.
+    const tr = new Track(1.4);
+    tr.mix(tone(46, 0.6, { wave: 'sine', decay: 0.18, pitchDrop: 6 }), 0, 1);
+    tr.mix(filtered(noise(0.6, rng, { decay: 0.2 }), 70, 300), 0.005, 0.6);
+    tr.mix(filtered(noise(0.25, rng, { attack: 0.02, decay: 0.12 }), 400, 1600), 0.02, 0.35); // wet
+    tr.mix(tone(587, 1.2, { wave: 'sine', decay: 0.9 }), 0.03, 0.12);
+    tr.mix(tone(880, 1.0, { wave: 'sine', decay: 0.7 }), 0.03, 0.06);
+    return tr.room(0.35, 1.2).normalize(0.95).fadeEdges(0.001, 0.2);
+  },
   'sfx.paper': (rng) => {
     const tr = new Track(0.35);
     tr.mix(filtered(noise(0.3, rng, { attack: 0.03, decay: 0.12 }), 1500, 7000), 0, 0.6);

@@ -10,7 +10,7 @@ tutorials:
     section: Basics
     order: 0
     page: |
-      You are a records clerk in Ostrel. People bring papers to your window asking the Civic Ledger to change something: a misspelt name, a new address, a death, a marriage. You check their papers against each other and against the rules, and you stamp a verdict.
+      You are a records clerk in Ostrel. People bring papers to your window asking the Civic Ledger to change something: a misspelt name, a new address, a death, a marriage. You check whether their papers agree with themselves, and you affirm the record or contest it.
       The Ledger is law in Anselbury. What it says is true, even when it isn't. Your days are spent at the desk; your evenings are your own, and what you find out in them is the real story.
 
   - id: basics.day
@@ -19,7 +19,7 @@ tutorials:
     order: 1
     page: |
       Morning: the flat. Read the post, listen to the wireless, then go to work. On the way, the Murmur kiosk on the corner shows what the town is saying.
-      Day: the desk. Meet your quota before the five o'clock bell. Every correct verdict pays 4 crowns; a clean run of five in a row earns a little more.
+      Day: the desk. Meet your quota before the five o'clock bell. Every right action pays 5 crowns; an exact correction 6; a clean run of five in a row earns a little more.
       Evening: pay the bills, read, and choose what to do with the hours you have left. Then sleep, and it begins again.
       Sundays there is no shift, and the evening is longer.
 
@@ -29,117 +29,151 @@ tutorials:
     section: The desk
     order: 10
     page: |
-      The booth window is at the top of the screen. The clock and the calendar are on the wall; the quota is pinned to the board on the right.
+      The booth window is at the top of the screen. The clock and the calendar are on the wall; the quota and the forms in use today are pinned to the board on the right.
       Ring the bell on the counter (or press [key:next]) to call the next person in the queue.
     steps:
       - { text: "This is your window. People come up to the glass, say what they want and slide their papers under it.", target: window }
-      - { text: "The clock runs while you work. The bell goes at five. Your quota for today is pinned up here.", target: quota }
+      - { text: "The clock runs while you work. The bell goes at five. Your quota is pinned up here, and the forms in use today.", target: quota }
       - { text: "Ring the bell on the counter, or press [key:next], to call the first person.", target: bell, wait: bell }
 
-  - id: desk.first-case
-    title: Reading a case
+  - id: desk.powers
+    title: Two powers
     section: The desk
     order: 11
     page: |
-      The REQUEST FORM (left) says what they want. The other papers are their evidence: identity booklet, certificates, permits, letters.
-      Drag papers around the desk. Click the folded corner at the top right of any paper to fold it small, and click it again to open it. Right-click or press [key:fold] over a paper does the same. TIDY ([key:tidy]) folds everything except the request and stacks it neatly.
-    steps:
-      - { text: "Their papers are on your desk now. The REQUEST FORM on the left says what they want; the rest is their evidence.", target: papers }
-      - { text: "Press [key:crossRef], or click INSPECT, to start checking. Everything you can check lights up.", target: inspect, wait: inspect-on }
-      - { text: "Click an entry — say, the Name on the request form…", target: papers, wait: inspect-first }
-      - { text: "…then the same kind of entry on another paper. If they agree you'll see MATCH. If they don't, a red string marks a DISCREPANCY.", target: papers, wait: inspect-done }
-      - { text: "Check what matters: names, Ledger numbers, dates of birth, expiry dates (against the calendar), seals, form revisions (against the rulebook).", target: papers }
-      - { text: "When you've made up your mind, pick up a stamp — click it, or press 1 to 4.", target: stamps, wait: stamp-picked }
-      - { text: "Bring it down on the REQUEST FORM. That is your verdict.", target: papers, wait: stamped }
+      "We don't decide what's true. We decide whether the paper agrees with itself." — H. Oske
+      A clerk has two powers over a record. SO RECORDED (black, [key:stampRecord]): the papers agree; the request goes to the Ledger as written. CONTESTED (red, [key:stampContest]): the papers do not agree; you clip a correction slip saying what is wrong, what is true, and what proves it.
+      Matters that are not yours — Q files, the living recorded dead, anything written over — go in Oske's tray, by the door: drag the request into it, or press [key:tray]. The tray is always safe, but it costs time, and Oske notices who sends him work that was theirs.
 
-  - id: desk.verdicts
-    title: The four verdicts
+  - id: desk.first-case
+    title: The thread
     section: The desk
     order: 12
     page: |
-      APPROVE (1) — the request is sound and every paper agrees.
-      AMEND (2) — a slip of the pen: a misspelling, two digits swapped. You put it right and pass it.
-      REJECT (3) — something substantive is wrong: an expired booklet, the wrong form revision, a missing seal, papers that belong to someone else, a required paper missing.
-      REFER (4) — not yours to decide: Q-class files, people the Ledger records as dead, anything written over. It goes upstairs to the Deputy Registrar.
-      A wrong verdict earns a citation. Two a day are warnings; after that your pay is docked. Discrepancies you found and cited count in your favour.
+      THREAD ([key:thread]): press on any entry and drag to another — on another paper, the calendar, the person at the window, a rulebook clause, a hand in your notebook. Let go. The thread says MATCH, MISMATCH or CAN'T COMPARE, and nothing more.
+      It never says whether a mismatch matters. A married woman's birth certificate keeps her maiden name; the boundary moved in 380; Fennick writes "c. 351". The rulebook says which mismatches are innocent.
+      Threads stay on the desk until you clear them, and you can cite one as proof.
     steps:
-      - { text: "APPROVE when it's all in order. AMEND a slip of the pen. REJECT real faults. REFER what isn't yours to decide — Q files, the recorded dead, anything written over.", target: stamps }
-      - { text: "Two wrong verdicts a day are only warnings. After that, pay is docked. Get five right in a row and there's a small bonus.", target: quota }
+      - { text: "Oske: \"Read the request first. Then the papers that are meant to agree with it.\"", target: papers }
+      - { text: "Take the THREAD ([key:thread]).", target: thread, wait: thread-on }
+      - { text: "Press on the \"Correct entry\" on the request and drag to the Born date on the certificate. Let go.", target: papers, wait: thread-done }
+      - { text: "The thread only says whether they agree. Here they do: nothing to contest.", target: findings }
+      - { text: "Pick up SO RECORDED ([key:stampRecord]).", target: stamps, wait: stamp-picked }
+      - { text: "Press on the request and hold — the stamp rises — then let go. It lands exactly where you are.", target: papers, wait: stamped }
 
-  - id: desk.inspect
-    title: Inspecting
+  - id: desk.contest
+    title: Contesting
     section: The desk
     order: 13
     page: |
-      Press [key:crossRef] or click INSPECT. Click one entry, then another. The game checks them at once:
-      • MATCH — they agree.
-      • DISCREPANCY — they don't. A red string joins them and the discrepancy goes on the pad.
-      • NO CONNECTION — they aren't about the same thing.
-      Checking costs a minute of the clock, nothing more.
-      Some things take a single click: an empty seal circle, or a rulebook clause that lists required papers.
-      You can check against the wall calendar (for expiry dates) and against rulebook clauses (open the book in inspect mode and click a clause, then the entry).
-      Press ESC to let go of a selection.
+      To contest, say what is wrong. Take the PEN ([key:pen]) and circle the wrong entry — any entry on any paper, or the person's face. A correction slip clips to the request.
+      On the slip choose the TRUE value — only values you have actually seen are offered, so if the truth is in the Ledger, print it first at the terminal — and the PROOF: the paper that has it right, your thread, the calendar, a clause, a note from the archive.
+      Then stamp CONTESTED ([key:stampContest]). A contest without a slip comes straight back.
+      Right entry, right value, right proof: full credit. Right entry but the wrong value or proof: partial, and Oske leaves a note. Contest a record that was fine and it counts against you.
+    steps:
+      - { text: "Oske: \"This one's wrong somewhere. Thread the name on the request to the name on the booklet.\"", target: papers, wait: mismatch }
+      - { text: "A mismatch. A slip of the pen: the booklet has it right. Take the PEN ([key:pen]) and circle the name on the request.", target: pen, wait: circled }
+      - { text: "A correction slip. Choose what's TRUE — the spelling on the booklet.", target: slip, wait: slip-value }
+      - { text: "And the PROOF — the booklet, or your thread.", target: slip, wait: slip-source }
+      - { text: "Now CONTESTED ([key:stampContest]), on the request.", target: stamps, wait: stamped }
+
+  - id: desk.calendar
+    title: Out of date
+    section: The desk
+    order: 14
+    page: |
+      Booklets and permits must be in date. Thread a "Valid until" to the wall calendar. If it has expired, circle the date; the true value is today's date; the proof is the calendar (or the date on the request, which is always today).
+    steps:
+      - { text: "Oske: \"Papers go out of date. Thread the booklet's 'Valid until' to the calendar on the wall.\"", target: calendar, wait: thread-done }
+      - { text: "Expired. Circle it with the pen; today's date is what's true; the calendar proves it. Then CONTESTED.", target: pen }
+
+  - id: desk.tray
+    title: Oske's tray
+    section: The desk
+    order: 15
+    page: |
+      Q files, the living recorded dead, figures written over: not yours. Drag the request into Oske's tray by the door, or press [key:tray]. Don't stamp it.
+    steps:
+      - { text: "Oske: \"A Remembrance file. Look at the Class. Q comes to me — drag the request into my tray. Don't stamp it.\"", target: tray, wait: tray }
+
+  - id: desk.thread
+    title: Threads and red herrings
+    section: The desk
+    order: 16
+    page: |
+      Thread what matters: names, numbers, dates of birth, expiry dates against the calendar, seals against a genuine seal, signatures against a known hand, the photograph against the face, revisions against the rulebook or the forms notice.
+      Not every mismatch is a fault. The rulebook's "Papers" and "The Ledger" sections list the innocent ones. Contesting an innocent mismatch counts against you.
+      Settings → Deduction → Gentle makes the papers worth comparing glow faintly when you take the thread.
+
+  - id: desk.verdicts
+    title: Getting it wrong
+    section: The desk
+    order: 17
+    page: |
+      One wrong action a day is a warning. After that each costs Standing and pay. Five right in a row earns a little more. A contest for the wrong reason pays less; an exact correction pays more.
+      Fewer people come to the window than before, and each takes thinking. The clock matters, but rushing costs more than slowness.
+    steps:
+      - { text: "One wrong action a day is a warning; after that, Standing and pay. An exact correction pays a little more.", target: quota }
 
   - id: desk.question
     title: Questioning
     section: The desk
-    order: 14
+    order: 18
     page: |
-      When you've found a discrepancy, QUESTION ([key:question]) puts it to the person at the window. A slip of the pen usually gets an honest "can you put it right?". Papers that belong to someone else get a nervous one.
-      Questioning costs two minutes. People are all different: some chatter, some bristle, some apologise for everything.
+      When a thread shows a mismatch, QUESTION ([key:question]) puts it to the person at the window. A slip of the pen gets an honest "can you put it right?". Papers that belong to someone else get a nervous one. Questioning costs two minutes.
     steps:
-      - { text: "A discrepancy. Press [key:question] or click QUESTION to ask them about it. How they answer is a clue to which verdict it deserves.", target: question }
+      - { text: "A mismatch. Press [key:question] or click QUESTION to ask them about it. How they answer is a clue.", target: question }
 
   - id: desk.bribe
     title: Crowns under the papers
     section: The desk
-    order: 15
+    order: 19
     page: |
-      Now and then someone folds a few crowns in with their papers. Click the envelope to pocket them. The money is real; so is the attention it draws. The verdict is still yours to make, and is graded the same either way.
-      Grateful people sometimes leave a coin on the counter. That one you can keep with a clear conscience.
+      Now and then someone folds a few crowns in with their papers. Click the envelope to pocket them. The money is real; so is the attention it draws. The papers are judged the same either way.
     steps:
-      - { text: "There's an envelope on the counter. Click it to take the crowns — or leave it, and it goes back with the papers. Either way, judge the papers.", target: envelope }
+      - { text: "There's an envelope on the counter. Take the crowns, or leave them. Either way, judge the papers.", target: envelope }
 
   - id: desk.tidy
-    title: Keeping the desk tidy
+    title: Folding and tidying
     section: The desk
-    order: 16
+    order: 20
     page: |
-      Click the dog-eared corner of a paper to fold it into a small slip with its title and name. Click the slip to open it again. Right-click or [key:fold] over a paper does the same.
-      TIDY ([key:tidy]) folds everything except the request form and stacks it in a neat column.
+      Every paper has a dog-eared corner at the top right. Hover it and it lifts; click it and the paper folds to a small slip with its title and name. Click the slip's corner to open it again.
+      With the keyboard: [key:focusNext] / [key:focusPrev] move between papers, [key:corner] folds the one in focus. On a gamepad: the bumpers, and Y.
+      TIDY ([key:tidy]) folds everything except the request and stacks it neatly.
     steps:
-      - { text: "Papers pile up. Click the folded corner of a paper to fold it small, or press TIDY ([key:tidy]) to fold and stack everything except the request.", target: tidy }
+      - { text: "Click a paper's dog-eared corner to fold it small, or TIDY ([key:tidy]) to fold and stack everything except the request.", target: tidy }
 
   - id: desk.terminal
     title: The Civic Ledger terminal
     section: The desk
-    order: 17
+    order: 21
     page: |
-      Click the terminal or press [key:terminal]. Search by name or Ledger number. PRINT a record and it drops onto your desk as an extract you can inspect against the other papers.
+      Click the terminal or press [key:terminal]. Search by name or Ledger number. PRINT a record and it drops onto your desk: thread it, cite it, take a true value from it.
       Some records are restricted. Looking at them is logged.
     steps:
-      - { text: "The Civic Ledger. Search a name or a Ledger No. and print the record: it lands on your desk as a paper you can inspect against the others.", target: terminal }
+      - { text: "The Civic Ledger. When the truth is only in the Ledger, print it: then you can thread it and cite it.", target: terminal }
 
   - id: desk.rulebook
     title: The rulebook
     section: The desk
-    order: 18
+    order: 22
     page: |
-      The binder on the left ([key:rulebook]) holds every rule in force today, newest first. Rules change from day to day; memos arrive in the post and down the tube.
-      In inspect mode, open the book and click a clause: the book closes so you can click the entry it applies to.
+      The binder on the left ([key:rulebook]) holds every rule in force today. Rules change; memos arrive. With the thread in hand, click a clause and then the entry it governs.
+      The rulebook never tells you when the Ledger itself is wrong.
     steps:
-      - { text: "Today's rules live in this binder ([key:rulebook]). They change. In inspect mode you can click a clause, then the entry it governs.", target: rulebook }
+      - { text: "Today's rules ([key:rulebook]). With the thread, a clause can be one end of it.", target: rulebook }
 
   # ------------------------------------------------------------------ Tools
-  - id: tool.magnifier
-    title: The magnifier
+  - id: tool.lamp
+    title: The lamp
     section: Tools
     order: 30
     if: tool:magnifier
     page: |
-      [key:magnifier] or the lens on the tool tray. Move it over a paper: figures that have been written over show a faint second impression. Click the overwritten entry to note the discrepancy.
+      [key:lamp]. Held over a paper, the lamp rakes across it: figures written over show a second impression, and a blotter gives up what was written on it.
     steps:
-      - { text: "A magnifier ([key:magnifier]). Hold it over a paper to see figures that have been written over — then click the entry.", target: tool.magnifier }
+      - { text: "The lamp ([key:lamp]). Hold it over a paper: written-over figures show, and blotters give up their impressions.", target: lamp }
 
   - id: tool.phone
     title: The telephone
@@ -147,59 +181,47 @@ tutorials:
     order: 31
     if: tool:phone
     page: |
-      When it rings, click it. Calls come between cases; the Deputy Registrar rings when he has something to say about your work.
+      When it rings, click it. Calls come between cases.
     steps:
       - { text: "The telephone. When it rings, pick it up between cases.", target: phone }
 
-  - id: tool.tube
-    title: The pneumatic tube
+  - id: tool.drawer
+    title: The drawer
     section: Tools
     order: 32
     if: tool:tube
     page: |
-      Fill in a tube request with a catalogue reference and the archive sends it up — later in the shift, or the next morning. References turn up on papers, in the archive, and in what people tell you.
+      The drawer holds what doesn't belong on the desk: tube request forms (the archive sends files up by pneumatic tube, later in the shift or by morning) and, later, the key to the map cabinet.
     steps:
-      - { text: "The tube request form. Write a catalogue reference and the archive sends the file up, in a few hours or by morning.", target: tool.tube }
+      - { text: "The drawer: tube request forms, and later the map cabinet. Write a catalogue reference and the archive sends it up.", target: drawer }
 
-  - id: tool.carbon
-    title: Carbon copies
+  - id: tool.hands
+    title: Known hands
     section: Tools
     order: 33
-    if: tool:carbon
-    page: |
-      Choose the carbon tool, then hold the button and rub across a carbon sheet or a blotter. What was written on the sheet above it comes up.
-    steps:
-      - { text: "Carbon: hold the button and rub across a blotter or carbon sheet. What was written on top comes up.", target: tool.carbon }
-
-  - id: tool.handwriting
-    title: Comparing hands
-    section: Tools
-    order: 34
     if: tool:handwriting
     page: |
-      Put two samples side by side. Habits give a writer away: how they cross a seven, write a date, sign off.
+      Your pocket notebook ([key:notebook]) carries samples of the hands you know: Oske's memos, Pim's notes, and — once you've read them — her letters. With the thread in hand, click a signature, then a hand in the notebook. The same hand is a MATCH.
     steps:
-      - { text: "Handwriting: put two samples side by side and compare the habits — crossed sevens, dates in words, how they sign.", target: tool.handwriting }
+      - { text: "Your notebook ([key:notebook]) holds samples of known hands. Thread a signature to one.", target: notebook }
 
   - id: tool.uv
-    title: The UV lamp
+    title: The UV bulb
     section: Tools
-    order: 35
+    order: 34
     if: tool:uv
     page: |
-      [key:uv]. Under the lamp, watermarks and invisible marks show up. Some paper is not what it says it is.
+      Press [key:lamp] twice: the lamp takes its UV bulb. Watermarks and invisible marks show.
     steps:
-      - { text: "The UV lamp ([key:uv]) shows watermarks and marks that ordinary light doesn't.", target: tool.uv }
+      - { text: "The lamp has a UV bulb now: press [key:lamp] twice. Watermarks and invisible marks show.", target: lamp }
 
   - id: tool.maps
     title: The map cabinet
     section: Tools
-    order: 36
+    order: 35
     if: tool:maps
     page: |
-      Old and new editions of the official map. Compare them. Places that are on one and not the other are worth wondering about.
-    steps:
-      - { text: "The map cabinet: every edition of the official map. Compare them.", target: tool.maps }
+      In the drawer. Every edition of the official map. Pull a thread from a place on one edition to the same place on another: what is on one and missing from the other is a MISMATCH.
 
   # ------------------------------------------------------------------ Evenings
   - id: evening.home
@@ -250,12 +272,12 @@ tutorials:
     order: 51
     if: tool:pinboard
     page: |
-      Your cork board. Everything you noted ([key:note] at the desk) is pinned here; string things together to think.
-      The assertion sheet holds sentences with blanks. Fill a blank from what you know. When three or more of your answers are right, the board confirms them — three at a time. It never tells you which answer is wrong.
+      Your cork board. Everything copied into your notebook at the desk is pinned here. The same thread as at the desk: drag from one card to another.
+      The assertion sheet holds sentences with blanks. Fill a blank by threading a card to it, or by choosing from what you know. When three or more of your answers are right, the board confirms them — three at a time. It never tells you which answer is wrong.
       Confirmed chapters open new leads.
     steps:
-      - { text: "Your Private Ledger. Everything you noted at the desk is pinned here. Drag cards about; string them together to think." }
-      - { text: "Open the assertion sheet and fill the blanks from what you know. When at least three are right, they're confirmed together. It never says which one is wrong." }
+      - { text: "Your Private Ledger. Everything copied into your notebook is pinned here. The THREAD works here as at the desk: card to card." }
+      - { text: "Open the assertion sheet. Thread a card to a blank to fill it from that card. When three are right, they're confirmed together. It never says which one is wrong." }
 
   - id: archive.intro
     title: The archive

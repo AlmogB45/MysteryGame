@@ -5,13 +5,15 @@
  */
 import { worldVars } from '../../src/sim/world/worldvars';
 import type { Game } from '../../src/sim/game';
-import type { Stamp } from '../../src/sim/cases/types';
+import type { Shift } from '../../src/sim/shift/shift';
+import { actPerfectly } from '../../src/sim/cases/solve';
+import { acceptedActions } from '../../src/sim/cases/verdict';
 import { resolveDialogue, type ChoicePicker } from '../../src/sim/story/dialogue';
 
 export interface ClerkOptions {
   pick?: ChoicePicker;
-  /** Stamp to use for a given case (default: the first expected verdict). */
-  stampFor?: (caseId: string, expected: Stamp[]) => Stamp;
+  /** Get this case wrong on purpose (default: never). */
+  mistake?: (caseId: string) => boolean;
   /** Read archive cards on evenings when the archive is open. */
   archive?: boolean;
   /** Fill assertions with the right answers whenever they're answerable. */
@@ -29,8 +31,8 @@ export function playShift(g: Game, o: ClerkOptions = {}): void {
     const c = s.next();
     if (!c || n > plan.quota + 2) break;
     for (const d of c.docs) g.learn(d.entities ?? []);
-    const stamp = o.stampFor ? o.stampFor(c.id, c.expected) : ((c.expected[0] ?? 'APPROVE') as Stamp);
-    s.stamp(stamp);
+    if (o.mistake?.(c.id)) actWrongly(s);
+    else actPerfectly(s);
     for (const call of s.takeCalls()) resolveDialogue(g, call, o.pick);
     for (const h of s.takeHatch()) resolveDialogue(g, h, o.pick);
     s.tick(40);
@@ -127,4 +129,17 @@ export function visitWall(g: Game): void {
   g.learn(['clue.family-on-wall', 'person.liesl', 'person.nell', 'person.bel', 'clue.oske-liesl', 'place.memorial-wall']);
   g.applyEffects({ collect: ['song:lantern-carol'] });
   resolveDialogue(g, 'wall.oske');
+}
+
+/** Do the wrong thing with the current case: record a bad paper, or contest a good one (with a slip). */
+export function actWrongly(s: Shift): ReturnType<Shift['act']> {
+  const c = s.current;
+  if (!c) return null;
+  const ok = acceptedActions(c);
+  if (ok.includes('RECORD')) {
+    const req = c.docs.find((d) => d.type.startsWith('form_')) ?? c.docs[0];
+    s.setSlip({ field: `${req?.id}.name`, value: 'Nobody', source: req?.id ?? null });
+    return s.act('CONTEST');
+  }
+  return s.act('RECORD');
 }

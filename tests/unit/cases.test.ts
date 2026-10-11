@@ -7,7 +7,9 @@ import { Rng } from '../../src/sim/rng/rng';
 import { difference, misspell, transposeDigits } from '../../src/sim/cases/compare';
 import { analyzeCase } from '../../src/sim/cases/analyze';
 import type { FormCode, Stamp, Case } from '../../src/sim/cases/types';
-import type { XRef } from '../../src/sim/cases/crossref';
+import { solveCase, actPerfectly } from '../../src/sim/cases/solve';
+import { refFromKey } from '../../src/sim/cases/thread';
+import { actWrongly } from './playthrough';
 
 const content = buildContent(contentFiles());
 
@@ -68,41 +70,37 @@ describe('case generation', () => {
     expect(seen.size).toBeGreaterThan(10);
   });
 
-  it('AMEND/REJECT issues on papers can be found by cross-referencing', () => {
+  it('every fault a contest needs can be found with the thread and proved by a reachable source', () => {
     const g = newGame('XREF');
     const shift = g.startShift();
     let checked = 0;
     for (let i = 0; i < 80; i++) {
-      const c = g.generator.generate(new Rng(`xr${i}`), 3, 1, { outcome: i % 2 ? 'AMEND' : 'REJECT' });
-      const fieldIssue = c.issues.find((iss) => iss.refs.filter((r) => /^[a-z]+\d+\.[\w]+$/.test(r) && !r.endsWith('._rev') && !r.endsWith('._seal')).length >= 1 && iss.refs.length >= 2);
-      if (!fieldIssue) continue;
-      // Simulate: print the ledger extract for any ledger ref, then compare the two refs.
+      const c = g.generator.generate(new Rng(`xr${i}`), 12, 2, { outcome: i % 2 ? 'AMEND' : 'REJECT' });
       shift.queue = [c];
       shift.index = -1;
       shift.next();
-      const refs: XRef[] = [];
-      for (const r of fieldIssue.refs) {
-        if (r === 'calendar') refs.push({ kind: 'calendar' });
-        else if (r === 'face') refs.push({ kind: 'face' });
-        else if (r.startsWith('rule:')) refs.push({ kind: 'rule', ruleId: r.slice(5) });
-        else if (r.startsWith('ledger:')) {
-          const [key, attr] = r.slice(7).split('.') as [string, string];
-          const slip = shift.print(key)!;
-          const fieldKey = { name: 'name', ledgerNo: 'ledgerNo', birth: 'birth', address: 'address', status: 'status', recordClass: 'class', deathDate: 'died', district: 'district' }[attr];
-          if (!fieldKey) continue;
-          refs.push({ kind: 'field', docId: slip.id, field: fieldKey });
-        } else {
-          const [docId, field] = r.split('.') as [string, string];
-          refs.push({ kind: 'field', docId, field });
+      const sol = solveCase(shift, c);
+      if (sol.action !== 'CONTEST') continue; // Q files go to the tray
+
+      expect(sol.slip?.source, `${c.form} ${c.intent.error}: no reachable source`).toBeTruthy();
+      // The thread between the faulty entry and its proof reports a mismatch (where both are fields).
+      const issue = sol.issue!;
+      const src = sol.slip!.source!;
+      const srcDoc = shift.deskDocs().find((d) => d.id === src);
+      const wrongField = issue.wrong!.includes('.') ? issue.wrong!.split('.')[1]! : '';
+      if (srcDoc && issue.truth && !wrongField.startsWith('_')) {
+        const t = g.content.docTypeById.get(srcDoc.type)?.fields.find((f) => difference(issue.truthAttr ?? 'text', srcDoc.values[f.key] ?? '', issue.truth!) === 'same');
+        if (t) {
+          const th = shift.thread(refFromKey(issue.wrong!), { kind: 'field', docId: srcDoc.id, field: t.key });
+          expect(th?.result, `${c.form} ${c.intent.error}: ${th?.text}`).toBe('mismatch');
         }
       }
-      if (refs.length < 2) continue;
-      const res = shift.crossRef(refs);
-      expect(['finding', 'explained'], `${c.form} ${c.intent.error}: ${res.text}`).toContain(res.result);
-      if (res.result === 'finding') expect(res.finding?.relevant).toBe(true);
+      shift.setSlip(sol.slip);
+      const r = shift.act('CONTEST')!;
+      expect(r.score?.result, `${c.form} ${c.intent.error}`).toBe('full');
       checked++;
     }
-    expect(checked).toBeGreaterThan(20);
+    expect(checked).toBeGreaterThan(60);
   });
 
   it('new faults: a photograph of a stranger, a false seal, an expired permit', () => {
@@ -120,13 +118,12 @@ describe('case generation', () => {
       shift.next();
       if (error === 'photo-other') {
         const id = c.docs.find((d) => d.type === 'id_booklet')!;
-        expect(shift.crossRef([{ kind: 'field', docId: id.id, field: '_photo' }, { kind: 'face' }]).result).toBe('finding');
+        expect(shift.thread({ kind: 'field', docId: id.id, field: '_photo' }, { kind: 'face' })?.result).toBe('mismatch');
       }
       if (error === 'forged-seal') {
         const sealed = c.docs.find((d) => d.sealForged)!;
-        const res = shift.crossRef([{ kind: 'field', docId: sealed.id, field: '_seal' }]);
-        expect(res.result).toBe('finding');
-        expect(res.finding?.relevant).toBe(true);
+        const genuine = c.docs.find((d) => d.sealed && !d.sealForged && d.type !== 'id_booklet') ?? c.docs.find((d) => d.sealed && !d.sealForged);
+        if (genuine) expect(shift.thread({ kind: 'field', docId: sealed.id, field: '_seal' }, { kind: 'field', docId: genuine.id, field: '_seal' })?.result).not.toBe('match');
       }
     }
   });
@@ -141,7 +138,8 @@ describe('shift', () => {
     let n = 0;
     const money0 = g.state.meters.money;
     while ((c = s.next()) && n < 8) {
-      const res = s.stamp(c.expected[0] as Stamp);
+      expect(c.id).toBeTruthy();
+      const res = actPerfectly(s);
       expect(res?.verdict.correct).toBe(true);
       s.tick(40);
       n++;
@@ -152,14 +150,13 @@ describe('shift', () => {
     expect(g.state.phase).toBe('evening');
   });
 
-  it('wrong stamps after two warnings cost standing', () => {
+  it('wrong actions after two warnings cost standing', () => {
     const g = newGame('WRONG');
     const s = g.startShift();
     const st0 = g.state.meters.standing;
     for (let i = 0; i < 4; i++) {
-      const c = s.next()!;
-      const wrong = (['APPROVE', 'AMEND', 'REJECT', 'REFER'] as Stamp[]).find((x) => !c.expected.includes(x))!;
-      s.stamp(wrong);
+      s.next();
+      actWrongly(s);
     }
     expect(s.warnings).toBe(4);
     expect(g.state.meters.standing).toBeLessThan(st0);

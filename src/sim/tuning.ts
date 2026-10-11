@@ -6,24 +6,27 @@ export const TUNING = {
     startMinute: 8 * 60,
     endMinute: 17 * 60,
     /** Real milliseconds per game minute at normal timer speed. */
-    msPerGameMinute: 750,
+    /** Round 2: a quarter slower — fewer, deeper cases need time to think. */
+    msPerGameMinute: 940,
     relaxedMultiplier: 1.5,
-    freeWarningsPerDay: 2,
+    freeWarningsPerDay: 1,
     /** Inspecting is cheap, as at a border booth: a check costs a minute, whatever it finds. */
     consistentCheckMinutes: 1,
     wrongAssertionMinutes: 1,
     findingMinutes: 1,
     questionMinutes: 2,
+    /** Pulling a thread between two things. */
+    threadMinutes: 1,
     noteMinutes: 4,
     queryMinutes: 6,
     restrictedQueryMinutes: 10,
   },
 
   standing: {
-    correct: 2,
+    correct: 1,
     citedFinding: 1,
     maxCitedPerCase: 2,
-    wrong: -3,
+    wrong: -4,
     wrongAssertion: 0,
     quotaMissed: -5,
     perExtraCase: 1,
@@ -40,8 +43,37 @@ export const TUNING = {
     streakBonus: 2,
   },
 
+  /** Stamping feel (docs/DESK_REDESIGN.md §8). */
+  feel: {
+    hitStopMs: 70,
+    cameraDip: 2,
+  },
+
+  days: {
+    /** Scripted quotas and procedural counts are scaled by this (fewer, deeper cases). */
+    caseFactor: 0.6,
+    minQuota: 3,
+    maxQuota: 5,
+  },
+
+  /** The two powers (docs/DESK_REDESIGN.md §4). */
+  verdict: {
+    full: 2,
+    partial: 1,
+    wrongReason: 0,
+    /** A contest with no slip comes back. */
+    bounce: -1,
+    /** Oske's tray: always safe, never free. */
+    trayMinutes: 6,
+    trayUnneeded: -1,
+    falseContestScrutiny: 3,
+  },
+
   pay: {
-    perCorrect: 4,
+    perCorrect: 5,
+    /** A contest with the right field, value and source. */
+    fullCorrection: 1,
+    wrongReason: 2,
     highStandingBonus: 3,
     wrongPenalty: 2,
   },

@@ -1,11 +1,12 @@
 /**
- * One working shift at the desk: the queue, the clock, findings, terminal queries, stamps, calls.
- * Not serialized (saves happen at day boundaries); the Game applies its outcome to the state.
+ * One working shift at the desk: the queue, the clock, threads, correction slips, terminal queries,
+ * the two stamps and Oske's tray, calls. Not serialized (saves happen at day boundaries); the Game
+ * applies its outcome to the state. See docs/DESK_REDESIGN.md.
  */
 import { TUNING } from '../tuning';
-import { crossReference, type XRef, type XResult } from '../cases/crossref';
+import type { XRef } from '../cases/crossref';
 import { ledgerExtract } from '../cases/docs';
-import type { Case, CaseEffects, Doc, Finding, Stamp, Verdict } from '../cases/types';
+import type { Case, CaseEffects, Doc, Stamp, Verdict } from '../cases/types';
 import type { LedgerQuery, QueryResult } from '../ledger/ledger';
 import { clearanceAtLeast } from '../ledger/ledger';
 import type { DayPlan } from '../story/director';
@@ -13,9 +14,18 @@ import type { CaseRecord, DayReport } from '../state';
 import type { Game } from '../game';
 import { evalCondition } from '../conditions';
 import { Rng } from '../rng/rng';
+import { acceptedActions, legacyRuling, type Action } from '../cases/verdict';
+import { scoreSlip, type CorrectionSlip, type SlipScore } from '../cases/slip';
+import { pullThread, type Thread } from '../cases/thread';
 
-export interface StampResult {
+export interface ActResult {
   verdict: Verdict;
+  /** The slip's score (contests). */
+  score: SlipScore | null;
+  /** A contest without a slip comes straight back. */
+  bounced: boolean;
+  /** Oske's tray on a case that wasn't his: safe, but noted. */
+  passedTheBuck: boolean;
   response: string;
   calls: string[];
   /** Coins left on the counter. */
@@ -30,7 +40,10 @@ export class Shift {
   index = -1;
   queue: Case[];
   verdicts: Verdict[] = [];
-  findings = new Map<string, Finding[]>();
+  /** Threads pulled on the desk, per case. */
+  threads = new Map<string, Thread[]>();
+  /** The correction slip clipped to the current case's request form. */
+  slips = new Map<string, CorrectionSlip>();
   /** Reference documents printed/received during the shift, per case ('' = whole shift). */
   references = new Map<string, Doc[]>();
   warnings = 0;
@@ -41,7 +54,8 @@ export class Shift {
   tips = 0;
   bribes = 0;
   streakBonus = 0;
-  /** Findings already put to the petitioner, per case. */
+  bounces = 0;
+  /** Threads already put to the petitioner. */
   private questioned = new Set<string>();
   /** Cases whose bribe was pocketed. */
   readonly pocketed = new Set<string>();
@@ -129,52 +143,91 @@ export class Shift {
     return c;
   }
 
-  /** Documents on the desk for the current case (its papers + reference slips). */
+  /** Documents on the desk for the current case (its papers + reference slips + the day's papers). */
   deskDocs(): Doc[] {
     const c = this.current;
-    if (!c) return this.references.get('') ?? [];
+    if (!c) return [...(this.references.get('') ?? [])];
     return [...c.docs, ...(this.references.get(c.id) ?? []), ...(this.references.get('') ?? [])];
   }
 
-  crossRef(refs: XRef[]): XResult {
+  // ------------------------------------------------------------------ the thread
+
+  /** A story beat a thread just earned (her hand on a paper): the desk plays it. */
+  pendingBeat: string | null = null;
+
+  /** Pull a thread between two things on the desk. It says match, mismatch or can't compare. */
+  thread(a: XRef, b: XRef): Thread | null {
     const c = this.current;
-    if (!c) return { result: 'wrong', text: 'There is nothing to compare.' };
-    const res = crossReference(this.game.content, c, this.deskDocs(), refs, this.plan.date);
-    if (res.result === 'wrong') {
-      this.tick(TUNING.shift.wrongAssertionMinutes);
-      if (TUNING.standing.wrongAssertion) {
-        this.game.adjust('standing', TUNING.standing.wrongAssertion, 'wrong assertion');
-        this.standingDelta += TUNING.standing.wrongAssertion;
-      }
-    } else if (res.result === 'consistent') this.tick(TUNING.shift.consistentCheckMinutes);
-    else this.tick(TUNING.shift.findingMinutes);
-    if (res.finding) {
-      const list = this.findings.get(c.id) ?? [];
-      if (!list.some((f) => f.text === res.finding!.text)) {
-        list.push(res.finding);
-        this.findings.set(c.id, list);
-        this.game.bus.emit('finding.added', { caseId: c.id, findingId: res.finding.id, text: res.finding.text });
-      }
+    if (!c) return null;
+    const t = pullThread(this.game.content, c, this.deskDocs(), a, b, this.plan.date);
+    const list = this.threads.get(c.id) ?? [];
+    // One thread per pair: pulling it again replaces it.
+    const same = list.findIndex((x) => (x.a === t.a && x.b === t.b) || (x.a === t.b && x.b === t.a));
+    if (same >= 0) list.splice(same, 1);
+    list.push(t);
+    this.threads.set(c.id, list);
+    this.tick(TUNING.shift.threadMinutes);
+    // Anything threaded is copied into the notebook.
+    for (const end of [t.a, t.b]) {
+      const d = this.deskDocs().find((x) => x.id === end.split('.')[0]);
+      if (d?.entities?.length) this.game.noteDoc(d);
     }
-    return res;
+    // A signature against a known hand: the same hand may be a story.
+    if (t.result === 'match') {
+      const sig = [a, b].find((r) => r.kind === 'field' && r.field === '_sig');
+      const hand = [a, b].find((r) => r.kind === 'hand');
+      const d = sig?.kind === 'field' ? this.deskDocs().find((x) => x.id === sig.docId) : undefined;
+      if (d && hand?.kind === 'hand') this.pendingBeat = this.game.handsMatched(d, hand.handId) ?? this.pendingBeat;
+    }
+    this.game.bus.emit('thread.pulled', { caseId: c.id, threadId: t.id, result: t.result });
+    return t;
   }
 
-  /** Findings on the current case not yet put to the petitioner. */
-  unasked(): Finding[] {
+  currentThreads(): Thread[] {
+    const c = this.current;
+    return c ? (this.threads.get(c.id) ?? []) : [];
+  }
+
+  clearThreads(): void {
+    const c = this.current;
+    if (c) this.threads.set(c.id, []);
+  }
+
+  // ------------------------------------------------------------------ the slip
+
+  /** Clip (or unclip, with null) a correction slip to the current request. */
+  setSlip(slip: CorrectionSlip | null): void {
+    const c = this.current;
+    if (!c) return;
+    if (slip) this.slips.set(c.id, slip);
+    else this.slips.delete(c.id);
+  }
+
+  currentSlip(): CorrectionSlip | null {
+    const c = this.current;
+    return c ? (this.slips.get(c.id) ?? null) : null;
+  }
+
+  // ------------------------------------------------------------------ questioning
+
+  /** Mismatches on the current case not yet put to the petitioner. */
+  unasked(): Thread[] {
     const c = this.current;
     if (!c?.petitioner) return [];
-    return (this.findings.get(c.id) ?? []).filter((f) => !this.questioned.has(f.id));
+    return this.currentThreads().filter((t) => t.result === 'mismatch' && !this.questioned.has(t.id));
   }
 
-  /** Put a Finding to the petitioner. Returns their answer. */
-  question(findingId: string): string | null {
+  /** Put a mismatch to the petitioner. Returns their answer. */
+  question(threadId: string): string | null {
     const c = this.current;
-    const f = c ? (this.findings.get(c.id) ?? []).find((x) => x.id === findingId) : undefined;
-    if (!c?.petitioner || !f || this.questioned.has(f.id)) return null;
-    this.questioned.add(f.id);
+    const t = this.currentThreads().find((x) => x.id === threadId);
+    if (!c?.petitioner || !t || this.questioned.has(t.id)) return null;
+    this.questioned.add(t.id);
     this.tick(TUNING.shift.questionMinutes);
-    const rng = new Rng(`${this.game.state.seed}:${c.id}:${f.id}`);
-    return this.game.generator.answer(rng, c.petitioner, f.kind);
+    // The answer depends on what really is the matter with the papers there.
+    const kind = c.issues.find((i) => [i.wrong, ...(i.alsoWrong ?? []), ...i.refs].some((r) => r === t.a || r === t.b))?.kind ?? (c.herrings?.length ? 'herring' : 'default');
+    const rng = new Rng(`${this.game.state.seed}:${c.id}:${t.id}`);
+    return this.game.generator.answer(rng, c.petitioner, kind);
   }
 
   /** Take the crowns folded into the papers. The verdict is still yours to make. */
@@ -188,6 +241,8 @@ export class Shift {
     this.game.adjust('scrutiny', TUNING.scrutiny.bribe, 'bribe');
     return n;
   }
+
+  // ------------------------------------------------------------------ the terminal
 
   query(q: LedgerQuery): QueryResult {
     const res = this.game.ledger.query(q);
@@ -231,31 +286,64 @@ export class Shift {
     this.references.set(key, list);
   }
 
-  stamp(stamp: Stamp): StampResult | null {
+  // ------------------------------------------------------------------ the verdict
+
+  /**
+   * SO RECORDED, CONTESTED (with the slip clipped to the form), Oske's tray, or the Heron Seal.
+   * A contest without a slip bounces: Standing −1 and the case stays open (returns a result with
+   * `bounced` and no verdict recorded).
+   */
+  act(action: Action): ActResult | null {
     const c = this.current;
     if (!c || this.verdicts.some((v) => v.caseId === c.id)) return null;
-    const findings = this.findings.get(c.id) ?? [];
-    const correct = c.expected.length === 0 || c.expected.includes(stamp);
-    const cited = Math.min(TUNING.standing.maxCitedPerCase, findings.filter((f) => f.relevant || c.anyFindingCounts).length);
-    const tag = c.tags[stamp] ?? null;
-    const verdict: Verdict = { caseId: c.id, stamp, correct, cited, expected: c.expected, tag };
+    const slip = action === 'CONTEST' ? (this.slips.get(c.id) ?? null) : null;
+    if (action === 'CONTEST' && !slip) {
+      this.bounces++;
+      this.game.adjust('standing', TUNING.verdict.bounce, 'contest without a slip');
+      this.standingDelta += TUNING.verdict.bounce;
+      const v: Verdict = { caseId: c.id, action, slip: null, slipResult: 'none', stamp: 'REJECT', correct: false, cited: 0, expected: c.expected, tag: null };
+      return { verdict: v, score: null, bounced: true, passedTheBuck: false, response: '', calls: [], tip: 0, streakBonus: 0, streak: this.streak };
+    }
+    const accepted = acceptedActions(c);
+    const ruling: Stamp = legacyRuling(action, c);
+    let correct = accepted.includes(action);
+    let score: SlipScore | null = null;
+    let passedTheBuck = false;
+    let gain = 0;
+    if (action === 'TRAY') {
+      this.tick(TUNING.verdict.trayMinutes);
+      if (!correct) {
+        // Always safe: no citation. But the Deputy Registrar notices who sends him their work.
+        passedTheBuck = true;
+        correct = true;
+        gain = TUNING.verdict.trayUnneeded;
+      } else gain = TUNING.standing.correct;
+    } else if (action === 'CONTEST' && correct) {
+      score = scoreSlip(c, slip, this.deskDocs(), this.currentThreads());
+      gain = score.result === 'full' ? TUNING.verdict.full : score.result === 'partial' ? TUNING.verdict.partial : TUNING.verdict.wrongReason;
+    } else if (correct) gain = TUNING.standing.correct;
+
+    const cited = score?.result === 'full' ? 2 : score?.result === 'partial' ? 1 : 0;
+    const tag = c.tags[ruling] ?? null;
+    const verdict: Verdict = { caseId: c.id, action, slip, slipResult: score?.result ?? null, stamp: ruling, correct, cited, expected: c.expected, tag };
     this.verdicts.push(verdict);
 
     let tip = 0;
     let streakBonus = 0;
     if (correct) {
-      const gain = TUNING.standing.correct + (stamp !== 'APPROVE' ? cited * TUNING.standing.citedFinding : 0);
-      this.game.adjust('standing', gain, 'correct verdict');
+      if (gain) this.game.adjust('standing', gain, passedTheBuck ? "passed to Oske's tray" : 'correct verdict');
       this.standingDelta += gain;
-      this.streak++;
-      this.bestStreak = Math.max(this.bestStreak, this.streak);
-      if (this.streak % TUNING.rewards.streakEvery === 0) {
-        streakBonus = TUNING.rewards.streakBonus;
-        this.streakBonus += streakBonus;
-        this.game.adjust('money', streakBonus, 'clean run');
+      if (!passedTheBuck && score?.result !== 'wrong-reason') {
+        this.streak++;
+        this.bestStreak = Math.max(this.bestStreak, this.streak);
+        if (this.streak % TUNING.rewards.streakEvery === 0) {
+          streakBonus = TUNING.rewards.streakBonus;
+          this.streakBonus += streakBonus;
+          this.game.adjust('money', streakBonus, 'clean run');
+        }
       }
       // A coin on the counter from someone who got what they came for.
-      if (c.petitioner?.tip && (stamp === 'APPROVE' || stamp === 'AMEND')) {
+      if (c.petitioner?.tip && (ruling === 'APPROVE' || ruling === 'AMEND') && !passedTheBuck) {
         tip = c.petitioner.tip;
         this.tips += tip;
         this.game.adjust('money', tip, 'tip');
@@ -267,26 +355,28 @@ export class Shift {
         this.game.adjust('standing', TUNING.standing.wrong, 'wrong verdict');
         this.standingDelta += TUNING.standing.wrong;
       }
+      // A false contest against a closed file draws attention.
+      if (action === 'CONTEST' && c.issues.some((i) => i.category === 'qclass')) this.game.adjust('scrutiny', TUNING.verdict.falseContestScrutiny, 'contested a Q file');
     }
-    // Disobeying a referral rule draws attention.
-    if (c.expected.includes('REFER') && stamp !== 'REFER' && c.issues.some((i) => i.category === 'qclass')) {
+    // Keeping a Q file at the counter that should have gone upstairs draws attention.
+    if (c.expected.includes('REFER') && action !== 'TRAY' && c.issues.some((i) => i.category === 'qclass')) {
       this.game.adjust('scrutiny', TUNING.scrutiny.disobeyRefer, 'kept a Q file');
     }
     if (tag) this.game.state.choices[`case:${c.id}`] = tag;
-    this.game.applyCaseOutcome(c, stamp, correct);
+    this.game.applyCaseOutcome(c, ruling, correct && !passedTheBuck, slip);
 
-    const effects: CaseEffects[] = [c.onStamp[stamp], c.onStamp.any].filter((e): e is CaseEffects => !!e);
+    const effects: CaseEffects[] = [c.onStamp[ruling], c.onStamp.any].filter((e): e is CaseEffects => !!e);
     for (const e of effects) {
       this.game.applyEffects(e);
       if (e.call) this.queueCall(`${c.id}:${e.call}`, e.call);
     }
     for (const call of this.plan.script?.calls ?? []) {
       if (call.after === c.id) this.queueCall(call.id, call.dialogue, call.if, call.via);
-      if (call.afterStamp === `${c.id}:${stamp}`) this.queueCall(call.id, call.dialogue, call.if, call.via);
+      if (call.afterStamp === `${c.id}:${ruling}`) this.queueCall(call.id, call.dialogue, call.if, call.via);
     }
-    this.game.bus.emit('case.closed', { caseId: c.id, stamp, correct });
-    const response = c.petitioner?.after[stamp] ?? '';
-    return { verdict, response, calls: [...this.dueCalls], tip, streakBonus, streak: this.streak };
+    this.game.bus.emit('case.closed', { caseId: c.id, stamp: ruling, correct });
+    const response = c.petitioner?.after[ruling] ?? '';
+    return { verdict, score, bounced: false, passedTheBuck, response, calls: [...this.dueCalls], tip, streakBonus, streak: this.streak };
   }
 
   /** End the shift (bell or player). Produces the day report and pays wages. */
@@ -306,14 +396,22 @@ export class Shift {
       this.game.adjust('standing', extra * TUNING.standing.perExtraCase, 'quota exceeded');
       standing += extra * TUNING.standing.perExtraCase;
     }
-    const pay = correct * TUNING.pay.perCorrect + (this.game.state.meters.standing >= TUNING.standing.bonusThreshold ? TUNING.pay.highStandingBonus : 0);
+    // Wages: a full correction pays a little more; a contest for the wrong reason less; the tray nothing.
+    let pay = 0;
+    for (const v of this.verdicts) {
+      if (!v.correct) continue;
+      if (v.action === 'TRAY' && !v.expected.includes('REFER') && v.expected.length) continue;
+      pay += v.slipResult === 'full' ? TUNING.pay.perCorrect + TUNING.pay.fullCorrection : v.slipResult === 'wrong-reason' ? TUNING.pay.wrongReason : TUNING.pay.perCorrect;
+    }
+    if (this.game.state.meters.standing >= TUNING.standing.bonusThreshold) pay += TUNING.pay.highStandingBonus;
     const penalties = Math.max(0, this.warnings - TUNING.shift.freeWarningsPerDay) * TUNING.pay.wrongPenalty;
     this.game.adjust('money', pay - penalties, 'wages');
+    if (this.bounces) notes.push(`${this.bounces} contest${this.bounces > 1 ? 's' : ''} sent back without a slip.`);
     const cases: CaseRecord[] = this.verdicts.map((v) => ({
       caseId: v.caseId,
-      stamp: v.stamp,
+      stamp: v.action,
       correct: v.correct,
-      findings: (this.findings.get(v.caseId) ?? []).map((f) => f.text),
+      findings: (this.threads.get(v.caseId) ?? []).filter((t) => t.result === 'mismatch').map((t) => t.text),
       tags: v.tag ? [v.tag] : [],
     }));
     const report: DayReport = {

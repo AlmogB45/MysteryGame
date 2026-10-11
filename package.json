@@ -22,7 +22,8 @@
     "check": "npm run validate && npm run typecheck && npm run lint && npm run test",
     "desktop": "npm run build && electron .",
     "desktop:run": "electron .",
-    "desktop:smoke": "npm run build && node tools/desktop-smoke.mjs"
+    "desktop:smoke": "npm run build && node tools/desktop-smoke.mjs",
+    "audit:progression": "tsx tools/audit-progression.ts"
   },
   "dependencies": {
     "phaser": "^3.90.0",

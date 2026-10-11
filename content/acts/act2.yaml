@@ -77,15 +77,20 @@ days:
         petitioner: false
         anyFindingCounts: true
         expected: [REJECT]
+        correction:
+          field: d9.carbon.doc._form
+          sources: ['rule:memo.originals', d9.carbon.doc]
+          text: A carbon is not an original.
         docs:
           - type: carbon
+            id: d9.carbon.doc
             title: "Carbon of Form R-3 (original missing)"
             roles: { subject: wexley }
             body: "Found in the post tray with a note: 'original lost in the post — please process from the carbon. J.W.'"
             carbon: "FORM R-3 · REV. 5 · CHANGE OF RESIDENCE\nJ. Weir, OS 7710-0354, 4 Mercy Street, Ostrel\n→ 30 Gilt Street, Corrow\nPermit: none enclosed\nSigned: J. Weir"
         tutorial:
-          - Only a carbon came. Rub it with the carbon tool (hold and move) to raise what was typed.
-          - "Today's memo: carbons are not originals. REJECT until the original is found."
+          - Only a carbon came. Hold the lamp close to raise what was typed.
+          - "Today's memo: carbons are not originals. CONTEST until the original is found."
     calls:
       - id: d9.pim
         via: hatch
@@ -104,6 +109,14 @@ days:
     unlock: [handwriting]
     procedural: 6
     evening: [ledger.start]
+    deskDocs:
+      - type: memo
+        id: d10.memo
+        title: MEMORANDUM — SIGNATURES
+        signature: { name: H. Oske, hand: oske }
+        body: "From today, permits and certificates signed in the name of this Office are to be checked against the officer's own hand. Mine is below. — H.O."
+        noteTitle: "Memo: Oske's signature"
+
     cases:
       - id: d10.forged
         order: 2
@@ -111,6 +124,10 @@ days:
         subject: wexley
         anyFindingCounts: true
         expected: [REJECT]
+        correction:
+          field: d10.permit._sig
+          sources: [d10.memo, 'rule:memo.signatures']
+          text: The permit is not signed in the Deputy Registrar's hand.
         learn: []
         petitioner:
           name: Celia Wexley
@@ -130,14 +147,15 @@ days:
             sealed: true
             values: { name: Celia Wexley, ledgerNo: OS 8841-0356, birth: 23.X.356, district: Ostrel, expiry: 4.XI.390, address: 31 Sallow Street }
           - type: permit
+            id: d10.permit
             roles: { subject: wexley }
             sealed: true
             signature: { name: "for Closed Records — H. Oske", hand: clerk }
             values: { name: Celia Wexley, ledgerNo: OS 8841-0356, district: Corrow, expiry: 1.XII.388 }
         tutorial:
           - This permit carries the Deputy Registrar's name. Is it his hand?
-          - Use the handwriting tool to set the signature beside a known hand (his memos).
-          - "Today's memo: forged signatures are REJECTED."
+          - Thread the permit's signature to his signature on this morning's memo.
+          - "Today's memo: forged signatures are CONTESTED. Thread the signature to a known hand."
     calls:
       - id: d10.pim
         via: hatch

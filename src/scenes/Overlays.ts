@@ -165,6 +165,10 @@ export class SettingsScene extends OverlayScene {
     label(t('settings.fullscreen'));
     small(x + 170, this.scale.isFullscreen ? 'On' : 'Off', () => (this.scale.isFullscreen ? this.scale.stopFullscreen() : this.scale.startFullscreen()), this.scale.isFullscreen);
     ry += 17;
+    label('Deduction');
+    small(x + 170, 'Standard', () => services.updateSettings({ deduction: 'standard' }), s.deduction !== 'gentle', 52);
+    small(x + 226, 'Gentle', () => services.updateSettings({ deduction: 'gentle' }), s.deduction === 'gentle', 52);
+    ry += 17;
     label('Tutorial hints');
     small(x + 170, s.tutorials ? 'On' : 'Off', () => services.updateSettings({ tutorials: !s.tutorials }), s.tutorials);
     small(x + 214, 'Replay all', () => services.updateSettings({ tutorials: true, tutorialsSeen: [] }), false, 60);
@@ -173,19 +177,18 @@ export class SettingsScene extends OverlayScene {
     this.rows.add(this.txt(x + 330, ky, t('settings.keys').toUpperCase(), { face: 'label', size: 6, color: PAL.lamp }));
     ky += 12;
     const names: [keyof KeyBindings, string][] = [
-      ['crossRef', 'Inspect'],
+      ['thread', 'Thread'],
+      ['pen', 'Pen'],
+      ['stampRecord', 'So recorded'],
+      ['stampContest', 'Contested'],
+      ['tray', "Oske's tray"],
       ['question', 'Question'],
-      ['fold', 'Fold paper'],
-      ['tidy', 'Tidy desk'],
+      ['lamp', 'Lamp'],
+      ['notebook', 'Notebook'],
       ['rulebook', 'Rulebook'],
       ['terminal', 'Terminal'],
-      ['stampApprove', 'Approve'],
-      ['stampAmend', 'Amend'],
-      ['stampReject', 'Reject'],
-      ['stampRefer', 'Refer'],
-      ['magnifier', 'Magnifier'],
-      ['uv', 'UV lamp'],
-      ['note', 'Note it'],
+      ['corner', 'Fold (focused)'],
+      ['tidy', 'Tidy desk'],
       ['next', 'Next'],
     ];
     for (const [k, n] of names) {

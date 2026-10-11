@@ -1,7 +1,8 @@
 /**
- * The desk: the Papers, Please layer. Booth window above, desk below. Petitioners, papers, stamps,
- * inspection (click two entries; a discrepancy is strung in red), questioning, the Ledger terminal,
- * the rulebook, the telephone, the clock and the quota. Papers can be folded and tidied away.
+ * The desk (docs/DESK_REDESIGN.md): the booth window above, the desk below. Two stamps (SO RECORDED,
+ * CONTESTED), one pen (circle what's wrong; a correction slip clips to the form), one red thread (drag
+ * from anything to anything: match, mismatch, can't compare), Oske's tray, the Ledger terminal, the
+ * rulebook, the lamp. Papers can be folded by their corner and tidied away. Stamps are heavy.
  */
 import Phaser from 'phaser';
 import { BaseScene, type UIButton } from './BaseScene';
@@ -9,35 +10,36 @@ import { services } from '../app/services';
 import { newSession } from '../app/flow';
 import { defaultFamily } from '../sim/state';
 import type { Game } from '../sim/game';
-import type { Shift, StampResult } from '../sim/shift/shift';
-import type { Case, Doc, Stamp, StampMark } from '../sim/cases/types';
-import type { XRef, XResult } from '../sim/cases/crossref';
-import { DocumentView, FOLD_H, FOLD_W } from '../ui/DocumentView';
+import type { Shift, ActResult } from '../sim/shift/shift';
+import type { Case, Doc, StampMark } from '../sim/cases/types';
+import type { XRef } from '../sim/cases/crossref';
+import { refKey, refFromKey, type Thread } from '../sim/cases/thread';
+import type { CorrectionSlip } from '../sim/cases/slip';
+import { ACTION_LABEL, type Action } from '../sim/cases/verdict';
+import { solveCase } from '../sim/cases/solve';
+import { DocumentView, FOLD_H, FOLD_W, cosmeticRng } from '../ui/DocumentView';
 import { RulebookPanel } from '../ui/RulebookPanel';
 import { TerminalPanel } from '../ui/TerminalPanel';
 import { DialogueBox, playDialogue } from '../ui/DialogueBox';
 import { makePortrait } from '../ui/portrait';
 import { toast } from '../ui/widgets';
-import { PAL, hex } from '../ui/palette';
+import { PAL } from '../ui/palette';
 import { TUNING } from '../sim/tuning';
 import { MONTHS, WEEKDAYS, weekdayIndex, formatClock, formatOfficial } from '../sim/calendar/calendar';
 import { docType } from '../sim/cases/analyze';
 import { DeskTools, type DeskHost } from '../ui/DeskTools';
 import { Coach } from '../ui/Coach';
+import { pickValues, pickSources, labelOfRef } from '../ui/slipChoices';
 
 type DeskState = 'intro' | 'idle' | 'arriving' | 'serving' | 'leaving' | 'closing' | 'report';
+type Mode = 'none' | 'thread' | 'pen';
 
-const STAMP_ORDER: Stamp[] = ['APPROVE', 'AMEND', 'REJECT', 'REFER', 'SEAL', 'HERON'];
-const STAMP_FRAME: Record<Stamp, number> = { APPROVE: 0, AMEND: 1, REJECT: 2, REFER: 3, SEAL: 4, HERON: 5 };
-const RACK_X = 458;
+/** Stamp sprites (desk.stamps frames) for the clerk's stamps. */
+const STAMP_FRAME: Record<'RECORD' | 'CONTEST' | 'HERON', number> = { RECORD: 3, CONTEST: 2, HERON: 5 };
+const RACK_X = 466;
 const RACK_Y = 320;
-
-/** A discrepancy strung between two things on the desk (or one, for a missing seal). */
-interface Link {
-  a: XRef;
-  b: XRef | null;
-  findingId: string;
-}
+const TRAY = new Phaser.Geom.Rectangle(90, 250, 56, 44);
+const SLIP = { x: 486, y: 252, w: 150, h: 54 };
 
 export class DeskScene extends BaseScene implements DeskHost {
   sim!: Game;
@@ -53,22 +55,25 @@ export class DeskScene extends BaseScene implements DeskHost {
   private speechBg!: Phaser.GameObjects.Graphics;
   private askBtn: UIButton | null = null;
   private questionBtn: UIButton | null = null;
-  // inspect mode
-  private crossRefOn = false;
-  private pending: XRef | null = null;
-  private links = new Map<string, Link[]>();
-  private linkG!: Phaser.GameObjects.Graphics;
-  private inspectTint!: Phaser.GameObjects.Rectangle;
-  private compareBtn!: UIButton;
-  private findingsText!: Phaser.GameObjects.Text;
-  private ruleChip: Phaser.GameObjects.Container | null = null;
+  // modes
+  private mode: Mode = 'none';
+  private modeButtons = new Map<string, UIButton>();
+  private threadStart: XRef | null = null;
+  private threadDragged = false;
+  private threadG!: Phaser.GameObjects.Graphics;
+  private circleG!: Phaser.GameObjects.Graphics;
+  private hintG!: Phaser.GameObjects.Graphics;
+  private padLayer!: Phaser.GameObjects.Container;
+  private padGroup!: Phaser.GameObjects.Graphics;
+  private picker: Phaser.GameObjects.Container | null = null;
   // stamps
-  private heldStamp: Stamp | null = null;
+  private held: 'RECORD' | 'CONTEST' | 'HERON' | null = null;
   private stampCursor: Phaser.GameObjects.Container | null = null;
   private stampImg: Phaser.GameObjects.Image | null = null;
   private stampShadow: Phaser.GameObjects.Ellipse | null = null;
+  private windingUp = false;
   private pressing = false;
-  private rackStamps = new Map<Stamp, Phaser.GameObjects.Image>();
+  private rackStamps = new Map<string, Phaser.GameObjects.Image>();
   // misc
   private overlay: { close(): void } | null = null;
   private dialogue: DialogueBox | null = null;
@@ -82,7 +87,15 @@ export class DeskScene extends BaseScene implements DeskHost {
   private dragMoved = false;
   private ledgerSlipOffset = 0;
   private envelope: Phaser.GameObjects.Container | null = null;
-  private hoverTabView: DocumentView | null = null;
+  private focused: DocumentView | null = null;
+  private hintsShown = new Set<string>();
+  private bounceCount = 0;
+  private partialCount = 0;
+  private mismatchAt = 0;
+  private bellG!: Phaser.GameObjects.Graphics;
+  private bellLabel!: Phaser.GameObjects.Text;
+  private trayG!: Phaser.GameObjects.Graphics;
+  private padPrev: boolean[] = [];
   tools!: DeskTools;
   coach!: Coach;
 
@@ -94,17 +107,23 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.setupScene();
     this.deskState = 'intro';
     this.docViews.clear();
-    this.links.clear();
-    this.pending = null;
-    this.crossRefOn = false;
-    this.heldStamp = null;
+    this.mode = 'none';
+    this.threadStart = null;
+    this.held = null;
+    this.windingUp = false;
     this.pressing = false;
     this.overlay = null;
     this.dialogue = null;
     this.bellRung = false;
     this.phoneRinging = false;
     this.envelope = null;
+    this.picker = null;
+    this.focused = null;
     this.rackStamps.clear();
+    this.modeButtons.clear();
+    this.hintsShown.clear();
+    this.bounceCount = 0;
+    this.partialCount = 0;
     if (!services.session) newSession(defaultFamily(), 'DEVSEED1');
     this.sim = services.session as Game;
     this.sim.beginDay(); // idempotent: applies the day's unlocks, mail and scheduled capsules once
@@ -119,8 +138,9 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.buildInput();
     this.tools = new DeskTools(this);
     this.tools.build();
-    this.linkG = this.add.graphics().setDepth(7600);
-    this.inspectTint = this.add.rectangle(0, 0, 640, 360, PAL.highlight, 0.06).setOrigin(0, 0).setDepth(7500).setVisible(false);
+    this.hintG = this.add.graphics().setDepth(7300);
+    this.circleG = this.add.graphics().setDepth(7550);
+    this.threadG = this.add.graphics().setDepth(7600);
     // Whatever came up the tube overnight is waiting in the basket.
     this.tools.tick(this.shift.clock);
     // Papers left on the desk for today.
@@ -133,6 +153,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     services.audio.ambience('ambience.office', { fadeMs: 1200 });
     this.fadeIn(600);
     this.updateClock();
+    this.refreshPad();
 
     const intro = this.shift.plan.script?.shiftIntro;
     if (intro && this.shift.processed === 0 && !this.sim.state.flags[`seen:${intro}`]) {
@@ -144,51 +165,55 @@ export class DeskScene extends BaseScene implements DeskHost {
   // ------------------------------------------------------------------ building
 
   private buildBooth(): void {
-    // Calendar
     const d = this.shift.plan.date;
     this.txt(460, 16, MONTHS[d.m - 1]!.toUpperCase(), { face: 'label', size: 5, color: PAL.paperLight, align: 'center' }).setOrigin(0.5, 0);
     this.txt(460, 30, String(d.d), { face: 'stone', size: 20, color: PAL.ink, align: 'center', bold: true, fixedFace: true }).setOrigin(0.5, 0);
     this.txt(460, 60, `${WEEKDAYS[weekdayIndex(d)]}\n${formatOfficial(d)}`, { face: 'type', size: 5, color: PAL.inkSoft, align: 'center' }).setOrigin(0.5, 0);
     const cal = this.add.zone(434, 14, 52, 64).setOrigin(0, 0).setInteractive({ useHandCursor: true });
-    cal.on('pointerup', () => {
-      if (this.crossRefOn) this.inspectClick({ kind: 'calendar' });
-    });
+    cal.on('pointerdown', () => this.endPointDown({ kind: 'calendar' }));
+    cal.on('pointerup', () => this.endPointUp({ kind: 'calendar' }));
     this.coach.anchor('calendar', 434, 14, 52, 64);
-    this.calendarMarker = this.add.graphics();
     // Clock
     this.clockG = this.add.graphics();
     this.timeText = this.txt(392, 68, '', { face: 'label', size: 5, color: PAL.ink, align: 'center' }).setOrigin(0.5, 0);
     this.coach.anchor('clock', 370, 18, 46, 60);
-    // Quota tally on the notice board
+    // Quota tally, and the forms-in-use notice, on the board.
     this.tallyText = this.txt(512, 21, '', { face: 'hand', size: 7, color: PAL.ink, wrap: 30 });
-    this.coach.anchor('quota', 504, 14, 60, 50);
+    this.txt(552, 26, this.formsNotice(), { face: 'type', size: 3.6, color: PAL.ink, wrap: 30, lineSpacing: 0 });
+    const nz = this.add.zone(546, 20, 40, 38).setOrigin(0, 0).setInteractive({ useHandCursor: true });
+    nz.on('pointerup', () => toast(this, `Forms in use today: ${this.formsNotice().replace(/\n/g, ' · ')}`, 'info', 150));
+    this.coach.anchor('quota', 504, 14, 86, 50);
     // Speech
     this.speechBg = this.add.graphics();
     this.speech = this.txt(220, 18, '', { face: 'ui', size: 7, color: PAL.ink, wrap: 104, lineSpacing: 1 });
     this.speech.setDepth(50);
     this.speechBg.setDepth(49);
     this.coach.anchor('window', 20, 10, 320, 110);
-    const face = this.add.zone(136, 40, 72, 80).setOrigin(0, 0).setInteractive({ useHandCursor: false });
-    face.on('pointerup', () => {
-      if (this.crossRefOn && this.shift.current?.petitioner && this.deskState === 'serving') this.inspectClick({ kind: 'face' });
-    });
-    this.faceMarker = this.add.graphics().setDepth(40);
+    // The face at the window: an end of a thread, or a thing to circle (a stranger's photograph).
+    const face = this.add.zone(136, 40, 72, 80).setOrigin(0, 0).setInteractive();
+    face.on('pointerdown', () => this.shift.current?.petitioner && this.deskState === 'serving' && this.endPointDown({ kind: 'face' }));
+    face.on('pointerup', () => this.shift.current?.petitioner && this.deskState === 'serving' && this.endPointUp({ kind: 'face' }));
     // The bell on the counter: call the next petitioner.
     const bell = this.add.graphics();
     bell.fillStyle(PAL.brass, 1).fillEllipse(306, 133, 18, 8).fillRect(304, 126, 4, 4);
     bell.fillStyle(PAL.woodDark, 1).fillRect(296, 136, 20, 3);
+    this.bellG = bell;
     const bellZone = this.add.zone(290, 122, 34, 20).setOrigin(0, 0).setInteractive({ useHandCursor: true });
     bellZone.on('pointerup', () => this.callNext());
     this.bellLabel = this.txt(262, 128, 'NEXT', { face: 'label', size: 5, color: PAL.paperLight });
     this.coach.anchor('bell', 258, 120, 66, 24);
   }
 
-  private calendarMarker!: Phaser.GameObjects.Graphics;
-  private faceMarker!: Phaser.GameObjects.Graphics;
-  private bellLabel!: Phaser.GameObjects.Text;
+  /** The pinned notice of form revisions in use today (a second route for revision faults). */
+  private formsNotice(): string {
+    const rev = this.sim.analysisContext().params.revision;
+    return Object.entries(rev)
+      .filter(([f]) => f !== 'P-4' && f !== 'RR-1')
+      .map(([f, r]) => `${f} r${r}`)
+      .join('\n');
+  }
 
   private buildDesk(): void {
-    // Rulebook
     if (this.sim.hasTool('rulebook')) {
       const binder = this.add.image(12, 156, 'desk.binder_closed').setOrigin(0, 0).setInteractive({ useHandCursor: true });
       binder.on('pointerup', () => this.openRulebook());
@@ -196,18 +221,32 @@ export class DeskScene extends BaseScene implements DeskHost {
       this.coach.anchor('rulebook', 10, 154, 76, 100);
     }
     const K = services.settings.keys;
-    // Inspect
-    this.compareBtn = this.button(10, 256, `INSPECT (${K.crossRef})`, () => this.toggleCrossRef(), { w: 74, h: 14, size: 6, face: 'label', bg: PAL.woodDark, bgHover: PAL.wood, border: PAL.brass, textColor: PAL.paperLight });
-    this.compareBtn.container.setVisible(this.sim.hasTool('crossref'));
-    this.coach.anchor('inspect', 8, 254, 78, 18);
-    // Tidy: fold everything but the request and stack it.
-    this.button(10, 274, `TIDY (${K.tidy})`, () => this.tidy(), { w: 74, h: 14, size: 6, face: 'label', bg: PAL.woodDark, bgHover: PAL.wood, border: PAL.brass, textColor: PAL.paperLight });
-    this.coach.anchor('tidy', 8, 272, 78, 18);
+    const tool = (id: string, y: number, label: string, fn: () => void, show = true) => {
+      const b = this.button(10, y, label, fn, { w: 74, h: 13, size: 5.5, face: 'label', bg: PAL.woodDark, bgHover: PAL.wood, border: PAL.brass, textColor: PAL.paperLight });
+      b.container.setVisible(show);
+      this.modeButtons.set(id, b);
+      this.coach.anchor(id, 8, y - 2, 78, 17);
+    };
+    tool('thread', 254, `THREAD (${K.thread})`, () => this.setMode(this.mode === 'thread' ? 'none' : 'thread'), this.sim.hasTool('crossref'));
+    tool('pen', 269, `PEN (${K.pen})`, () => this.setMode(this.mode === 'pen' ? 'none' : 'pen'), this.sim.hasTool('crossref'));
+    tool('lamp', 284, `LAMP (${K.lamp})`, () => this.tools.cycleLamp(), true);
+    tool('notebook', 299, `NOTEBOOK (${K.notebook})`, () => this.tools.openNotebook(), true);
+    tool('drawer', 314, 'DRAWER', () => this.tools.openDrawer(), true);
+    tool('tidy', 329, `TIDY (${K.tidy})`, () => this.tidy(), true);
+    // Oske's tray, by the door end of the desk.
+    const tray = this.add.graphics();
+    tray.fillStyle(0x000000, 0.25).fillRect(TRAY.x + 2, TRAY.y + 3, TRAY.width, TRAY.height);
+    tray.lineStyle(1, PAL.steel, 1);
+    for (let x = TRAY.x; x <= TRAY.right; x += 6) tray.lineBetween(x, TRAY.y + 8, x + 2, TRAY.bottom);
+    tray.lineStyle(1.5, PAL.steelDark, 1).strokeRect(TRAY.x + 0.5, TRAY.y + 8.5, TRAY.width - 1, TRAY.height - 9);
+    this.txt(TRAY.centerX, TRAY.y, "OSKE'S TRAY", { face: 'label', size: 4.5, color: PAL.paperLight, align: 'center' }).setOrigin(0.5, 0);
+    this.trayG = tray;
+    this.coach.anchor('tray', TRAY.x - 2, TRAY.y - 2, TRAY.width + 4, TRAY.height + 4);
     // Phone
-    this.phone = this.add.image(14, 296, 'desk.phone').setOrigin(0, 0).setInteractive({ useHandCursor: true });
+    this.phone = this.add.image(96, 300, 'desk.phone').setOrigin(0, 0).setScale(0.8).setInteractive({ useHandCursor: true });
     this.phone.on('pointerup', () => this.answerPhone());
     this.phone.setVisible(this.sim.hasTool('phone') || !!this.shift.plan.script?.calls.length);
-    this.coach.anchor('phone', 12, 294, 66, 50);
+    this.coach.anchor('phone', 94, 298, 50, 44);
     // Terminal
     if (this.sim.hasTool('terminal')) {
       const term = this.add.image(500, 150, 'desk.terminal').setOrigin(0, 0).setInteractive({ useHandCursor: true });
@@ -215,15 +254,12 @@ export class DeskScene extends BaseScene implements DeskHost {
       this.txt(566, 170, `CIVIC\nLEDGER\n\n(${K.terminal})`, { face: 'terminal', size: 8, color: PAL.terminalGreen, align: 'center' }).setOrigin(0.5, 0);
       this.coach.anchor('terminal', 498, 148, 138, 104);
     }
-    // Findings pad
-    const g = this.add.graphics();
-    g.fillStyle(PAL.paperLight, 1).fillRect(488, 254, 146, 58);
-    g.lineStyle(1, PAL.paperDark, 1).strokeRect(488.5, 254.5, 145, 57);
-    this.txt(492, 256, 'DISCREPANCIES', { face: 'label', size: 5, color: PAL.stampRed });
-    this.findingsText = this.txt(492, 264, '', { face: 'hand', size: 5.5, color: PAL.inkBlue, wrap: 138, lineSpacing: 0 });
-    this.coach.anchor('findings', 486, 252, 150, 62);
-    this.coach.anchor('papers', 148, 146, 340, 212);
-    // Debug truth
+    // The pad: threads pulled, or the correction slip when one is clipped.
+    this.padGroup = this.add.graphics();
+    this.padLayer = this.add.container(0, 0);
+    this.coach.anchor('slip', SLIP.x - 2, SLIP.y - 2, SLIP.w + 4, SLIP.h + 4);
+    this.coach.anchor('findings', SLIP.x - 2, SLIP.y - 2, SLIP.w + 4, SLIP.h + 4);
+    this.coach.anchor('papers', 148, 146, 336, 212);
     if (__DEV_TOOLS__) {
       this.truthText = this.txt(160, 148, '', { face: 'terminal', size: 7, color: 0xff6060 }).setDepth(9000);
       this.truthText.setBackgroundColor('#000000aa');
@@ -231,81 +267,96 @@ export class DeskScene extends BaseScene implements DeskHost {
   }
 
   private buildStamps(): void {
-    this.add.image(450, 318, 'desk.stamp_rack').setOrigin(0, 0);
-    const available: Stamp[] = ['APPROVE', 'AMEND', 'REJECT', 'REFER'];
-    if (this.sim.hasTool('seal')) available.push('SEAL');
+    this.add.image(458, 318, 'desk.stamp_rack').setOrigin(0, 0);
+    const available: ('RECORD' | 'CONTEST' | 'HERON')[] = ['RECORD', 'CONTEST'];
     if (this.sim.hasTool('heron') || this.sim.state.act5.heronStamp) available.push('HERON');
+    const K = services.settings.keys;
+    const keyFor = { RECORD: K.stampRecord, CONTEST: K.stampContest, HERON: K.stampHeron };
     available.forEach((s, i) => {
-      const x = RACK_X + i * 29;
+      const x = RACK_X + i * 36;
       const img = this.add.image(x, RACK_Y, 'desk.stamps', STAMP_FRAME[s]).setOrigin(0, 0).setInteractive({ useHandCursor: true });
+      if (s === 'HERON') img.setTint(0xb8e0d0);
       img.on('pointerdown', (p: Phaser.Input.Pointer) => {
         p.event.stopPropagation();
-        if (this.heldStamp === s) this.dropStamp();
+        if (this.held === s) this.dropStamp();
         else this.pickStamp(s);
       });
-      // Lift a little on hover, like a hand closing on the handle.
-      img.on('pointerover', () => this.heldStamp !== s && this.tweens.add({ targets: img, y: RACK_Y - 3, duration: 80 }));
+      img.on('pointerover', () => this.held !== s && this.tweens.add({ targets: img, y: RACK_Y - 3, duration: 80 }));
       img.on('pointerout', () => this.tweens.add({ targets: img, y: RACK_Y, duration: 80 }));
       this.rackStamps.set(s, img);
-      const label = this.txt(x + 14, 352, String(STAMP_ORDER.indexOf(s) + 1), { face: 'label', size: 5, color: PAL.paperShadow, align: 'center' });
-      label.setOrigin(0.5, 0);
+      const key = keyFor[s].replace('ONE', '1').replace('TWO', '2').replace('THREE', '3');
+      this.txt(x + 14, 352, key, { face: 'label', size: 5, color: PAL.paperShadow, align: 'center' }).setOrigin(0.5, 0);
     });
-    this.txt(450, 308, 'STAMPS', { face: 'label', size: 5, color: PAL.paperShadow });
-    this.coach.anchor('stamps', 448, 306, 32 + available.length * 29, 54);
+    this.txt(458, 308, 'SO RECORDED · CONTESTED', { face: 'label', size: 4.5, color: PAL.paperShadow });
+    this.coach.anchor('stamps', 456, 306, 30 + available.length * 36, 54);
   }
 
   private buildInput(): void {
     const kb = this.input.keyboard;
     if (!kb) return;
     const K = services.settings.keys;
-    kb.on(`keydown-${K.crossRef}`, (e: KeyboardEvent) => {
+    const free = () => !this.overlay && !this.dialogue && !this.picker;
+    kb.on(`keydown-${K.thread}`, (e: KeyboardEvent) => {
       e.preventDefault();
-      if (this.sim.hasTool('crossref') && !this.overlay) this.toggleCrossRef();
+      if (this.sim.hasTool('crossref') && free()) this.setMode(this.mode === 'thread' ? 'none' : 'thread');
     });
-    kb.on(`keydown-${K.next}`, () => {
-      if (!this.dialogue && !this.overlay && !this.coach.blocking) this.callNext();
-    });
+    kb.on(`keydown-${K.pen}`, () => this.sim.hasTool('crossref') && free() && this.setMode(this.mode === 'pen' ? 'none' : 'pen'));
+    kb.on(`keydown-${K.next}`, () => free() && !this.coach.blocking && this.callNext());
     kb.on(`keydown-${K.confirm}`, () => {
-      if (this.overlay || this.dialogue) return;
-      if (this.heldStamp) {
-        // Keyboard play: a held stamp goes on the request form.
-        const v = this.requestView();
-        if (v) this.press(v, v.dw / 2, v.dh * 0.6);
-      }
+      if (!free() || !this.held) return;
+      // Keyboard play: the held stamp comes down in the middle of the request form.
+      const v = this.requestView();
+      if (!v) return;
+      const m = v.getWorldTransformMatrix();
+      this.windUp();
+      this.time.delayedCall(160, () => this.slam(m.getX(v.dw * 0.55, v.dh * 0.62), m.getY(v.dw * 0.55, v.dh * 0.62)));
     });
-    kb.on(`keydown-${K.question}`, () => !this.overlay && !this.dialogue && this.question());
-    kb.on(`keydown-${K.fold}`, () => {
-      if (this.overlay || this.dialogue) return;
-      const p = this.input.activePointer;
-      const v = this.topDocAt(p.worldX, p.worldY);
-      if (v) this.toggleFold(v);
+    kb.on(`keydown-${K.tray}`, () => free() && this.deskState === 'serving' && this.toTray());
+    kb.on(`keydown-${K.question}`, () => free() && this.question());
+    kb.on(`keydown-${K.tidy}`, () => free() && this.tidy());
+    kb.on(`keydown-${K.focusNext}`, () => free() && this.moveFocus_(1));
+    kb.on(`keydown-${K.focusPrev}`, () => free() && this.moveFocus_(-1));
+    kb.on(`keydown-${K.corner}`, () => {
+      if (this.focused && free()) this.toggleFold(this.focused);
     });
-    kb.on(`keydown-${K.tidy}`, () => !this.overlay && !this.dialogue && this.tidy());
-    kb.on(`keydown-${K.rulebook}`, () => !this.overlay && !this.dialogue && this.openRulebook());
-    kb.on(`keydown-${K.terminal}`, () => !this.overlay && !this.dialogue && this.openTerminal());
+    kb.on(`keydown-${K.rulebook}`, () => free() && this.openRulebook());
+    kb.on(`keydown-${K.terminal}`, () => free() && this.openTerminal());
     kb.on(`keydown-${K.pause}`, () => {
-      if (this.heldStamp) this.dropStamp();
+      if (this.picker) this.closePicker();
+      else if (this.held) this.dropStamp();
       else if (this.overlay) this.overlay.close();
-      else if (this.pending) this.clearPending();
-      else if (this.crossRefOn) this.toggleCrossRef();
+      else if (this.threadStart) this.threadStart = null;
+      else if (this.mode !== 'none') this.setMode('none');
+      else if (this.tools.mode) this.tools.off();
     });
-    const stampKeys: [string, Stamp][] = [[K.stampApprove, 'APPROVE'], [K.stampAmend, 'AMEND'], [K.stampReject, 'REJECT'], [K.stampRefer, 'REFER'], [K.stampSeal, 'SEAL'], ['SIX', 'HERON']];
-    for (const [k, s] of stampKeys) kb.on(`keydown-${k}`, () => !this.overlay && !this.dialogue && this.rackStamps.has(s) && this.pickStamp(s));
-    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
-      if (this.crossRefOn) this.hoverFields(p.worldX, p.worldY);
-      this.hoverFoldTab(p.worldX, p.worldY);
-    });
+    kb.on(`keydown-${K.stampRecord}`, () => free() && this.pickStamp('RECORD'));
+    kb.on(`keydown-${K.stampContest}`, () => free() && this.pickStamp('CONTEST'));
+    kb.on(`keydown-${K.stampHeron}`, () => free() && this.rackStamps.has('HERON') && this.pickStamp('HERON'));
+    // A held stamp: press anywhere to raise it, let go to bring it down.
     this.input.on('pointerdown', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
       if (p.rightButtonDown()) {
-        if (this.heldStamp) this.dropStamp();
-        else {
-          const v = this.topDocAt(p.worldX, p.worldY);
-          if (v && !this.overlay && !this.dialogue) this.toggleFold(v);
-        }
+        if (this.held) this.dropStamp();
+        else if (this.threadStart) this.threadStart = null;
         return;
       }
-      // A stamp brought down on bare wood: a thump, nothing more.
-      if (this.heldStamp && !this.pressing && over.length === 0 && p.worldY > 144) this.thump(p.worldX, p.worldY);
+      const onRack = over.some((o) => [...this.rackStamps.values()].includes(o as Phaser.GameObjects.Image));
+      if (this.held && !this.pressing && !onRack && p.worldY > 140) this.windUp();
+    });
+    this.input.on('pointerup', (p: Phaser.Input.Pointer) => {
+      if (this.held && this.windingUp) this.slam(p.worldX, p.worldY);
+      // A dragged thread let go over nothing is dropped.
+      if (this.threadStart && this.threadDragged) {
+        this.time.delayedCall(0, () => {
+          if (this.threadStart && this.threadDragged) {
+            this.threadStart = null;
+            this.threadDragged = false;
+          }
+        });
+      }
+    });
+    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+      if (this.threadStart && p.isDown) this.threadDragged = true;
+      if (this.mode !== 'none') this.hoverFields(p.worldX, p.worldY);
     });
     this.input.mouse?.disableContextMenu();
   }
@@ -324,6 +375,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     if (this.shift.over) this.endOfDay();
     else if (this.shift.processed === 0) this.say('(Ring the bell or press SPACE to call the next in the queue.)', true);
     this.coach.offer('desk.basics');
+    this.coach.offer('desk.powers');
   }
 
   private callNext(): void {
@@ -334,10 +386,10 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.deskState = 'arriving';
     this.coach.event('bell');
     services.audio.sfx('sfx.footsteps', { volume: 0.5 });
+    this.mismatchAt = 0;
     if (c.petitioner) {
       this.portrait = makePortrait(this, 140, 122, c.petitioner.portrait as never, c.petitioner.portraitKey);
       this.portrait.setDepth(5);
-      // Behind the counter edge: mask by depth ordering; slide up into view.
       this.tweens.add({ targets: this.portrait, y: 42, duration: 700, ease: 'Sine.easeOut', onComplete: () => this.arrive(c) });
     } else this.arrive(c);
   }
@@ -347,22 +399,21 @@ export class DeskScene extends BaseScene implements DeskHost {
     if (c.petitioner) {
       this.say([c.petitioner.greet, c.petitioner.purpose, c.petitioner.bribe ? c.petitioner.bribeLine : ''].filter(Boolean).join(' '));
       this.askBtn?.container.destroy();
-      if (c.petitioner.ask.length) {
-        this.askBtn = this.button(222, 104, 'ASK', () => this.ask(c), { w: 30, h: 12, size: 6, face: 'label', bg: PAL.paper, bgHover: PAL.paperLight, border: PAL.ink });
-      }
+      if (c.petitioner.ask.length) this.askBtn = this.button(222, 104, 'ASK', () => this.ask(c), { w: 30, h: 12, size: 6, face: 'label', bg: PAL.paper, bgHover: PAL.paperLight, border: PAL.ink });
       if (c.petitioner.bribe) this.showEnvelope(c.petitioner.bribe);
     }
     services.audio.sfx('sfx.paper_slide', { volume: 0.8 });
-    // Request form on the left; supporting papers fanned on the right, smallest on top.
     const req = c.docs.find((d) => d.type.startsWith('form_')) ?? c.docs[0];
     const rest = c.docs.filter((d) => d !== req).sort((a, b) => this.area(b) - this.area(a));
     if (req) this.placeDoc(req, 150, 148, true);
-    rest.forEach((d, i) => this.placeDoc(d, 318 + i * 10, 150 + i * 46, true));
+    rest.forEach((d, i) => this.placeDoc(d, 318 + (i % 3) * 10, 150 + i * 40, true));
     if (c.tutorial.length) this.showTutorial(c.tutorial);
-    this.refreshFindings();
+    this.refreshPad();
     this.refreshQuestion();
     this.refreshTruth();
-    this.time.delayedCall(500, () => this.coach.offer(this.shift.processed === 0 && this.sim.day === 1 ? 'desk.first-case' : 'desk.inspect'));
+    // Day 1: Oske teaches one thing per petitioner.
+    const lessons: Record<string, string> = { 'd1.c1': 'desk.first-case', 'd1.c2': 'desk.contest', 'd1.c3': 'desk.calendar', 'd1.c4': 'desk.tray' };
+    this.time.delayedCall(500, () => this.coach.offer(lessons[c.id] ?? 'desk.thread'));
   }
 
   private area(d: Doc): number {
@@ -391,17 +442,20 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.speech.setColor(aside ? '#e6dcc4' : '#2a2e3a');
   }
 
+  // ------------------------------------------------------------------ papers
+
   private placeDoc(d: Doc, x: number, y: number, fromCounter: boolean): DocumentView {
     const fatigue = Math.max(0, (this.sim.state.meters.fatigue - TUNING.fatigue.blurThreshold) / 40);
     const v = new DocumentView(this, fromCounter ? 172 : x, fromCounter ? 118 : y, d, docType(services.content, d), { fatigueBlur: fatigue });
     v.setDepth(++this.topDepth);
+    // Papers never land quite square.
+    const rot = (cosmeticRng(d.id + 'rot')() - 0.5) * 0.07;
     this.docViews.set(d.id, v);
     this.makeDraggable(v);
     if (fromCounter) {
       v.setScale(0.4).setAlpha(0.2);
-      this.tweens.add({ targets: v, x, y, scale: 1, alpha: 1, duration: 420, ease: 'Cubic.easeOut' });
-    }
-    v.setCrossRef(this.crossRefOn, services.settings.colorblindPatterns);
+      this.tweens.add({ targets: v, x, y, scale: 1, alpha: 1, rotation: rot, duration: 420, ease: 'Cubic.easeOut' });
+    } else v.setRotation(rot);
     return v;
   }
 
@@ -411,82 +465,91 @@ export class DeskScene extends BaseScene implements DeskHost {
     return form ? this.docViews.get(form.id) : undefined;
   }
 
+  /** A world point in a paper's own (rotated) coordinates. */
+  private local(v: DocumentView, x: number, y: number): { x: number; y: number } {
+    const m = v.getWorldTransformMatrix();
+    const out = new Phaser.Math.Vector2();
+    m.applyInverse(x, y, out);
+    return { x: out.x, y: out.y };
+  }
+
   private makeDraggable(v: DocumentView): void {
-    v.setInteractive(new Phaser.Geom.Rectangle(0, 0, v.dw, v.dh), Phaser.Geom.Rectangle.Contains);
+    // Containers offset their hit area by half their size (displayOrigin); undo it so the grab area is
+    // exactly the paper as drawn, rotated or folded (tests/e2e/deskfeel.spec.ts audits this).
+    v.setInteractive(new Phaser.Geom.Rectangle(0, 0, v.dw, v.dh), (area: Phaser.Geom.Rectangle, x: number, y: number, go: Phaser.GameObjects.GameObject) => {
+      const c = go as Phaser.GameObjects.Container;
+      return Phaser.Geom.Rectangle.Contains(area, x - c.displayOriginX, y - c.displayOriginY);
+    });
     this.input.setDraggable(v);
+    // The corner is its own small hit area: it folds, it never drags.
+    v.corner.setInteractive({ useHandCursor: true });
+    v.corner.on('pointerover', () => v.hoverTab(true));
+    v.corner.on('pointerout', () => v.hoverTab(false));
+    v.corner.on('pointerdown', (p: Phaser.Input.Pointer) => p.event.stopPropagation());
+    v.corner.on('pointerup', () => {
+      if (!this.held && this.mode === 'none') this.toggleFold(v);
+    });
+    v.on('pointerover', () => !this.held && v.setHover(true));
+    v.on('pointerout', () => v.setHover(false));
     v.on('pointerdown', (p: Phaser.Input.Pointer) => {
       this.dragMoved = false;
-      if (p.rightButtonDown()) return;
-      // A held stamp comes down on the paper.
-      if (this.heldStamp && !this.pressing) {
-        this.press(v, p.worldX - v.x, p.worldY - v.y);
-        return;
-      }
+      if (p.rightButtonDown() || this.held) return;
       v.setDepth(++this.topDepth);
+      if (this.mode !== 'none' && !v.folded) {
+        const l = this.local(v, p.worldX, p.worldY);
+        const f = v.fieldAt(l.x, l.y);
+        if (f) this.endPointDown({ kind: 'field', docId: v.doc.id, field: f });
+      }
     });
     v.on('dragstart', () => {
-      if (this.heldStamp || this.pressing) return;
+      if (this.held || this.pressing || this.threadStart || this.mode === 'pen') return;
       services.audio.sfx('sfx.paper', { volume: 0.5, rate: 0.9 + Math.random() * 0.2 });
       v.setLifted(true);
     });
-    v.on('drag', (_p: Phaser.Input.Pointer, dx: number, dy: number) => {
-      if (this.heldStamp || this.pressing) return;
+    v.on('drag', (p: Phaser.Input.Pointer, dx: number, dy: number) => {
+      if (this.held || this.pressing || this.threadStart || this.mode === 'pen') return;
       if (Math.abs(dx - v.x) + Math.abs(dy - v.y) > 1) this.dragMoved = true;
+      // Moves from exactly where it was taken hold of (Phaser keeps the grab offset).
       v.setPosition(Phaser.Math.Clamp(dx, -v.vw + 30, 610), Phaser.Math.Clamp(dy, 0, 340));
+      this.trayG.setAlpha(this.isRequest(v) && TRAY.contains(p.worldX, p.worldY) ? 0.6 : 1);
     });
-    v.on('dragend', () => {
+    v.on('dragend', (p: Phaser.Input.Pointer) => {
       v.setLifted(false);
-      if (this.dragMoved) services.audio.sfx('sfx.paper_slide', { volume: 0.25 });
+      this.trayG.setAlpha(1);
+      if (!this.dragMoved) return;
+      services.audio.sfx('sfx.paper_slide', { volume: 0.25 });
+      // The request dropped in Oske's tray: not mine to decide.
+      if (this.isRequest(v) && TRAY.contains(p.worldX, p.worldY) && this.deskState === 'serving') this.toTray();
     });
     v.on('pointerup', (p: Phaser.Input.Pointer) => {
-      if (this.dragMoved || this.heldStamp || this.pressing || p.rightButtonReleased()) return;
-      const lx = p.worldX - v.x,
-        ly = p.worldY - v.y;
-      // Folding: the dog-ear folds; a folded paper opens on a click.
-      if (v.isFoldTab(lx, ly) || v.folded) {
-        this.toggleFold(v);
-        return;
-      }
-      if (this.tools.mode === 'magnifier') {
-        const f = v.fieldAt(lx, ly);
-        if (f && v.doc.overwritten?.[f]) this.resolve([{ kind: 'field', docId: v.doc.id, field: f }]);
-        return;
-      }
-      if (this.tools.mode && this.tools.click(v)) return;
-      if (this.crossRefOn) {
-        const f = v.fieldAt(lx, ly);
-        if (f) this.inspectClick({ kind: 'field', docId: v.doc.id, field: f });
+      if (this.dragMoved || this.held || this.pressing || p.rightButtonReleased() || v.folded) return;
+      if (this.mode !== 'none') {
+        const l = this.local(v, p.worldX, p.worldY);
+        const f = v.fieldAt(l.x, l.y);
+        if (f) this.endPointUp({ kind: 'field', docId: v.doc.id, field: f });
       }
     });
   }
 
-  // ------------------------------------------------------------------ folding
+  private isRequest(v: DocumentView): boolean {
+    const c = this.shift.current;
+    return !!c && (c.docs.find((d) => d.type.startsWith('form_')) ?? c.docs[0])?.id === v.doc.id;
+  }
 
   private toggleFold(v: DocumentView): void {
-    if (this.heldStamp) return;
+    if (this.held) return;
     v.fold(!v.folded);
     v.setDepth(++this.topDepth);
     services.audio.sfx('sfx.paper', { volume: 0.55, rate: v.folded ? 1.25 : 0.95 });
     if (v.folded) {
-      // Keep the folded slip on the desk.
       v.setPosition(Phaser.Math.Clamp(v.x, 0, 640 - FOLD_W), Phaser.Math.Clamp(v.y, 146, 360 - FOLD_H));
       this.coach.event('fold');
     }
-    this.hoverTabView = null;
-  }
-
-  private hoverFoldTab(x: number, y: number): void {
-    const top = this.heldStamp ? null : this.topDocAt(x, y);
-    const on = top && top.isFoldTab(x - top.x, y - top.y) ? top : null;
-    if (on === this.hoverTabView) return;
-    this.hoverTabView?.hoverTab(false);
-    on?.hoverTab(true);
-    this.hoverTabView = on;
   }
 
   /** Fold every paper except the request and stack them neatly to its right. */
   tidy(): void {
-    if (this.overlay || this.dialogue || this.heldStamp) return;
+    if (this.overlay || this.dialogue || this.held) return;
     const req = this.requestView();
     let i = 0;
     const views = [...this.docViews.values()].filter((v) => v !== req).sort((a, b) => a.depth - b.depth);
@@ -494,113 +557,216 @@ export class DeskScene extends BaseScene implements DeskHost {
       if (!v.folded) v.fold(true);
       const col = Math.floor(i / 6),
         row = i % 6;
-      this.tweens.add({ targets: v, x: 410 - col * (FOLD_W + 6), y: 150 + row * (FOLD_H + 3), duration: 220 + i * 25, ease: 'Cubic.easeOut' });
+      this.tweens.add({ targets: v, x: 410 - col * (FOLD_W + 6), y: 150 + row * (FOLD_H + 3), rotation: 0, duration: 220 + i * 25, ease: 'Cubic.easeOut' });
       v.setDepth(++this.topDepth);
       i++;
     }
     if (req) {
       if (req.folded) req.fold(false);
-      this.tweens.add({ targets: req, x: 150, y: 148, duration: 220, ease: 'Cubic.easeOut' });
+      this.tweens.add({ targets: req, x: 150, y: 148, rotation: 0, duration: 220, ease: 'Cubic.easeOut' });
       req.setDepth(++this.topDepth);
     }
-    if (i || req) services.audio.sfx('sfx.paper_slide', { volume: 0.6, rate: 1.1 });
+    services.audio.sfx('sfx.paper_slide', { volume: 0.6, rate: 1.1 });
     this.coach.event('tidy');
   }
 
-  // ------------------------------------------------------------------ inspect
-
-  private toggleCrossRef(): void {
-    this.crossRefOn = !this.crossRefOn;
-    if (this.heldStamp) this.dropStamp();
-    if (this.crossRefOn && this.tools.mode) this.tools.off();
-    this.compareBtn.setSelected(this.crossRefOn);
-    this.inspectTint.setVisible(this.crossRefOn);
-    services.audio.sfx('sfx.paper', { volume: 0.3, rate: this.crossRefOn ? 1.7 : 1.4 });
-    for (const v of this.docViews.values()) v.setCrossRef(this.crossRefOn, services.settings.colorblindPatterns);
-    if (!this.crossRefOn) this.clearPending();
-    this.refreshSelection();
-    if (this.crossRefOn) this.coach.event('inspect-on');
+  /** Keyboard / gamepad: move focus among the papers (topmost first). */
+  private moveFocus_(dir: number): void {
+    const list = [...this.docViews.values()].filter((v) => v.active).sort((a, b) => b.depth - a.depth);
+    if (!list.length) return;
+    const i = this.focused ? list.indexOf(this.focused) : -1;
+    this.focused?.setFocus(false);
+    const next = list[(i + dir + list.length) % list.length] ?? null;
+    this.focused = next;
+    next?.setFocus(true);
   }
 
-  /**
-   * Inspect mode, Papers Please style: click one entry, then another. If they disagree, a red string
-   * joins them and the discrepancy goes on the pad. A missing seal or a checklist clause needs one click.
-   */
-  private inspectClick(ref: XRef): void {
-    if (this.deskState !== 'serving') {
-      this.floatLabel(this.input.activePointer.worldX, this.input.activePointer.worldY, 'NOBODY AT THE WINDOW', PAL.inkSoft);
-      return;
-    }
-    const c = this.shift.current;
-    const checklist = ref.kind === 'rule' && !!c && !services.content.ruleById.get(ref.ruleId)?.cite && !!services.content.ruleById.get(ref.ruleId)?.requires[c.form];
-    if ((ref.kind === 'field' && ref.field === '_seal') || checklist) {
-      this.clearPending();
-      this.resolve([ref]);
-      return;
-    }
-    if (!this.pending) {
-      this.pending = ref;
-      services.audio.sfx('sfx.pin', { volume: 0.35, rate: 1.4 });
-      this.refreshSelection();
-      this.coach.event('inspect-first');
-      return;
-    }
-    if (JSON.stringify(this.pending) === JSON.stringify(ref)) {
-      this.clearPending();
-      return;
-    }
-    const a = this.pending;
-    this.pending = null;
-    this.refreshSelection();
-    this.resolve([a, ref]);
+  // ------------------------------------------------------------------ the thread and the pen
+
+  setMode(m: Mode): void {
+    if (this.held) this.dropStamp();
+    if (m !== 'none' && this.tools.mode) this.tools.off();
+    this.mode = m;
+    this.threadStart = null;
+    this.modeButtons.get('thread')?.setSelected(m === 'thread');
+    this.modeButtons.get('pen')?.setSelected(m === 'pen');
+    this.input.setDefaultCursor(m === 'pen' ? 'crosshair' : m === 'thread' ? 'cell' : 'default');
+    for (const v of this.docViews.values()) v.setCrossRef(m !== 'none', services.settings.colorblindPatterns);
+    if (m === 'thread') this.coach.event('thread-on');
+    if (m === 'pen') this.coach.event('pen-on');
+    this.drawGentleHints();
   }
 
-  private clearPending(): void {
-    this.pending = null;
-    this.refreshSelection();
+  threading(): boolean {
+    return this.mode === 'thread';
   }
 
-  private resolve(refs: XRef[]): XResult {
-    const res = this.shift.crossRef(refs);
-    const c = this.shift.current;
-    const at = this.anchorOf(refs[refs.length - 1]!) ?? { x: 320, y: 200 };
-    if (res.result === 'finding' && res.finding && c) {
-      const list = this.links.get(c.id) ?? [];
-      if (!list.some((l) => l.findingId === res.finding!.id)) list.push({ a: refs[0]!, b: refs[1] ?? null, findingId: res.finding.id });
-      this.links.set(c.id, list);
-      const a = this.anchorOf(refs[0]!) ?? at;
-      services.audio.sfx('sfx.typewriter_bell', { volume: 0.7, rate: 0.9 + Math.random() * 0.15 });
-      services.audio.sfx('sfx.pin', { volume: 0.8, rate: 0.8 });
-      this.shake(50, 0.002);
-      this.floatLabel((a.x + at.x) / 2, (a.y + at.y) / 2 - 6, 'DISCREPANCY', PAL.bad, true);
-      this.coach.event('finding');
-      if (c.petitioner) this.time.delayedCall(900, () => this.coach.offer('desk.question'));
-    } else if (res.result === 'consistent') {
-      services.audio.sfx('sfx.pin', { volume: 0.3, rate: 1.8 });
+  /** A thread end off the paper (a rulebook clause, a known hand from the notebook). */
+  threadEnd(ref: XRef): void {
+    if (!this.threadStart) {
+      if (this.mode !== 'thread') this.setMode('thread');
+      this.threadStart = ref;
+      this.threadDragged = false;
+      toast(this, 'Now the paper to tie it to.', 'info', 150);
+      return;
+    }
+    this.pull(this.threadStart, ref);
+  }
+
+  private endPointDown(ref: XRef): void {
+    if (this.deskState !== 'serving') return;
+    if (this.mode === 'thread' && !this.threadStart) {
+      this.threadStart = ref;
+      this.threadDragged = false;
+      services.audio.sfx('sfx.string', { volume: 0.4, rate: 1.3 });
+    }
+  }
+
+  private endPointUp(ref: XRef): void {
+    if (this.deskState !== 'serving') return;
+    if (this.mode === 'pen') {
+      this.circle(ref);
+      return;
+    }
+    if (this.mode !== 'thread' || !this.threadStart) return;
+    if (refKey(this.threadStart) === refKey(ref)) {
+      // A click, not a drag: the start stays held until the second click.
+      this.threadDragged = false;
+      return;
+    }
+    const a = this.threadStart;
+    this.pull(a, ref);
+  }
+
+  private pull(a: XRef, b: XRef): void {
+    this.threadStart = null;
+    this.threadDragged = false;
+    const t = this.shift.thread(a, b);
+    if (!t) return;
+    const at = this.anchorOf(b) ?? { x: 320, y: 200 };
+    const from = this.anchorOf(a) ?? at;
+    if (t.result === 'mismatch') {
+      services.audio.sfx('sfx.string', { volume: 0.8, rate: 0.85 });
+      services.audio.sfx('sfx.pin', { volume: 0.7, rate: 0.75 });
+      this.floatLabel((from.x + at.x) / 2, (from.y + at.y) / 2 - 6, 'MISMATCH', PAL.bad, true);
+      if (!this.mismatchAt) this.mismatchAt = this.time.now;
+      this.coach.event('mismatch');
+    } else if (t.result === 'match') {
+      services.audio.sfx('sfx.string', { volume: 0.5, rate: 1.4 });
       this.floatLabel(at.x, at.y - 10, 'MATCH', PAL.good);
-      for (const r of refs) if (r.kind === 'field') this.docViews.get(r.docId)?.flashMatch([r.field], services.settings.colorblindPatterns);
       this.coach.event('match');
-    } else if (res.result === 'explained') {
-      this.floatLabel(at.x, at.y - 10, 'THE CORRECTION ASKED FOR', PAL.stampBlue);
-      toast(this, res.text, 'info', 160);
     } else {
       services.audio.sfx('sfx.paper', { volume: 0.3, rate: 0.7 });
-      this.floatLabel(at.x, at.y - 10, 'NO CONNECTION', PAL.inkSoft);
+      this.floatLabel(at.x, at.y - 10, "CAN'T COMPARE", PAL.inkSoft);
     }
-    this.refreshSelection();
-    this.refreshFindings();
+    this.coach.event('thread-done');
+    this.refreshPad();
     this.refreshQuestion();
     this.updateClock();
-    this.coach.event('inspect-done');
-    return res;
+    if (this.shift.pendingBeat) {
+      const beat = this.shift.pendingBeat;
+      this.shift.pendingBeat = null;
+      this.time.delayedCall(800, () => this.playBeat(beat));
+    }
   }
 
-  /** Where a selection sits on screen. */
+  /** The pen: circle the entry that's wrong, and a correction slip clips to the form. */
+  private circle(ref: XRef): void {
+    if (ref.kind !== 'field' && ref.kind !== 'face') return;
+    const prev = this.shift.currentSlip();
+    const field = refKey(ref);
+    this.shift.setSlip({ field, value: prev?.field === field ? prev.value : null, source: prev?.field === field ? prev.source : null });
+    services.audio.sfx('sfx.paper', { volume: 0.45, rate: 1.7 });
+    if (ref.kind === 'field') {
+      const d = this.shift.deskDocs().find((x) => x.id === ref.docId);
+      if (d?.entities?.length) this.sim.noteDoc(d);
+    }
+    this.refreshPad();
+    this.coach.event('circled');
+    this.setMode('none');
+  }
+
+  private unclip(): void {
+    this.shift.setSlip(null);
+    this.refreshPad();
+  }
+
+  /** Where something sits on screen (for thread ends and circles). */
   private anchorOf(r: XRef): { x: number; y: number } | null {
     if (r.kind === 'calendar') return { x: 460, y: 46 };
     if (r.kind === 'face') return { x: 172, y: 78 };
     if (r.kind === 'rule') return { x: 47, y: 200 };
-    return this.docViews.get(r.docId)?.fieldCenter(r.field) ?? null;
+    if (r.kind === 'hand') return { x: 47, y: 305 };
+    const v = this.docViews.get(r.docId);
+    if (!v) return null;
+    const c = v.fieldCenterLocal(r.field);
+    if (!c) return null;
+    const m = v.getWorldTransformMatrix();
+    return { x: m.getX(c.x, c.y), y: m.getY(c.x, c.y) };
+  }
+
+  private drawThreads(): void {
+    const g = this.threadG;
+    g.clear();
+    const color = services.settings.colorblindPatterns ? PAL.cbB : PAL.string;
+    for (const t of this.shift.current ? this.shift.currentThreads() : []) {
+      const a = this.anchorOf(refFromKey(t.a)),
+        b = this.anchorOf(refFromKey(t.b));
+      if (!a || !b) continue;
+      const col = t.result === 'mismatch' ? color : t.result === 'match' ? 0x6a8a5a : PAL.inkFaded;
+      const sag = Math.min(14, Math.hypot(a.x - b.x, a.y - b.y) * 0.08);
+      g.lineStyle(t.result === 'mismatch' ? 1.5 : 1, col, 0.9);
+      const curve = new Phaser.Curves.QuadraticBezier(new Phaser.Math.Vector2(a.x, a.y), new Phaser.Math.Vector2((a.x + b.x) / 2, (a.y + b.y) / 2 + sag), new Phaser.Math.Vector2(b.x, b.y));
+      curve.draw(g, 16);
+      g.fillStyle(col, 1).fillCircle(a.x, a.y, 1.8).fillCircle(b.x, b.y, 1.8);
+    }
+    if (this.threadStart) {
+      const a = this.anchorOf(this.threadStart);
+      const p = this.input.activePointer;
+      if (a) g.lineStyle(1.5, color, 0.75).lineBetween(a.x, a.y, p.worldX, p.worldY).fillStyle(color, 1).fillCircle(a.x, a.y, 2);
+    }
+    // The pen's circle.
+    const cg = this.circleG;
+    cg.clear();
+    const slip = this.shift.current ? this.shift.currentSlip() : null;
+    if (slip) {
+      const r = refFromKey(slip.field);
+      const at = this.anchorOf(r);
+      const size = r.kind === 'field' ? this.docViews.get(r.docId)?.fieldSize(r.field) : { w: 70, h: 80 };
+      if (at && size) {
+        cg.lineStyle(1.5, 0xa8302a, 0.85).strokeEllipse(at.x, at.y, size.w + 10, size.h + 8);
+        cg.lineStyle(1, 0xa8302a, 0.5).strokeEllipse(at.x + 1, at.y - 1, size.w + 13, size.h + 6);
+      }
+    }
+  }
+
+  /** Gentle mode: when a thread is started, the papers worth comparing glow faintly. */
+  private drawGentleHints(): void {
+    const g = this.hintG;
+    g.clear();
+    if (services.settings.deduction !== 'gentle' || this.mode !== 'thread') return;
+    const c = this.shift.current;
+    if (!c) return;
+    const ids = new Set<string>();
+    for (const i of c.issues) for (const r of [i.wrong, ...(i.sources ?? []), ...i.refs]) if (r) ids.add(r.split('.')[0] as string);
+    for (const v of this.docViews.values()) {
+      if (!ids.has(v.doc.id)) continue;
+      const b = v.getBounds();
+      g.lineStyle(3, PAL.highlight, 0.25).strokeRect(b.x - 2, b.y - 2, b.width + 4, b.height + 4);
+    }
+  }
+
+  private hoverFields(x: number, y: number): void {
+    const patterns = services.settings.colorblindPatterns;
+    const top = this.topDocAt(x, y);
+    for (const v of this.docViews.values()) {
+      if (v !== top) {
+        v.hover(null, patterns);
+        continue;
+      }
+      const l = this.local(v, x, y);
+      v.hover(v.fieldAt(l.x, l.y), patterns);
+    }
   }
 
   private floatLabel(x: number, y: number, text: string, color: number, big = false): void {
@@ -613,79 +779,99 @@ export class DeskScene extends BaseScene implements DeskHost {
     } else this.tweens.add({ targets: t, y: y - 10, alpha: 0, delay: 500, duration: 600, onComplete: () => t.destroy() });
   }
 
-  private refreshSelection(): void {
-    const patterns = services.settings.colorblindPatterns;
-    const c = this.shift.current;
-    const links = c ? (this.links.get(c.id) ?? []) : [];
-    for (const v of this.docViews.values()) {
-      const p = this.pending;
-      v.setSelected(p?.kind === 'field' && p.docId === v.doc.id ? [p.field] : [], patterns);
-      const flagged: string[] = [];
-      for (const l of links) for (const r of [l.a, l.b]) if (r && r.kind === 'field' && r.docId === v.doc.id) flagged.push(r.field);
-      v.setFlagged(flagged, patterns);
-    }
-    this.calendarMarker.clear();
-    this.faceMarker.clear();
-    if (this.crossRefOn && this.shift.current?.petitioner && this.deskState === 'serving') {
-      const sel = this.pending?.kind === 'face';
-      const flagged = links.some((l) => l.a.kind === 'face' || l.b?.kind === 'face');
-      this.faceMarker.lineStyle(sel || flagged ? 1.5 : 1, flagged && !sel ? PAL.bad : PAL.highlight, sel || flagged ? 1 : 0.45).strokeRect(136.5, 40.5, 71, 79);
-    }
-    if (this.crossRefOn) {
-      const sel = this.pending?.kind === 'calendar';
-      const flagged = links.some((l) => l.a.kind === 'calendar' || l.b?.kind === 'calendar');
-      this.calendarMarker.lineStyle(sel || flagged ? 1.5 : 1, sel ? PAL.highlight : flagged ? PAL.bad : PAL.highlight, sel || flagged ? 1 : 0.5).strokeRect(433.5, 13.5, 53, 65);
-    }
-    this.ruleChip?.destroy();
-    this.ruleChip = null;
-    if (this.pending?.kind === 'rule') {
-      const rule = services.content.ruleById.get(this.pending.ruleId);
-      const c2 = this.add.container(10, 140).setDepth(7700);
-      const t = this.txt(4, 2, `Clause: ${rule?.title ?? ''}`, { face: 'label', size: 5, color: PAL.ink, wrap: 140 });
-      c2.add([this.add.rectangle(0, 0, t.width + 8, t.height + 4, PAL.highlight, 0.95).setOrigin(0, 0).setStrokeStyle(1, PAL.ink), t]);
-      this.ruleChip = c2;
-    }
-  }
+  // ------------------------------------------------------------------ the pad: threads, or the slip
 
-  private drawLinks(): void {
-    const g = this.linkG;
+  private refreshPad(): void {
+    const L = this.padLayer;
+    L.removeAll(true);
+    const g = this.padGroup;
     g.clear();
-    const c = this.shift.current;
-    if (!this.crossRefOn || !c) return;
-    const color = services.settings.colorblindPatterns ? PAL.cbB : PAL.string;
-    for (const l of this.links.get(c.id) ?? []) {
-      const a = this.anchorOf(l.a);
-      if (!a) continue;
-      const b = l.b ? this.anchorOf(l.b) : null;
-      if (b) {
-        // A slightly sagging string between two pins.
-        const mx = (a.x + b.x) / 2,
-          my = (a.y + b.y) / 2 + Math.min(14, Math.hypot(a.x - b.x, a.y - b.y) * 0.08);
-        g.lineStyle(1.5, color, 0.9);
-        const curve = new Phaser.Curves.QuadraticBezier(new Phaser.Math.Vector2(a.x, a.y), new Phaser.Math.Vector2(mx, my), new Phaser.Math.Vector2(b.x, b.y));
-        curve.draw(g, 16);
-        g.fillStyle(color, 1).fillCircle(b.x, b.y, 2);
-      } else g.lineStyle(1.5, color, 0.9).strokeCircle(a.x, a.y, 9);
-      g.fillStyle(color, 1).fillCircle(a.x, a.y, 2);
+    const slip = this.shift.current ? this.shift.currentSlip() : null;
+    if (slip) {
+      // The correction slip: a pink carbon-backed chit.
+      g.fillStyle(0x000000, 0.25).fillRect(SLIP.x + 2, SLIP.y + 2, SLIP.w, SLIP.h);
+      g.fillStyle(0xf2d8d0, 1).fillRect(SLIP.x, SLIP.y, SLIP.w, SLIP.h);
+      g.lineStyle(1, 0xa8302a, 1).strokeRect(SLIP.x + 0.5, SLIP.y + 0.5, SLIP.w - 1, SLIP.h - 1);
+      L.add(this.txt(SLIP.x + 4, SLIP.y + 2, 'CORRECTION SLIP', { face: 'label', size: 5, color: 0xa8302a }));
+      const x = this.txt(SLIP.x + SLIP.w - 9, SLIP.y + 1, '✕', { size: 6, color: PAL.inkSoft }).setInteractive({ useHandCursor: true });
+      x.on('pointerup', () => this.unclip());
+      L.add(x);
+      const row = (y: number, label: string, value: string, fn: (() => void) | null) => {
+        L.add(this.txt(SLIP.x + 4, y, label, { face: 'label', size: 4.5, color: PAL.inkFaded }));
+        const t = this.txt(SLIP.x + 34, y - 1, value, { face: 'hand', size: 6, color: value.startsWith('[') ? PAL.inkFaded : PAL.inkBlue, wrap: SLIP.w - 40 });
+        if (t.height > 13) t.setScale(1, 13 / t.height);
+        if (fn) {
+          t.setInteractive({ useHandCursor: true }).on('pointerup', fn);
+          const u = this.add.graphics();
+          u.lineStyle(1, PAL.inkFaded, 0.6).lineBetween(SLIP.x + 34, y + 10, SLIP.x + SLIP.w - 6, y + 10);
+          L.add(u);
+        }
+        L.add(t);
+      };
+      row(SLIP.y + 11, 'ENTRY', labelOfRef(this.sim, this.shift, slip.field), null);
+      row(SLIP.y + 25, 'TRUE', slip.value ?? '[choose — or none]', () => this.openPicker('value'));
+      row(SLIP.y + 39, 'PROOF', slip.source ? labelOfRef(this.sim, this.shift, slip.source) : '[choose the proof]', () => this.openPicker('source'));
+      return;
     }
-    // The pending selection follows the cursor with a faint thread.
-    if (this.pending) {
-      const a = this.anchorOf(this.pending);
-      const p = this.input.activePointer;
-      if (a) g.lineStyle(1, PAL.highlight, 0.6).lineBetween(a.x, a.y, p.worldX, p.worldY);
+    g.fillStyle(PAL.paperLight, 1).fillRect(SLIP.x, SLIP.y, SLIP.w, SLIP.h - 6);
+    g.lineStyle(1, PAL.paperDark, 1).strokeRect(SLIP.x + 0.5, SLIP.y + 0.5, SLIP.w - 1, SLIP.h - 7);
+    L.add(this.txt(SLIP.x + 4, SLIP.y + 2, 'THREADS', { face: 'label', size: 5, color: PAL.stampRed }));
+    const threads = this.shift.current ? this.shift.currentThreads() : [];
+    const mark = (t: Thread) => (t.result === 'match' ? '=' : t.result === 'mismatch' ? '≠' : '·');
+    L.add(this.txt(SLIP.x + 4, SLIP.y + 10, threads.slice(-4).map((t) => `${mark(t)} ${t.text.length > 64 ? t.text.slice(0, 62) + '…' : t.text}`).join('\n') || (this.shift.current ? '—' : ''), { face: 'hand', size: 5.5, color: PAL.inkBlue, wrap: SLIP.w - 8, lineSpacing: 0 }));
+    if (threads.length) {
+      const clr = this.txt(SLIP.x + SLIP.w - 30, SLIP.y + 2, 'clear', { face: 'label', size: 4.5, color: PAL.inkFaded }).setInteractive({ useHandCursor: true });
+      clr.on('pointerup', () => {
+        this.shift.clearThreads();
+        this.refreshPad();
+      });
+      L.add(clr);
     }
   }
 
-  private hoverFields(x: number, y: number): void {
-    const patterns = services.settings.colorblindPatterns;
-    const top = this.topDocAt(x, y);
-    for (const v of this.docViews.values()) v.hover(v === top ? v.fieldAt(x - v.x, y - v.y) : null, patterns);
+  /** Choose the slip's true value or its proof, from what has actually been seen. */
+  private openPicker(which: 'value' | 'source'): void {
+    const slip = this.shift.currentSlip();
+    if (!slip) return;
+    this.closePicker();
+    const options = which === 'value' ? pickValues(this.sim, this.shift, slip.field) : pickSources(this.sim, this.shift);
+    const c = this.add.container(0, 0).setDepth(7800);
+    const shade = this.add.rectangle(0, 0, 640, 360, 0x000000, 0.25).setOrigin(0, 0).setInteractive();
+    shade.on('pointerup', () => this.closePicker());
+    const w = 250;
+    const rows = Math.min(options.length, 24);
+    const h = 22 + rows * 12;
+    const x0 = 486 - w - 6,
+      y0 = Math.max(6, 318 - h);
+    const g = this.add.graphics();
+    g.fillStyle(0x000000, 0.3).fillRect(x0 + 3, y0 + 3, w, h);
+    g.fillStyle(0xf6eedc, 1).fillRect(x0, y0, w, h);
+    g.lineStyle(1, PAL.ink, 1).strokeRect(x0 + 0.5, y0 + 0.5, w - 1, h - 1);
+    c.add([shade, g, this.txt(x0 + 6, y0 + 4, which === 'value' ? 'WHAT IS TRUE — values you have seen' : 'HOW YOU KNOW — what proves it', { face: 'label', size: 5, color: PAL.stampRed })]);
+    options.slice(0, rows).forEach((o, i) => {
+      const t = this.txt(x0 + 8, y0 + 16 + i * 12, o.label, { face: 'ui', size: 6, color: PAL.ink, wrap: w - 14 });
+      if (t.height > 11) t.setScale(1, 11 / t.height);
+      t.setInteractive({ useHandCursor: true });
+      t.on('pointerover', () => t.setColor('#9a3b32'));
+      t.on('pointerout', () => t.setColor('#2a2e3a'));
+      t.on('pointerup', () => {
+        const s = this.shift.currentSlip();
+        if (!s) return;
+        const next: CorrectionSlip = which === 'value' ? { ...s, value: o.value } : { ...s, source: o.value };
+        this.shift.setSlip(next);
+        services.audio.sfx('sfx.paper', { volume: 0.35, rate: 1.6 });
+        this.closePicker();
+        this.refreshPad();
+        this.coach.event(which === 'value' ? 'slip-value' : 'slip-source');
+      });
+      c.add(t);
+    });
+    this.picker = c;
   }
 
-  private refreshFindings(): void {
-    const c = this.shift.current;
-    const list = c ? (this.shift.findings.get(c.id) ?? []) : [];
-    this.findingsText.setText(list.slice(-4).map((f) => `• ${f.text.length > 70 ? f.text.slice(0, 68) + '…' : f.text}`).join('\n') || (c ? '—' : ''));
+  private closePicker(): void {
+    this.picker?.destroy();
+    this.picker = null;
   }
 
   // ------------------------------------------------------------------ questioning
@@ -697,7 +883,6 @@ export class DeskScene extends BaseScene implements DeskHost {
       const K = services.settings.keys;
       this.questionBtn = this.button(256, 104, `QUESTION (${K.question})`, () => this.question(), { w: 58, h: 12, size: 5.5, face: 'label', bg: PAL.lamp, bgHover: PAL.highlight, border: PAL.stampRed });
       this.questionBtn.container.setDepth(60);
-      this.tweens.add({ targets: this.questionBtn.container, alpha: 0.6, yoyo: true, repeat: 2, duration: 200 });
       this.coach.anchor('question', 254, 102, 62, 16);
     } else if (!show && this.questionBtn) {
       this.questionBtn.container.destroy();
@@ -705,12 +890,11 @@ export class DeskScene extends BaseScene implements DeskHost {
     }
   }
 
-  /** Put the latest discrepancy to the petitioner. */
   private question(): void {
     if (this.deskState !== 'serving') return;
-    const f = this.shift.unasked().pop();
-    if (!f) return;
-    const answer = this.shift.question(f.id);
+    const t = this.shift.unasked().pop();
+    if (!t) return;
+    const answer = this.shift.question(t.id);
     if (!answer) return;
     this.say('(You turn the papers round and point.)', true);
     services.audio.sfx('sfx.paper', { volume: 0.4, rate: 1.2 });
@@ -747,34 +931,39 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.coach.offer('desk.bribe');
   }
 
-  // ------------------------------------------------------------------ stamps
+  // ------------------------------------------------------------------ stamps: heavy, anywhere
 
-  private pickStamp(s: Stamp): void {
-    if (this.deskState !== 'serving') return;
-    if (this.crossRefOn) this.toggleCrossRef();
+  private pickStamp(s: 'RECORD' | 'CONTEST' | 'HERON'): void {
+    if (this.deskState !== 'serving' || this.pressing) return;
+    if (this.mode !== 'none') this.setMode('none');
     this.tools.off();
     this.dropStamp(true);
-    this.heldStamp = s;
+    this.held = s;
     const rack = this.rackStamps.get(s);
     const p = this.input.activePointer;
     const c = this.add.container(rack ? rack.x + 14 : p.worldX, rack ? rack.y + 20 : p.worldY).setDepth(8000);
     this.stampShadow = this.add.ellipse(4, 6, 26, 9, 0x000000, 0.3);
     this.stampImg = this.add.image(0, 0, 'desk.stamps', STAMP_FRAME[s]).setOrigin(0.5, 0.9);
+    if (s === 'HERON') this.stampImg.setTint(0xb8e0d0).setScale(1.12);
     c.add([this.stampShadow, this.stampImg]);
     this.stampCursor = c;
     rack?.setAlpha(0.25);
-    services.audio.sfx('sfx.drawer_open', { volume: 0.35, rate: 1.8 });
+    services.audio.sfx('sfx.drawer_open', { volume: 0.35, rate: s === 'HERON' ? 0.9 : 1.8 });
+    if (s === 'HERON' && !this.sim.state.flags.heronSealHeld) {
+      this.sim.setFlag('heronSealHeld');
+      toast(this, 'It is heavier than it looks. The handle is cold.', 'info', 150);
+    }
     this.coach.event('stamp-picked');
   }
 
-  /** Put the stamp back in the rack (it flies home). */
   private dropStamp(instant = false): void {
-    const s = this.heldStamp;
+    const s = this.held;
     const c = this.stampCursor;
-    this.heldStamp = null;
+    this.held = null;
     this.stampCursor = null;
     this.stampImg = null;
     this.stampShadow = null;
+    this.windingUp = false;
     if (!s || !c) return;
     const rack = this.rackStamps.get(s);
     if (instant || !rack) {
@@ -796,84 +985,134 @@ export class DeskScene extends BaseScene implements DeskHost {
     });
   }
 
-  /** The stamp comes down: squash, thump, ink, jolt; then it lifts and goes home. */
-  private press(v: DocumentView, lx: number, ly: number): void {
-    const s = this.heldStamp;
-    const c = this.shift.current;
-    const cur = this.stampCursor;
-    if (!s || !c || !cur || this.pressing) return;
-    if (v.folded) {
-      toast(this, 'Unfold it first.', 'info', 160);
-      return;
-    }
-    if (!v.doc.type.startsWith('form_') && c.form !== 'STORY' && c.form !== 'RR-1') {
-      toast(this, 'Stamp the request form.', 'info', 160);
-      this.thump(v.x + lx, v.y + ly);
-      return;
-    }
-    this.pressing = true;
+  /** Press and hold: the stamp rises a little, its shadow grows. */
+  private windUp(): void {
+    if (!this.stampImg || !this.stampShadow || this.windingUp) return;
+    this.windingUp = true;
     const reduced = services.settings.reducedMotion;
-    cur.setPosition(v.x + lx, v.y + ly);
-    this.tweens.add({ targets: this.stampImg, scaleY: 0.86, scaleX: 1.04, y: 4, duration: reduced ? 1 : 70, ease: 'Quad.easeIn' });
-    this.tweens.add({
-      targets: this.stampShadow,
-      scaleX: 0.55,
-      scaleY: 0.55,
-      alpha: 0.5,
-      duration: reduced ? 1 : 70,
-      ease: 'Quad.easeIn',
-      onComplete: () => {
-        this.applyStamp(v, lx, ly, s, c);
-        // Lift.
-        this.tweens.add({ targets: this.stampImg, scaleY: 1, scaleX: 1, y: -6, duration: 110, ease: 'Back.easeOut' });
-        this.tweens.add({ targets: this.stampShadow, scaleX: 1.15, scaleY: 1.15, alpha: 0.2, duration: 110 });
-        this.time.delayedCall(170, () => {
-          this.pressing = false;
-          this.dropStamp();
-        });
-      },
-    });
+    this.tweens.add({ targets: this.stampImg, y: reduced ? -3 : -9, scaleX: 1.06, scaleY: 1.06, duration: 220, ease: 'Sine.easeOut' });
+    this.tweens.add({ targets: this.stampShadow, scaleX: 1.35, scaleY: 1.35, alpha: 0.18, x: 7, y: 9, duration: 220 });
   }
 
-  /** Bring the stamp down on bare wood. */
-  private thump(x: number, y: number): void {
-    if (!this.stampCursor || this.pressing) return;
+  /** Let go: it slams down where the cursor is. */
+  private slam(x: number, y: number): void {
+    const s = this.held;
+    const cur = this.stampCursor;
+    if (!s || !cur || this.pressing) return;
     this.pressing = true;
-    this.stampCursor.setPosition(x, y);
-    services.audio.sfx('sfx.stamp', { volume: 0.4, rate: 0.7 });
-    this.tweens.add({
-      targets: this.stampImg,
-      scaleY: 0.9,
-      y: 3,
-      duration: 60,
-      yoyo: true,
-      onComplete: () => {
-        this.pressing = false;
-      },
+    this.windingUp = false;
+    const reduced = services.settings.reducedMotion;
+    cur.setPosition(x, y);
+    const target = this.topDocAt(x, y);
+    this.tweens.add({ targets: this.stampImg, y: 4, scaleY: 0.84, scaleX: 1.05, duration: reduced ? 1 : 55, ease: 'Quad.easeIn' });
+    this.tweens.add({ targets: this.stampShadow, scaleX: 0.5, scaleY: 0.5, alpha: 0.55, x: 3, y: 5, duration: reduced ? 1 : 55, ease: 'Quad.easeIn', onComplete: () => this.impact(s, x, y, target) });
+  }
+
+  /** The moment it lands: the sound, the rumble, and a frozen instant (hit-stop). */
+  private impact(s: 'RECORD' | 'CONTEST' | 'HERON', x: number, y: number, target: DocumentView | null): void {
+    const reduced = services.settings.reducedMotion;
+    const rate = 0.9 + Math.random() * 0.18;
+    services.audio.sfx(s === 'HERON' ? 'sfx.stamp_heron' : s === 'CONTEST' ? 'sfx.stamp_contest' : 'sfx.stamp_record', { volume: 0.95, rate });
+    this.rumble(s === 'HERON' ? 0.9 : 0.6);
+    const stop = reduced ? 0 : TUNING.feel.hitStopMs;
+    this.tweens.timeScale = 0;
+    window.setTimeout(() => {
+      if (!this.scene.isActive()) return;
+      this.tweens.timeScale = 1;
+      this.afterImpact(s, x, y, target);
+    }, stop);
+  }
+
+  /** Dip, jostle, ink, and the verdict. */
+  private afterImpact(s: 'RECORD' | 'CONTEST' | 'HERON', x: number, y: number, target: DocumentView | null): void {
+    const reduced = services.settings.reducedMotion;
+    const cam = this.cameras.main;
+    if (!reduced) {
+      cam.setScroll(0, -TUNING.feel.cameraDip);
+      this.tweens.add({ targets: cam, scrollY: 0, duration: 140, ease: 'Sine.easeOut' });
+    }
+    for (const v of this.docViews.values()) {
+      if (v === target) continue;
+      const d = Phaser.Math.Distance.Between(x, y, v.x + v.vw / 2, v.y + v.vh / 2);
+      if (d < 220) v.jostle(1 - d / 260);
+    }
+    if (!reduced) {
+      for (const r of this.rackStamps.values()) this.tweens.add({ targets: r, y: RACK_Y - 2, duration: 50, yoyo: true });
+      this.tweens.add({ targets: this.bellG, y: -1, duration: 40, yoyo: true });
+      this.tweens.add({ targets: this.phone, y: this.phone.y - 1.5, duration: 45, yoyo: true });
+    }
+    if (target && !target.folded) {
+      target.dip();
+      const l = this.local(target, x, y);
+      const mark: StampMark = {
+        stamp: s === 'RECORD' ? 'APPROVE' : s === 'CONTEST' ? 'REJECT' : 'HERON',
+        action: s,
+        x: l.x,
+        y: l.y,
+        rot: (Math.random() - 0.5) * 0.2,
+        ink: 0.62 + Math.random() * 0.38,
+        pressure: 0.85 + Math.random() * 0.3,
+        seed: Math.floor(Math.random() * 1e9),
+      };
+      target.doc.stamps.push(mark);
+      target.drawStamp(mark);
+      this.inkSpatter(x, y, s);
+      const c = this.shift.current;
+      if (c && this.isRequest(target)) this.verdict(s, c);
+      else if (c) toast(this, "That's not the request. The ink's on it now.", 'info', 160);
+    } else services.audio.sfx('sfx.drawer_close', { volume: 0.4, rate: 0.6 });
+    this.tweens.add({ targets: this.stampImg, scaleY: 1, scaleX: 1, y: -6, duration: 110, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: this.stampShadow, scaleX: 1.1, scaleY: 1.1, alpha: 0.22, duration: 110 });
+    this.time.delayedCall(170, () => {
+      this.pressing = false;
+      this.dropStamp();
     });
   }
 
-  private applyStamp(v: DocumentView, lx: number, ly: number, s: Stamp, c: Case): StampResult | null {
-    const mark: StampMark = {
-      stamp: s,
-      x: Phaser.Math.Clamp(lx, 30, v.dw - 30),
-      y: Phaser.Math.Clamp(ly, 12, v.dh - 12),
-      rot: (Math.random() - 0.5) * 0.16,
-      ink: 0.62 + Math.random() * 0.38,
-      seed: Math.floor(Math.random() * 1e9),
-    };
-    v.doc.stamps.push(mark);
-    v.drawStamp(mark);
-    v.jolt();
-    services.audio.sfx('sfx.stamp', { volume: 0.95, rate: 0.9 + Math.random() * 0.2 });
-    this.shake(70, 0.0035);
-    this.inkSpatter(v.x + mark.x, v.y + mark.y, s);
-    const res = this.shift.stamp(s);
+  private rumble(strength: number): void {
+    try {
+      for (const gp of navigator.getGamepads?.() ?? []) {
+        const act = (gp as (Gamepad & { vibrationActuator?: { playEffect(t: string, o: object): Promise<unknown> } }) | null)?.vibrationActuator;
+        void act?.playEffect('dual-rumble', { duration: 90, strongMagnitude: strength, weakMagnitude: strength * 0.5 });
+      }
+    } catch {
+      /* no gamepad */
+    }
+  }
+
+  private inkSpatter(x: number, y: number, s: 'RECORD' | 'CONTEST' | 'HERON'): void {
+    if (services.settings.reducedMotion) return;
+    const color = s === 'CONTEST' ? 0xa8302a : s === 'HERON' ? PAL.verdigris : 0x1e2028;
+    for (let i = 0; i < 7; i++) {
+      const d = this.add.circle(x, y, 1, color, 0.8).setDepth(7900);
+      const a = Math.random() * Math.PI * 2,
+        r = 14 + Math.random() * 20;
+      this.tweens.add({ targets: d, x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * 0.6, alpha: 0, duration: 260 + Math.random() * 120, ease: 'Quad.easeOut', onComplete: () => d.destroy() });
+    }
+  }
+
+  /** The request has been stamped (or put in the tray): judge it. */
+  private verdict(action: Action, c: Case): ActResult | null {
+    const res = this.shift.act(action);
     if (!res) return null;
     this.coach.event('stamped');
+    if (res.bounced) {
+      this.bounceCount++;
+      services.audio.sfx('sfx.wrong', { volume: 0.5 });
+      toast(this, 'Sent back: a contest needs a correction slip. Take the pen and circle what is wrong.', 'bad', 150);
+      this.hint(this.bounceCount >= 2 ? 3 : 2);
+      return res;
+    }
+    if (res.score?.result === 'partial') {
+      this.partialCount++;
+      this.oskeNote(res.score.note);
+      if (this.partialCount >= 2) this.hint(3);
+    } else if (res.score?.result === 'wrong-reason') this.oskeNote(res.score.note);
+    if (res.passedTheBuck) toast(this, "In Oske's tray. It wasn't his.", 'info', 150);
     if (!res.verdict.correct) {
-      const reason = c.issues[0]?.text ?? 'The papers were in order.';
-      this.citation(`CITATION — ${reason} Correct verdict: ${res.verdict.expected.join(' / ')}.${this.shift.warnings > TUNING.shift.freeWarningsPerDay ? ' Pay docked.' : ' (Warning)'}`);
+      const reason = c.issues[0]?.text ?? 'The papers agreed with themselves.';
+      const want = [...new Set(c.expected.map((e) => ACTION_LABEL[e === 'APPROVE' || e === 'SEAL' ? 'RECORD' : e === 'REFER' ? 'TRAY' : 'CONTEST']))].join(' / ');
+      this.citation(`CITATION — ${reason} Should have been: ${want}.${this.shift.warnings > TUNING.shift.freeWarningsPerDay ? ' Pay docked.' : ' (Warning)'}`);
     }
     if (res.tip) this.time.delayedCall(900, () => this.coinOnCounter(res.tip));
     if (res.streakBonus) this.time.delayedCall(1200, () => toast(this, `A clean run: ${res.streak} in a row. +${res.streakBonus} cr`, 'good', 150));
@@ -882,16 +1121,15 @@ export class DeskScene extends BaseScene implements DeskHost {
     return res;
   }
 
-  /** A few drops of ink thrown off by a heavy press. */
-  private inkSpatter(x: number, y: number, s: Stamp): void {
-    if (services.settings.reducedMotion) return;
-    const color = { APPROVE: PAL.stampGreen, AMEND: PAL.stampBlue, REJECT: PAL.stampRed, REFER: PAL.stampBlack, SEAL: PAL.brass, HERON: PAL.verdigris }[s];
-    for (let i = 0; i < 6; i++) {
-      const d = this.add.circle(x, y, 1, color, 0.8).setDepth(7900);
-      const a = Math.random() * Math.PI * 2,
-        r = 14 + Math.random() * 18;
-      this.tweens.add({ targets: d, x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * 0.6, alpha: 0, duration: 260 + Math.random() * 120, ease: 'Quad.easeOut', onComplete: () => d.destroy() });
-    }
+  /** Drop the request in Oske's tray. */
+  private toTray(): void {
+    const c = this.shift.current;
+    const v = this.requestView();
+    if (!c || !v || this.deskState !== 'serving') return;
+    services.audio.sfx('sfx.paper_slide', { volume: 0.7, rate: 0.8 });
+    this.tweens.add({ targets: v, x: TRAY.x + 4, y: TRAY.y + 10, scale: 0.3, rotation: 0.1, duration: 260, ease: 'Quad.easeIn' });
+    this.coach.event('tray');
+    this.verdict('TRAY', c);
   }
 
   private coinOnCounter(n: number): void {
@@ -911,9 +1149,40 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.tweens.add({ targets: g, y: 360 - t.height - 16, duration: 500, ease: 'Sine.easeOut', hold: 3500 + text.length * 30, yoyo: true, onComplete: () => g.destroy() });
   }
 
+  /** A note from Oske on the corner of the desk. */
+  private oskeNote(text: string): void {
+    if (!text) return;
+    const c = this.add.container(240, 150).setDepth(7100).setAlpha(0);
+    const t = this.txt(8, 16, text, { face: 'hand', size: 7, color: PAL.inkBlue, wrap: 160 });
+    const bg = this.add.rectangle(0, 0, 176, t.height + 28, 0xf2e6a0, 0.98).setOrigin(0, 0).setStrokeStyle(1, PAL.paperDark);
+    c.add([bg, this.txt(8, 5, '— H.O.', { face: 'label', size: 5, color: PAL.inkSoft }), t]);
+    this.tweens.add({ targets: c, alpha: 1, duration: 200, hold: 3500 + text.length * 30, yoyo: true, onComplete: () => c.destroy() });
+  }
+
+  /**
+   * Tiered hints on the correction flow, so nobody gets stuck: 1 — a mismatch has sat there a while
+   * with no pen; 2 — a contest came back without a slip; 3 — again: exactly what to circle and where
+   * the truth is.
+   */
+  private hint(tier: 1 | 2 | 3): void {
+    const c = this.shift.current;
+    if (!c || !services.settings.tutorials) return;
+    const key = `${c.id}:${tier}`;
+    if (this.hintsShown.has(key)) return;
+    this.hintsShown.add(key);
+    if (tier === 1) this.oskeNote('A mismatch is only a mismatch. If it matters, the pen (P): circle the entry that is wrong.');
+    else if (tier === 2) this.oskeNote('A contest carries a slip: circle the wrong entry, then say what is true and what proves it.');
+    else {
+      const sol = solveCase(this.shift, c, false);
+      if (!sol.slip) return;
+      const what = labelOfRef(this.sim, this.shift, sol.slip.field);
+      const proof = sol.slip.source ? labelOfRef(this.sim, this.shift, sol.slip.source) : 'the Ledger, printed at the terminal';
+      this.oskeNote(`Look at ${what}. ${sol.slip.value ? `The true entry is "${sol.slip.value}". ` : ''}The proof is ${proof}.`);
+    }
+  }
+
   private dismiss(c: Case, response: string): void {
     if (response) this.say(response);
-    // Papers back to the counter.
     for (const d of c.docs) {
       const v = this.docViews.get(d.id);
       if (!v) continue;
@@ -928,7 +1197,8 @@ export class DeskScene extends BaseScene implements DeskHost {
     }
     this.envelope?.destroy();
     this.envelope = null;
-    this.pending = null;
+    this.threadStart = null;
+    this.focused = null;
     this.ledgerSlipOffset = 0;
     services.audio.sfx('sfx.paper_slide', { volume: 0.6 });
     this.askBtn?.container.destroy();
@@ -936,7 +1206,6 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.tutorialCard?.destroy();
     this.tutorialCard = null;
     this.refreshQuestion();
-    this.refreshSelection();
     this.time.delayedCall(1100, () => {
       if (this.portrait) {
         const p = this.portrait;
@@ -944,7 +1213,7 @@ export class DeskScene extends BaseScene implements DeskHost {
         this.portrait = null;
       }
       this.refreshTally();
-      this.refreshFindings();
+      this.refreshPad();
       this.time.delayedCall(500, () => {
         this.deskState = 'idle';
         this.speech.setText('');
@@ -959,20 +1228,17 @@ export class DeskScene extends BaseScene implements DeskHost {
     });
   }
 
-  /** Tool lessons, offered the first quiet moment after the tool arrives. */
   private nextLesson(): string {
     const order: [string, string][] = [
       ['stamps', 'desk.verdicts'],
       ['terminal', 'desk.terminal'],
       ['rulebook', 'desk.rulebook'],
       ['crossref', 'desk.tidy'],
-      ['magnifier', 'tool.magnifier'],
+      ['magnifier', 'tool.lamp'],
       ['phone', 'tool.phone'],
-      ['tube', 'tool.tube'],
-      ['carbon', 'tool.carbon'],
-      ['handwriting', 'tool.handwriting'],
+      ['tube', 'tool.drawer'],
+      ['handwriting', 'tool.hands'],
       ['uv', 'tool.uv'],
-      ['maps', 'tool.maps'],
     ];
     for (const [tool, id] of order) if (this.sim.hasTool(tool) && !this.coach.seen(id)) return id;
     return '';
@@ -982,14 +1248,14 @@ export class DeskScene extends BaseScene implements DeskHost {
 
   private openRulebook(): void {
     if (this.overlay || !this.sim.hasTool('rulebook')) return;
-    const selecting = this.crossRefOn;
+    const selecting = this.mode === 'thread';
     const panel = new RulebookPanel(this, this.sim.rules(), this.sim.day, {
       selecting,
-      selected: this.pending?.kind === 'rule' ? [this.pending.ruleId] : [],
+      selected: this.threadStart?.kind === 'rule' ? [this.threadStart.ruleId] : [],
       onSelect: (id) => {
-        this.inspectClick({ kind: 'rule', ruleId: id });
-        // Close the book so the paper can be clicked next.
-        if (this.pending?.kind === 'rule') panel.close();
+        // A clause is one end of a thread; close the book so the paper can be the other.
+        panel.close();
+        this.threadEnd({ kind: 'rule', ruleId: id });
       },
       onClose: () => (this.overlay = null),
     });
@@ -1079,11 +1345,17 @@ export class DeskScene extends BaseScene implements DeskHost {
   override update(_t: number, dt: number): void {
     if (!this.shift) return;
     this.updateStampCursor(dt);
-    this.drawLinks();
+    this.drawThreads();
+    this.pollGamepad();
     this.tutorialCard?.setVisible(!this.coach.active);
     if (this.deskState === 'report' || this.deskState === 'intro' || this.deskState === 'closing') return;
+    // Tier-1 hint: a mismatch sitting there with no pen for a while.
+    if (this.mismatchAt && this.time.now - this.mismatchAt > 25000 && !this.shift.currentSlip() && this.deskState === 'serving') {
+      this.mismatchAt = 0;
+      this.hint(1);
+    }
     const timer = services.settings.timer;
-    if (timer !== 'off' && !this.dialogue && !this.coach.active) {
+    if (timer !== 'off' && !this.dialogue && !this.coach.active && !this.picker) {
       let ms = TUNING.shift.msPerGameMinute * (timer === 'relaxed' ? TUNING.shift.relaxedMultiplier : 1);
       if (this.sim.state.meters.fatigue >= TUNING.fatigue.blurThreshold) ms *= TUNING.fatigue.fastClockFactor;
       this.realAccum += dt;
@@ -1138,6 +1410,20 @@ export class DeskScene extends BaseScene implements DeskHost {
     if (this.stampImg && !services.settings.reducedMotion) this.stampImg.setRotation(Phaser.Math.Clamp(dx * 0.012, -0.25, 0.25));
   }
 
+  /** Gamepad: bumpers move focus between papers, Y folds the focused one by its corner. */
+  private pollGamepad(): void {
+    const pads = typeof navigator !== 'undefined' && navigator.getGamepads ? navigator.getGamepads() : [];
+    const gp = [...pads].find((g) => !!g);
+    if (!gp) return;
+    const pressed = (i: number) => !!gp.buttons[i]?.pressed && !this.padPrev[i];
+    if (!this.overlay && !this.dialogue) {
+      if (pressed(4)) this.moveFocus_(-1);
+      if (pressed(5)) this.moveFocus_(1);
+      if (pressed(3) && this.focused) this.toggleFold(this.focused);
+    }
+    this.padPrev = gp.buttons.map((b) => b.pressed);
+  }
+
   private updateClock(): void {
     const g = this.clockG;
     g.clear();
@@ -1169,7 +1455,8 @@ export class DeskScene extends BaseScene implements DeskHost {
       return;
     }
     this.truthText.setVisible(true);
-    this.truthText.setText(`[${c.id}] expect ${c.expected.join('/')} (${c.intent.error ?? 'clean'})${c.petitioner?.personality ? ` · ${c.petitioner.personality}` : ''}\n${c.issues.map((i) => `- ${i.kind}: ${i.text}`).join('\n')}`);
+    const sol = solveCase(this.shift, c, false);
+    this.truthText.setText(`[${c.id}] ${ACTION_LABEL[sol.action]} (${c.expected.join('/')}; ${c.intent.error ?? 'clean'})${c.herrings?.length ? ` herrings: ${c.herrings.join(', ')}` : ''}\n${sol.slip ? `circle ${sol.slip.field} · true ${sol.slip.value ?? '—'} · proof ${sol.slip.source ?? '(print the Ledger)'}` : ''}\n${c.issues.map((i) => `- ${i.kind}: ${i.text}`).join('\n')}`);
   }
 
   // ------------------------------------------------------------------ end of day
@@ -1178,7 +1465,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     if (this.deskState === 'report' || this.deskState === 'closing') return;
     this.deskState = 'closing';
     this.dropStamp(true);
-    if (this.crossRefOn) this.toggleCrossRef();
+    if (this.mode !== 'none') this.setMode('none');
     const outro = this.shift.plan.script?.shiftOutro;
     const finish = () => this.showReport();
     if (this.shift.hasCalls()) {
@@ -1197,17 +1484,19 @@ export class DeskScene extends BaseScene implements DeskHost {
   private showReport(): void {
     this.deskState = 'report';
     const report = this.sim.finishShift();
+    const v = this.shift.verdicts;
     const c = this.add.container(0, 0).setDepth(6000);
     c.add(this.add.rectangle(0, 0, 640, 360, 0x000000, 0.55).setOrigin(0, 0).setInteractive());
-    const paper = this.add.image(232, 40, 'doc.memo').setOrigin(0, 0).setScale(1.04);
-    c.add(paper);
+    c.add(this.add.image(232, 40, 'doc.memo').setOrigin(0, 0).setScale(1.04));
+    const full = v.filter((x) => x.slipResult === 'full').length;
+    const partial = v.filter((x) => x.slipResult === 'partial').length;
     const lines = [
       `${WEEKDAYS[weekdayIndex(this.shift.plan.date)]} ${formatOfficial(this.shift.plan.date)}`,
       '',
       `Processed: ${report.processed} (quota ${report.quota})`,
       `Correct: ${report.correct}`,
       `Citations: ${report.wrong}`,
-      `Discrepancies cited: ${this.shift.verdicts.reduce((s, v) => s + (v.correct ? v.cited : 0), 0)}`,
+      full || partial ? `Corrections: ${full} exact${partial ? `, ${partial} half-right` : ''}` : '',
       report.bestStreak && report.bestStreak >= 3 ? `Longest clean run: ${report.bestStreak}` : '',
       '',
       `Wages: ${report.pay} cr`,
@@ -1239,11 +1528,13 @@ export class DeskScene extends BaseScene implements DeskHost {
     return [...this.docViews.values()];
   }
 
+  /** The topmost paper under a point, honouring rotation and folding. */
   topDocAt(x: number, y: number): DocumentView | null {
     let top: DocumentView | null = null;
     for (const v of this.docViews.values()) {
-      if (!v.active) continue;
-      if (x >= v.x && y >= v.y && x < v.x + v.vw && y < v.y + v.vh && (!top || v.depth > top.depth)) top = v;
+      if (!v.active || !v.visible) continue;
+      const l = this.local(v, x, y);
+      if (l.x >= 0 && l.y >= 0 && l.x < v.vw && l.y < v.vh && (!top || v.depth > top.depth)) top = v;
     }
     return top;
   }
@@ -1261,7 +1552,7 @@ export class DeskScene extends BaseScene implements DeskHost {
   }
 
   hasOverlay(): boolean {
-    return !!this.overlay || !!this.dialogue;
+    return !!this.overlay || !!this.dialogue || !!this.picker;
   }
 
   playBeat(dialogueId: string): void {
@@ -1270,31 +1561,60 @@ export class DeskScene extends BaseScene implements DeskHost {
 
   // ------------------------------------------------------------------ test hooks
 
-  /** Playwright/automation: the current case. */
   currentCase(): Case | null {
     return this.shift.current;
   }
   testCallNext(): void {
     this.callNext();
   }
-  /** Stamp the request form at once (no press animation). */
-  testStamp(s: Stamp): void {
+  /** Play the current case as the rules require (the argument is ignored), without animation. */
+  testStamp(_s?: string): void {
     const c = this.shift.current;
     if (!c || this.deskState !== 'serving') return;
+    const sol = solveCase(this.shift, c);
+    if (sol.slip) this.shift.setSlip(sol.slip);
     const v = this.requestView();
-    if (!v) return;
-    if (v.folded) v.fold(false, false);
-    this.applyStamp(v, v.dw / 2, v.dh / 2, s, c);
+    if (v && sol.action !== 'TRAY') {
+      const mark: StampMark = { stamp: 'APPROVE', action: sol.action, x: v.dw / 2, y: v.dh * 0.6, rot: 0.04, ink: 0.9, pressure: 1, seed: 7 };
+      v.doc.stamps.push(mark);
+      v.drawStamp(mark, false);
+    }
+    this.verdict(sol.action, c);
   }
-  /** Stamp the request with the full press animation (screenshots). */
-  testPress(s: Stamp): void {
+  /** The full hold-and-slam, at a point on the request (fractions of its size). */
+  testPress(action: 'RECORD' | 'CONTEST' | 'HERON', fx = 0.55, fy = 0.62, solve = true): void {
+    const c = this.shift.current;
     const v = this.requestView();
-    if (!v) return;
-    this.pickStamp(s);
-    this.press(v, v.dw / 2, v.dh * 0.6);
+    if (!c || !v) return;
+    if (solve && action === 'CONTEST') {
+      const sol = solveCase(this.shift, c);
+      if (sol.slip) this.shift.setSlip(sol.slip);
+    }
+    this.pickStamp(action);
+    this.windUp();
+    const m = v.getWorldTransformMatrix();
+    const x = m.getX(v.dw * fx, v.dh * fy),
+      y = m.getY(v.dw * fx, v.dh * fy);
+    this.time.delayedCall(240, () => this.slam(x, y));
   }
-  testCompare(refs: XRef[]): string {
-    return this.resolve(refs).result;
+  testThread(a: XRef, b: XRef): string {
+    this.pull(a, b);
+    const t = this.shift.currentThreads();
+    return t[t.length - 1]?.result ?? '';
+  }
+  testCircle(ref: XRef): void {
+    this.circle(ref);
+  }
+  testSlip(value: string | null, source: string | null): void {
+    const s = this.shift.currentSlip();
+    if (s) this.shift.setSlip({ ...s, value, source });
+    this.refreshPad();
+  }
+  testOpenPicker(which: 'value' | 'source'): void {
+    this.openPicker(which);
+  }
+  testTray(): void {
+    this.toTray();
   }
   testState(): string {
     return this.deskState;
@@ -1312,19 +1632,77 @@ export class DeskScene extends BaseScene implements DeskHost {
   }
   testCloseOverlay(): void {
     this.overlay?.close();
+    this.closePicker();
   }
-  testToggleCompare(): void {
-    this.toggleCrossRef();
-  }
-  testSelect(ref: XRef): void {
-    this.inspectClick(ref);
+  testMode(m: Mode): void {
+    this.setMode(m);
   }
   testFoldAll(): void {
     this.tidy();
   }
+  testFold(docId: string): void {
+    const v = this.docViews.get(docId);
+    if (v) this.toggleFold(v);
+  }
   testQuestion(): string {
     this.question();
     return this.speech.text;
+  }
+  /** Grab-area audit: does input hit-testing agree with what is drawn, for every paper (rotated, folded)? */
+  testGrabAudit(): { doc: string; folded: boolean; rotation: number; inside: number; outside: number; misses: number; cornerMisses: number }[] {
+    const out: { doc: string; folded: boolean; rotation: number; inside: number; outside: number; misses: number; cornerMisses: number }[] = [];
+    const cam = this.cameras.main;
+    const z = cam.zoom;
+    const pointer = this.input.activePointer;
+    for (const v of this.docViews.values()) {
+      if (!v.active) continue;
+      // Only the paper being audited is tested against, so overlap doesn't count against it.
+      const m = v.getWorldTransformMatrix();
+      let inside = 0,
+        outside = 0,
+        misses = 0,
+        cornerMisses = 0;
+      const probe = (fx: number, fy: number, objs: Phaser.GameObjects.GameObject[]) => {
+        const wx = m.getX(fx, fy),
+          wy = m.getY(fx, fy);
+        pointer.x = wx * z;
+        pointer.y = wy * z;
+        pointer.worldX = wx;
+        pointer.worldY = wy;
+        return this.input.manager.hitTest(pointer, objs, cam);
+      };
+      for (let i = 1; i < 10; i++)
+        for (let j = 1; j < 10; j++) {
+          for (const [fx, fy, expectIn] of [
+            [(i / 10) * v.vw, (j / 10) * v.vh, true],
+            [-3 - (i % 3), (j / 10) * v.vh, false],
+            [v.vw + 3 + (i % 3), (j / 10) * v.vh, false],
+            [(i / 10) * v.vw, -3 - (j % 3), false],
+            [(i / 10) * v.vw, v.vh + 3 + (j % 3), false],
+          ] as [number, number, boolean][]) {
+            const hit = probe(fx, fy, [v]).includes(v);
+            if (expectIn) inside++;
+            else outside++;
+            if (hit !== expectIn) misses++;
+          }
+        }
+      // The corner: its own small area, inside the paper's top-right.
+      if (!probe(v.vw - 4, 4, [v.corner]).includes(v.corner)) cornerMisses++;
+      if (probe(v.vw - 14, 14, [v.corner]).includes(v.corner)) cornerMisses++;
+      out.push({ doc: v.doc.type, folded: v.folded, rotation: v.rotation, inside, outside, misses, cornerMisses });
+    }
+    return out;
+  }
+  /** Spread every document type on the desk (grab-area tests, screenshots). */
+  testSpreadAllTypes(rotate: number, fold: boolean): void {
+    for (const v of this.docViews.values()) v.destroy();
+    this.docViews.clear();
+    services.content.docTypes.forEach((t, i) => {
+      const d: Doc = { id: `spread-${t.id}`, type: t.id, roles: {}, values: {}, stamps: [], title: t.title };
+      const v = this.placeDoc(d, 150 + (i % 4) * 80, 150 + Math.floor(i / 4) * 30, false);
+      v.setRotation(rotate * (i % 2 ? 1 : -1));
+      if (fold) v.fold(true, false);
+    });
   }
 }
 
@@ -1336,4 +1714,4 @@ function standingWords(delta: number): string {
   return 'Your desk will be reviewed.';
 }
 
-export { playDialogue, hex };
+export { playDialogue };

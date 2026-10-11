@@ -2,6 +2,7 @@
  * The full play-through: Acts I–V and the epilogue, on every Act V route (and their combinations),
  * plus the fallback that guarantees the reunion. Proves the game is completable.
  */
+import { actPerfectly } from '../../src/sim/cases/solve';
 import { describe, expect, it } from 'vitest';
 import { buildContent } from '../../src/content/loader';
 import { contentFiles } from '../../src/content/sources';
@@ -64,7 +65,7 @@ function actV(g: Game, routes: Route[], allies: AllyId[]): ReturnType<typeof res
   for (let i = 0; i < 5; i++) {
     const c = s.next()!;
     expect(c.form).toBe('RR-1');
-    const r = s.stamp(c.expected[0]!)!;
+    const r = actPerfectly(s)!;
     expect(r.verdict.correct).toBe(true);
   }
   g.finishShift();

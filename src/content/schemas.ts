@@ -248,6 +248,20 @@ export const AuthoredCaseSchema = z.object({
   anyFindingCounts: z.boolean().default(false),
   /** Knowledge learned as soon as the case reaches the desk. */
   learn: z.array(z.string()).default([]),
+  /**
+   * What a correction slip must say, for story cases the analyzer can't read (docs/DESK_REDESIGN.md §4).
+   * field: `<authored doc id>.<field key>`; sources: doc ids, `ledger:<citizen>`, `calendar`, `rule:<id>`, `note:<entity>`.
+   */
+  correction: z
+    .object({
+      field: z.string(),
+      also: z.array(z.string()).default([]),
+      truth: z.string().nullable().default(null),
+      truthAttr: z.string().optional(),
+      sources: z.array(z.string()).min(1),
+      text: z.string().default('The record is wrong.'),
+    })
+    .optional(),
 });
 
 export const CallSchema = z.object({

@@ -63,6 +63,7 @@ days:
         entities: [clue.tonnage, place.depot9]
         body: "Coal received (rail) ........ 1,240 t\nCoal issued (Ostrel yards) ..... 980 t\nCoal forwarded — Depot 9 ....... 260 t\nBread forwarded — Depot 9 ... 11,600 loaves\nLinen forwarded — Depot 9 ..... 40 bales\n\nDepot 9: see standing instruction. Not for publication."
       - type: sheet
+        id: d17.postal
         title: POSTAL DISTRICTS OF OSTREL (Post Office guide, 386)
         noteTitle: Ostrel postal guide — OS 40–49 missing
         entities: [clue.postal-gap]
@@ -75,6 +76,10 @@ days:
         anyFindingCounts: true
         expected: [REJECT]
         learn: [clue.postal-gap]
+        correction:
+          field: d17.form.newAddress
+          sources: [d17.postal, 'note:clue.postal-gap', 'note:clue.map-blank']
+          text: There is no OS 46. The postal districts skip from 39 to 50.
         petitioner:
           name: Hal Quayle
           greet: Morning. It's a change of address. Probably.
@@ -85,6 +90,7 @@ days:
             APPROVE: Really? Well. Well!
         docs:
           - type: form_r3
+            id: d17.form
             revision: 5
             roles: { subject: quayle_hal }
             values: { name: Hal Quayle, ledgerNo: OS 7720-0351, birth: 4.IV.351, address: 8 Rook Yard, newAddress: "7 Heron Walk, OS 46", newDistrict: Ostrel, date: "@today", signature: H. Quayle }
@@ -94,7 +100,7 @@ days:
             values: { name: Hal Quayle, ledgerNo: OS 7720-0351, birth: 4.IV.351, district: Ostrel, expiry: 3.III.390, address: 8 Rook Yard }
         tutorial:
           - Check the new address against the postal guide on your desk. Is there such a place?
-          - An address that does not exist is a REJECT.
+          - An address that does not exist is CONTESTED. Circle it; your source is whatever shows it doesn't exist.
         onStamp:
           REJECT: { flags: { heronWalkRejected: true } }
 

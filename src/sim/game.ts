@@ -19,6 +19,7 @@ import type { AnalysisContext } from './cases/analyze';
 import { correctionAttrOf, districtIdByName } from './cases/analyze';
 import { Shift } from './shift/shift';
 import type { Case, CaseEffects, Stamp } from './cases/types';
+import type { CorrectionSlip } from './cases/slip';
 import { evalCondition, type ConditionEnv } from './conditions';
 import type { Rule } from '../content/schemas';
 import { applyNight, gameOverReason, type GameOverReason, type NightReport } from './economy/night';
@@ -227,12 +228,12 @@ export class Game {
   }
 
   /** Copy a desk document into the notebook (costs a few minutes at the desk). */
-  noteDoc(d: Doc, title?: string): boolean {
+  noteDoc(d: Doc, title?: string, free = true): boolean {
     const t = this.content.docTypeById.get(d.type);
     const label = title ?? d.noteTitle ?? `${t?.title ?? d.type}${d.values.name ? `: ${d.values.name}` : ''}`;
     const summary = d.body ?? Object.entries(d.values).map(([k, v]) => `${t?.fields.find((f) => f.key === k)?.label ?? k}: ${v}`).join(' · ');
     const ok = this.addNote({ id: `doc:${d.id}:${this.state.day}`, kind: 'document', title: label, summary, day: this.state.day, entities: d.entities ?? [] });
-    if (ok && this.shift) this.shift.tick(TUNING.shift.noteMinutes);
+    if (ok && this.shift && !free) this.shift.tick(TUNING.shift.noteMinutes);
     return ok;
   }
 
@@ -240,6 +241,41 @@ export class Game {
     const r = compareHands(this.content, questioned, reference);
     if (r.same) this.learn([`hand.${questioned}`].filter((x) => this.content.entities.has(x)));
     return r;
+  }
+
+  /**
+   * A thread from a signed paper to a known hand found them the same: record it, note it, and return the
+   * story beat to play the first time (her hand on the seed requisition, Pim's smudge…).
+   */
+  handsMatched(d: Doc, referenceId: string): string | null {
+    const hand = d.signature?.hand;
+    if (!hand) return null;
+    const res = this.compareHands(hand, referenceId);
+    if (!res.same) return null;
+    const first = !this.state.flags[`handMatch:${hand}`];
+    this.setFlag(`handMatch:${hand}:${d.id}`);
+    this.setFlag(`handMatch:${hand}`);
+    const ref = this.content.hands.get(referenceId);
+    this.addNote({ id: `finding:hand:${d.id}`, kind: 'finding', title: `Same hand: ${this.text(ref?.name ?? referenceId)}`, summary: `${this.text(d.noteTitle ?? d.title ?? '')} — written by the same hand as ${this.text(ref?.name ?? referenceId)}.`, day: this.state.day, entities: d.entities ?? [] });
+    const beat = d.beatOn !== 'arrive' && d.beat ? d.beat : `hand.${hand}`;
+    const once = d.beat ? !this.state.flags[`beat:${d.beat}`] : first;
+    if (d.beat) this.setFlag(`beat:${d.beat}`);
+    return once && this.content.dialogues.has(beat) ? beat : null;
+  }
+
+  /** Known hands the clerk carries samples of (pocket notebook). */
+  knownHands(): string[] {
+    const s = this.state;
+    return [...this.content.hands.values()]
+      .filter((x) => {
+        if (x.id === 'spouse') return s.lettersRead.some((l) => l.startsWith('wife.'));
+        if (x.id === 'oske') return true;
+        if (x.id === 'pim') return s.day >= 9;
+        if (x.id === 'carrow') return !!s.flags.knowsCarrowHand;
+        if (x.id === 'wynn') return !!s.flags.metWynn;
+        return x.id === 'clerk';
+      })
+      .map((x) => x.id);
   }
 
   /** End-of-act soft gate (evening of an act's last day). Returns assisted assertion ids, if any. */
@@ -369,7 +405,11 @@ export class Game {
   }
 
   /** The Ledger changes when a request is granted. */
-  applyCaseOutcome(c: Case, stamp: Stamp, correct: boolean): void {
+  /**
+   * A record filed as written (SO RECORDED), or filed with a slip's correction (a CONTESTED slip-of-the-pen),
+   * changes the Ledger.
+   */
+  applyCaseOutcome(c: Case, stamp: Stamp, correct: boolean, _slip: CorrectionSlip | null = null): void {
     if (!correct || (stamp !== 'APPROVE' && stamp !== 'AMEND')) return;
     const req = c.docs.find((d) => d.type.startsWith('form_'));
     if (!req) return;

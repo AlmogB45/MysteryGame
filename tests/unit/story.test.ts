@@ -1,9 +1,9 @@
+import { actPerfectly } from '../../src/sim/cases/solve';
 import { describe, expect, it } from 'vitest';
 import { buildContent } from '../../src/content/loader';
 import { contentFiles } from '../../src/content/sources';
 import { Game } from '../../src/sim/game';
 import { defaultFamily } from '../../src/sim/state';
-import type { Stamp } from '../../src/sim/cases/types';
 
 const content = buildContent(contentFiles());
 
@@ -27,7 +27,7 @@ describe('day 1', () => {
     let rang = false;
     for (let i = 0; i < 4; i++) {
       const c = s.next()!;
-      const res = s.stamp(c.expected[0] as Stamp)!;
+      const res = actPerfectly(s)!;
       if (c.id === 'd1.c4') rang = res.calls.includes('oske.d1.qcall');
     }
     expect(rang).toBe(true);

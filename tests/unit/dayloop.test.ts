@@ -1,9 +1,10 @@
+import { actPerfectly } from '../../src/sim/cases/solve';
+import { actWrongly } from './playthrough';
 import { describe, expect, it } from 'vitest';
 import { buildContent } from '../../src/content/loader';
 import { contentFiles } from '../../src/content/sources';
 import { Game } from '../../src/sim/game';
 import { defaultFamily } from '../../src/sim/state';
-import type { Stamp } from '../../src/sim/cases/types';
 import { MemoryStorage, SaveManager } from '../../src/sim/save/save';
 
 const content = buildContent(contentFiles());
@@ -17,9 +18,8 @@ function playDay(g: Game, accuracy = 1): void {
     for (;;) {
       const c = s.next();
       if (!c || i >= plan.quota + 1) break;
-      const right = c.expected[0] as Stamp;
-      const wrong = (['APPROVE', 'AMEND', 'REJECT', 'REFER'] as Stamp[]).find((x) => !c.expected.includes(x)) as Stamp;
-      s.stamp(i % 10 < accuracy * 10 ? right : wrong);
+      if (i % 10 < accuracy * 10) actPerfectly(s);
+      else actWrongly(s);
       s.tick(45);
       i++;
     }

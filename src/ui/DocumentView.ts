@@ -9,6 +9,16 @@ import type { DocType } from '../content/schemas';
 import type { Doc, StampMark, Stamp } from '../sim/cases/types';
 import { PAL, hex } from './palette';
 import { makePortrait } from './portrait';
+import { getZoom } from '../app/viewport';
+import { buildStyle } from './fonts';
+import { services } from '../app/services';
+
+/** Round 2 stamps: the clerk's two powers and the stolen third. */
+export const ACTION_INK: Record<'RECORD' | 'CONTEST' | 'HERON', { color: number; word: string }> = {
+  RECORD: { color: 0x1e2028, word: 'SO RECORDED' },
+  CONTEST: { color: 0xa8302a, word: 'CONTESTED' },
+  HERON: { color: PAL.verdigris, word: 'HERON OFFICE' },
+};
 
 export const STAMP_COLORS: Record<Stamp, number> = {
   APPROVE: PAL.stampGreen,
@@ -61,13 +71,22 @@ export class DocumentView extends Phaser.GameObjects.Container {
   readonly dw: number;
   readonly dh: number;
   private fieldZones: { field: string; rect: Phaser.Geom.Rectangle; marker: Phaser.GameObjects.Graphics }[] = [];
-  private stampLayer: Phaser.GameObjects.Container;
+  /** Stamp ink, drawn into a texture the size of the paper so it is clipped to the paper's edge. */
+  private ink: Phaser.GameObjects.RenderTexture;
+  /** Wet ink while it spreads. */
+  private wet: Phaser.GameObjects.RenderTexture;
+  private zoom = 1;
   private hiddenLayers: Phaser.GameObjects.GameObject[] = [];
   private shadow: Phaser.GameObjects.Rectangle;
   /** Everything that folds away. */
   private paper: Phaser.GameObjects.Container;
   private foldCard: Phaser.GameObjects.Container;
   private tab: Phaser.GameObjects.Graphics;
+  /** The dog-eared corner: its own small hit area (it never starts a drag). */
+  readonly corner: Phaser.GameObjects.Zone;
+  private hoverG: Phaser.GameObjects.Graphics;
+  private hovered = false;
+  private focused = false;
   onFieldClick: ((field: string) => void) | null = null;
   crossRefMode = false;
   folded = false;
@@ -97,15 +116,22 @@ export class DocumentView extends Phaser.GameObjects.Container {
     this.paper.add(bs.add.image(0, 0, stock).setOrigin(0, 0));
     this.wear();
     this.build();
-    this.stampLayer = bs.add.container(0, 0);
-    this.paper.add(this.stampLayer);
+    this.zoom = getZoom();
+    this.ink = bs.add.renderTexture(0, 0, this.dw * this.zoom, this.dh * this.zoom).setOrigin(0, 0).setScale(1 / this.zoom);
+    this.wet = bs.add.renderTexture(0, 0, this.dw * this.zoom, this.dh * this.zoom).setOrigin(0, 0).setScale(1 / this.zoom);
+    this.paper.add([this.ink, this.wet]);
     for (const s of doc.stamps) this.drawStamp(s, false);
-    this.tab = bs.add.graphics();
-    this.drawTab(false);
-    this.paper.add(this.tab);
     this.foldCard = this.buildFoldCard();
     this.foldCard.setVisible(false);
     this.add(this.foldCard);
+    this.hoverG = bs.add.graphics();
+    this.add(this.hoverG);
+    // The dog-ear sits above both the paper and the folded slip.
+    this.tab = bs.add.graphics();
+    this.add(this.tab);
+    this.corner = bs.add.zone(this.dw - TAB, 0, TAB, TAB).setOrigin(0, 0);
+    this.add(this.corner);
+    this.drawTab(false);
     this.setSize(this.dw, this.dh);
     bs.add.existing(this);
   }
@@ -186,6 +212,8 @@ export class DocumentView extends Phaser.GameObjects.Container {
       if (hdr.width > this.dw - 16) hdr.setScale((this.dw - 16) / hdr.width, 1);
       this.addBody(hdr);
     }
+    // The paper as a whole (circle it when the fault is the paper itself: a carbon, a missing enclosure).
+    this.fieldZone('_form', new Phaser.Geom.Rectangle(10, t?.terminal ? 1 : 7, this.dw - 20 - TAB, 12));
     if (t?.code) {
       const rev = bs.txt(this.dw - 27, 33, `${t.code}\nRev. ${d.revision ?? 1}`, { face: 'label', size: 5, color: PAL.ink, align: 'center' });
       rev.setOrigin(0.5, 0);
@@ -254,6 +282,8 @@ export class DocumentView extends Phaser.GameObjects.Container {
       const sig = bs.txt(this.dw - 12, this.dh - 22, d.signature.name, { face: 'hand', size: 8, color: inkColor, align: 'right' });
       sig.setOrigin(1, 0);
       this.addBody(sig);
+      const sw = Math.min(this.dw - 16, sig.width + 6);
+      this.fieldZone('_sig', new Phaser.Geom.Rectangle(this.dw - 10 - sw, this.dh - 24, sw, 16));
       if (d.signature.hand === 'spouse') {
         // Her full stop: a small drawn moth.
         const mx = this.dw - 8,
@@ -332,8 +362,8 @@ export class DocumentView extends Phaser.GameObjects.Container {
 
   /** Is a local point on the fold corner? */
   isFoldTab(lx: number, ly: number): boolean {
-    if (this.folded) return false;
-    return lx >= this.dw - TAB && ly <= TAB && lx <= this.dw && ly >= 0;
+    const w = this.vw;
+    return lx >= w - TAB && ly <= TAB && lx <= w && ly >= 0;
   }
 
   /** Highlight the dog-ear when hovered. */
@@ -344,11 +374,36 @@ export class DocumentView extends Phaser.GameObjects.Container {
   private drawTab(hot: boolean): void {
     const g = this.tab;
     g.clear();
-    const x = this.dw,
-      s = TAB;
+    const x = this.vw,
+      s = TAB,
+      lift = hot ? 2 : 0;
+    // Hovered, the corner lifts a little off the paper.
     g.fillStyle(PAL.woodDark, hot ? 0.9 : 0.55).fillTriangle(x - s, 0, x, 0, x, s);
-    g.fillStyle(hot ? PAL.paperLight : PAL.paperShadow, 1).fillTriangle(x - s, 0, x - s, s, x, s);
-    g.lineStyle(1, PAL.paperDark, 1).lineBetween(x - s, 0, x, s);
+    if (hot) g.fillStyle(0x000000, 0.25).fillTriangle(x - s + 1, 1, x - s + 1, s + 1, x + 1, s + 1);
+    g.fillStyle(hot ? PAL.paperLight : PAL.paperShadow, 1).fillTriangle(x - s - lift, -lift, x - s - lift, s, x, s);
+    g.lineStyle(1, PAL.paperDark, 1).lineBetween(x - s - lift, -lift, x, s);
+    this.corner.setPosition(this.vw - TAB, 0);
+  }
+
+  /** The paper that would be grabbed: a subtle lift. */
+  setHover(on: boolean): void {
+    if (on === this.hovered) return;
+    this.hovered = on;
+    this.redrawOutline();
+    this.shadow.setPosition(on ? 3 : 2, on ? 3 : 2).setAlpha(on ? 0.32 : 0.25);
+  }
+
+  /** Keyboard / gamepad focus. */
+  setFocus(on: boolean): void {
+    this.focused = on;
+    this.redrawOutline();
+  }
+
+  private redrawOutline(): void {
+    const g = this.hoverG;
+    g.clear();
+    if (this.focused) g.lineStyle(1.5, PAL.highlight, 1).strokeRect(-1.5, -1.5, this.vw + 3, this.vh + 3);
+    else if (this.hovered) g.lineStyle(1, PAL.highlight, 0.45).strokeRect(-0.5, -0.5, this.vw + 1, this.vh + 1);
   }
 
   fold(on: boolean, animate = true): void {
@@ -358,6 +413,8 @@ export class DocumentView extends Phaser.GameObjects.Container {
     hit?.setTo(0, 0, this.vw, this.vh);
     this.setSize(this.vw, this.vh);
     this.shadow.setSize(this.vw, this.vh);
+    this.drawTab(false);
+    this.redrawOutline();
     const tweens = this.bs.tweens;
     if (!animate) {
       this.paper.setVisible(!on).setScale(1);
@@ -395,6 +452,24 @@ export class DocumentView extends Phaser.GameObjects.Container {
       if (Phaser.Geom.Rectangle.Contains(z.rect, lx, ly)) return z.field;
     }
     return null;
+  }
+
+  /** Centre of a field in the paper's own coordinates (the folded slip's centre when folded). */
+  fieldCenterLocal(field: string): { x: number; y: number } | null {
+    const z = this.fieldZones.find((f) => f.field === field);
+    if (!z) return null;
+    if (this.folded) return { x: FOLD_W / 2, y: FOLD_H / 2 };
+    return { x: z.rect.centerX, y: z.rect.centerY };
+  }
+
+  fieldSize(field: string): { w: number; h: number } | null {
+    const z = this.fieldZones.find((f) => f.field === field);
+    return z ? { w: this.folded ? FOLD_W - 4 : z.rect.width, h: this.folded ? FOLD_H - 4 : z.rect.height } : null;
+  }
+
+  /** Keyboard/gamepad focus is on this paper. */
+  get focusOn(): boolean {
+    return this.focused;
   }
 
   /** Centre of a field in world coordinates (for discrepancy strings). */
@@ -485,52 +560,96 @@ export class DocumentView extends Phaser.GameObjects.Container {
 
   // ------------------------------------------------------------------ stamps
 
-  /**
-   * Draw a stamp impression. Each one is a little different: ink load, a fainter edge where the
-   * stamp didn't sit flat, speckled gaps, a slight blur on a heavy press.
-   */
-  drawStamp(s: StampMark, animate = true): void {
+  /** The imprint itself, built off-screen so it can be drawn into the paper's ink texture. */
+  private imprint(s: StampMark): Phaser.GameObjects.Container {
     const bs = this.bs;
-    const color = STAMP_COLORS[s.stamp];
+    const act = s.action && s.action !== 'TRAY' ? ACTION_INK[s.action] : null;
+    const color = act?.color ?? STAMP_COLORS[s.stamp];
+    const word = act?.word ?? STAMP_WORDS[s.stamp];
     const ink = s.ink ?? 0.9;
+    const pressure = s.pressure ?? 1;
     const rnd = cosmeticRng(`${s.seed ?? s.x * 31 + s.y}`);
-    const c = bs.add.container(s.x, s.y);
-    const word = STAMP_WORDS[s.stamp];
-    const t = bs.txt(0, 0, word, { face: 'label', size: 8, color, align: 'center', bold: true });
-    t.setOrigin(0.5);
-    const g = bs.add.graphics();
-    const w = Math.max(56, t.width + 10),
-      h = 18;
-    g.lineStyle(2, color, 0.9).strokeRect(-w / 2, -h / 2, w, h);
-    g.lineStyle(1, color, 0.5).strokeRect(-w / 2 + 2, -h / 2 + 2, w - 4, h - 4);
+    const z = this.zoom;
+    const c = bs.make.container({ x: 0, y: 0 }, false);
+    const style = buildStyle({ face: 'label', size: (s.action === 'HERON' ? 7 : 8) * z, color, bold: true, fixedFace: true }, services.settings);
+    const t = bs.make.text({ x: 0, y: 0, text: word, style }, false).setOrigin(0.5);
+    const w = Math.max(56 * z, t.width + 12 * z),
+      h = 18 * z;
+    const g = bs.make.graphics({}, false);
+    g.lineStyle(2 * z, color, 0.92).strokeRect(-w / 2, -h / 2, w, h);
+    g.lineStyle(1 * z, color, 0.5).strokeRect(-w / 2 + 2 * z, -h / 2 + 2 * z, w - 4 * z, h - 4 * z);
     c.add([g, t]);
-    // Heavy press: a faint offset ghost.
-    if (ink > 0.92) {
-      const ghost = bs.txt(0.8, 0.6, word, { face: 'label', size: 8, color, align: 'center', bold: true }).setOrigin(0.5).setAlpha(0.25);
-      c.add(ghost);
+    // A heavy press bleeds a little: a soft halo of ink round the frame.
+    if (pressure > 1) {
+      const halo = bs.make.graphics({}, false);
+      halo.lineStyle(4 * z, color, 0.12 * (pressure - 0.9) * 4).strokeRect(-w / 2, -h / 2, w, h);
+      c.add(halo);
     }
-    if (s.stamp === 'HERON') c.add(bs.add.image(-w / 2 - 12, 0, 'fx.heron_emblem').setScale(0.4));
-    // Gaps in the ink: paper-coloured speckle, heavier on one side (the stamp rocked).
-    const gaps = bs.add.graphics();
+    if (s.action === 'HERON' || s.stamp === 'HERON') c.add(bs.make.image({ x: -w / 2 - 12 * z, y: 0, key: 'fx.heron_emblem', scale: 0.4 * z }, false));
+    // Gaps in the ink, heavier on the side the stamp rocked off.
+    const gaps = bs.make.graphics({}, false);
     const side = rnd() < 0.5 ? -1 : 1;
-    const n = Math.floor((1.2 - ink) * 70);
+    const n = Math.floor((1.25 - ink * Math.min(1.1, pressure)) * 80);
     for (let i = 0; i < n; i++) {
       const bias = rnd() < 0.6 ? side : rnd() < 0.5 ? -1 : 1;
-      const px = (bias * (0.2 + rnd() * 0.8) * w) / 2;
-      const py = (rnd() - 0.5) * h;
-      gaps.fillStyle(PAL.paperLight, 0.5 + rnd() * 0.5).fillRect(px, py, 1 + Math.floor(rnd() * 2), 1);
+      gaps.fillStyle(PAL.paperLight, 0.5 + rnd() * 0.5).fillRect((bias * (0.2 + rnd() * 0.8) * w) / 2, (rnd() - 0.5) * h, (1 + Math.floor(rnd() * 2)) * z, z);
     }
     c.add(gaps);
-    const wear = bs.add.image(0, 0, 'fx.ink_wear').setDisplaySize(w + 4, h + 4).setAlpha(0.5);
-    c.add(wear);
+    c.add(bs.make.image({ x: 0, y: 0, key: 'fx.ink_wear' }, false).setDisplaySize(w + 4 * z, h + 4 * z).setAlpha(0.45));
     c.setRotation(s.rot);
-    this.stampLayer.add(c);
-    const final = 0.6 + ink * 0.35;
-    if (animate) {
-      // Ink soaks in.
-      c.setAlpha(final + 0.1).setScale(1.06);
-      bs.tweens.add({ targets: c, alpha: final, scale: 1, duration: 260, ease: 'Quad.easeOut' });
-    } else c.setAlpha(final);
+    return c;
+  }
+
+  /**
+   * Draw a stamp impression exactly where it landed, clipped to the paper. Animated, the ink spreads
+   * outward over a fifth of a second before it dries.
+   */
+  drawStamp(s: StampMark, animate = true): void {
+    const z = this.zoom;
+    const c = this.imprint(s);
+    const ink = s.ink ?? 0.9;
+    const final = Math.min(1, 0.62 + ink * 0.33 * (s.pressure ?? 1));
+    const commit = () => {
+      c.setScale(1).setAlpha(final);
+      this.ink.draw(c, s.x * z, s.y * z);
+      this.wet.clear();
+      c.destroy();
+    };
+    if (!animate || services.settings.reducedMotion) {
+      commit();
+      return;
+    }
+    const st = { k: 0 };
+    this.bs.tweens.add({
+      targets: st,
+      k: 1,
+      duration: 200,
+      ease: 'Quad.easeOut',
+      onUpdate: () => {
+        this.wet.clear();
+        c.setScale(0.9 + 0.1 * st.k).setAlpha(Math.min(1, final + 0.2) * (0.5 + 0.5 * st.k));
+        this.wet.draw(c, s.x * z, s.y * z);
+      },
+      onComplete: commit,
+    });
+  }
+
+  /** Under a heavy stamp the paper dips and compresses, then settles. */
+  dip(): void {
+    if (services.settings.reducedMotion) return;
+    const p = this.paper;
+    this.bs.tweens.add({ targets: p, scaleX: 0.992, scaleY: 0.985, x: this.dw * 0.004, y: this.dh * 0.008, duration: 60, yoyo: true, ease: 'Quad.easeOut', onComplete: () => p.setScale(1).setPosition(0, 0) });
+  }
+
+  /** Knocked by a stamp coming down nearby. */
+  jostle(strength = 1): void {
+    if (services.settings.reducedMotion) return;
+    const x = this.x,
+      y = this.y,
+      r = this.rotation;
+    const dx = (Math.random() - 0.5) * 3 * strength,
+      dy = (Math.random() - 0.5) * 2 * strength;
+    this.bs.tweens.add({ targets: this, x: x + dx, y: y + dy, rotation: r + (Math.random() - 0.5) * 0.02 * strength, duration: 70, yoyo: true, ease: 'Quad.easeOut', onComplete: () => this.setPosition(x, y).setRotation(r) });
   }
 
   /** The paper jumps a little under the stamp. */

@@ -4,24 +4,28 @@
 export type TimerMode = 'normal' | 'relaxed' | 'off';
 
 export interface KeyBindings {
-  crossRef: string;
+  /** The red thread (one gesture for every comparison). */
+  thread: string;
   rulebook: string;
   terminal: string;
-  stampApprove: string;
-  stampAmend: string;
-  stampReject: string;
-  stampRefer: string;
-  stampSeal: string;
-  magnifier: string;
-  uv: string;
-  note: string;
+  stampRecord: string;
+  stampContest: string;
+  stampHeron: string;
+  pen: string;
+  lamp: string;
+  notebook: string;
+  /** Send the request to Oske's tray. */
+  tray: string;
+  question: string;
+  tidy: string;
+  /** Move keyboard focus between papers, and fold the focused one by its corner. */
+  focusPrev: string;
+  focusNext: string;
+  corner: string;
   pause: string;
   confirm: string;
   cancel: string;
   next: string;
-  question: string;
-  fold: string;
-  tidy: string;
 }
 
 export interface Settings {
@@ -36,29 +40,32 @@ export interface Settings {
   keys: KeyBindings;
   /** Show coach marks the first time each part of the game comes up. */
   tutorials: boolean;
+  /** Gentle: when a thread is started, papers worth comparing glow faintly. */
+  deduction: 'standard' | 'gentle';
   /** Coach lessons already shown (shared by every save on this machine). */
   tutorialsSeen: string[];
 }
 
 export const DEFAULT_KEYS: KeyBindings = {
-  crossRef: 'TAB',
+  thread: 'TAB',
   rulebook: 'B',
   terminal: 'T',
-  stampApprove: 'ONE',
-  stampAmend: 'TWO',
-  stampReject: 'THREE',
-  stampRefer: 'FOUR',
-  stampSeal: 'FIVE',
-  magnifier: 'M',
-  uv: 'U',
-  note: 'N',
+  stampRecord: 'ONE',
+  stampContest: 'TWO',
+  stampHeron: 'THREE',
+  pen: 'P',
+  lamp: 'L',
+  notebook: 'N',
+  tray: 'O',
+  question: 'Q',
+  tidy: 'G',
+  focusPrev: 'OPEN_BRACKET',
+  focusNext: 'CLOSED_BRACKET',
+  corner: 'C',
   pause: 'ESC',
   confirm: 'ENTER',
   cancel: 'BACKSPACE',
   next: 'SPACE',
-  question: 'Q',
-  fold: 'F',
-  tidy: 'G',
 };
 
 export function defaultSettings(): Settings {
@@ -74,6 +81,7 @@ export function defaultSettings(): Settings {
     keys: { ...DEFAULT_KEYS },
     tutorials: true,
     tutorialsSeen: [],
+    deduction: 'standard',
   };
 }
 
@@ -89,7 +97,7 @@ export function loadSettings(): Settings {
       ...base,
       ...parsed,
       volume: { ...base.volume, ...(parsed.volume ?? {}) },
-      keys: { ...base.keys, ...(parsed.keys ?? {}) },
+      keys: { ...base.keys, ...Object.fromEntries(Object.entries(parsed.keys ?? {}).filter(([k]) => k in base.keys)) },
     };
   } catch {
     return base;

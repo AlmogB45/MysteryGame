@@ -1135,6 +1135,39 @@
       "status": "placeholder"
     },
     {
+      "key": "sfx.stamp_contest",
+      "kind": "audio",
+      "file": "audio/stamp_contest.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "CONTESTED: as SO RECORDED but harsher, with a hard edge.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.stamp_heron",
+      "kind": "audio",
+      "file": "audio/stamp_heron.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "The Heron Seal: heavier, wet, a faint lingering ring; must sound unlike the other two.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.stamp_record",
+      "kind": "audio",
+      "file": "audio/stamp_record.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "SO RECORDED: deep layered thunk, wooden desk resonance, paper crunch.",
+      "status": "placeholder"
+    },
+    {
       "key": "sfx.string",
       "kind": "audio",
       "file": "audio/string.wav",

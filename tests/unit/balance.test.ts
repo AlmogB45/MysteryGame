@@ -7,7 +7,6 @@ import { buildContent } from '../../src/content/loader';
 import { contentFiles } from '../../src/content/sources';
 import { Game } from '../../src/sim/game';
 import { defaultFamily } from '../../src/sim/state';
-import type { Stamp } from '../../src/sim/cases/types';
 import { playDay } from './playthrough';
 
 const content = buildContent(contentFiles());
@@ -19,10 +18,9 @@ function run(seed: string, wrongEvery: number): { money: number[]; standing: num
   let overs = 0;
   while (g.day <= 35) {
     playDay(g, {
-      stampFor: (_id, expected) => {
+      mistake: () => {
         n++;
-        if (wrongEvery && n % wrongEvery === 0) return (['APPROVE', 'AMEND', 'REJECT', 'REFER'] as Stamp[]).find((s) => !expected.includes(s)) as Stamp;
-        return expected[0] as Stamp;
+        return !!wrongEvery && n % wrongEvery === 0;
       },
     });
     const night = g.sleep();

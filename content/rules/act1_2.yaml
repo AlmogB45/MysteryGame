@@ -4,14 +4,14 @@ rules:
     from: 4
     section: Referral
     title: Figures written over
-    text: Where a date or number on a certificate has been written over, REFER to the Deputy Registrar. It may be fraud. Look closely.
+    text: Where a date or number on a certificate has been written over, the papers go in the Deputy Registrar's tray. It may be fraud. Hold the lamp close.
     refer: [backdated]
 
   - id: memo.originals
     from: 9
     section: Papers
     title: Carbon copies
-    text: A carbon copy is not an original. Requests supported only by carbons are REJECTED until the original is found.
+    text: A carbon copy is not an original. Requests supported only by carbons are CONTESTED until the original is found.
     memo: { author: H. Oske, date: 10.III.388 }
 
   - id: memo.q-queries
@@ -26,7 +26,7 @@ rules:
     from: 10
     section: Papers
     title: Signatures
-    text: Permits and certificates signed in the name of this Office must be in the hand of the officer named. Compare against a known hand. Forgeries are REJECTED.
+    text: Permits and certificates signed in the name of this Office must be in the hand of the officer named. Run a thread to a known hand. Forgeries are CONTESTED.
     memo: { author: H. Oske, date: 11.III.388 }
 
   - id: memo.q9.refer
@@ -34,7 +34,7 @@ rules:
     until: 21
     section: Referral
     title: Remembrance season (1)
-    text: During the Remembrance season every Form Q-9 is REFERRED to the Deputy Registrar without exception.
+    text: During the Remembrance season every Form Q-9 goes in the Deputy Registrar's tray, without exception.
     memo: { author: H. Oske, date: 14.III.388 }
     refer: [qclass]
 
@@ -43,7 +43,7 @@ rules:
     until: 21
     section: Referral
     title: Remembrance season (2)
-    text: "From the Central Registry, Corrow: during the Remembrance season Remembrance certificates are to be issued at the counter (APPROVE) to next of kin without referral, so that families are not kept waiting."
+    text: "From the Central Registry, Corrow: during the Remembrance season Remembrance certificates are to be issued at the counter (SO RECORDED) to next of kin without referral, so that families are not kept waiting."
     memo: { author: Central Registry, date: 14.III.388 }
     allow:
       - { form: Q-9, verdict: APPROVE, tag: issued-certificate }

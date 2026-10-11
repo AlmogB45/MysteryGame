@@ -126,6 +126,9 @@ export const ASSET_DEFS: Def[] = [
   ...(
     [
       ['sfx.stamp', 'stamp', 'Stamp thunk.'],
+      ['sfx.stamp_record', 'stamp_record', 'SO RECORDED: deep layered thunk, wooden desk resonance, paper crunch.'],
+      ['sfx.stamp_contest', 'stamp_contest', 'CONTESTED: as SO RECORDED but harsher, with a hard edge.'],
+      ['sfx.stamp_heron', 'stamp_heron', 'The Heron Seal: heavier, wet, a faint lingering ring; must sound unlike the other two.'],
       ['sfx.paper', 'paper', 'Paper rustle (pick up).'],
       ['sfx.paper_slide', 'paper_slide', 'Paper slide (drop/hand back).'],
       ['sfx.page_turn', 'page_turn', 'Binder page turn.'],
