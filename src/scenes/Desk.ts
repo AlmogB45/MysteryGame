@@ -214,7 +214,16 @@ export class DeskScene extends BaseScene implements DeskHost {
       if (!this.dialogue && !this.overlay) this.callNext();
     });
     kb.on(`keydown-${K.confirm}`, () => {
-      if (this.crossRefOn && !this.overlay && !this.dialogue) this.assert();
+      if (this.overlay || this.dialogue) return;
+      if (this.heldStamp) {
+        // Keyboard play: a held stamp goes on the request form.
+        const c = this.shift.current;
+        const form = c?.docs.find((d) => d.type.startsWith('form_')) ?? c?.docs[0];
+        const v = form ? this.docViews.get(form.id) : undefined;
+        if (v) this.stampOn(v, v.dw / 2, v.dh * 0.6);
+        return;
+      }
+      if (this.crossRefOn) this.assert();
     });
     kb.on(`keydown-${K.rulebook}`, () => !this.overlay && !this.dialogue && this.openRulebook());
     kb.on(`keydown-${K.terminal}`, () => !this.overlay && !this.dialogue && this.openTerminal());
@@ -246,7 +255,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.speechBg.clear();
     this.refreshTally();
     if (this.shift.over) this.endOfDay();
-    else if (this.shift.processed === 0) this.say('(Ring the bell or press SPACE to call the next in the queue.)', true);
+    else if (this.shift.processed === 0) this.say('(Ring the bell or press SPACE to call the next in the queue. Stamps: 1–5, then click the form or press ENTER.)', true);
   }
 
   private callNext(): void {

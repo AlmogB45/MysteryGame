@@ -75,9 +75,9 @@ Status legend: `[x]` done & tested · `[~]` in progress · `[ ]` not started. Ea
 - [x] Credits
 
 ## M8 — Polish
-- [ ] Juice pass, audio pass
-- [ ] Accessibility pass
-- [ ] Balancing (sim-driven)
-- [ ] Performance
-- [ ] Desktop packaging
-- [~] Automated full play-through (all routes) + screenshot set (sim-level done in tests/unit/act5.test.ts)
+- [x] Juice pass, audio pass
+- [x] Accessibility pass
+- [x] Balancing (sim-driven)
+- [x] Performance
+- [x] Desktop packaging
+- [x] Automated full play-through (all routes, tests/unit/act5.test.ts) + screenshot set (tests/e2e → screenshots/)

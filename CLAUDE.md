@@ -20,7 +20,7 @@ Then read `docs/ROADMAP.md` and `docs/DECISIONS.md`, run `git log --oneline -30`
 | `npm run check` | validate + typecheck + lint + unit tests (run before every commit) |
 | `npm run assets:gen` | Regenerate placeholder art/audio into `assets/placeholder/` |
 | `npm run assets:status` / `assets:swap -- <key> <file>` / `assets:revert -- <key>` | Asset swap workflow (see `docs/ART_AUDIO.md` §3) |
-| `npm run population` | Print a population sample for a seed |
+| `npm run desktop` / `desktop:smoke` | Electron window / boot check of the production build |
 
 ## Architecture (short)
 - `src/sim/` — **pure TypeScript game logic, no Phaser imports** (ESLint enforces). Deterministic: all randomness from `Rng` streams forked from the save seed. Entry point: `src/sim/game.ts` (`Game` facade) — scenes and tests drive the game only through it.
