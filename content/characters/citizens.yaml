@@ -150,6 +150,19 @@ citizens:
     ledgerNo: OS 1000-0112
 
   # ---------------- The town
+  - id: merrin
+    given: Ada
+    surname: Merrin
+    sex: f
+    born: 2.II.331
+    district: ostrel
+    address: 3 Old Weir Road
+    postal: OS 33
+    occupation: widow (pensioner)
+    ledgerNo: OS 4120-0331
+    fever: 3
+    handle: old_weir_ada
+
   - id: marrow
     given: Edda
     surname: Marrow

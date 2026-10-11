@@ -99,14 +99,14 @@ days:
             REJECT: So I'm two men and both of them owe money. Grand.
             APPROVE: Right. Is that it sorted, then?
         correction:
-          field: d2.pen.form.recordedAs
+          field: d2-pen-form.recordedAs
           truth: KM 3318-2049
           truthAttr: ledgerNo
-          sources: [d2.pen.booklet, 'ledger:penhallow']
+          sources: [d2-pen-booklet, 'ledger:penhallow']
           text: "OS 3318-2094 is a duplicate: the same man, two digits swapped. His number is KM 3318-2049."
         docs:
           - type: form_l12
-            id: d2.pen.form
+            id: d2-pen-form
             revision: 3
             roles: { subject: penhallow }
             values:
@@ -120,7 +120,7 @@ days:
               date: "@today"
               signature: A. Penhallow
           - type: id_booklet
-            id: d2.pen.booklet
+            id: d2-pen-booklet
             roles: { subject: penhallow }
             sealed: true
             values: { name: Aurel Penhallow, ledgerNo: KM 3318-2049, birth: 2.IV.351, district: Kessmoor, expiry: 9.VIII.391, address: 14 Slate Row }

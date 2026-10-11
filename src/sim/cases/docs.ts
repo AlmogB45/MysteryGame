@@ -4,7 +4,7 @@
 import { Rng } from '../rng/rng';
 import { addDays, formatOfficial, type GameDate } from '../calendar/calendar';
 import type { Citizen, LedgerRecord, Population } from '../population/types';
-import { districtName } from './analyze';
+import { districtName, recordValue } from './analyze';
 import type { Doc } from './types';
 import { PORTRAIT_COUNTS, HAIR_HINTS, type PortraitSpec } from '../../ui/portraitLayout';
 
@@ -104,7 +104,7 @@ export function ledgerExtract(rec: LedgerRecord, redact: (field: string) => bool
       name: v('name', `${rec.given} ${rec.surname}`),
       ledgerNo: v('ledgerNo', rec.ledgerNo),
       birth: v('birth', formatOfficial(rec.birth)),
-      district: v('district', districtName(rec.district)),
+      district: v('district', recordValue(rec, 'district') ?? districtName(rec.district)),
       status: v('status', rec.status === 'alive' ? 'Living' : 'Deceased'),
       address: v('address', rec.address),
       died: v('died', rec.deathDate ? formatOfficial(rec.deathDate) : '—'),

@@ -33,6 +33,28 @@ days:
       headline: MODERATORS CALLED TO THE LONG HALL FOR ADDRESS
       sub: Kiosks "will run themselves for one evening"
     procedural: 5
+    cases:
+      # A transfer for Teo, misrouted down the tube. F3: he can never go up. Unless someone holds the seal.
+      - id: d34.teo
+        order: 2
+        form: STORY
+        subject: teo
+        petitioner: false
+        expected: [REFER, HERON]
+        tags: { REFER: teo-referred, HERON: teo-sent-up }
+        docs:
+          - type: heron_form
+            id: d34-transfer
+            title: HERON OFFICE · TRANSFER (DRAFT, UNSEALED)
+            ink: verdigris
+            watermark: heron
+            body: "Harrowgate, Teo. Ostrel. Index F3.\nRequested by: B. Corey, Quince Rows (sister).\nTo the orchards, as apprentice.\nNOT TO BE SEALED. F3 may not be admitted. — Heron Office, returned."
+        tutorial:
+          - "A draft transfer, returned unsealed. Bel asked for her brother. The Heron Office said no."
+          - "It is not yours. Oske's tray. Unless you hold the seal."
+        onStamp:
+          HERON: { flags: { teoSentUp: true }, scrutiny: 8, relationship: { wynn: 2 } }
+          REFER: { flags: { teoTransferReferred: true } }
 
   - day: 35
     title: The Address

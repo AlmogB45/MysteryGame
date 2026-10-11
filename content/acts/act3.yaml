@@ -63,7 +63,7 @@ days:
         entities: [clue.tonnage, place.depot9]
         body: "Coal received (rail) ........ 1,240 t\nCoal issued (Ostrel yards) ..... 980 t\nCoal forwarded — Depot 9 ....... 260 t\nBread forwarded — Depot 9 ... 11,600 loaves\nLinen forwarded — Depot 9 ..... 40 bales\n\nDepot 9: see standing instruction. Not for publication."
       - type: sheet
-        id: d17.postal
+        id: d17-postal
         title: POSTAL DISTRICTS OF OSTREL (Post Office guide, 386)
         noteTitle: Ostrel postal guide — OS 40–49 missing
         entities: [clue.postal-gap]
@@ -77,8 +77,8 @@ days:
         expected: [REJECT]
         learn: [clue.postal-gap]
         correction:
-          field: d17.form.newAddress
-          sources: [d17.postal, 'note:clue.postal-gap', 'note:clue.map-blank']
+          field: d17-form.newAddress
+          sources: [d17-postal, 'note:clue.postal-gap', 'note:clue.map-blank']
           text: There is no OS 46. The postal districts skip from 39 to 50.
         petitioner:
           name: Hal Quayle
@@ -90,7 +90,7 @@ days:
             APPROVE: Really? Well. Well!
         docs:
           - type: form_r3
-            id: d17.form
+            id: d17-form
             revision: 5
             roles: { subject: quayle_hal }
             values: { name: Hal Quayle, ledgerNo: OS 7720-0351, birth: 4.IV.351, address: 8 Rook Yard, newAddress: "7 Heron Walk, OS 46", newDistrict: Ostrel, date: "@today", signature: H. Quayle }
@@ -243,6 +243,55 @@ days:
       sub: Moderation Desk "working long hours"
     flags: { spree: true }
     procedural: 7
+    cases:
+      # A chain: the pension slip gives her address; her address gives her office; her card was issued
+      # by an office in a postal district that does not exist.
+      - id: d23.merrin
+        order: 2
+        form: P-4
+        subject: merrin
+        expected: [REJECT]
+        learn: [person.merrin]
+        correction:
+          field: d23-card.office
+          truth: "Provision Office, Mercy Street (OS 31)"
+          truthAttr: office
+          sources: [d23-pension, 'note:clue.postal-gap']
+          text: "The card was issued by an office in OS 44. There is no OS 44."
+        petitioner:
+          name: Ada Merrin
+          portrait: portrait.marrow
+          greet: Morning, love. It's my card. They say it's not a proper one.
+          purpose: "The baker on Mercy Street won't take it. It came in the post at Christmas, with a quince in the parcel. A quince! In December."
+          ask: ["No letter with it. Just the card, and the quince, and a bit of paper that said 'from the hill'. I thought it was the church."]
+          after:
+            REJECT: Then where did it come from, love? Who sends a widow a quince?
+            APPROVE: There. I knew it was a proper card.
+            REFER: Upstairs? For a ration card?
+        docs:
+          - type: form_p4
+            id: d23-form
+            revision: 1
+            roles: { subject: merrin }
+            values: { name: Ada Merrin, ledgerNo: OS 4120-0331, birth: 2.II.331, cardNo: PC-904417, reason: "Card refused at the baker's. Says it isn't valid.", date: "@today", signature: A. Merrin }
+          - type: id_booklet
+            roles: { subject: merrin }
+            sealed: true
+            values: { name: Ada Merrin, ledgerNo: OS 4120-0331, birth: 2.II.331, district: Ostrel, expiry: 9.IX.389, address: 3 Old Weir Road }
+          - type: pension_slip
+            id: d23-pension
+            roles: { subject: merrin }
+            values: { name: Ada Merrin, ledgerNo: OS 4120-0331, address: 3 Old Weir Road, payAt: "Provision Office, Mercy Street (OS 31)" }
+          - type: provision_card
+            id: d23-card
+            roles: { subject: merrin }
+            watermark: heron
+            values: { name: Ada Merrin, cardNo: PC-904417, district: Ostrel, status: VALID, office: "Provision Office No. 4, Bell Lane (OS 44)" }
+        tutorial:
+          - "Follow it through: the pension slip says where she lives and where she is paid. Where was her card issued?"
+          - "Is there such a place? Your notebook may know."
+        onStamp:
+          REJECT: { flags: { merrinCardOS44: true }, learn: [clue.postal-gap] }
 
 tubeItems:
   - id: tube.seed-req

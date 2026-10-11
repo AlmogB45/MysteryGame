@@ -6,7 +6,7 @@ import { Rng } from '../rng/rng';
 import { addDays, formatOfficial, type GameDate } from '../calendar/calendar';
 import type { Citizen, LedgerRecord, Population } from '../population/types';
 import type { Content } from '../../content/loader';
-import { analyzeCase, districtName, FORM_DOC, type AnalysisContext } from './analyze';
+import { analyzeCase, districtName, FORM_DOC, BOUNDARY_380, type AnalysisContext } from './analyze';
 import { birthCert, docId, idBooklet, portraitFor, remembranceFile, signatureOf } from './docs';
 import { farDate, misspell, nudgeDate, transposeDigits } from './compare';
 import type { Case, Doc, FormCode, Petitioner, Stamp } from './types';
@@ -478,6 +478,9 @@ export class CaseGenerator {
         break; // errors realised during construction (permit-*, already-dead, cert-date, underage, banns-date, unsealed-banns, ledger-dead, qclass)
     }
 
+    // ------------------------------------------------ innocent mismatches (red herrings)
+    const herrings = this.plantHerrings(rng, day, form, docs, subject, error);
+
     const petitioner = opts.petitioner === false ? null : this.petitioner(rng, subject, form, vars, today);
     return {
       id,
@@ -495,7 +498,43 @@ export class CaseGenerator {
       onStamp: {},
       ledgerKeys: Object.values(people).map((p) => `civic:${p}`),
       intent: { outcome, error },
+      herrings,
     };
+  }
+
+  /**
+   * Mismatches that are not faults, each explained in the rulebook (docs/DESK_REDESIGN.md §7): a married
+   * woman's maiden name on her birth certificate, a Fennick year-only birth, the 380 boundary, an old P-4,
+   * a ration-era quarter-day on a Remembrance file. The analyzer knows them; the thread doesn't.
+   */
+  private plantHerrings(rng: Rng, day: number, form: FormCode, docs: Doc[], subject: Citizen, error: string | null): string[] {
+    const out: string[] = [];
+    const cert = docs.find((d) => d.type === 'birth_cert');
+    const req = docs[0];
+    if (cert && !['cert-mismatch', 'id-other-person'].includes(error ?? '')) {
+      const field = req?.values.field ?? '';
+      if (subject.maiden && subject.sex === 'f' && !field.toLowerCase().includes('name') && rng.chance(0.7)) {
+        cert.values.name = `${(cert.values.name ?? '').split(' ')[0]} ${subject.maiden}`;
+        out.push('married-name');
+      } else if (subject.district === 'fennick' && day >= 2 && !field.toLowerCase().includes('birth') && rng.chance(0.7)) {
+        cert.values.birth = `c. ${subject.birth.y}`;
+        out.push('fennick-year');
+      }
+    }
+    if (BOUNDARY_380.some((s) => subject.street.includes(s)) && subject.district === 'ostrel' && docs.some((d) => d.type === 'id_booklet')) out.push('boundary-380');
+    if (form === 'P-4' && day >= 4 && req && rng.chance(0.45)) {
+      req.revision = 2;
+      out.push('old-p4');
+    }
+    if (form === 'Q-9' && day >= 9) {
+      const file = docs.find((d) => d.type === 'remembrance_file');
+      const m = /\.(I|II|III)\.373$/.exec(file?.values.deathDate ?? '');
+      if (file && m && rng.chance(0.8)) {
+        file.values.deathDate = '25.III.373';
+        out.push('ration-quarter-day');
+      }
+    }
+    return out;
   }
 
   personality(id: string | undefined): Personality | undefined {

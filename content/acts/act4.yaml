@@ -96,6 +96,48 @@ days:
       sub: '"A garden of rest", council promises'
     procedural: 7
     cases:
+      # Edda Marrow comes back. In Act II her daughter's name went upstairs. Now the memo says Q files are
+      # recorded as they stand. The birth certificate says Pella. The Ledger says Pela.
+      - id: d26.marrow
+        order: 4
+        form: L-12
+        subject: pella
+        people: { subject: pella, applicant: marrow }
+        expected: [SEAL, AMEND]
+        tags: { SEAL: recorded-pela, AMEND: corrected-pella }
+        correction:
+          field: d26-form.recordedAs
+          truth: Pella Marrow
+          truthAttr: name
+          sources: [d26-cert, 'note:place.lantern-row-school']
+          text: "The Ledger spells her Pela. Her certificate, and the school, say Pella."
+        petitioner:
+          name: Edda Marrow
+          portrait: portrait.marrow
+          greet: You again. Good. I hoped it would be you.
+          purpose: "The spelling. Pella, with two Ls. They sent it upstairs last time and it came back the same. I'm asking again. I'll ask every month."
+          ask: ["Her father chose it. Two Ls, like a bell. Nobody will tell me why a spelling needs the Deputy Registrar."]
+          after:
+            SEAL: Then I'll come back next month.
+            AMEND: "Two Ls. Thank you. Thank you. It's only a letter, I know. It's only a letter."
+            REFER: Upstairs. Again.
+        docs:
+          - type: form_l12
+            id: d26-form
+            revision: 3
+            roles: { subject: pella }
+            values: { name: Pella Marrow, ledgerNo: OS 5521-0365, birth: 9.VI.365, field: Name, recordedAs: Pela Marrow, correctValue: Pella Marrow, reason: "Her name has two Ls. It always had.", date: "@today", signature: E. Marrow }
+          - type: birth_cert
+            id: d26-cert
+            roles: { subject: pella }
+            sealed: true
+            values: { name: Pella Marrow, birth: 9.VI.365, district: Ostrel, father: Joss Marrow, mother: Edda Marrow, ledgerNo: OS 5521-0365 }
+        tutorial:
+          - "Today's memo: Q files are recorded as they stand. The birth certificate is sealed, and says Pella."
+          - "SO RECORDED obeys the memo. A CONTESTED slip corrects the Ledger — and the Ledger is watched."
+        onStamp:
+          AMEND: { flags: { pellaCorrected: true }, scrutiny: 4, relationship: { marrow: 2 }, amend: [{ citizen: pella, field: given, to: Pella }] }
+          SEAL: { flags: { pellaRecordedAsPela: true } }
       - id: d26.babb
         order: 2
         form: STORY
@@ -188,6 +230,49 @@ days:
     tube:
       - { item: tube.family-file, atMinute: 580 }
       - { item: tube.pim-note, atMinute: 581 }
+    cases:
+      # Moira Rook comes back. The Ledger has Bastian dead on the third. The ferry log says the fifth.
+      # Here the lower paper is right, and the Ledger is the liar.
+      - id: d29.rook
+        order: 2
+        form: L-12
+        subject: rook
+        people: { subject: rook, applicant: moira_rook }
+        expected: [AMEND]
+        correction:
+          field: d29-form.recordedAs
+          truth: 5.II.385
+          truthAttr: deathDate
+          sources: [d29-ferrylog, 'note:cause.backdated']
+          text: "The Ledger still has the date Mast wrote. The ferry log has the true one."
+        petitioner:
+          name: Moira Rook
+          greet: Morning, chum. Sorry. Sir. It's the date again.
+          purpose: "They sacked that Mast, you'll have heard. But the book's never been put right. Third of February, it still says. The pension office goes by the book."
+          ask: ["The ferry log's the Port Registry's own. Mast didn't write that one. Mr Pask did. He was honest, Mr Pask."]
+          after:
+            AMEND: The fifth. The fifth. Thank you, chum.
+            SEAL: Then the book's still wrong. Right.
+            REJECT: Then he died on a day he wasn't dead. Still.
+            REFER: Upstairs. Everything goes upstairs.
+        docs:
+          - type: form_l12
+            id: d29-form
+            revision: 3
+            roles: { subject: rook }
+            values: { name: Bastian Rook, ledgerNo: SM 6604-1187, birth: 3.V.340, field: Date of death, recordedAs: 3.II.385, correctValue: 5.II.385, reason: "The Ledger has Mast's date. The ferry log has the truth.", date: "@today", signature: M. Rook }
+          - type: ferry_log
+            id: d29-ferrylog
+            roles: { subject: rook }
+            values: { name: Bastian Rook, crossed: 4.II.385, lost: 5.II.385, entered: "J. Pask, Port Registry, Saltmere" }
+          - type: id_booklet
+            roles: { subject: moira_rook }
+            sealed: true
+            values: { name: Moira Rook, ledgerNo: SM 6604-1290, birth: 7.VII.344, district: Saltmere, expiry: 2.II.392, address: 9 Kipper Lane }
+        tutorial:
+          - The Ledger outranks a ferry log. Usually.
+        onStamp:
+          AMEND: { flags: { rookDateCorrected: true }, relationship: { rook: 2 }, amend: [{ citizen: rook, field: deathDate, to: 5.II.385 }] }
 
   # ------------------------------------------------------------------ Day 30 — The mirror
   - day: 30

@@ -161,6 +161,27 @@ docTypes:
       - { key: cardNo, label: Card No., attr: cardNo, role: doc, x: 8, y: 36, w: 70 }
       - { key: district, label: District, attr: district, role: subject, x: 82, y: 36, w: 60 }
       - { key: status, label: Status, attr: cardStatus, role: doc, x: 8, y: 52, w: 134 }
+      - { key: office, label: Issued by, attr: office, role: doc, x: 8, y: 68, w: 134, size: 5.5 }
+
+  - id: pension_slip
+    title: Pension Slip
+    stock: doc.card
+    header: WIDOWS' & ORPHANS' PENSION · WEEKLY SLIP
+    fields:
+      - { key: name, label: Pensioner, attr: name, role: subject, x: 8, y: 20, w: 134 }
+      - { key: ledgerNo, label: Ledger No., attr: ledgerNo, role: subject, x: 8, y: 36, w: 70 }
+      - { key: address, label: Address, attr: address, role: subject, x: 82, y: 36, w: 64, size: 5 }
+      - { key: payAt, label: Pay at, attr: office, role: doc, x: 8, y: 52, w: 134, size: 5.5 }
+
+  - id: ferry_log
+    title: Ferry Log (extract)
+    stock: doc.slip
+    header: SALTMERE PORT REGISTRY · FERRY LOG · COPY
+    fields:
+      - { key: name, label: Ferryman, attr: name, role: subject, x: 16, y: 14, w: 140 }
+      - { key: crossed, label: Last crossing, attr: crossedDate, role: subject, x: 16, y: 32, w: 66 }
+      - { key: lost, label: Lost, attr: deathDate, role: subject, x: 86, y: 32, w: 66 }
+      - { key: entered, label: Entered by, attr: clerk, role: doc, x: 16, y: 50, w: 140, size: 5.5 }
 
   - id: banns
     title: Certificate of Banns

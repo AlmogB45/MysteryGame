@@ -78,12 +78,12 @@ days:
         anyFindingCounts: true
         expected: [REJECT]
         correction:
-          field: d9.carbon.doc._form
-          sources: ['rule:memo.originals', d9.carbon.doc]
+          field: d9-carbon-doc._form
+          sources: ['rule:memo.originals', d9-carbon-doc]
           text: A carbon is not an original.
         docs:
           - type: carbon
-            id: d9.carbon.doc
+            id: d9-carbon-doc
             title: "Carbon of Form R-3 (original missing)"
             roles: { subject: wexley }
             body: "Found in the post tray with a note: 'original lost in the post — please process from the carbon. J.W.'"
@@ -111,7 +111,7 @@ days:
     evening: [ledger.start]
     deskDocs:
       - type: memo
-        id: d10.memo
+        id: d10-memo
         title: MEMORANDUM — SIGNATURES
         signature: { name: H. Oske, hand: oske }
         body: "From today, permits and certificates signed in the name of this Office are to be checked against the officer's own hand. Mine is below. — H.O."
@@ -125,8 +125,8 @@ days:
         anyFindingCounts: true
         expected: [REJECT]
         correction:
-          field: d10.permit._sig
-          sources: [d10.memo, 'rule:memo.signatures']
+          field: d10-permit._sig
+          sources: [d10-memo, 'rule:memo.signatures']
           text: The permit is not signed in the Deputy Registrar's hand.
         learn: []
         petitioner:
@@ -147,7 +147,7 @@ days:
             sealed: true
             values: { name: Celia Wexley, ledgerNo: OS 8841-0356, birth: 23.X.356, district: Ostrel, expiry: 4.XI.390, address: 31 Sallow Street }
           - type: permit
-            id: d10.permit
+            id: d10-permit
             roles: { subject: wexley }
             sealed: true
             signature: { name: "for Closed Records — H. Oske", hand: clerk }

@@ -13,10 +13,13 @@ export interface Choice {
   value: string | null;
 }
 
-type Family = 'name' | 'date' | 'ledgerNo' | 'address' | 'district' | 'revision' | 'none' | 'other';
+type Family = 'name' | 'date' | 'ledgerNo' | 'address' | 'district' | 'revision' | 'office' | 'record' | 'none' | 'other';
 
 function familyOf(attr: string): Family {
-  if (['name', 'recordedAs', 'correctValue', 'fatherName', 'motherName'].includes(attr)) return 'name';
+  // "Recorded as" / "Correct entry" hold whatever is being corrected: a name, a date, a number.
+  if (attr === 'recordedAs' || attr === 'correctValue') return 'record';
+  if (['name', 'fatherName', 'motherName', 'given', 'belowName'].includes(attr)) return 'name';
+  if (attr === 'office') return 'office';
   if (['birth', 'deathDate', 'expiry', 'issued', 'formDate', 'ceremonyDate'].includes(attr)) return 'date';
   if (attr === 'ledgerNo' || attr === 'cardNo') return 'ledgerNo';
   if (attr === 'address' || attr === 'newAddress') return 'address';
@@ -78,10 +81,11 @@ export function pickValues(sim: Game, shift: Shift, field: string): Choice[] {
   };
   for (const d of shift.deskDocs()) {
     const t = sim.content.docTypeById.get(d.type);
-    for (const f of t?.fields ?? []) if (familyOf(f.attr) === fam && d.values[f.key]) add(d.values[f.key] as string, docTitle(sim, d));
+    const fits = (a: string) => familyOf(a) === fam || (fam === 'record' && ['name', 'date', 'ledgerNo', 'record'].includes(familyOf(a)));
+    for (const f of t?.fields ?? []) if (fits(f.attr) && d.values[f.key]) add(d.values[f.key] as string, docTitle(sim, d));
     if (fam === 'revision' && t?.code) add(`Rev. ${d.revision ?? 1}`, docTitle(sim, d));
   }
-  if (fam === 'date') add(formatOfficial(shift.plan.date), 'the wall calendar');
+  if (fam === 'date' || fam === 'record') add(formatOfficial(shift.plan.date), 'the wall calendar');
   if (fam === 'revision') {
     for (const r of sim.rules()) if (r.cite?.attr === 'revision') add(`Rev. ${r.cite.value}`, `rulebook: ${r.title}`);
   }

@@ -15,6 +15,7 @@ entities:
   - { id: person.coyle, type: person, label: Ruth Coyle }
   - { id: person.rook, type: person, label: Bastian Rook }
   - { id: person.marrow, type: person, label: Edda Marrow }
+  - { id: person.merrin, type: person, label: Ada Merrin }
   - { id: person.pella, type: person, label: Pella Marrow }
   - { id: person.brannock, type: person, label: Ilse Brannock }
   - { id: person.fisk, type: person, label: Dorran Fisk }
