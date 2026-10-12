@@ -20,8 +20,7 @@ Playtest Round 1 (= milestone M9) was complete when this round began.
 
 | ID | Bug | Notes |
 |---|---|---|
-| B-016 | `deskfeel › the stamp lands exactly…` timed out once waiting for the desk to go idle, during a full e2e run while unit tests and the progression audit were running alongside | 5/5 and 9/9 passes on reruns; suspected CPU contention around the hit-stop timer. Watch. |
-| B-017 | The long request forms (L-12, D-1) run off the bottom of the screen; a stamp pressed near their bottom edge lands where you can't see it | Pre-existing layout; consider placing the request higher or scaling it on arrival |
+| B-016 | `deskfeel › the stamp lands exactly…` timed out once waiting for the desk to go idle, during a full e2e run while unit tests and the progression audit were running alongside | Not reproduced since (passes in every later run). The hit-stop timer it pointed at is fixed as B-018, and `waitState` now reports the desk's actual state on timeout. Watch. |
 
 ## Re-run — end of Playtest Round 2
 
@@ -32,6 +31,16 @@ Playtest Round 1 (= milestone M9) was complete when this round began.
 | `npm run audit:progression` | every required correction has ≥ 2 routes (docs/PROGRESSION.md) |
 | Playwright | 32 specs: 29 passed in the full run; the 3 failures were B-011, B-012 (fixed) and B-016 (flake), all passing on rerun |
 | `npm run build` | OK |
+
+## Pre-playtest pass (after P2), 12.X.2026
+
+| Check | Result |
+|---|---|
+| `npm run check` | 125/125 unit + simulation |
+| `npm run audit:progression` | ≥ 2 routes for every required correction |
+| Playwright (`npm run test:e2e`) | 33/33 passed in one clean run (7.5 min), incl. the new desk-pause test; B-016's test passed |
+| `npm run test:sweep` (new, opt-in) | Days 1–35: Home, Commute, every case at the Desk, Evening, Pinboard — no page errors, every paper on screen (18.5 min) |
+| `npm run desktop:smoke` | booted, no console errors |
 
 ## Fixed
 
@@ -52,3 +61,6 @@ Playtest Round 1 (= milestone M9) was complete when this round began.
 | B-013 | Story ids for thoughts could name a case that doesn't exist, silently | Validator checks `when: case` ids |
 | B-014 | Pinboard note titles were squashed vertically when long | Cut to one line with an ellipsis |
 | B-015 | (content) The new porter shared a surname with the honest ferry clerk J. Pask | Porter renamed Arno Tibb |
+| B-017 | Papers ran off the bottom of the screen: every full-height form landed 4 px low, and the 2nd/3rd papers of a case were staggered 40–80 px below the screen (day 12: memo and blotter), so their dates, signatures and a stamp near the edge were out of sight | `placeDoc` fits every paper wholly on screen (wider sideways fan instead); `sweep.spec` checks every paper of every case on every day |
+| B-018 | The stamp's hit-stop froze all tweens and resumed them from `window.setTimeout`, which bailed out if the scene wasn't active — a pause or scene change in that 70 ms would leave tweens frozen and the stamp stuck down (and the tween manager outlives a restart, so the next day too) | Resumed from the scene clock (pauses and clears with the scene); `create` resets `tweens.timeScale` |
+| B-019 | ESC never paused at the desk (README promised it), so a seven-minute shift had no way to settings, the Handbook or the title screen | ESC with nothing in hand opens the pause menu and stops the desk and its clock; Save is shown disabled ("after the shift") because a mid-shift save would replay the day's tips and standing |

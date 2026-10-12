@@ -116,6 +116,8 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.held = null;
     this.windingUp = false;
     this.pressing = false;
+    // The tween manager outlives a restart; never begin a day inside yesterday's hit-stop.
+    this.tweens.timeScale = 1;
     this.overlay = null;
     this.dialogue = null;
     this.bellRung = false;
@@ -332,6 +334,7 @@ export class DeskScene extends BaseScene implements DeskHost {
       else if (this.threadStart) this.threadStart = null;
       else if (this.mode !== 'none') this.setMode('none');
       else if (this.tools.mode) this.tools.off();
+      else if (!this.dialogue && !this.pressing) this.openPause();
     });
     kb.on(`keydown-${K.stampRecord}`, () => free() && this.pickStamp('RECORD'));
     kb.on(`keydown-${K.stampContest}`, () => free() && this.pickStamp('CONTEST'));
@@ -419,7 +422,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     const req = c.docs.find((d) => d.type.startsWith('form_')) ?? c.docs[0];
     const rest = c.docs.filter((d) => d !== req).sort((a, b) => this.area(b) - this.area(a));
     if (req) this.placeDoc(req, 150, 148, true);
-    rest.forEach((d, i) => this.placeDoc(d, 318 + (i % 3) * 10, 150 + i * 40, true));
+    rest.forEach((d, i) => this.placeDoc(d, 318 + (i % 3) * 22, 150 + i * 40, true));
     if (c.tutorial.length) this.showTutorial(c.tutorial);
     this.refreshPad();
     this.refreshQuestion();
@@ -472,12 +475,22 @@ export class DeskScene extends BaseScene implements DeskHost {
     v.setDepth(++this.topDepth);
     // Papers never land quite square.
     const rot = (cosmeticRng(d.id + 'rot')() - 0.5) * 0.07;
+    // Every paper lands wholly on screen — rotated corners and shadow included — so its bottom lines
+    // (date, signature) can be read and stamped (B-017). The paper turns about its top-left corner.
+    const cos = Math.cos(rot),
+      sin = Math.sin(rot);
+    const xs = [0, v.dw * cos, -v.dh * sin, v.dw * cos - v.dh * sin];
+    const ys = [0, v.dw * sin, v.dh * cos, v.dw * sin + v.dh * cos];
+    const M = 3,
+      SHADOW = 2;
+    x = Math.max(M - Math.min(...xs), Math.min(x, this.W - M - SHADOW - Math.max(...xs)));
+    y = Math.max(M - Math.min(...ys), Math.min(y, this.H - M - SHADOW - Math.max(...ys)));
     this.docViews.set(d.id, v);
     this.makeDraggable(v);
     if (fromCounter) {
       v.setScale(0.4).setAlpha(0.2);
       this.tweens.add({ targets: v, x, y, scale: 1, alpha: 1, rotation: rot, duration: 420, ease: 'Cubic.easeOut' });
-    } else v.setRotation(rot);
+    } else v.setPosition(x, y).setRotation(rot);
     return v;
   }
 
@@ -1037,12 +1050,13 @@ export class DeskScene extends BaseScene implements DeskHost {
     services.audio.sfx(s === 'HERON' ? 'sfx.stamp_heron' : s === 'CONTEST' ? 'sfx.stamp_contest' : 'sfx.stamp_record', { volume: 0.95, rate });
     this.rumble(s === 'HERON' ? 0.9 : 0.6);
     const stop = reduced ? 0 : TUNING.feel.hitStopMs;
+    // The scene clock (not window.setTimeout): it pauses with the scene and is cleared on shutdown, so a
+    // pause pressed during the hit-stop can't leave the tweens frozen and the stamp stuck down.
     this.tweens.timeScale = 0;
-    window.setTimeout(() => {
-      if (!this.scene.isActive()) return;
+    this.time.delayedCall(stop, () => {
       this.tweens.timeScale = 1;
       this.afterImpact(s, x, y, target);
-    }, stop);
+    });
   }
 
   /** Dip, jostle, ink, and the verdict. */
@@ -1337,6 +1351,12 @@ export class DeskScene extends BaseScene implements DeskHost {
         done?.();
       },
     });
+  }
+
+  /** Nothing left to put down: the pause menu. The desk (and its clock) stops; no saving mid-shift. */
+  private openPause(): void {
+    this.scene.launch('Pause', { from: this.scene.key, noSave: true });
+    this.scene.pause();
   }
 
   private checkPhone(): void {
@@ -1634,6 +1654,15 @@ export class DeskScene extends BaseScene implements DeskHost {
     // Imprints are drawn into the paper's own texture; nothing may be left lying on the desk.
     const strays = this.children.list.filter((o) => o.name === 'imprint').length;
     return { dw: v.dw, dh: v.dh, marks: v.doc.stamps.map((m) => ({ x: m.x, y: m.y, action: m.action })), here, far, strays };
+  }
+  /** Each paper's on-screen bounds (B-017: none may land off the screen). */
+  testPaperBounds(): { doc: string; x: number; y: number; right: number; bottom: number }[] {
+    return [...this.docViews.values()]
+      .filter((v) => v.visible && v.active)
+      .map((v) => {
+        const b = v.getBounds();
+        return { doc: v.doc.id, x: Math.round(b.x), y: Math.round(b.y), right: Math.round(b.right), bottom: Math.round(b.bottom) };
+      });
   }
   /** Where a paper's dog-ear corner is, in game pixels (for driving the real mouse). */
   testCornerAt(docId: string): { x: number; y: number } | null {

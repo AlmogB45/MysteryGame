@@ -28,6 +28,7 @@ npm run desktop:smoke  # build and check that the desktop build boots
 ```bash
 npm run check        # content validation, typecheck, lint, unit + simulation tests
 npm run test:e2e     # Playwright smoke tests + screenshots into screenshots/ (npx playwright install chromium first)
+npm run test:sweep   # opt-in, ~18 min: every day, every scene, every case — no errors, every paper on screen
 npm run build        # production build in dist/
 ```
 
@@ -35,7 +36,7 @@ npm run build        # production build in dist/
 
 ## Controls
 
-Mouse, or keyboard: **SPACE** next petitioner · **TAB** the red thread (drag from one entry to another; on the cork board, from card to card or card to blank) · **P** the pen (circle the wrong entry; fill the pink slip) · **Q** question the petitioner about a mismatch · **1** SO RECORDED · **2** CONTESTED · **3** the Heron Seal (Act V) — hold to raise, release to slam, or **ENTER** · **O** Oske's tray · **L** the lamp (and, later, UV) · **N** notebook · **C** fold the focused paper by its corner (**[** / **]** move focus between papers) · **G** tidy · **B** rulebook · **T** terminal · **ESC** pause (the Clerk's Handbook is in the pause menu). Gamepad: bumpers move between papers, Y folds. Keys can be remapped in Settings, which also has deduction (Standard / Gentle), tutorial hints (on/off/replay), text size, a high-legibility font, high contrast, pattern highlights, reduced motion and a relaxed or disabled shift timer.
+Mouse, or keyboard: **SPACE** next petitioner · **TAB** the red thread (drag from one entry to another; on the cork board, from card to card or card to blank) · **P** the pen (circle the wrong entry; fill the pink slip) · **Q** question the petitioner about a mismatch · **1** SO RECORDED · **2** CONTESTED · **3** the Heron Seal (Act V) — hold to raise, release to slam, or **ENTER** · **O** Oske's tray · **L** the lamp (and, later, UV) · **N** notebook · **C** fold the focused paper by its corner (**[** / **]** move focus between papers) · **G** tidy · **B** rulebook · **T** terminal · **ESC** pause (the Clerk's Handbook is in the pause menu; at the desk ESC first puts down whatever is in hand, and saving waits until the shift is over). Gamepad: bumpers move between papers, Y folds. Keys can be remapped in Settings, which also has deduction (Standard / Gentle), tutorial hints (on/off/replay), text size, a high-legibility font, high contrast, pattern highlights, reduced motion and a relaxed or disabled shift timer.
 
 ## Art & audio
 

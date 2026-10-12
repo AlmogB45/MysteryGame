@@ -6,6 +6,8 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   reporter: [['list']],
+  // The all-days sweep (~18 min) runs only when asked for: npm run test:sweep (--grep @sweep).
+  grepInvert: process.argv.some((a) => a.includes('@sweep')) ? undefined : /@sweep/,
   use: {
     baseURL: 'http://localhost:5173',
     viewport: { width: 1280, height: 720 },

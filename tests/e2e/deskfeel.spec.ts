@@ -25,7 +25,15 @@ type Desk = {
 };
 
 const desk = (page: Page) => page.evaluateHandle(() => window.__ledger!.game.scene.getScene('Desk') as unknown as Desk);
-const waitState = (page: Page, st: string) => page.waitForFunction((s) => (window.__ledger!.game.scene.getScene('Desk') as unknown as Desk).testState() === s, st, { timeout: 20000 });
+const waitState = (page: Page, st: string) =>
+  page.waitForFunction((s) => (window.__ledger!.game.scene.getScene('Desk') as unknown as Desk).testState() === s, st, { timeout: 20000 }).catch(async (e: Error) => {
+    // B-016: say where the desk actually was, so a timeout is a diagnosis rather than a mystery.
+    const where = await page.evaluate(() => ({
+      state: (window.__ledger!.game.scene.getScene('Desk') as unknown as Desk).testState(),
+      scenes: window.__ledger!.activeScenes(),
+    }));
+    throw new Error(`waiting for desk state "${st}": ${JSON.stringify(where)}\n${e.message}`);
+  });
 
 async function toDesk(page: Page, seed: string) {
   await waitForScene(page, 'Title');
@@ -239,5 +247,43 @@ test('papers fold only by the dog-ear corner — mouse and keyboard', async ({ p
   await page.keyboard.press('c');
   await page.waitForTimeout(500);
   expect(await d.evaluate((x, id) => x.testFolded(id), focused!)).toBe(true);
+  expect(pageErrors(page)).toEqual([]);
+});
+
+test('ESC at the desk: puts the stamp down first, then pauses (clock stopped, no saving mid-shift)', async ({ page }) => {
+  await boot(page);
+  await toDesk(page, 'PAUSEDESK');
+  const d = await desk(page);
+  for (let i = 0; i < 10; i++) await d.evaluate((x) => x.testDismissDialogue());
+  await waitState(page, 'idle');
+  await d.evaluate((x) => x.testCallNext());
+  await waitState(page, 'serving');
+  const clock = () => page.evaluate(() => (window.__ledger!.services.session! as unknown as { shift: { clock: number } }).shift.clock);
+  const scenes = () => page.evaluate(() => window.__ledger!.activeScenes());
+  // A stamp in hand: the first ESC only puts it back.
+  await page.keyboard.press('1');
+  await page.waitForTimeout(200);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+  expect(await scenes()).not.toContain('Pause');
+  // Nothing in hand: the pause menu, and the desk (with its clock) stops.
+  await page.keyboard.press('Escape');
+  await waitForScene(page, 'Pause');
+  expect(await page.evaluate(() => window.__ledger!.game.scene.isPaused('Desk'))).toBe(true);
+  const before = await clock();
+  await page.waitForTimeout(2500);
+  expect(await clock()).toBe(before);
+  await shot(page, '34-desk-pause');
+  // ESC again: back to the same case, still serving, and the menu does not reopen.
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(500);
+  expect(await scenes()).not.toContain('Pause');
+  expect(await page.evaluate(() => window.__ledger!.game.scene.isPaused('Desk'))).toBe(false);
+  expect(await d.evaluate((x) => x.testState())).toBe('serving');
+  // The Handbook is reachable from the desk's pause menu.
+  await page.keyboard.press('Escape');
+  await waitForScene(page, 'Pause');
+  await page.evaluate(() => window.__ledger!.game.scene.start('Handbook', { from: 'Pause' }));
+  await waitForScene(page, 'Handbook');
   expect(pageErrors(page)).toEqual([]);
 });

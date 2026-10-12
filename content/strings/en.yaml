@@ -10,6 +10,7 @@ strings:
   menu.back: Back
   menu.resume: Resume
   menu.save: Save
+  menu.saveAfterShift: Save (after the shift)
   menu.title: Return to Title
   portrait.heading: Who waits for you at home?
   portrait.sub: A good life is mostly small things.

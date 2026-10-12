@@ -43,13 +43,15 @@ export class PauseScene extends OverlayScene {
   constructor() {
     super('Pause');
   }
-  create(data: { from: string }): void {
+  /** `noSave`: the desk mid-shift. The shift lives in the scene, so a save there would replay the day's tips and standing. */
+  create(data: { from: string; noSave?: boolean }): void {
     const { x, y } = this.openOverlay(data.from, 220, 214);
     this.txt(320, y + 10, 'PAUSED', { face: 'label', size: 8, color: PAL.lamp, align: 'center' }).setOrigin(0.5, 0);
     const bx = x + 30;
     this.menuButton(bx, y + 34, t('menu.resume'), () => this.closeOverlay());
     this.menuButton(bx, y + 58, "The Clerk's Handbook", () => this.scene.launch('Handbook', { from: 'Pause' }));
-    this.menuButton(bx, y + 82, t('menu.save'), () => this.scene.launch('SaveLoad', { mode: 'save', from: 'Pause' }));
+    if (data.noSave) this.menuButton(bx, y + 82, t('menu.saveAfterShift'), () => undefined).setDisabled(true);
+    else this.menuButton(bx, y + 82, t('menu.save'), () => this.scene.launch('SaveLoad', { mode: 'save', from: 'Pause' }));
     this.menuButton(bx, y + 106, t('menu.load'), () => this.scene.launch('SaveLoad', { mode: 'load', from: 'Pause' }));
     this.menuButton(bx, y + 130, t('menu.settings'), () => this.scene.launch('Settings', { from: 'Pause' }));
     this.menuButton(bx, y + 164, t('menu.title'), () => {
