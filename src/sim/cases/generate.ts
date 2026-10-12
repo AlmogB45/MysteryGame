@@ -195,7 +195,11 @@ export class CaseGenerator {
               field: attr === 'name' ? 'Name' : 'Date of birth',
               recordedAs: slip,
               correctValue: correct,
-              reason: rng.pick(['Misspelt at registration', 'Copied wrong by the district office', 'Error since the 380 re-issue', 'Wrong on every paper since school']),
+              reason: rng.pick(
+                attr === 'name'
+                  ? ['Misspelt at registration', 'Copied wrong by the district office', 'Error since the 380 re-issue', 'Wrong on every paper since school']
+                  : ['Wrong date at registration', 'Copied wrong by the district office', 'Error since the 380 re-issue', 'Day written in the wrong box'],
+              ),
             },
             { subject: subject.id },
             truthName,
@@ -269,7 +273,10 @@ export class CaseGenerator {
         dbook.title = "Identity Booklet (of the deceased)";
         docs.push(dbook);
         docs.push({ id: docId('us'), type: 'undertaker_slip', roles: { deceased: deceased.id }, values: { name: `${drec.given} ${drec.surname}`, deathDate: formatOfficial(deathDate), firm: `${rng.pick(['Pallister', 'Gaunt', 'Ashby', 'Merrow'])} & Sons, ${districtName(deceased.district)}` }, stamps: [] });
-        vars = { relation: relation.toLowerCase(), deceased: `${drec.given} ${drec.surname}` };
+        // The form's Relation is the informant's to the deceased ("Mother": she is the deceased's mother);
+        // the petitioner speaks of the deceased, so the other way round ("My son, …").
+        const theirs = informant.spouseId === deceased.id ? (deceased.sex === 'f' ? 'wife' : 'husband') : informant.childIds.includes(deceased.id) ? (deceased.sex === 'f' ? 'daughter' : 'son') : deceased.sex === 'f' ? 'mother' : 'father';
+        vars = { relation: theirs, deceased: `${drec.given} ${drec.surname}` };
         // The petitioner is the informant.
         subject = informant;
         break;

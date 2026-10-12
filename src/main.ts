@@ -28,6 +28,9 @@ import { PrologueScene } from './scenes/Prologue';
 import { newSession, sessionFromState } from './app/flow';
 import { defaultFamily } from './sim/state';
 import type { Manifest } from './assets/manifest';
+import { disableLigatures } from './ui/fonts';
+
+disableLigatures(Phaser.GameObjects.TextStyle);
 
 /** XHR rather than fetch: it also works from file:// (the desktop build). */
 function loadJson<T>(url: string): Promise<T> {

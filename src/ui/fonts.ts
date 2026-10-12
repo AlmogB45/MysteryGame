@@ -45,6 +45,21 @@ export const FONT_LOADS = [
   '700 16px "Atkinson Hyperlegible"',
 ];
 
+/**
+ * Pixelify Sans carries an "fi" ligature that draws as a lone "A" at our sizes ("the Arst person").
+ * Canvas text ignores CSS font-variant-ligatures, but Chromium (the browser and Electron) honours
+ * textRendering = 'optimizeSpeed', which turns ligatures off. Every Phaser Text measures and draws
+ * after TextStyle.syncFont (also after its canvas is resized, which resets the context), so that is
+ * the one place to set it.
+ */
+export function disableLigatures(TextStyle: { prototype: { syncFont(canvas: HTMLCanvasElement, context: CanvasRenderingContext2D): void } }): void {
+  const sync = TextStyle.prototype.syncFont;
+  TextStyle.prototype.syncFont = function (canvas, context) {
+    sync.call(this, canvas, context);
+    (context as CanvasRenderingContext2D & { textRendering?: string }).textRendering = 'optimizeSpeed';
+  };
+}
+
 export async function loadFonts(): Promise<void> {
   if (typeof document === 'undefined' || !document.fonts) return;
   await Promise.all(FONT_LOADS.map((f) => document.fonts.load(f).catch(() => undefined)));

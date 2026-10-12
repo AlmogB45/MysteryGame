@@ -33,7 +33,13 @@ export class TextInput {
     const zone = scene.add.zone(0, 0, w, 14).setOrigin(0, 0).setInteractive({ useHandCursor: true });
     zone.on('pointerup', () => this.focus());
     this.container.add([this.bg, this.text, this.caret, zone]);
-    this.handler = (e: KeyboardEvent) => this.onKey(e);
+    // Ignore the key that opened us (pressing T for the terminal used to type a "t" into it): Phaser
+    // hands that same event to listeners added while it is being dispatched.
+    const born = performance.now();
+    this.handler = (e: KeyboardEvent) => {
+      if (e.timeStamp <= born) return;
+      this.onKey(e);
+    };
     scene.input.keyboard?.on('keydown', this.handler);
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.input.keyboard?.off('keydown', this.handler));
     this.draw();

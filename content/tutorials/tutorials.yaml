@@ -56,7 +56,7 @@ tutorials:
     steps:
       - { text: "Oske: \"Read the request first. Then the papers that are meant to agree with it.\"", target: papers }
       - { text: "Take the THREAD ([key:thread]).", target: thread, wait: thread-on }
-      - { text: "Press on the \"Correct entry\" on the request and drag to the Born date on the certificate. Let go.", target: papers, wait: thread-done }
+      - { text: "Press on the \"Correct entry\" on the request and drag to the same entry on the Certificate of Birth (the name, or the date of birth). Let go.", target: papers, wait: thread-done }
       - { text: "The thread only says whether they agree. Here they do: nothing to contest.", target: findings }
       - { text: "Pick up SO RECORDED ([key:stampRecord]).", target: stamps, wait: stamp-picked }
       - { text: "Press on the request and hold — the stamp rises — then let go. It lands exactly where you are.", target: papers, wait: stamped }
@@ -71,7 +71,7 @@ tutorials:
       Then stamp CONTESTED ([key:stampContest]). A contest without a slip comes straight back.
       Right entry, right value, right proof: full credit. Right entry but the wrong value or proof: partial, and Oske leaves a note. Contest a record that was fine and it counts against you.
     steps:
-      - { text: "Oske: \"This one's wrong somewhere. Thread the name on the request to the name on the booklet.\"", target: papers, wait: mismatch }
+      - { text: "Oske: \"This one's wrong somewhere. Take the THREAD ([key:thread]) and thread the name on the request to the name on the booklet.\"", target: papers, wait: mismatch }
       - { text: "A mismatch. A slip of the pen: the booklet has it right. Take the PEN ([key:pen]) and circle the name on the request.", target: pen, wait: circled }
       - { text: "A correction slip. Choose what's TRUE — the spelling on the booklet.", target: slip, wait: slip-value }
       - { text: "And the PROOF — the booklet, or your thread.", target: slip, wait: slip-source }

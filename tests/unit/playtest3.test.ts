@@ -1,0 +1,72 @@
+/**
+ * Regressions from the Round 3 hand play-through (docs/BUGS.md B-020…): things a player saw on screen.
+ */
+import { describe, expect, it } from 'vitest';
+import { buildContent } from '../../src/content/loader';
+import { contentFiles } from '../../src/content/sources';
+import { Game } from '../../src/sim/game';
+import { defaultFamily } from '../../src/sim/state';
+import { Rng } from '../../src/sim/rng/rng';
+import { timelyGreeting } from '../../src/sim/shift/greeting';
+import { pickSources } from '../../src/ui/slipChoices';
+import { solveCase } from '../../src/sim/cases/solve';
+
+const content = buildContent(contentFiles());
+
+describe('round 3 play-through regressions', () => {
+  it('greetings follow the clock: no "Morning." after noon', () => {
+    expect(timelyGreeting('Morning. Ta for seeing me.', 9 * 60)).toBe('Morning. Ta for seeing me.');
+    expect(timelyGreeting('Morning. Ta for seeing me.', 13 * 60)).toBe('Afternoon. Ta for seeing me.');
+    expect(timelyGreeting('Good morning. I trust THIS window is the right one.', 15 * 60)).toBe('Good afternoon. I trust THIS window is the right one.');
+    expect(timelyGreeting('Morning! Big day.', 16 * 60)).toBe('Afternoon! Big day.');
+    expect(timelyGreeting('Hello. Our foreman gave me the morning off.', 16 * 60)).toBe('Hello. Our foreman gave me the morning off.');
+  });
+
+  it('a D-1 informant speaks of the deceased the right way round', () => {
+    const g = Game.newGame(content, 'RELATION', defaultFamily());
+    g.state.day = 3;
+    const inverse: Record<string, string[]> = { Mother: ['son', 'daughter'], Father: ['son', 'daughter'], Son: ['mother', 'father'], Daughter: ['mother', 'father'], Wife: ['husband'], Husband: ['wife'] };
+    let checked = 0;
+    for (let k = 0; k < 40; k++) {
+      const c = g.generator.generate(new Rng(`d1/${k}`), 3, 1, { form: 'D-1', outcome: 'APPROVE' });
+      if (c.form !== 'D-1' || !c.petitioner) continue;
+      const form = c.docs.find((d) => d.type === 'form_d1');
+      const rel = form?.values.relation;
+      if (!rel) continue;
+      const said = /My (\w+), /.exec(c.petitioner.purpose)?.[1];
+      if (!said) continue;
+      expect(inverse[rel], `${rel} → "${c.petitioner.purpose}"`).toContain(said);
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(5);
+  });
+
+  it('a seal never covers a field (the booklet seal hid its address)', () => {
+    for (const t of content.docTypes) {
+      if (!t.seal) continue;
+      const s = { x: t.seal.x - 12, y: t.seal.y - 12, w: 24, h: 24 };
+      for (const f of t.fields) {
+        const r = { x: f.x, y: f.y, w: f.w ?? 60, h: 11 };
+        const overlap = s.x < r.x + r.w && r.x < s.x + s.w && s.y < r.y + r.h && r.y < s.y + s.h;
+        expect(overlap, `${t.id}: seal over ${f.key}`).toBe(false);
+      }
+    }
+  });
+
+  it('the proof the rules need is always among the choices (the picker shows them all)', () => {
+    // The desk picker used to cut the list at 24 rows; late in the game the right clause sat beyond it.
+    for (const day of [10, 30]) {
+      const g = Game.newGame(content, 'PICKALL', defaultFamily());
+      g.debugJumpToDay(day, 'Desk');
+      const s = g.startShift();
+      for (let n = 0; n < 10; n++) {
+        const c = s.next();
+        if (!c) break;
+        const sol = solveCase(s, c);
+        if (sol.slip?.source) expect(pickSources(g, s).map((o) => o.value)).toContain(sol.slip.source);
+        if (sol.slip) s.setSlip(sol.slip);
+        s.act(sol.action);
+      }
+    }
+  });
+});

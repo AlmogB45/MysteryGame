@@ -29,7 +29,7 @@ feedGrammar:
         - "{@weather} again in {@district}. Shocking, nobody is shocked."
         - "Fog so thick on the canal you could lean on it."
         - "If it rains one more day I'm growing gills."
-        - "[weather_word] {@weekday}. The usual."
+        - "{@weekday}, and [weather_word]. The usual."
     - id: small
       weight: 5
       tags: [life]

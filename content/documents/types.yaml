@@ -7,13 +7,14 @@ docTypes:
     stock: doc.id
     header: CIVIC LEDGER · IDENTITY BOOKLET
     photo: { x: 10, y: 18, w: 40, h: 50 }
-    seal: { x: 30, y: 82 }
+    # The seal sits beside the photo, clear of the address (it used to cover it: unreadable, unthreadable).
+    seal: { x: 64, y: 56 }
     fields:
-      - { key: name, label: Name, attr: name, role: subject, x: 84, y: 14, w: 72 }
-      - { key: ledgerNo, label: Ledger No., attr: ledgerNo, role: subject, x: 84, y: 30, w: 72 }
-      - { key: birth, label: Born, attr: birth, role: subject, x: 84, y: 46, w: 72 }
-      - { key: district, label: District, attr: district, role: subject, x: 84, y: 62, w: 72 }
-      - { key: expiry, label: Valid until, attr: expiry, role: doc, x: 84, y: 78, w: 72 }
+      - { key: name, label: Name, attr: name, role: subject, x: 84, y: 17, w: 72 }
+      - { key: ledgerNo, label: Ledger No., attr: ledgerNo, role: subject, x: 84, y: 33, w: 72 }
+      - { key: birth, label: Born, attr: birth, role: subject, x: 84, y: 49, w: 72 }
+      - { key: district, label: District, attr: district, role: subject, x: 84, y: 65, w: 72 }
+      - { key: expiry, label: Valid until, attr: expiry, role: doc, x: 84, y: 81, w: 72 }
       - { key: address, label: Address, attr: address, role: subject, x: 8, y: 70, w: 70, size: 5 }
 
   - id: form_l12
@@ -125,7 +126,7 @@ docTypes:
       - { key: birth, label: Born, attr: birth, role: subject, x: 14, y: 42, w: 70 }
       - { key: district, label: District of birth, attr: birthDistrict, role: subject, x: 96, y: 42, w: 80 }
       - { key: father, label: Father, attr: fatherName, role: subject, x: 14, y: 60, w: 160 }
-      - { key: mother, label: Mother, attr: motherName, role: subject, x: 14, y: 78, w: 160 }
+      - { key: mother, label: Mother, attr: motherName, role: subject, x: 14, y: 78, w: 128 }
       - { key: ledgerNo, label: Registered as, attr: ledgerNo, role: subject, x: 14, y: 96, w: 100 }
 
   - id: death_cert
@@ -205,7 +206,7 @@ docTypes:
   - id: undertaker_slip
     title: Undertaker's Slip
     stock: doc.card
-    header: FUNERAL FURNISHERS · RECEIPT
+    header: UNDERTAKER'S SLIP · RECEIPT
     fields:
       - { key: name, label: For the late, attr: name, role: deceased, x: 8, y: 20, w: 134 }
       - { key: deathDate, label: Died, attr: deathDate, role: deceased, x: 8, y: 36, w: 70 }
@@ -249,7 +250,7 @@ docTypes:
       - { key: name, label: Carter, attr: name, role: subject, x: 8, y: 20, w: 134 }
       - { key: ledgerNo, label: Ledger No., attr: ledgerNo, role: subject, x: 8, y: 36, w: 70 }
       - { key: licence, label: Licence, attr: cardNo, role: doc, x: 82, y: 36, w: 60 }
-      - { key: route, label: Route, attr: route, role: doc, x: 8, y: 52, w: 110, size: 5 }
+      - { key: route, label: Route, attr: route, role: doc, x: 8, y: 52, w: 100, size: 5 }
       - { key: expiry, label: Valid until, attr: expiry, role: doc, x: 8, y: 68, w: 70 }
 
   - id: form_s1

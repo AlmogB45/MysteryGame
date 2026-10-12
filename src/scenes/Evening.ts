@@ -91,7 +91,8 @@ export class EveningScene extends RoomScene {
 
   // ------------------------------------------------------------------ budget
 
-  openBudget(): void {
+  /** `then`: what to do once it's settled (from Sleep: go to bed, without a second click). */
+  openBudget(then?: () => void): void {
     const sim = this.sim;
     const b: BudgetChoice = { ...sim.state.budget, extras: [...sim.state.budget.extras] };
     const m = this.modalPanel(150, 40, 340, 270, 0xe8dcc0);
@@ -143,6 +144,7 @@ export class EveningScene extends RoomScene {
       sim.state.budget = b;
       this.budgetSeen = true;
       m.close();
+      then?.();
     }, { w: 60, h: 16, size: 8 });
     c.add(ok.container);
     services.audio.sfx('sfx.page_turn', { volume: 0.5 });
@@ -166,7 +168,7 @@ export class EveningScene extends RoomScene {
 
   private sleep(): void {
     if (!this.budgetSeen) {
-      this.openBudget();
+      this.openBudget(() => this.sleep());
       toast(this, 'Settle the household book first.', 'info', 30);
       return;
     }

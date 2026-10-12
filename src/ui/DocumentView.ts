@@ -244,7 +244,11 @@ export class DocumentView extends Phaser.GameObjects.Container {
     }
     // Free-text body
     if (t?.body && d.body) {
-      const b = bs.txt(t.body.x, t.body.y, d.body, { face: (d.typeface === 'vale' ? 'type' : t.body.face) as 'type', size: t.body.size, color: inkColor, wrap: t.body.w, lineSpacing: 2 });
+      // Below the printed header (it used to start on top of it), and shrunk to fit the paper if long.
+      const top = headerText && t.body.y < 20 ? 20 : t.body.y;
+      const b = bs.txt(t.body.x, top, d.body, { face: (d.typeface === 'vale' ? 'type' : t.body.face) as 'type', size: t.body.size, color: inkColor, wrap: t.body.w, lineSpacing: 2 });
+      const room = this.dh - top - 6;
+      if (b.height > room) b.setScale(room / b.height);
       b.setAlpha(fade);
       this.addBody(b);
     }

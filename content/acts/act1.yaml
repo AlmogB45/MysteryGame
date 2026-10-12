@@ -12,7 +12,7 @@ days:
       stories:
         - Hallow Junction to run the new timetable from Monday.
         - Kessmoor colliery band keeps the Coal Sunday cup.
-        - Remembrance lanterns on sale at all Ostrel post offices.
+        - Remembrance Day committee to meet at the Long Hall on Thursday.
     mail: [appointment]
     unlock: [stamps, crossref, rulebook, terminal, notebook]
     shiftIntro: oske.d1.intro
@@ -28,7 +28,7 @@ days:
         district: ostrel
         tutorial:
           - A Correction of Record. Read the request first.
-          - "THE THREAD: drag from the \"Correct entry\" to the Born date on the Certificate of Birth. Does it match?"
+          - "THE THREAD: drag from the \"Correct entry\" to the same entry on the Certificate of Birth. Does it match?"
           - If the papers agree with themselves, stamp SO RECORDED (1), anywhere on the request. Hold to raise the stamp; let go to bring it down.
       - id: d1.c2
         order: 2
@@ -129,7 +129,7 @@ days:
             body: "OSTREL RATES OFFICE — DEMAND\nTo: A. Penhallow, 6 Coalgate, Ostrel.\nLedger No. OS 3318-2094.\nArrears 377–388: 132 crowns.\nPay within 14 days."
         tutorial:
           - Search the terminal by his name. How many of him are there?
-          - "Thread his booklet's Ledger No. to the 'Recorded as' number on his form. Two digits swapped, a slip. Circle 'Recorded as' and CONTEST: the true number is on his booklet."
+          - "Print the Ostrel record and thread its Ledger No. to the one on his booklet: the same man, two digits swapped. Circle 'Recorded as' on his form and CONTEST: the true number is on his booklet."
         onStamp:
           AMEND:
             flags: { penhallowMerged: true }

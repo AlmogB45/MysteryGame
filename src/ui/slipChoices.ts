@@ -77,7 +77,8 @@ export function pickValues(sim: Game, shift: Shift, field: string): Choice[] {
   const seen = new Map<string, string>();
   const add = (v: string, where: string) => {
     const k = v.trim();
-    if (k && !seen.has(k)) seen.set(k, where);
+    // A blank printed as a dash ("Died: —") is not a value anyone can be wrong about.
+    if (k && !/^[-—–\s]+$/.test(k) && !seen.has(k)) seen.set(k, where);
   };
   for (const d of shift.deskDocs()) {
     const t = sim.content.docTypeById.get(d.type);
@@ -96,7 +97,8 @@ export function pickValues(sim: Game, shift: Shift, field: string): Choice[] {
 /** What can be cited as proof. */
 export function pickSources(sim: Game, shift: Shift): Choice[] {
   const out: Choice[] = [];
-  for (const t of shift.currentThreads()) out.push({ label: `Thread: ${t.text}`, value: `thread:${t.id}` });
+  // A thread that compared nothing proves nothing.
+  for (const t of shift.currentThreads()) if (t.result !== 'cannot') out.push({ label: `Thread: ${t.text}`, value: `thread:${t.id}` });
   for (const d of shift.deskDocs()) out.push({ label: docTitle(sim, d), value: d.id });
   out.push({ label: 'The wall calendar', value: 'calendar' });
   if (shift.current?.petitioner) out.push({ label: 'The person at the window', value: 'face' });

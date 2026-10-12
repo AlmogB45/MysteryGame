@@ -19,6 +19,7 @@ import { refKey, refFromKey, type Thread } from '../sim/cases/thread';
 import type { CorrectionSlip } from '../sim/cases/slip';
 import { ACTION_LABEL, type Action } from '../sim/cases/verdict';
 import { solveCase } from '../sim/cases/solve';
+import { timelyGreeting } from '../sim/shift/greeting';
 import { DocumentView, FOLD_H, FOLD_W, cosmeticRng } from '../ui/DocumentView';
 import { RulebookPanel } from '../ui/RulebookPanel';
 import { TerminalPanel } from '../ui/TerminalPanel';
@@ -40,6 +41,10 @@ type Mode = 'none' | 'thread' | 'pen';
 const STAMP_FRAME: Record<'RECORD' | 'CONTEST' | 'HERON', number> = { RECORD: 3, CONTEST: 2, HERON: 5 };
 const RACK_X = 466;
 const RACK_Y = 320;
+/** Papers stack from depth 100 up to this (renumbered when they reach it); the stamp rack sits just above. */
+const PAPER_MAX_DEPTH = 1100;
+/** Above every paper, below the margin scrap (1300), panels (3000), dialogue (5000) and held stamps. */
+const RACK_DEPTH = 1200;
 const TRAY = new Phaser.Geom.Rectangle(90, 250, 56, 44);
 const SLIP = { x: 486, y: 252, w: 150, h: 54 };
 
@@ -56,6 +61,7 @@ export class DeskScene extends BaseScene implements DeskHost {
   private speech!: Phaser.GameObjects.Text;
   private speechBg!: Phaser.GameObjects.Graphics;
   private askBtn: UIButton | null = null;
+  private endShiftBtn: UIButton | null = null;
   private questionBtn: UIButton | null = null;
   // modes
   private mode: Mode = 'none';
@@ -144,9 +150,10 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.buildInput();
     this.tools = new DeskTools(this);
     this.tools.build();
-    this.hintG = this.add.graphics().setDepth(7300);
-    this.circleG = this.add.graphics().setDepth(7550);
-    this.threadG = this.add.graphics().setDepth(7600);
+    this.hintG = this.add.graphics().setDepth(1240);
+    this.circleG = this.add.graphics().setDepth(1250);
+    // Threads, circles and hints lie on the desk: above the papers and rack, under panels (3000).
+    this.threadG = this.add.graphics().setDepth(1260);
     // Whatever came up the tube overnight is waiting in the basket.
     this.tools.tick(this.shift.clock);
     // Papers left on the desk for today.
@@ -182,6 +189,9 @@ export class DeskScene extends BaseScene implements DeskHost {
     // Clock
     this.clockG = this.add.graphics();
     this.timeText = this.txt(392, 68, '', { face: 'label', size: 5, color: PAL.ink, align: 'center' }).setOrigin(0.5, 0);
+    // With the shift timer off (Settings) the clock barely moves, so the clerk ends the day himself.
+    this.endShiftBtn = this.button(412, 82, 'END SHIFT', () => this.endShiftByHand(), { w: 48, h: 11, size: 5, face: 'label', bg: PAL.paper, bgHover: PAL.paperLight, border: PAL.ink });
+    this.endShiftBtn.container.setVisible(false);
     this.coach.anchor('clock', 370, 18, 46, 60);
     // Quota tally, and the forms-in-use notice, on the board.
     this.tallyText = this.txt(512, 21, '', { face: 'hand', size: 7, color: PAL.ink, wrap: 30 });
@@ -273,14 +283,15 @@ export class DeskScene extends BaseScene implements DeskHost {
   }
 
   private buildStamps(): void {
-    this.add.image(458, 318, 'desk.stamp_rack').setOrigin(0, 0);
+    // The rack stands above the papers (they slide under it), so a stamp is always within reach.
+    this.add.image(458, 318, 'desk.stamp_rack').setOrigin(0, 0).setDepth(RACK_DEPTH);
     const available: ('RECORD' | 'CONTEST' | 'HERON')[] = ['RECORD', 'CONTEST'];
     if (this.sim.hasTool('heron') || this.sim.state.act5.heronStamp) available.push('HERON');
     const K = services.settings.keys;
     const keyFor = { RECORD: K.stampRecord, CONTEST: K.stampContest, HERON: K.stampHeron };
     available.forEach((s, i) => {
       const x = RACK_X + i * 36;
-      const img = this.add.image(x, RACK_Y, 'desk.stamps', STAMP_FRAME[s]).setOrigin(0, 0).setInteractive({ useHandCursor: true });
+      const img = this.add.image(x, RACK_Y, 'desk.stamps', STAMP_FRAME[s]).setOrigin(0, 0).setDepth(RACK_DEPTH).setInteractive({ useHandCursor: true });
       if (s === 'HERON') img.setTint(0xb8e0d0);
       img.on('pointerdown', (p: Phaser.Input.Pointer) => {
         p.event.stopPropagation();
@@ -291,9 +302,9 @@ export class DeskScene extends BaseScene implements DeskHost {
       img.on('pointerout', () => this.tweens.add({ targets: img, y: RACK_Y, duration: 80 }));
       this.rackStamps.set(s, img);
       const key = keyFor[s].replace('ONE', '1').replace('TWO', '2').replace('THREE', '3');
-      this.txt(x + 14, 352, key, { face: 'label', size: 5, color: PAL.paperShadow, align: 'center' }).setOrigin(0.5, 0);
+      this.txt(x + 14, 352, key, { face: 'label', size: 5, color: PAL.paperShadow, align: 'center' }).setOrigin(0.5, 0).setDepth(RACK_DEPTH);
     });
-    this.txt(458, 308, 'SO RECORDED · CONTESTED', { face: 'label', size: 4.5, color: PAL.paperShadow });
+    this.txt(458, 308, 'SO RECORDED · CONTESTED', { face: 'label', size: 4.5, color: PAL.paperShadow }).setDepth(RACK_DEPTH);
     this.coach.anchor('stamps', 456, 306, 30 + available.length * 36, 54);
   }
 
@@ -307,7 +318,11 @@ export class DeskScene extends BaseScene implements DeskHost {
       if (this.sim.hasTool('crossref') && free()) this.setMode(this.mode === 'thread' ? 'none' : 'thread');
     });
     kb.on(`keydown-${K.pen}`, () => this.sim.hasTool('crossref') && free() && this.setMode(this.mode === 'pen' ? 'none' : 'pen'));
-    kb.on(`keydown-${K.next}`, () => free() && !this.coach.blocking && this.callNext());
+    kb.on(`keydown-${K.next}`, () => {
+      // A lesson card waiting for "Next"/"Got it" takes SPACE first; otherwise it would swallow it silently.
+      if (this.coach.blocking) this.coach.advance();
+      else if (free()) this.callNext();
+    });
     kb.on(`keydown-${K.confirm}`, () => {
       if (!free() || !this.held) return;
       // Keyboard play: the held stamp comes down in the middle of the request form.
@@ -376,6 +391,8 @@ export class DeskScene extends BaseScene implements DeskHost {
 
   private marginNote: Phaser.GameObjects.Container | null = null;
   private officeShown = false;
+  /** `${caseId}:${field}` whose TRUE value was deliberately chosen (so a null reads "— none", not a blank). */
+  private valueChosenFor: string | null = null;
 
   private toIdle(): void {
     this.deskState = 'idle';
@@ -413,7 +430,7 @@ export class DeskScene extends BaseScene implements DeskHost {
   private arrive(c: Case): void {
     this.deskState = 'serving';
     if (c.petitioner) {
-      this.say([c.petitioner.greet, c.petitioner.purpose, c.petitioner.bribe ? c.petitioner.bribeLine : ''].filter(Boolean).join(' '));
+      this.say([timelyGreeting(c.petitioner.greet, this.shift.clock), c.petitioner.purpose, c.petitioner.bribe ? c.petitioner.bribeLine : ''].filter(Boolean).join(' '));
       this.askBtn?.container.destroy();
       if (c.petitioner.ask.length) this.askBtn = this.button(222, 104, 'ASK', () => this.ask(c), { w: 30, h: 12, size: 6, face: 'label', bg: PAL.paper, bgHover: PAL.paperLight, border: PAL.ink });
       if (c.petitioner.bribe) this.showEnvelope(c.petitioner.bribe);
@@ -472,19 +489,10 @@ export class DeskScene extends BaseScene implements DeskHost {
   private placeDoc(d: Doc, x: number, y: number, fromCounter: boolean): DocumentView {
     const fatigue = Math.max(0, (this.sim.state.meters.fatigue - TUNING.fatigue.blurThreshold) / 40);
     const v = new DocumentView(this, fromCounter ? 172 : x, fromCounter ? 118 : y, d, docType(services.content, d), { fatigueBlur: fatigue });
-    v.setDepth(++this.topDepth);
+    this.raise(v);
     // Papers never land quite square.
     const rot = (cosmeticRng(d.id + 'rot')() - 0.5) * 0.07;
-    // Every paper lands wholly on screen — rotated corners and shadow included — so its bottom lines
-    // (date, signature) can be read and stamped (B-017). The paper turns about its top-left corner.
-    const cos = Math.cos(rot),
-      sin = Math.sin(rot);
-    const xs = [0, v.dw * cos, -v.dh * sin, v.dw * cos - v.dh * sin];
-    const ys = [0, v.dw * sin, v.dh * cos, v.dw * sin + v.dh * cos];
-    const M = 3,
-      SHADOW = 2;
-    x = Math.max(M - Math.min(...xs), Math.min(x, this.W - M - SHADOW - Math.max(...xs)));
-    y = Math.max(M - Math.min(...ys), Math.min(y, this.H - M - SHADOW - Math.max(...ys)));
+    ({ x, y } = this.onScreen(v.dw, v.dh, x, y, rot));
     this.docViews.set(d.id, v);
     this.makeDraggable(v);
     if (fromCounter) {
@@ -492,6 +500,24 @@ export class DeskScene extends BaseScene implements DeskHost {
       this.tweens.add({ targets: v, x, y, scale: 1, alpha: 1, rotation: rot, duration: 420, ease: 'Cubic.easeOut' });
     } else v.setPosition(x, y).setRotation(rot);
     return v;
+  }
+
+  /**
+   * Where a w×h paper at (x, y), turned by `rot` about its top-left corner, must sit to be wholly on
+   * screen — rotated corners and shadow included — so its bottom lines (date, signature) can be read and
+   * stamped (B-017). Used on arrival, by TIDY, and when a paper is unfolded.
+   */
+  private onScreen(w: number, h: number, x: number, y: number, rot = 0): { x: number; y: number } {
+    const cos = Math.cos(rot),
+      sin = Math.sin(rot);
+    const xs = [0, w * cos, -h * sin, w * cos - h * sin];
+    const ys = [0, w * sin, h * cos, w * sin + h * cos];
+    const M = 3,
+      SHADOW = 2;
+    return {
+      x: Math.max(M - Math.min(...xs), Math.min(x, this.W - M - SHADOW - Math.max(...xs))),
+      y: Math.max(M - Math.min(...ys), Math.min(y, this.H - M - SHADOW - Math.max(...ys))),
+    };
   }
 
   private requestView(): DocumentView | undefined {
@@ -529,7 +555,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     v.on('pointerdown', (p: Phaser.Input.Pointer) => {
       this.dragMoved = false;
       if (p.rightButtonDown() || this.held) return;
-      v.setDepth(++this.topDepth);
+      this.raise(v);
       if (this.mode !== 'none' && !v.folded) {
         const l = this.local(v, p.worldX, p.worldY);
         const f = v.fieldAt(l.x, l.y);
@@ -574,11 +600,14 @@ export class DeskScene extends BaseScene implements DeskHost {
   private toggleFold(v: DocumentView): void {
     if (this.held) return;
     v.fold(!v.folded);
-    v.setDepth(++this.topDepth);
+    this.raise(v);
     services.audio.sfx('sfx.paper', { volume: 0.55, rate: v.folded ? 1.25 : 0.95 });
     if (v.folded) {
       v.setPosition(Phaser.Math.Clamp(v.x, 0, 640 - FOLD_W), Phaser.Math.Clamp(v.y, 146, 360 - FOLD_H));
       this.coach.event('fold');
+    } else {
+      const p = this.onScreen(v.dw, v.dh, v.x, v.y, v.rotation);
+      v.setPosition(p.x, p.y);
     }
   }
 
@@ -593,13 +622,14 @@ export class DeskScene extends BaseScene implements DeskHost {
       const col = Math.floor(i / 6),
         row = i % 6;
       this.tweens.add({ targets: v, x: 410 - col * (FOLD_W + 6), y: 150 + row * (FOLD_H + 3), rotation: 0, duration: 220 + i * 25, ease: 'Cubic.easeOut' });
-      v.setDepth(++this.topDepth);
+      this.raise(v);
       i++;
     }
     if (req) {
       if (req.folded) req.fold(false);
-      this.tweens.add({ targets: req, x: 150, y: 148, rotation: 0, duration: 220, ease: 'Cubic.easeOut' });
-      req.setDepth(++this.topDepth);
+      const p = this.onScreen(req.dw, req.dh, 150, 148);
+      this.tweens.add({ targets: req, x: p.x, y: p.y, rotation: 0, duration: 220, ease: 'Cubic.easeOut' });
+      this.raise(req);
     }
     services.audio.sfx('sfx.paper_slide', { volume: 0.6, rate: 1.1 });
     this.coach.event('tidy');
@@ -763,7 +793,8 @@ export class DeskScene extends BaseScene implements DeskHost {
     // The pen's circle.
     const cg = this.circleG;
     cg.clear();
-    const slip = this.shift.current ? this.shift.currentSlip() : null;
+    const open = this.caseOpen();
+    const slip = open ? this.shift.currentSlip() : null;
     if (slip) {
       const r = refFromKey(slip.field);
       const at = this.anchorOf(r);
@@ -816,12 +847,28 @@ export class DeskScene extends BaseScene implements DeskHost {
 
   // ------------------------------------------------------------------ the pad: threads, or the slip
 
+  /** Bring a paper to the top of the pile, keeping the pile below the stamp rack. */
+  private raise(v: DocumentView): void {
+    if (this.topDepth >= PAPER_MAX_DEPTH) {
+      // Renumber the pile in its current order, from the bottom.
+      this.topDepth = 100;
+      for (const x of [...this.docViews.values()].sort((a, b) => a.depth - b.depth)) x.setDepth(++this.topDepth);
+    }
+    v.setDepth(++this.topDepth);
+  }
+
+  /** A case is at the window and not yet decided (its slip and threads are live). */
+  private caseOpen(): boolean {
+    return !!this.shift.current && (this.deskState === 'serving' || this.deskState === 'arriving');
+  }
+
   private refreshPad(): void {
     const L = this.padLayer;
     L.removeAll(true);
     const g = this.padGroup;
     g.clear();
-    const slip = this.shift.current ? this.shift.currentSlip() : null;
+    const open = this.caseOpen();
+    const slip = open ? this.shift.currentSlip() : null;
     if (slip) {
       // The correction slip: a pink carbon-backed chit.
       g.fillStyle(0x000000, 0.25).fillRect(SLIP.x + 2, SLIP.y + 2, SLIP.w, SLIP.h);
@@ -844,16 +891,17 @@ export class DeskScene extends BaseScene implements DeskHost {
         L.add(t);
       };
       row(SLIP.y + 11, 'ENTRY', labelOfRef(this.sim, this.shift, slip.field), null);
-      row(SLIP.y + 25, 'TRUE', slip.value ?? '[choose — or none]', () => this.openPicker('value'));
+      const noneChosen = this.valueChosenFor === `${this.shift.current?.id}:${slip.field}`;
+      row(SLIP.y + 25, 'TRUE', slip.value ?? (noneChosen ? '— none' : '[choose — or none]'), () => this.openPicker('value'));
       row(SLIP.y + 39, 'PROOF', slip.source ? labelOfRef(this.sim, this.shift, slip.source) : '[choose the proof]', () => this.openPicker('source'));
       return;
     }
     g.fillStyle(PAL.paperLight, 1).fillRect(SLIP.x, SLIP.y, SLIP.w, SLIP.h - 6);
     g.lineStyle(1, PAL.paperDark, 1).strokeRect(SLIP.x + 0.5, SLIP.y + 0.5, SLIP.w - 1, SLIP.h - 7);
     L.add(this.txt(SLIP.x + 4, SLIP.y + 2, 'THREADS', { face: 'label', size: 5, color: PAL.stampRed }));
-    const threads = this.shift.current ? this.shift.currentThreads() : [];
+    const threads = open ? this.shift.currentThreads() : [];
     const mark = (t: Thread) => (t.result === 'match' ? '=' : t.result === 'mismatch' ? '≠' : '·');
-    L.add(this.txt(SLIP.x + 4, SLIP.y + 10, threads.slice(-4).map((t) => `${mark(t)} ${t.text.length > 64 ? t.text.slice(0, 62) + '…' : t.text}`).join('\n') || (this.shift.current ? '—' : ''), { face: 'hand', size: 5.5, color: PAL.inkBlue, wrap: SLIP.w - 8, lineSpacing: 0 }));
+    L.add(this.txt(SLIP.x + 4, SLIP.y + 10, threads.slice(-4).map((t) => `${mark(t)} ${t.text.length > 64 ? t.text.slice(0, 62) + '…' : t.text}`).join('\n') || (open ? '—' : ''), { face: 'hand', size: 5.5, color: PAL.inkBlue, wrap: SLIP.w - 8, lineSpacing: 0 }));
     if (threads.length) {
       const clr = this.txt(SLIP.x + SLIP.w - 30, SLIP.y + 2, 'clear', { face: 'label', size: 4.5, color: PAL.inkFaded }).setInteractive({ useHandCursor: true });
       clr.on('pointerup', () => {
@@ -873,18 +921,25 @@ export class DeskScene extends BaseScene implements DeskHost {
     const c = this.add.container(0, 0).setDepth(7800);
     const shade = this.add.rectangle(0, 0, 640, 360, 0x000000, 0.25).setOrigin(0, 0).setInteractive();
     shade.on('pointerup', () => this.closePicker());
-    const w = 250;
-    const rows = Math.min(options.length, 24);
+    // Every option is offered: a long list (threads, papers, notes and the whole rulebook can pass 40)
+    // flows into further columns rather than being cut off — the right proof is often near the end.
+    const PER_COL = 24;
+    const cols = Math.max(1, Math.ceil(options.length / PER_COL));
+    const colW = cols === 1 ? 250 : Math.floor(Math.min(250, (this.W - 12) / cols));
+    const w = colW * cols;
+    const rows = Math.min(options.length, PER_COL);
     const h = 22 + rows * 12;
-    const x0 = 486 - w - 6,
+    const x0 = cols === 1 ? 486 - w - 6 : Math.round((this.W - w) / 2),
       y0 = Math.max(6, 318 - h);
     const g = this.add.graphics();
     g.fillStyle(0x000000, 0.3).fillRect(x0 + 3, y0 + 3, w, h);
     g.fillStyle(0xf6eedc, 1).fillRect(x0, y0, w, h);
     g.lineStyle(1, PAL.ink, 1).strokeRect(x0 + 0.5, y0 + 0.5, w - 1, h - 1);
     c.add([shade, g, this.txt(x0 + 6, y0 + 4, which === 'value' ? 'WHAT IS TRUE — values you have seen' : 'HOW YOU KNOW — what proves it', { face: 'label', size: 5, color: PAL.stampRed })]);
-    options.slice(0, rows).forEach((o, i) => {
-      const t = this.txt(x0 + 8, y0 + 16 + i * 12, o.label, { face: 'ui', size: 6, color: PAL.ink, wrap: w - 14 });
+    options.forEach((o, i) => {
+      const col = Math.floor(i / PER_COL),
+        row = i % PER_COL;
+      const t = this.txt(x0 + 8 + col * colW, y0 + 16 + row * 12, o.label, { face: 'ui', size: 6, color: PAL.ink, wrap: colW - 14 });
       if (t.height > 11) t.setScale(1, 11 / t.height);
       t.setInteractive({ useHandCursor: true });
       t.on('pointerover', () => t.setColor('#9a3b32'));
@@ -893,6 +948,7 @@ export class DeskScene extends BaseScene implements DeskHost {
         const s = this.shift.currentSlip();
         if (!s) return;
         const next: CorrectionSlip = which === 'value' ? { ...s, value: o.value } : { ...s, source: o.value };
+        if (which === 'value') this.valueChosenFor = `${this.shift.current?.id}:${s.field}`;
         this.shift.setSlip(next);
         services.audio.sfx('sfx.paper', { volume: 0.35, rate: 1.6 });
         this.closePicker();
@@ -1353,6 +1409,12 @@ export class DeskScene extends BaseScene implements DeskHost {
     });
   }
 
+  /** Timer off: the window closes when the clerk says so (the quota still counts). */
+  private endShiftByHand(): void {
+    if (services.settings.timer !== 'off' || this.deskState !== 'idle' || this.dialogue || this.overlay) return;
+    this.endOfDay();
+  }
+
   /** Nothing left to put down: the pause menu. The desk (and its clock) stops; no saving mid-shift. */
   private openPause(): void {
     this.scene.launch('Pause', { from: this.scene.key, noSave: true });
@@ -1386,6 +1448,7 @@ export class DeskScene extends BaseScene implements DeskHost {
 
   override update(_t: number, dt: number): void {
     if (!this.shift) return;
+    this.endShiftBtn?.container.setVisible(services.settings.timer === 'off' && this.deskState === 'idle');
     this.updateStampCursor(dt);
     this.drawThreads();
     this.pollGamepad();
