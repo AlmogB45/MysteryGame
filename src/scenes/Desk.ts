@@ -62,6 +62,8 @@ export class DeskScene extends BaseScene implements DeskHost {
   private speechBg!: Phaser.GameObjects.Graphics;
   private askBtn: UIButton | null = null;
   private endShiftBtn: UIButton | null = null;
+  /** SPACE pressed while the last petitioner was leaving. */
+  private nextQueued = false;
   private questionBtn: UIButton | null = null;
   // modes
   private mode: Mode = 'none';
@@ -122,6 +124,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.held = null;
     this.windingUp = false;
     this.pressing = false;
+    this.nextQueued = false;
     // The tween manager outlives a restart; never begin a day inside yesterday's hit-stop.
     this.tweens.timeScale = 1;
     this.overlay = null;
@@ -322,6 +325,8 @@ export class DeskScene extends BaseScene implements DeskHost {
     kb.on(`keydown-${K.next}`, () => {
       // A lesson card waiting for "Next"/"Got it" takes SPACE first; otherwise it would swallow it silently.
       if (this.coach.blocking) this.coach.advance();
+      // Pressed while the last petitioner is still going: the next one is called as soon as he has gone.
+      else if (free() && this.deskState === 'leaving') this.nextQueued = true;
       else if (free()) this.callNext();
     });
     kb.on(`keydown-${K.confirm}`, () => {
@@ -363,7 +368,8 @@ export class DeskScene extends BaseScene implements DeskHost {
         return;
       }
       const onRack = over.some((o) => [...this.rackStamps.values()].includes(o as Phaser.GameObjects.Image));
-      if (this.held && !this.pressing && !onRack && p.worldY > 140) this.windUp();
+      // Anywhere on the desk, or on a paper wherever it lies (one dragged up over the counter can be stamped too).
+      if (this.held && !this.pressing && !onRack && (p.worldY > 140 || this.topDocAt(p.worldX, p.worldY))) this.windUp();
     });
     this.input.on('pointerup', (p: Phaser.Input.Pointer) => {
       if (this.held && this.windingUp) this.slam(p.worldX, p.worldY);
@@ -1322,6 +1328,10 @@ export class DeskScene extends BaseScene implements DeskHost {
         else {
           this.checkPhone();
           this.coach.offer(this.nextLesson());
+          if (this.nextQueued) {
+            this.nextQueued = false;
+            this.time.delayedCall(250, () => this.callNext());
+          }
         }
       });
     });

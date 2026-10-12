@@ -43,12 +43,8 @@ export class EveningScene extends RoomScene {
     this.hotspot(286, 182, 100, 16, 'The household book (budget)', () => this.openBudget());
     this.hotspot(386, 170, 48, 22, 'The biscuit tin (her letters)', () => openLetters(this, 'tin'));
     if (sim.state.collections.some((c) => c.startsWith('mail:'))) this.hotspot(566, 238, 60, 26, 'The post', () => openLetters(this, 'post'));
-    if (sim.act >= 5 && sim.day <= 35)
-      this.hotspot(196, 40, 140, 110, 'The plan', () => {
-        this.scene.launch('Plan', { from: 'Evening' });
-        this.scene.pause();
-      });
-    else if (sim.hasTool('pinboard')) this.hotspot(196, 40, 140, 110, 'The Private Ledger (cork board)', () => this.goto('Pinboard', undefined, 400));
+    this.ledgerUp = false;
+    this.showLedger();
     if (sim.hasTool('archive')) this.hotspot(560, 118, 70, 128, 'Go back to the Customs House (the archive)', () => this.goto('Archive', undefined, 600));
     if (sim.hasTool('collection'))
       this.hotspot(520, 100, 90, 10, 'The collection book', () => {
@@ -85,8 +81,52 @@ export class EveningScene extends RoomScene {
     const playable = beats.filter((b) => services.content.dialogues.has(b));
     const memory = pendingMemory(sim, 'evening');
     const remember = () => memory && this.time.delayedCall(800, () => playMemory(this, memory));
-    if (playable.length) this.time.delayedCall(900, () => this.runDialogues(playable, remember));
+    // Tonight's scenes can bring the board home (day 10): hang it once they are over.
+    if (playable.length)
+      this.time.delayedCall(900, () =>
+        this.runDialogues(playable, () => {
+          this.showLedger();
+          remember();
+        }),
+      );
     else if (memory) this.time.delayedCall(2000, remember);
+  }
+
+  private ledgerUp = false;
+
+  /** The cork board by the window (the Private Ledger; in Act V, the plan), once he has one. */
+  private showLedger(): void {
+    const sim = this.sim;
+    const plan = sim.act >= 5 && sim.day <= 35;
+    if (this.ledgerUp || (!plan && !sim.hasTool('pinboard'))) return;
+    this.ledgerUp = true;
+    this.drawCorkBoard(plan);
+    if (plan)
+      this.hotspot(238, 40, 96, 74, 'The plan', () => {
+        this.scene.launch('Plan', { from: 'Evening' });
+        this.scene.pause();
+      });
+    else this.hotspot(238, 40, 96, 74, 'The Private Ledger (cork board)', () => this.goto('Pinboard', undefined, 400));
+  }
+
+  private drawCorkBoard(plan: boolean): void {
+    const g = this.add.graphics().setDepth(2);
+    const x = 242,
+      y = 44,
+      w = 88,
+      h = 66;
+    g.fillStyle(0x000000, 0.25).fillRect(x + 2, y + 2, w, h);
+    g.fillStyle(PAL.corkDark, 1).fillRect(x - 3, y - 3, w + 6, h + 6);
+    g.fillStyle(PAL.cork, 1).fillRect(x, y, w, h);
+    for (let i = 0; i < 70; i++) g.fillStyle(PAL.corkDark, 0.5).fillRect(x + ((i * 37) % w), y + ((i * 23) % h), 1, 1);
+    const cards: [number, number][] = plan ? [[8, 8], [34, 6], [60, 10], [14, 36], [46, 34]] : [[10, 10], [44, 8], [26, 36]];
+    for (const [cx, cy] of cards) {
+      g.fillStyle(PAL.paperLight, 1).fillRect(x + cx, y + cy, 20, 14);
+      g.fillStyle(PAL.inkFaded, 0.6).fillRect(x + cx + 3, y + cy + 5, 13, 1).fillRect(x + cx + 3, y + cy + 8, 10, 1);
+      g.fillStyle(PAL.stampRed, 1).fillCircle(x + cx + 10, y + cy + 1, 1.5);
+    }
+    g.lineStyle(1, PAL.stampRed, 0.8);
+    for (let i = 1; i < cards.length; i++) g.lineBetween(x + cards[i - 1]![0] + 10, y + cards[i - 1]![1] + 1, x + cards[i]![0] + 10, y + cards[i]![1] + 1);
   }
 
   // ------------------------------------------------------------------ budget

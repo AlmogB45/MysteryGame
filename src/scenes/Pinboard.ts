@@ -44,6 +44,7 @@ export class PinboardScene extends BaseScene {
     this.coach = new Coach(this);
     this.time.delayedCall(1000, () => this.coach.offer('pinboard.intro'));
     this.sim = services.session as Game;
+    this.sim.backfillCaseNotes();
     this.cards.clear();
     this.sheet = null;
     this.dropdown = null;
@@ -74,7 +75,7 @@ export class PinboardScene extends BaseScene {
     const status = this.status();
     bar.add(this.txt(200, 328, status, { face: 'label', size: 6, color: PAL.paperLight }));
     if (!this.sim.state.notebook.length) {
-      this.txt(320, 160, 'Nothing pinned yet.\nCopy things into your notebook at the desk (N), from the Murmur, or in the archive.', { face: 'hand', size: 9, color: PAL.ink, align: 'center', wrap: 360 }).setOrigin(0.5);
+      this.txt(320, 160, 'Nothing pinned yet.\nThe people whose cases you decide, the papers you thread or circle at the desk, posts you copy down at the Murmur and cards from the archive all end up here.', { face: 'hand', size: 9, color: PAL.ink, align: 'center', wrap: 360 }).setOrigin(0.5);
     }
     this.input.keyboard?.on('keydown-ESC', () => {
       if (this.dropdown) return this.closeDropdown();
@@ -84,12 +85,8 @@ export class PinboardScene extends BaseScene {
     });
     this.fadeIn(400);
     services.audio.ambience('ambience.canal_night', { fadeMs: 800 });
-    if (!this.sim.state.flags.pinboardTutorial) {
-      this.sim.setFlag('pinboardTutorial');
-      this.time.delayedCall(500, () =>
-        toast(this, 'Drag cards to arrange them. THREAD joins two cards and says what they share. ASSERTIONS: thread a card to a blank to fill it; right answers confirm three at a time.', 'info', 290),
-      );
-    }
+    // (The board's own lesson card explains it; a second toast saying the same lay across the sheet.)
+    this.sim.setFlag('pinboardTutorial');
   }
 
   private status(): string {

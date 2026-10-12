@@ -450,11 +450,32 @@ export class Game {
   // ------------------------------------------------------------------ day flow
 
   /** Morning of the current day: apply the script's unlocks and flags. */
+  /**
+   * Every story case already decided has its card in the notebook (older saves were made before cases
+   * left one, and a case sent to the tray used to leave nothing to pin).
+   */
+  backfillCaseNotes(): void {
+    for (const r of this.state.history) {
+      const script = this.content.days.get(r.day);
+      for (const rec of r.cases) {
+        const a = script?.cases?.find((x) => x.id === rec.caseId);
+        if (!a?.learn?.length || this.state.notebook.some((n) => n.id === `case:${a.id}`)) continue;
+        const p = a.petitioner || undefined;
+        const cid = (a.people as Record<string, string | undefined> | undefined)?.applicant ?? a.subject;
+        const cit = cid ? this.population.byId.get(cid) : undefined;
+        const who = p?.name ? this.text(p.name) : cit ? `${cit.given} ${cit.surname}` : 'A file';
+        const said = (p?.purpose ? this.text(p.purpose) : '').split(/(?<=[.!?])\s/)[0] ?? '';
+        this.addNote({ id: `case:${a.id}`, kind: 'note', title: `${who} (${formatOfficial(dayToDate(r.day))})`, summary: said, day: r.day, entities: [...a.learn] });
+      }
+    }
+  }
+
   beginDay(): DayPlan {
     const plan = this.planFor();
     if (this.state.flags[`begun:${this.state.day}`]) return plan; // idempotent (reloads, scene re-entry)
     this.state.flags[`begun:${this.state.day}`] = true;
     this.state.phase = 'morning';
+    this.backfillCaseNotes();
     if (plan.script) {
       this.unlock(plan.script.unlock);
       for (const [k, v] of Object.entries(plan.script.flags)) this.setFlag(k, v);

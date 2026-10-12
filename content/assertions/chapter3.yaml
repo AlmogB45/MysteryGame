@@ -3,7 +3,8 @@ chapters:
     title: The Garden
     act: 3
     gate: true
-    opens: tool:pinboard
+    # Not before Act III: on day 10 its blanks gave away the Garden, Orchard Square and the "Pure".
+    opens: tool:pinboard&act>=3
     blurb: The place the songs describe, and who was sent there.
     assertions:
       - id: ch3.where

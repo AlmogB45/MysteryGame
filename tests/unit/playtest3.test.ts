@@ -143,4 +143,26 @@ describe('round 3 play-through regressions', () => {
     }
     expect(asked).toBeGreaterThan(0);
   });
+
+  it('a story case leaves a card, even sent to the tray untouched (the Private Ledger was empty on day 10)', () => {
+    const g = Game.newGame(content, 'CARDS', defaultFamily());
+    for (let day = 1; day <= 10; day++) {
+      g.debugJumpToDay(day, 'Desk');
+      const s = g.startShift();
+      for (let n = 0; n < 8; n++) {
+        const c = s.next();
+        if (!c) break;
+        s.act('TRAY'); // no thread, no pen: the least a clerk can do
+      }
+    }
+    const ids = g.state.notebook.map((n) => n.id);
+    for (const id of ['case:d2.penhallow', 'case:d3.coyle', 'case:d4.rook']) expect(ids).toContain(id);
+    const ents = new Set(g.state.notebook.flatMap((n) => n.entities));
+    for (const e of ['person.penhallow', 'person.coyle', 'person.rook']) expect(ents.has(e), e).toBe(true);
+    // An old save without them gets them back.
+    g.state.notebook = [];
+    g.state.history.push({ day: 3, processed: 1, correct: 1, wrong: 0, quota: 1, pay: 0, penalties: 0, standingDelta: 0, cases: [{ caseId: 'd3.coyle', stamp: 'REFER', correct: true, findings: [], tags: [] }], expenses: {} } as never);
+    g.backfillCaseNotes();
+    expect(g.state.notebook.map((n) => n.id)).toContain('case:d3.coyle');
+  });
 });

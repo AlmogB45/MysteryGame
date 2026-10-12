@@ -23,6 +23,8 @@ chapters:
           - { type: event, answer: event.stides }
           - { type: date, answer: date.stides }
       - id: ch2.pim
+        # Only once he has gone (day 12): before that, the blank itself foretells it.
+        if: day>=12
         text: "[0] was sent away the day after [1]."
         slots:
           - { type: person, answer: person.pim }

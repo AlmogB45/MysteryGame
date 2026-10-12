@@ -3,6 +3,7 @@
  * the two stamps and Oske's tray, calls. Not serialized (saves happen at day boundaries); the Game
  * applies its outcome to the state. See docs/DESK_REDESIGN.md.
  */
+import { formatOfficial } from '../calendar/calendar';
 import { TUNING } from '../tuning';
 import type { XRef } from '../cases/crossref';
 import { ledgerExtract } from '../cases/docs';
@@ -391,6 +392,14 @@ export class Shift {
       if (call.afterStamp === `${c.id}:${ruling}`) this.queueCall(call.id, call.dialogue, call.if, call.via);
     }
     this.game.bus.emit('case.closed', { caseId: c.id, stamp: ruling, correct });
+    // A story case leaves a card in the notebook, whatever was done with it (a tray is no less a case):
+    // the Private Ledger is built from these. Its papers that teach something go in too.
+    if (c.learn?.length) {
+      const who = c.petitioner?.name ?? 'A file';
+      const said = (c.petitioner?.purpose ?? '').split(/(?<=[.!?])\s/)[0] ?? '';
+      this.game.addNote({ id: `case:${c.id}`, kind: 'note', title: `${who} (${formatOfficial(this.plan.date)})`, summary: said, day: this.plan.day, entities: [...c.learn] });
+    }
+    for (const d of c.docs) if (d.entities?.length) this.game.noteDoc(d);
     const response = c.petitioner?.after[ruling] ?? '';
     return { verdict, score, bounced: false, passedTheBuck, response, calls: [...this.dueCalls], tip, streakBonus, streak: this.streak };
   }

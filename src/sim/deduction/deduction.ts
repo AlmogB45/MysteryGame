@@ -49,7 +49,10 @@ export class Deduction {
   }
 
   openChapters(): Chapter[] {
-    return this.content.chapters.filter((c) => !c.opens || evalCondition(c.opens, this.env()));
+    // In story order (files load alphabetically: chapter2.yaml came before chapters.yaml's Chapter 1).
+    return this.content.chapters
+      .filter((c) => !c.opens || evalCondition(c.opens, this.env()))
+      .sort((a, b) => a.act - b.act || a.id.localeCompare(b.id, 'en', { numeric: true }));
   }
 
   assertions(ch: Chapter): Assertion[] {
