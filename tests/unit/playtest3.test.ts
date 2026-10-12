@@ -131,6 +131,19 @@ describe('round 3 play-through regressions', () => {
     expect(valueIsTrue(issue, 'Provision Office No. 4, Bell Lane (OS 44)')).toBe(false);
   });
 
+  it('no stranger carries a story name (a second Hester Vane came to the window on day 16)', () => {
+    for (const seed of ['VANE', 'SWEEPE2E', 'A']) {
+      const g = Game.newGame(content, seed, defaultFamily());
+      const f = g.state.family;
+      const reserved = new Set(content.citizens.map((c) => `${c.given} ${c.surname}`));
+      for (const n of [f.protagonist, f.spouse, ...f.children.map((c) => c.given)]) reserved.add(`${n} ${f.surname}`);
+      const strangers = g.population.citizens.filter((c) => /^c\d+$/.test(c.id));
+      for (const c of strangers) expect(reserved.has(`${c.given} ${c.surname}`), `${seed} ${c.id} ${c.given} ${c.surname}`).toBe(false);
+      // Everyone keeps their place in the town: ids and numbers are dealt as before.
+      expect(strangers.length).toBeGreaterThan(500);
+    }
+  });
+
   it('someone else in the photograph looks like someone else', () => {
     // Day 6: a "photo-other" booklet showed a grey bun much like the grey bun at the window.
     const g = Game.newGame(content, 'PHOTOS', defaultFamily());

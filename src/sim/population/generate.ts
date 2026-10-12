@@ -60,7 +60,26 @@ class Builder {
   constructor(
     readonly rng: Rng,
     readonly content: Content,
+    /** Full names that belong to story people (authored citizens, the family): no stranger may carry one. */
+    readonly reserved: ReadonlySet<string> = new Set(),
   ) {}
+
+  /**
+   * A stranger who drew a story person's name (a second "Hester Vane" at the window on day 16) takes the
+   * next given name in the pool instead. No dice are thrown, so everyone else in the town stays who they
+   * were in existing saves.
+   */
+  freeGiven(given: string, surname: string, sex: Sex): string {
+    if (!this.reserved.has(`${given} ${surname}`)) return given;
+    const names = this.content.populationNames;
+    const pool = sex === 'm' ? names.male : names.female;
+    const at = Math.max(0, pool.indexOf(given));
+    for (let k = 1; k <= pool.length; k++) {
+      const g = pool[(at + k) % pool.length]!;
+      if (!this.reserved.has(`${g} ${surname}`)) return g;
+    }
+    return given;
+  }
 
   ledgerNo(prefix: string): string {
     for (;;) {
@@ -100,14 +119,16 @@ class Builder {
 
   add(c: Omit<Citizen, 'id' | 'handle' | 'portrait'> & { id?: string; handle?: string }): Citizen {
     const id = c.id ?? `c${this.nextId++}`;
+    const given = c.id ? c.given : this.freeGiven(c.given, c.surname, c.sex);
     const full: Citizen = {
       ...c,
+      given,
       // Callers spread a shared template ({ ...base }); without fresh arrays every member of a
       // household shared one childIds list, so children listed themselves as their own children.
       parentIds: [...c.parentIds],
       childIds: [...c.childIds],
       id,
-      handle: c.handle ?? this.handle(c.given, c.surname, c.district, c.birth),
+      handle: c.handle ?? this.handle(given, c.surname, c.district, c.birth),
       portrait: this.rng.int(1, 2 ** 30),
     };
     this.citizens.push(full);
@@ -522,7 +543,9 @@ function injectFamily(b: Builder, seed: string, family: FamilyConfig, records: L
 
 export function generatePopulation(content: Content, seed: string, family: FamilyConfig | null): Population {
   const rng = new Rng(seed).fork('population');
-  const b = new Builder(rng, content);
+  const reserved = new Set(content.citizens.map((c) => `${c.given} ${c.surname}`));
+  if (family) for (const g of [family.protagonist, family.spouse, ...family.children.map((ch) => ch.given)]) for (const sn of [family.surname, family.maiden]) reserved.add(`${g} ${sn}`);
+  const b = new Builder(rng, content, reserved);
   let hid = 1;
   for (const [district, count] of Object.entries(TUNING.population.householdsPerDistrict)) {
     for (let i = 0; i < count; i++) genHousehold(b, district, `h${hid++}`);
