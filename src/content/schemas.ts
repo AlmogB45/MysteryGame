@@ -581,7 +581,12 @@ export const ThoughtSchema = z.object({
 });
 
 /** The evening journal: one entry per day, first person; the tone moves with the act. */
-export const JournalDaySchema = z.object({ day: z.number().int(), text: z.string() });
+export const JournalDaySchema = z.object({
+  day: z.number().int(),
+  text: z.string(),
+  /** Tellings that depend on what he did; the first whose `if` holds replaces `text`. */
+  variants: z.array(z.object({ if: z.string(), text: z.string() })).optional(),
+});
 /** A line the journal adds the first night something is known (a recap in his own words). */
 export const JournalNoteSchema = z.object({ id: Id, if: z.string(), text: z.string() });
 

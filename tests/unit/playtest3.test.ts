@@ -11,6 +11,7 @@ import { timelyGreeting } from '../../src/sim/shift/greeting';
 import { pickSources } from '../../src/ui/slipChoices';
 import { solveCase } from '../../src/sim/cases/solve';
 import { clearlyDifferent } from '../../src/sim/cases/generate';
+import { writeJournal } from '../../src/sim/story/innerLife';
 
 const content = buildContent(contentFiles());
 
@@ -183,6 +184,23 @@ describe('round 3 play-through regressions', () => {
         }
       }
     }
+  });
+
+  it('the journal only remembers what he did (no lantern he never bought, no hand he never matched)', () => {
+    // Day 20 said "I floated a lantern" with no lantern bought; day 19 "I know that hand" with no match made.
+    const g = Game.newGame(content, 'JOURNAL', defaultFamily());
+    g.state.day = 19;
+    g.state.flags.seedReqArrived = true;
+    expect(writeJournal(g)).not.toContain('I know that hand');
+    g.state.day = 20;
+    expect(writeJournal(g)).not.toContain('I floated a lantern');
+    g.state.journal = [];
+    g.state.flags.knowsSpouseHand = true;
+    g.state.flags.floatedLantern = true;
+    g.state.day = 19;
+    expect(writeJournal(g)).toContain('I know that hand');
+    g.state.day = 20;
+    expect(writeJournal(g)).toContain('I floated a lantern');
   });
 
   it("a Q-9 says the inquirer's relation on the form and the lost one's aloud", () => {

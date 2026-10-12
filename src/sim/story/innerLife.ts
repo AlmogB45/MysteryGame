@@ -123,7 +123,7 @@ export function writeJournal(g: Game): string {
   if (have) return have.text;
   const parts: string[] = [];
   const base = g.content.journal.get(s.day);
-  if (base) parts.push(g.text(base.text));
+  if (base) parts.push(g.text(base.variants?.find((v) => g.test(v.if))?.text ?? base.text));
   for (const n of g.content.journalNotes) {
     if (s.flags[`journal:${n.id}`] || !g.test(n.if)) continue;
     s.flags[`journal:${n.id}`] = true;

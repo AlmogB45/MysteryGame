@@ -38,15 +38,33 @@ journal:
 
   # ---- Act III: hope. Longer lines. He lets himself picture things. He writes their names.
   - day: 16
-    text: "Apples in March, from Fennick. Under the lamp the farmer's invoice had a heron in it, thin as breath. There is no heron paper in Anselbury. Someone is making it."
+    text: "Apples in March, from Fennick. Keepers, he said, bought off a lorry at the depot. Nobody in Anselbury has planted an orchard in fifteen years. Somebody has."
+    variants:
+      - if: knows:clue.heron-paper
+        text: "Apples in March, from Fennick. Under the lamp the farmer's invoice had a heron in it, thin as breath. There is no heron paper in Anselbury. Someone is making it."
   - day: 17
-    text: "The maps. The road goes up the Rise and stops at nothing. The postcodes skip forty to forty-nine as if someone had held their breath. A whole place, drawn as a blank, and the blank is the shape of a place."
+    text: "A man wanted his address changed to a street that isn't there. The postcodes skip forty to forty-nine as if someone had held their breath. He had been promised clean air, above the Rise."
+    variants:
+      - if: knows:clue.map-blank
+        text: "The maps. The road goes up the Rise and stops at nothing. The postcodes skip forty to forty-nine as if someone had held their breath. A whole place, drawn as a blank, and the blank is the shape of a place."
   - day: 18
     text: "Osmund Tale sang me a song about a heron that never drinks and a bell that rings flat. I have heard it all my life. Tonight it sounded like directions."
   - day: 19
-    text: "A seed requisition came down the tube by mistake. Crossed sevens. A small moth where the full stop should be. I know that hand. I have known it since I was nineteen. {spouse}. I am writing her name. {spouse}, {spouse}, {spouse}."
+    text: "A seed requisition came down the tube by mistake, from a place called Orchard Square that is on no map I know. Crossed sevens. The date written out in words. A small mark where the full stop should be. Somebody I once knew wrote like that. I put it in my notebook and told myself it was nothing."
+    variants:
+      - if: flag:knowsSpouseHand
+        text: "A seed requisition came down the tube by mistake. Crossed sevens. A small moth where the full stop should be. I know that hand. I have known it since I was nineteen. {spouse}. I am writing her name. {spouse}, {spouse}, {spouse}."
+      - if: "!flag:seedReqArrived"
+        text: "Quarter day. Half of Ostrel moving house, and the other half queueing to tell me about it. The tube rattled all afternoon and I never once looked in the basket."
   - day: 20
-    text: "Remembrance Day. I floated a lantern and for the first time it did not feel like goodbye. Oske was at Panel {@oskePanel}, with his hand on one name. We are not so different, he and I. That frightens me more than if we were."
+    text: "Remembrance Day. Every year I float a lantern; this year I didn't, and nobody stopped me at the Wall to ask why. Fifteen years of lanterns, and the one year I don't, I find her handwriting."
+    variants:
+      - if: flag:floatedLantern&knows:clue.oske-liesl
+        text: "Remembrance Day. I floated a lantern and for the first time it did not feel like goodbye. Oske was at Panel {@oskePanel}, with his hand on one name. We are not so different, he and I. That frightens me more than if we were."
+      - if: knows:clue.oske-liesl
+        text: "Remembrance Day. No lantern this year; I forgot to buy one, which has never happened. Oske was at Panel {@oskePanel}, with his hand on one name. We are not so different, he and I. That frightens me more than if we were."
+      - if: flag:floatedLantern
+        text: "Remembrance Day. I floated a lantern and for the first time it did not feel like goodbye. It went down the canal towards the locks, and I thought: she might see one of these. Somewhere. If she is anywhere."
   - day: 21
     text: "The Fever Index registers. I laid the chosen beside the left-behind and the pattern stood up off the page: the children, their mothers, the trades a town needs to start again. And the fathers left behind. The fathers left behind."
   - day: 22

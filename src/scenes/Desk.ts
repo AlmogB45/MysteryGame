@@ -613,7 +613,9 @@ export class DeskScene extends BaseScene implements DeskHost {
       v.setPosition(Phaser.Math.Clamp(v.x, 0, 640 - FOLD_W), Phaser.Math.Clamp(v.y, 146, 360 - FOLD_H));
       this.coach.event('fold');
     } else {
-      const p = this.onScreen(v.dw, v.dh, v.x, v.y, v.rotation);
+      // Opened from the folded stack on the right, a paper used to spread under the slip pad and the stamp
+      // rack; it opens leftward, clear of them, where it can.
+      const p = this.onScreen(v.dw, v.dh, Math.max(4, Math.min(v.x, 484 - v.dw)), v.y, v.rotation);
       v.setPosition(p.x, p.y);
     }
   }
