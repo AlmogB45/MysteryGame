@@ -332,7 +332,9 @@ function formChecks(form: FormCode, req: Doc, c: Pick<Case, 'docs' | 'people'>, 
     }
     case 'D-1': {
       const dec = c.people.deceased ? ctx.civic(c.people.deceased) : undefined;
-      if (dec?.status === 'dead') issues.push({ kind: 'double-death', severity: 'substantive', refs: [`ledger:${dec.key}.status`], text: `${dec.given} ${dec.surname} is already recorded as deceased.`, wrong: `${req.id}.deathDate`, alsoWrong: [`${req.id}.name`], truth: dec.deathDate ? formatOfficial(dec.deathDate) : null, truthAttr: 'deathDate', sources: [`ledger:${c.people.deceased}`, ...(dec.deathDate ? docsShowing(content, docs, c.people.deceased ?? null, 'deathDate', formatOfficial(dec.deathDate), req) : [])] });
+      // The registration itself is the fault (nothing on it needs a new value): circle the date, the name or
+      // the paper; the proof is the Ledger, or any paper already showing the death.
+      if (dec?.status === 'dead') issues.push({ kind: 'double-death', severity: 'substantive', refs: [`ledger:${dec.key}.status`], text: `${dec.given} ${dec.surname} is already recorded as deceased.`, wrong: `${req.id}.deathDate`, alsoWrong: [`${req.id}.name`, `${req.id}._form`], truth: null, sources: [`ledger:${c.people.deceased}`, ...(dec.deathDate ? docsShowing(content, docs, c.people.deceased ?? null, 'deathDate', formatOfficial(dec.deathDate), req) : [])] });
       const dd = parseOfficial(req.values.deathDate ?? '');
       const bd = parseOfficial(req.values.birth ?? '');
       const cert = docs.find((d) => d.type === 'death_cert');

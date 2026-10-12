@@ -134,7 +134,8 @@ export class Shift {
     this.index++;
     if (this.index >= this.queue.length) {
       // Keep the hall busy until the bell.
-      this.queue.push(this.game.director.extraCase(this.plan.day, this.game.state.seed, this.game.act, this.extraCount++));
+      const avoid = new Set(this.queue.flatMap((q) => [q.subjectId, ...Object.values(q.people ?? {})]).filter((x): x is string => !!x));
+      this.queue.push(this.game.director.extraCase(this.plan.day, this.game.state.seed, this.game.act, this.extraCount++, avoid));
     }
     const c = this.current;
     if (c) {

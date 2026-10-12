@@ -22,6 +22,8 @@ export interface GenOptions {
   district?: string;
   subjectId?: string;
   petitioner?: boolean;
+  /** People already at the window today: nobody comes twice with different papers. */
+  avoid?: ReadonlySet<string>;
 }
 
 const FORM_WEIGHTS_BY_ACT: Record<number, [FormCode, number][]> = {
@@ -102,7 +104,7 @@ export class CaseGenerator {
     const ctx = this.ctx();
     for (let tries = 0; tries < 400; tries++) {
       const c = rng.pick(this.pop.citizens);
-      if (c.story || c.truth !== 'alive') continue;
+      if (c.story || c.truth !== 'alive' || this.avoid?.has(c.id)) continue;
       if (district && c.district !== district) continue;
       if (today.y - c.birth.y < 18) continue;
       const r = ctx.civic(c.id);
@@ -113,7 +115,18 @@ export class CaseGenerator {
     throw new Error('No suitable citizen found');
   }
 
+  private avoid: ReadonlySet<string> | undefined;
+
   generate(rng: Rng, day: number, act: number, opts: GenOptions = {}): Case {
+    this.avoid = opts.avoid;
+    try {
+      return this.generateInner(rng, day, act, opts);
+    } finally {
+      this.avoid = undefined;
+    }
+  }
+
+  private generateInner(rng: Rng, day: number, act: number, opts: GenOptions = {}): Case {
     for (let attempt = 0; attempt < 30; attempt++) {
       const form = opts.form ?? (rng.weighted(FORM_WEIGHTS_BY_ACT[act] ?? FORM_WEIGHTS_BY_ACT[1]!, ([, w]) => w)[0] as FormCode);
       let outcome = opts.outcome ?? (rng.weighted(OUTCOME_WEIGHTS, ([, w]) => w)[0] as Stamp);
@@ -249,7 +262,7 @@ export class CaseGenerator {
         let deceased: Citizen | null = null;
         for (let k = 0; k < 200 && !deceased; k++) {
           const cand = this.adults(rng, opts.district, today, (c) => c.childIds.length > 0 || !!c.spouseId);
-          const rels = [...cand.childIds, cand.spouseId ?? '', ...cand.parentIds].map((x) => this.pop.byId.get(x)).filter((x): x is Citizen => !!x && !x.story);
+          const rels = [...cand.childIds, cand.spouseId ?? '', ...cand.parentIds].map((x) => this.pop.byId.get(x)).filter((x): x is Citizen => !!x && !x.story && !this.avoid?.has(x.id));
           const target = error === 'already-dead' ? rels.find((r) => ctx.civic(r.id)?.status === 'dead' && r.truth === 'dead') : rels.find((r) => ctx.civic(r.id)?.status === 'alive' && r.truth === 'alive' && today.y - r.birth.y >= 30);
           if (target) {
             informant = cand;
@@ -340,7 +353,7 @@ export class CaseGenerator {
         for (let k = 0; k < 200 && !bCit; k++) {
           const cand = rng.pick(this.pop.citizens);
           const r = ctx.civic(cand.id);
-          if (!cand.story && cand.id !== a.id && cand.sex !== a.sex && !cand.spouseId && r?.status === 'alive' && cand.truth === 'alive') {
+          if (!cand.story && !this.avoid?.has(cand.id) && cand.id !== a.id && cand.sex !== a.sex && !cand.spouseId && r?.status === 'alive' && cand.truth === 'alive') {
             const age = today.y - cand.birth.y;
             if (error === 'underage' ? age >= 15 && age <= 16 : age >= 19 && age < 45) bCit = cand;
           }

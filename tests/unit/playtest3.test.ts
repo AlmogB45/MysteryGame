@@ -165,4 +165,23 @@ describe('round 3 play-through regressions', () => {
     g.backfillCaseNotes();
     expect(g.state.notebook.map((n) => n.id)).toContain('case:d3.coyle');
   });
+
+  it('nobody comes to the window twice in one day', () => {
+    // Day 11: Rowan Leell at nine and Rowan Lell at noon, one man, two certificates that disagreed.
+    for (const seed of ['TWICE1', 'TWICE2', 'SWEEPE2E']) {
+      const g = Game.newGame(content, seed, defaultFamily());
+      for (let day = 1; day <= 35; day++) {
+        g.state.day = day;
+        const plan = g.planFor();
+        const seen = new Map<string, string>();
+        for (const c of plan.cases) {
+          if (c.authored) continue;
+          for (const id of new Set([c.subjectId, ...Object.values(c.people ?? {})].filter((x): x is string => !!x))) {
+            expect(seen.get(id), `${seed} day ${day}: ${id} in ${c.id} and ${seen.get(id)}`).toBeUndefined();
+            seen.set(id, c.id);
+          }
+        }
+      }
+    }
+  });
 });

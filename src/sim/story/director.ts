@@ -83,13 +83,20 @@ export class StoryDirector {
       // Round 2: fewer, deeper cases (docs/DESK_REDESIGN.md §7).
       const nProc = Math.max(1, Math.round((script ? script.procedural : 5 + Math.min(4, act)) * TUNING.days.caseFactor) - (mods.fewerPetitioners ?? 0));
       const proc: Case[] = [];
-      for (let i = 0; i < nProc; i++) proc.push(this.generator.generate(rng.fork(`proc${i}`), day, act));
-      for (let i = 0; i < (mods.extraDeaths ?? 0); i++) proc.splice(1 + i * 2, 0, this.generator.generate(rng.fork(`death${i}`), day, act, { form: 'D-1' }));
-      if (mods.extraForm) for (let i = 0; i < (mods.extraCount ?? 1); i++) proc.splice(2 + i * 2, 0, this.generator.generate(rng.fork(`extra${i}`), day, act, { form: mods.extraForm }));
+      // Nobody comes to the window twice in a day (one Rowan Leell had two certificates that disagreed).
+      const avoid = new Set<string>();
+      const made = (c: Case): Case => {
+        for (const id of Object.values(c.people ?? {})) if (id) avoid.add(id);
+        if (c.subjectId) avoid.add(c.subjectId);
+        return c;
+      };
+      for (let i = 0; i < nProc; i++) proc.push(made(this.generator.generate(rng.fork(`proc${i}`), day, act, { avoid })));
+      for (let i = 0; i < (mods.extraDeaths ?? 0); i++) proc.splice(1 + i * 2, 0, made(this.generator.generate(rng.fork(`death${i}`), day, act, { form: 'D-1', avoid })));
+      if (mods.extraForm) for (let i = 0; i < (mods.extraCount ?? 1); i++) proc.splice(2 + i * 2, 0, made(this.generator.generate(rng.fork(`extra${i}`), day, act, { form: mods.extraForm, avoid })));
       // Ongoing world events send their own people to the window (a flood, a strike, an election).
       for (const arc of activeArcs(this.content, day))
         arc.extraCases.forEach((x, k) => {
-          for (let i = 0; i < x.count; i++) proc.splice(1 + ((k + i) % Math.max(1, proc.length)), 0, this.generator.generate(rng.fork(`arc:${arc.id}:${k}:${i}`), day, act, { form: x.form, district: x.district }));
+          for (let i = 0; i < x.count; i++) proc.splice(1 + ((k + i) % Math.max(1, proc.length)), 0, made(this.generator.generate(rng.fork(`arc:${arc.id}:${k}:${i}`), day, act, { form: x.form, district: x.district, avoid })));
         });
       // Interleave: authored cases keep their `order` position; procedural fill the rest.
       const slots: (Case | null)[] = Array(authored.length + proc.length).fill(null);
@@ -152,8 +159,8 @@ export class StoryDirector {
   }
 
   /** Extra procedural case when the queue runs dry before the bell. */
-  extraCase(day: number, seed: string, act: number, n: number): Case {
-    return this.generator.generate(new Rng(seed).fork(`day${day}/extra${n}`), day, act);
+  extraCase(day: number, seed: string, act: number, n: number, avoid?: ReadonlySet<string>): Case {
+    return this.generator.generate(new Rng(seed).fork(`day${day}/extra${n}`), day, act, { avoid });
   }
 
   /** Resolve `@today`, `@ledger:id.attr` and family name tokens in authored strings. */
