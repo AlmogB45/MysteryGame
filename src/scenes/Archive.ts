@@ -36,7 +36,9 @@ export class ArchiveScene extends RoomScene {
       const sec = sim.archive.section(sid);
       const x0 = 20 + s * 150;
       const open = sim.archive.isOpen(sid);
-      this.txt(x0 + 70, 76, `${sid.toUpperCase()}${open ? '' : ' · LOCKED'}`, { face: 'label', size: 5, color: open ? PAL.ink : PAL.stampRed, align: 'center' }).setOrigin(0.5, 0);
+      // Readable on its own bar: dark ink on the grey and amber bars, paper-white on crimson and heron green.
+      const onDark = sid === 'crimson' || sid === 'heron';
+      this.txt(x0 + 70, 76, `${sid.toUpperCase()}${open ? '' : ' · LOCKED'}`, { face: 'label', size: 5, color: onDark ? PAL.paperLight : PAL.ink, align: 'center' }).setOrigin(0.5, 0);
       sec?.drawers.forEach((d, i) => {
         const dx = x0 + 8 + (i % 4) * 32,
           dy = 90 + Math.floor(i / 4) * 32;

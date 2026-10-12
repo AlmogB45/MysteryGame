@@ -72,8 +72,8 @@ export class PinboardScene extends BaseScene {
     this.input.on('pointerup', (p: Phaser.Input.Pointer) => this.dropThread(p));
     const back = this.button(546, 324, 'Done', () => this.leave(), { w: 76, h: 18, size: 8, bg: PAL.paper, bgHover: PAL.paperLight, border: PAL.ink });
     bar.add([sheetBtn.container, this.stringBtn.container, back.container]);
-    const status = this.status();
-    bar.add(this.txt(200, 328, status, { face: 'label', size: 6, color: PAL.paperLight }));
+    this.statusText = this.txt(200, 328, this.status(), { face: 'label', size: 6, color: PAL.paperLight });
+    bar.add(this.statusText);
     if (!this.sim.state.notebook.length) {
       this.txt(320, 160, 'Nothing pinned yet.\nThe people whose cases you decide, the papers you thread or circle at the desk, posts you copy down at the Murmur and cards from the archive all end up here.', { face: 'hand', size: 9, color: PAL.ink, align: 'center', wrap: 360 }).setOrigin(0.5);
     }
@@ -88,6 +88,8 @@ export class PinboardScene extends BaseScene {
     // (The board's own lesson card explains it; a second toast saying the same lay across the sheet.)
     this.sim.setFlag('pinboardTutorial');
   }
+
+  private statusText: Phaser.GameObjects.Text | null = null;
 
   private status(): string {
     const open = this.sim.deduction.openChapters();
@@ -376,7 +378,8 @@ export class PinboardScene extends BaseScene {
     const parts = this.sim.text(a.text).split(/(\[\d\])/);
     let x = SHEET_X + 20;
     let lineY = y;
-    const maxX = 540;
+    // Leave the right-hand column for CERTAIN / TOLD (a long sentence ran under it).
+    const maxX = 512;
     const put = (obj: Phaser.GameObjects.Text) => {
       if (x + obj.width > maxX) {
         x = SHEET_X + 20;
@@ -480,6 +483,8 @@ export class PinboardScene extends BaseScene {
       this.shake(60, 0.002);
       toast(this, `${res.confirmed.length} certain.`, 'good', 180);
     }
+    // The count under the board follows the sheet (it kept the number from when the board was opened).
+    this.statusText?.setText(this.status());
     this.renderSheet();
   }
 
