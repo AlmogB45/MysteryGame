@@ -24,6 +24,9 @@ function strike(s: string): string {
  * when the dialogue ends.
  */
 export function playMemory(scene: RoomScene, m: Memory, done?: () => void): void {
+  // One thing at a time: wait for a surprise card to be answered.
+  if (scene.data.get('surprise')) return void scene.time.delayedCall(600, () => playMemory(scene, m, done));
+  scene.data.set('remembering', true);
   const c = scene.add.container(0, 0).setDepth(1500);
   const img = scene.add.image(0, 0, m.bg).setOrigin(0, 0).setTint(0xffd8a0, 0xffd090, 0xf0b878, 0xe8b070);
   const wash = scene.add.rectangle(0, 0, 640, 360, PAL.sepiaLight, 0.22).setOrigin(0, 0).setBlendMode(Phaser.BlendModes.MULTIPLY);
@@ -36,6 +39,7 @@ export function playMemory(scene: RoomScene, m: Memory, done?: () => void): void
   scene.tweens.add({ targets: c, alpha: 1, duration: services.settings.reducedMotion ? 1 : 900 });
   scene.time.delayedCall(700, () =>
     scene.playDialogue(m.dialogue, () => {
+      scene.data.set('remembering', false);
       scene.tweens.add({ targets: c, alpha: 0, duration: services.settings.reducedMotion ? 1 : 1200, onComplete: () => c.destroy() });
       done?.();
     }),

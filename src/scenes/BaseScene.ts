@@ -42,6 +42,9 @@ export abstract class BaseScene extends Phaser.Scene {
 
   /** Call at the top of create(). */
   protected setupScene(): void {
+    // Scene data outlives a restart; a memory or surprise card left mid-way must not block the next visit.
+    this.data.set('surprise', false);
+    this.data.set('remembering', false);
     this.texts = [];
     this.focusables = [];
     this.focusIndex = -1;

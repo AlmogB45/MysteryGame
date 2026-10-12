@@ -593,7 +593,9 @@ export class CaseGenerator {
       citizenId: who.id,
       portrait: p,
       name: `${who.given} ${who.surname}`,
-      greet: own(pers?.greet, pickLine(L.greet, who.district), 0.55),
+      // Someone registering a death or asking after the lost doesn't open with "Morning! Big day.":
+      // on those forms the plain greetings only, never the personality's chirpier ones.
+      greet: own(form === 'D-1' || form === 'Q-9' ? undefined : pers?.greet, pickLine(L.greet, who.district), 0.55),
       purpose: pickLine(L.purpose, form),
       ask: [pickLine(L.ask, 'default')],
       after: { APPROVE: after('APPROVE'), AMEND: after('AMEND'), REJECT: after('REJECT'), REFER: after('REFER') },

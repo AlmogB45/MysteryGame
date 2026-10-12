@@ -69,4 +69,21 @@ describe('round 3 play-through regressions', () => {
       }
     }
   });
+
+  it('nobody is their own relative, and a dead man never registers his own death', () => {
+    // A shared template array made every child list itself (and its siblings, twice) as children.
+    for (const seed of ['A', 'SWEEPE2E', 'RELATION', 'Q7']) {
+      const g = Game.newGame(content, seed, defaultFamily());
+      for (const c of g.population.citizens) {
+        expect(c.childIds, `${seed} ${c.id}`).not.toContain(c.id);
+        expect(c.parentIds, `${seed} ${c.id}`).not.toContain(c.id);
+        expect(new Set(c.childIds).size, `${seed} ${c.id} duplicate children`).toBe(c.childIds.length);
+      }
+      g.state.day = 3;
+      for (let k = 0; k < 20; k++) {
+        const c = g.generator.generate(new Rng(`${seed}/d1/${k}`), 3, 1, { form: 'D-1' });
+        if (c.form === 'D-1') expect(c.people.informant).not.toBe(c.people.deceased);
+      }
+    }
+  });
 });

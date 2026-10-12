@@ -13,11 +13,13 @@ export function offerSurprise(scene: BaseScene, sim: Game, where: SurpriseWhere,
   if (!sp) return;
   const tryShow = () => {
     if (!scene.scene.isActive()) return;
-    if (busy()) return void scene.time.delayedCall(600, tryShow);
+    // Never on top of a memory (they used to open together on a morning: two modals at once).
+    if (busy() || scene.data.get('remembering')) return void scene.time.delayedCall(600, tryShow);
     show();
   };
   const show = () => {
     const W = 230;
+    scene.data.set('surprise', true);
     const c = scene.add.container(320 - W / 2, 60).setDepth(9200);
     const body = scene.txt(12, 22, sim.text(sp.text), { face: 'hand', size: 8, color: PAL.inkBlue, wrap: W - 24, lineSpacing: 1 });
     const fx = sp.choices.length ? '' : describeEffects(sp.effects);
@@ -37,7 +39,10 @@ export function offerSurprise(scene: BaseScene, sim: Game, where: SurpriseWhere,
       c.add(scene.txt(12, y, fx, { face: 'label', size: 5.5, color: (sp.effects?.money ?? 0) < 0 || (sp.effects?.health ?? 0) < 0 ? PAL.bad : PAL.good }));
       y += 12;
     }
-    const close = () => scene.tweens.add({ targets: c, alpha: 0, duration: 250, onComplete: () => c.destroy() });
+    const close = () => {
+      scene.data.set('surprise', false);
+      scene.tweens.add({ targets: c, alpha: 0, duration: 250, onComplete: () => c.destroy() });
+    };
     const btn = (label: string, fn: () => void) => {
       const b = scene.button(12, y, label, fn, { w: W - 24, h: 14, size: 7, bg: PAL.paper, bgHover: PAL.paperLight, border: PAL.ink });
       c.add(b.container);

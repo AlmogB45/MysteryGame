@@ -102,6 +102,10 @@ class Builder {
     const id = c.id ?? `c${this.nextId++}`;
     const full: Citizen = {
       ...c,
+      // Callers spread a shared template ({ ...base }); without fresh arrays every member of a
+      // household shared one childIds list, so children listed themselves as their own children.
+      parentIds: [...c.parentIds],
+      childIds: [...c.childIds],
       id,
       handle: c.handle ?? this.handle(c.given, c.surname, c.district, c.birth),
       portrait: this.rng.int(1, 2 ** 30),

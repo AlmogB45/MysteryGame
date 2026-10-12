@@ -5,11 +5,11 @@
 > the wall calendar, a rulebook clause in force, the face at the window, the forms notice, or a note from the
 > archive or the Murmur. Every correction must have at least two.
 
-## Seed AUDIT — 92 corrections required
+## Seed AUDIT — 93 corrections required
 
 | Fault | Cases | Fewest routes |
 |---|---|---|
-| address | 5 | 2 |
+| address | 6 | 2 |
 | clerical | 38 | 2 |
 | double-death | 2 | 3 |
 | expired | 8 | 2 |
@@ -33,7 +33,7 @@
 | 17 | d17.heronwalk | identity | `d17-form.newAddress` | paper:sheet, notebook:clue.postal-gap, notebook:clue.map-blank |
 | 23 | d23.merrin | identity | `d23-card.office` | paper:pension_slip, notebook:clue.postal-gap |
 | 29 | d29.rook | clerical | `d29-form.recordedAs` | paper:ferry_log, notebook:cause.backdated |
-| 37 | epi.c3 | identity | `hx562.given` | paper:form_rr1, ledger |
+| 37 | epi.c3 | identity | `hx564.given` | paper:form_rr1, ledger |
 
 ## Seed ROUTES-2 — 72 corrections required
 
@@ -55,8 +55,8 @@
 
 | Day | Case | Fault | Circle | Routes |
 |---|---|---|---|---|
-| 1 | d1.c2 | clerical | `f575.name` | ledger, paper:id_booklet |
-| 1 | d1.c3 | expired | `id578.expiry` | calendar, paper:form_r3 |
+| 1 | d1.c2 | clerical | `f577.name` | ledger, paper:id_booklet |
+| 1 | d1.c3 | expired | `id580.expiry` | calendar, paper:form_r3 |
 | 2 | d2.penhallow | clerical | `d2-pen-form.recordedAs` | paper:id_booklet, ledger |
 | 9 | d9.carbon | identity | `d9-carbon-doc._form` | rulebook, paper:carbon |
 | 10 | d10.forged | identity | `d10-permit._sig` | paper:memo, rulebook |
@@ -64,7 +64,7 @@
 | 17 | d17.heronwalk | identity | `d17-form.newAddress` | paper:sheet, notebook:clue.postal-gap, notebook:clue.map-blank |
 | 23 | d23.merrin | identity | `d23-card.office` | paper:pension_slip, notebook:clue.postal-gap |
 | 29 | d29.rook | clerical | `d29-form.recordedAs` | paper:ferry_log, notebook:cause.backdated |
-| 37 | epi.c3 | identity | `hx1115.given` | paper:form_rr1, ledger |
+| 37 | epi.c3 | identity | `hx1117.given` | paper:form_rr1, ledger |
 
 ## Seed ROUTES-3 — 88 corrections required
 
@@ -88,8 +88,8 @@
 
 | Day | Case | Fault | Circle | Routes |
 |---|---|---|---|---|
-| 1 | d1.c2 | clerical | `f1126.name` | ledger, paper:id_booklet, paper:permit |
-| 1 | d1.c3 | expired | `id1130.expiry` | calendar, paper:form_r3 |
+| 1 | d1.c2 | clerical | `f1128.name` | ledger, paper:id_booklet, paper:permit |
+| 1 | d1.c3 | expired | `id1132.expiry` | calendar, paper:form_r3 |
 | 2 | d2.penhallow | clerical | `d2-pen-form.recordedAs` | paper:id_booklet, ledger |
 | 9 | d9.carbon | identity | `d9-carbon-doc._form` | rulebook, paper:carbon |
 | 10 | d10.forged | identity | `d10-permit._sig` | paper:memo, rulebook |
@@ -97,7 +97,7 @@
 | 17 | d17.heronwalk | identity | `d17-form.newAddress` | paper:sheet, notebook:clue.postal-gap, notebook:clue.map-blank |
 | 23 | d23.merrin | identity | `d23-card.office` | paper:pension_slip, notebook:clue.postal-gap |
 | 29 | d29.rook | clerical | `d29-form.recordedAs` | paper:ferry_log, notebook:cause.backdated |
-| 37 | epi.c3 | identity | `hx1660.given` | paper:form_rr1, ledger |
+| 37 | epi.c3 | identity | `hx1662.given` | paper:form_rr1, ledger |
 
 ## Deduction rules that depend on knowledge from elsewhere
 
