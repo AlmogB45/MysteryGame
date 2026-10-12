@@ -339,11 +339,14 @@ export class CaseGenerator {
         people.lost = lost.id;
         const irec = ctx.civic(inq.id) as LedgerRecord;
         const lrec = ctx.civic(lost.id) as LedgerRecord;
-        const relation = inq.childIds.includes(lost.id) ? (lost.sex === 'f' ? 'Daughter' : 'Son') : inq.spouseId === lost.id ? (lost.sex === 'f' ? 'Wife' : 'Husband') : lost.sex === 'f' ? 'Mother' : 'Father';
+        // "Relation to the lost" is the inquirer's (a mother asking after her daughter writes "Mother", as the
+        // authored files do); what she says aloud names the lost one ("My daughter").
+        const lostIs = inq.childIds.includes(lost.id) ? (lost.sex === 'f' ? 'Daughter' : 'Son') : inq.spouseId === lost.id ? (lost.sex === 'f' ? 'Wife' : 'Husband') : lost.sex === 'f' ? 'Mother' : 'Father';
+        const relation = inq.childIds.includes(lost.id) ? (inq.sex === 'f' ? 'Mother' : 'Father') : inq.spouseId === lost.id ? (inq.sex === 'f' ? 'Wife' : 'Husband') : inq.sex === 'f' ? 'Daughter' : 'Son';
         docs.push(formDoc({ name: `${irec.given} ${irec.surname}`, ledgerNo: irec.ledgerNo, relation, lostName: `${lrec.given} ${lrec.surname}`, lostDate: lrec.deathDate ? formatOfficial(lrec.deathDate) : '', request: rng.pick(['Place of burial', 'A Remembrance certificate', 'Circumstances of death', 'Any effects returned']) }, { inquirer: inq.id, lost: lost.id }, `${irec.given} ${irec.surname}`));
         docs.push(idBooklet(irec, inq, today, rng));
         docs.push(remembranceFile(lrec, lrec.deathDate?.y === 373 && lrec.deathDate.m === 1 ? `Lottery Ground, plot ${rng.int(1, 40)}-${rng.int(1, 90)}` : `Ostrel Cemetery, row ${rng.int(1, 60)}`));
-        vars = { lost: `${lrec.given} ${lrec.surname}`, relation: relation.toLowerCase() };
+        vars = { lost: `${lrec.given} ${lrec.surname}`, relation: lostIs.toLowerCase() };
         void STAGED;
         break;
       }

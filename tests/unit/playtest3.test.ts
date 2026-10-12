@@ -184,4 +184,21 @@ describe('round 3 play-through regressions', () => {
       }
     }
   });
+
+  it("a Q-9 says the inquirer's relation on the form and the lost one's aloud", () => {
+    // The generated files wrote "Father" for a son asking after his father; the authored ones "Mother" for a mother.
+    const g = Game.newGame(content, 'QNINE', defaultFamily());
+    g.state.day = 5;
+    const inverse: Record<string, string[]> = { Mother: ['son', 'daughter'], Father: ['son', 'daughter'], Son: ['mother', 'father'], Daughter: ['mother', 'father'], Wife: ['husband'], Husband: ['wife'] };
+    let checked = 0;
+    for (let k = 0; k < 40; k++) {
+      const c = g.generator.generate(new Rng(`q9/${k}`), 5, 1, { form: 'Q-9' });
+      const form = c.docs.find((d) => d.type === 'form_q9');
+      const said = /My (\w+)\b/.exec(c.petitioner?.purpose ?? '')?.[1];
+      if (c.form !== 'Q-9' || !form?.values.relation || !said) continue;
+      expect(inverse[form.values.relation], `${form.values.relation} → "${c.petitioner?.purpose}"`).toContain(said);
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(3);
+  });
 });
