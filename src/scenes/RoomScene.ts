@@ -47,9 +47,15 @@ export abstract class RoomScene extends BaseScene {
     });
     this.input.keyboard?.on('keydown-ESC', () => {
       if (this.dialogue) return;
+      if (this.escapeOverlay()) return;
       if (this.modal) this.modal.close();
       else this.openPause();
     });
+  }
+
+  /** A scene's own overlay (not the modal slot) that ESC should close before the pause menu opens. */
+  protected escapeOverlay(): boolean {
+    return false;
   }
 
   protected setCaption(text: string): void {

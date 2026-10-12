@@ -18,13 +18,16 @@ const SECTIONS: SectionId[] = ['grey', 'amber', 'crimson', 'heron'];
 export class ArchiveScene extends RoomScene {
   private coach!: Coach;
   private reader: Phaser.GameObjects.Container | null = null;
+  private closeReader: (() => void) | null = null;
 
   constructor() {
     super('Archive');
   }
 
-  create(): void {
+  create(data: { open?: { sid: SectionId; drawerId: string } } = {}): void {
     this.setupRoom();
+    this.reader = null;
+    this.closeReader = null;
     const sim = this.sim;
     this.add.image(0, 0, 'bg.archive').setOrigin(0, 0);
     this.setupRoomUI();
@@ -61,6 +64,8 @@ export class ArchiveScene extends RoomScene {
 
     this.coach = new Coach(this);
     this.time.delayedCall(1000, () => this.coach.offer('archive.intro'));    this.setCaption('The Customs House basement. One bulb. The smell of cold paper.');
+    const open = data.open;
+    if (open) this.time.delayedCall(250, () => this.openDrawer(open.sid, open.drawerId));
     if (!sim.state.flags.metBrannock && services.content.dialogues.has('brannock.first')) {
       sim.setFlag('metBrannock');
       this.time.delayedCall(800, () => this.runDialogue('brannock.first'));
@@ -69,7 +74,7 @@ export class ArchiveScene extends RoomScene {
 
   private openDrawer(sid: SectionId, drawerId: string): void {
     const sim = this.sim;
-    if (!sim.archive.isOpen(sid)) return this.keypad(sid, () => this.openDrawer(sid, drawerId));
+    if (!sim.archive.isOpen(sid)) return this.keypad(sid, drawerId);
     sim.archive.openDrawer(sid, drawerId);
     services.audio.sfx('sfx.drawer_open', { volume: 0.7 });
     const cards = sim.archive.cards(sid, drawerId);
@@ -97,7 +102,7 @@ export class ArchiveScene extends RoomScene {
     });
   }
 
-  private keypad(sid: SectionId, onOpen: () => void): void {
+  private keypad(sid: SectionId, drawerId: string): void {
     let code = '';
     const m = this.modalPanel(230, 90, 180, 190, PAL.steelDark);
     const c = m.container;
@@ -115,8 +120,9 @@ export class ArchiveScene extends RoomScene {
           services.audio.sfx('sfx.drawer_open', { volume: 0.8 });
           m.close();
           toast(this, `The ${sid} cabinet opens.`, 'good', 60);
-          this.scene.restart();
-          this.time.delayedCall(50, onOpen);
+          // The restart redraws the cabinet unlocked; the drawer that was asked for opens in the new scene
+          // (a timer set here would die with this one).
+          this.scene.restart({ open: { sid, drawerId } });
         } else {
           services.audio.sfx('sfx.wrong', { volume: 0.5 });
           this.time.delayedCall(300, () => {
@@ -186,14 +192,24 @@ export class ArchiveScene extends RoomScene {
       note.setDisabled(true);
     }, 110);
     if (noted) note.setDisabled(true);
-    btn(526, 'Close', () => {
+    const close = () => {
       this.input.off('wheel', wheel);
       c.destroy();
       this.reader = null;
+      this.closeReader = null;
       back?.();
-    });
+    };
+    btn(526, 'Close', close);
+    this.closeReader = close;
     services.audio.sfx('sfx.uv_hum', { volume: 0.3 });
     this.reader = c;
+  }
+
+  /** ESC closes the fiche reader (back to its drawer) before it opens the pause menu. */
+  protected override escapeOverlay(): boolean {
+    if (!this.closeReader) return false;
+    this.closeReader();
+    return true;
   }
 
   /** Test hook */

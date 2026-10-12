@@ -66,7 +66,12 @@ journal:
       - if: flag:floatedLantern
         text: "Remembrance Day. I floated a lantern and for the first time it did not feel like goodbye. It went down the canal towards the locks, and I thought: she might see one of these. Somewhere. If she is anywhere."
   - day: 21
-    text: "The Fever Index registers. I laid the chosen beside the left-behind and the pattern stood up off the page: the children, their mothers, the trades a town needs to start again. And the fathers left behind. The fathers left behind."
+    text: "Sunday. The Amber cabinet stayed shut. A young man who liked bridges set it, Brannock says. I sat with the grey drawers instead and read the same lists of the dead until they stopped being lists."
+    variants:
+      - if: knows:cause.selection
+        text: "Sunday. I opened a cabinet I had no business opening, and read an order signed for the Assembly. Each party recorded deceased to the other. A bridge, a fire, a lottery, a train: four ways to be dead on paper. I read it three times. My hands have not stopped."
+      - if: knows:criterion.f0
+        text: "The Fever Index registers. I laid the chosen beside the left-behind and the pattern stood up off the page: the children, their mothers, the trades a town needs to start again. And the fathers left behind. The fathers left behind."
   - day: 22
     text: "Dorran Fisk's cart goes up at four bells and comes down empty. He has done it for fifteen years. He looked at me as if he'd been waiting for me to ask."
   - day: 23
@@ -82,9 +87,17 @@ journal:
   - day: 27
     text: "The 6:10 was never in the yard book. Ninety-four people went up the Spur in the dark, and the whole country has been mourning a train that never left."
   - day: 28
-    text: "Sunday. The Selection Rosters. Oske's signature at the foot of every page, the same patient H. I sat in the archive until the lamp went out."
+    text: "Sunday. Panel {@oskePanel}, row {@oskeRow}. Crimson changes when the Deputy grieves, Brannock said. I have the numbers. I have not used them yet. I am afraid of what a cabinet can hold."
+    variants:
+      - if: knows:cause.selection
+        text: "Sunday. The Selection Rosters. Oske's signature at the foot of every page, the same patient H. I sat in the archive until the lamp went out."
   - day: 29
-    text: "They are alive. {spouse}, under her own name, {maiden}. {children}. Alive. And there is a record for me too, up there: dead, 30 November 372, signed H. Oske. She has been told I am dead. She has been mourning me properly."
+    text: "They are alive. {spouse}, under her own name, {maiden}. {children}. Alive. And there is a record for me too, up there: dead, 30 November 372, in a careful upright hand I have seen somewhere. She has been told I am dead. She has been mourning me properly."
+    variants:
+      - if: knows:clue.oske-signed
+        text: "They are alive. {spouse}, under her own name, {maiden}. {children}. Alive. And there is a record for me too, up there: dead, 30 November 372, signed H. Oske. She has been told I am dead. She has been mourning me properly."
+      - if: "!flag:familyFileArrived"
+        text: "Moira Rook's date, put right at last: the fifth, not the third. The tube rattled all morning and I never looked in the basket. I don't know why. Yes I do."
   - day: 30
     text: "A photograph. A plaque in a square full of green, with my name on it, and fresh flowers. Somebody up there has been putting flowers under my name. I didn't know you could be homesick for a place you've never seen."
   - day: 31
