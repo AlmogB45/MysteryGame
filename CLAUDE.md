@@ -22,7 +22,7 @@ Then read `docs/ROADMAP.md` and `docs/DECISIONS.md`, run `git log --oneline -30`
 | `npm run build` | validate content → typecheck → production build to `dist/` |
 | `npm test` | Vitest unit + simulation tests (`tests/unit`) |
 | `npx vitest run tests/unit/<file>.test.ts -t "<name>"` | One unit test file / test |
-| `npm run test:e2e` | Playwright (`tests/e2e`, writes `screenshots/`); starts or reuses Vite on :5173, one worker, ~8 min |
+| `npm run test:e2e` | Playwright (`tests/e2e`, writes `screenshots/`); its own isolated Vite on :5174, one worker, ~8 min |
 | `npx playwright test tests/e2e/<file>.spec.ts -g "<name>"` | One e2e spec / test |
 | `npm run test:sweep` | Opt-in (~18 min): every day through Home → Commute → Desk (every case) → Evening → Pinboard; fails on page errors or off-screen papers |
 | `npm run validate` | Content validator (Zod + cross-reference + template tokens) |
@@ -48,7 +48,7 @@ Then read `docs/ROADMAP.md` and `docs/DECISIONS.md`, run `git log --oneline -30`
 - Phaser containers add `displayOrigin` to hit tests — interactive containers use a hit callback that subtracts `displayOriginX/Y` (see `Desk.ts`, `Pinboard.ts`). Grab areas are audited in `tests/e2e/deskfeel.spec.ts`.
 - Story conditions use a small language (`src/sim/conditions.ts`): `flag:x=v`, `knows:`, `day>=`, `act>=`, `ally:`, `&`, `|`. `var:` flags are exposed to templates as `{@x}`.
 - E2E tests drive scenes through `window.__ledger` and public `test*()` hooks on scenes (e.g. `Desk.testState()`, `testInk()`); add a hook rather than poking private state.
-- Don't edit `src/` or `content/` while Playwright is running: Vite hot-reloads mid-test and produces spurious failures ("execution context was destroyed", `Desk.ts?t=…`).
+- Playwright starts its own Vite on **port 5174** with HMR and file watching off (`LEDGER_E2E=1`, see `vite.config.ts`), so editing while e2e runs is safe and `npm run dev` (5173) can run alongside. Edits made mid-run only reach the next run.
 - The desk is not a `RoomScene`; its ESC pause launches `Pause` with `noSave` — shift progress lives in the scene, so mid-shift saves would replay the day's tips and standing.
 
 ## Conventions

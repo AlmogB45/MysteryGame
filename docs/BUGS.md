@@ -18,9 +18,7 @@ Playtest Round 1 (= milestone M9) was complete when this round began.
 
 ## Open
 
-| ID | Bug | Notes |
-|---|---|---|
-| B-016 | `deskfeel › the stamp lands exactly…` timed out once waiting for the desk to go idle, during a full e2e run while unit tests and the progression audit were running alongside | Not reproduced since (passes in every later run). The hit-stop timer it pointed at is fixed as B-018, and `waitState` now reports the desk's actual state on timeout. Watch. |
+None.
 
 ## Re-run — end of Playtest Round 2
 
@@ -63,4 +61,5 @@ Playtest Round 1 (= milestone M9) was complete when this round began.
 | B-015 | (content) The new porter shared a surname with the honest ferry clerk J. Pask | Porter renamed Arno Tibb |
 | B-017 | Papers ran off the bottom of the screen: every full-height form landed 4 px low, and the 2nd/3rd papers of a case were staggered 40–80 px below the screen (day 12: memo and blotter), so their dates, signatures and a stamp near the edge were out of sight | `placeDoc` fits every paper wholly on screen (wider sideways fan instead); `sweep.spec` checks every paper of every case on every day |
 | B-018 | The stamp's hit-stop froze all tweens and resumed them from `window.setTimeout`, which bailed out if the scene wasn't active — a pause or scene change in that 70 ms would leave tweens frozen and the stamp stuck down (and the tween manager outlives a restart, so the next day too) | Resumed from the scene clock (pauses and clears with the scene); `create` resets `tweens.timeScale` |
+| B-016 | `deskfeel › the stamp lands exactly…` timed out once waiting for the desk to go idle | Root cause: content YAML was edited while that run was in flight; Vite reloaded the page under the test (back to Title, desk state `intro`). Reproduced on demand by touching a content file mid-test. Playwright now runs its own Vite on port 5174 with no HMR and no file watching (`LEDGER_E2E`), so edits can't reach a running test — verified by touching `Desk.ts` and content three times during repeated runs (3/3 pass) — and 25/25 under full CPU load |
 | B-019 | ESC never paused at the desk (README promised it), so a seven-minute shift had no way to settings, the Handbook or the title screen | ESC with nothing in hand opens the pause menu and stops the desk and its clock; Save is shown disabled ("after the shift") because a mid-shift save would replay the day's tips and standing |
