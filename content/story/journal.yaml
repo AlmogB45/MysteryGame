@@ -75,7 +75,7 @@ journal:
   - day: 22
     text: "Dorran Fisk's cart goes up at four bells and comes down empty. He has done it for fifteen years. He looked at me as if he'd been waiting for me to ask."
   - day: 23
-    text: "Sun on the canal, and people smiling at the window, which is unsettling. A widow's ration card came in the post at Christmas with a quince in the parcel, and a scrap of paper that said "from the hill". Who sends a widow a quince?"
+    text: "Sun on the canal, and people smiling at the window, which is unsettling. A widow's ration card came in the post at Christmas with a quince in the parcel, and a scrap of paper that said 'from the hill'. Who sends a widow a quince?"
     variants:
       - if: flag:assisted:act3
         text: "Brannock at my door again, with the Rise in her pocket: a square, a fountain, a depot at the top of the road. She says I should have read Amber. She is usually right about drawers."
