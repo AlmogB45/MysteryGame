@@ -257,7 +257,7 @@ export class DocumentView extends Phaser.GameObjects.Container {
     }
     // Photo
     if (t?.photo && d.photo) {
-      const p = makePortrait(bs, t.photo.x + (t.photo.w - 32) / 2, t.photo.y + (t.photo.h - 40) / 2, d.photo as never, undefined, 0.5);
+      const p = makePortrait(bs, t.photo.x + (t.photo.w - 32) / 2, t.photo.y + (t.photo.h - 40) / 2, d.photo as never, d.photoKey, 0.5);
       this.addBody(p);
       this.fieldZone('_photo', new Phaser.Geom.Rectangle(t.photo.x, t.photo.y, t.photo.w, t.photo.h));
     }

@@ -277,6 +277,10 @@ export class StoryDirector {
         after: { ...base.after, ...Object.fromEntries(Object.entries(p.after ?? {}).map(([k, v]) => [k, this.resolveValue(v, today)])) },
         bribe: p.bribe,
       };
+      // A character drawn by hand at the window is drawn by hand in their own booklet too; the assembled
+      // face of the same citizen looked like somebody else (Dorran Fisk, day 22).
+      const key = c.petitioner.portraitKey;
+      if (key) for (const d of c.docs) if (d.type === 'id_booklet' && d.photo && !d.photoOf && d.roles?.subject === c.petitioner.citizenId) d.photoKey = key;
     } else c.petitioner = null;
     c.tutorial = a.tutorial.map((t) => this.resolveValue(t, today));
     c.onStamp = a.onStamp as Case['onStamp'];

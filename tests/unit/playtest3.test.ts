@@ -102,6 +102,24 @@ describe('round 3 play-through regressions', () => {
     }
   });
 
+  it("a drawn character's booklet shows the drawn face (Dorran Fisk's photo was a stranger's)", () => {
+    const g = Game.newGame(content, 'FISKFACE', defaultFamily());
+    let seen = 0;
+    for (let day = 1; day <= 33; day++) {
+      g.debugJumpToDay(day, 'Desk');
+      for (const c of g.planFor().cases) {
+        const key = c.petitioner?.portraitKey;
+        if (!key) continue;
+        for (const d of c.docs) {
+          if (d.type !== 'id_booklet' || !d.photo || d.photoOf || d.roles?.subject !== c.petitioner!.citizenId) continue;
+          expect(d.photoKey, `${c.id} ${d.id}`).toBe(key);
+          seen++;
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(2);
+  });
+
   it('someone else in the photograph looks like someone else', () => {
     // Day 6: a "photo-other" booklet showed a grey bun much like the grey bun at the window.
     const g = Game.newGame(content, 'PHOTOS', defaultFamily());

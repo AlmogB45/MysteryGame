@@ -39,6 +39,8 @@ export interface Doc {
   photo?: PortraitSpec & { hair: number; clothes: number };
   /** Whose face the photograph actually shows (when it is not the subject's). */
   photoOf?: string;
+  /** Drawn portrait art for the photograph (a story character whose face at the window is drawn, not assembled). */
+  photoKey?: string;
   /** A counterfeit seal (wrong lettering, one ring). */
   sealForged?: boolean;
   /** Free-text body (letters, memos, statements). */
