@@ -110,6 +110,8 @@ export interface Issue {
   truth?: string | null;
   /** Attribute used to compare a chosen value with the truth. */
   truthAttr?: string;
+  /** Answering "— none" (no such thing) is as true as `truth`. */
+  orNone?: boolean;
   /** What proves it: doc ids, `ledger:<citizenId>`, `calendar`, `rule:<id>`, `face`, `notice`, `note:<entityId>`. */
   sources?: string[];
 }

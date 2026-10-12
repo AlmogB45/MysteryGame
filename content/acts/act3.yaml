@@ -256,6 +256,7 @@ days:
           field: d23-card.office
           truth: "Provision Office, Mercy Street (OS 31)"
           truthAttr: office
+          orNone: true
           sources: [d23-pension, 'note:clue.postal-gap']
           text: "The card was issued by an office in OS 44. There is no OS 44."
         petitioner:

@@ -293,7 +293,7 @@ export class StoryDirector {
       const k = a.correction;
       const clerical = (a.expected ?? an.expected).includes('AMEND');
       c.issues = [
-        { kind: clerical ? 'clerical' : 'identity', severity: clerical ? 'clerical' : 'substantive', refs: [k.field], text: this.resolveValue(k.text, today), wrong: k.field, alsoWrong: k.also, truth: k.truth === null ? null : this.resolveValue(k.truth, today), truthAttr: k.truthAttr, sources: k.sources },
+        { kind: clerical ? 'clerical' : 'identity', severity: clerical ? 'clerical' : 'substantive', refs: [k.field], text: this.resolveValue(k.text, today), wrong: k.field, alsoWrong: k.also, truth: k.truth === null ? null : this.resolveValue(k.truth, today), truthAttr: k.truthAttr, orNone: k.orNone || undefined, sources: k.sources },
         ...c.issues,
       ];
     }

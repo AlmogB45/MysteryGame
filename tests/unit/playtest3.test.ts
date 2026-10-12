@@ -9,6 +9,7 @@ import { defaultFamily } from '../../src/sim/state';
 import { Rng } from '../../src/sim/rng/rng';
 import { timelyGreeting } from '../../src/sim/shift/greeting';
 import { pickSources } from '../../src/ui/slipChoices';
+import { valueIsTrue } from '../../src/sim/cases/slip';
 import { solveCase } from '../../src/sim/cases/solve';
 import { clearlyDifferent } from '../../src/sim/cases/generate';
 import { writeJournal } from '../../src/sim/story/innerLife';
@@ -118,6 +119,16 @@ describe('round 3 play-through regressions', () => {
       }
     }
     expect(seen).toBeGreaterThan(2);
+  });
+
+  it('an office in a district that does not exist may be corrected to "none" (Ada Merrin, OS 44)', () => {
+    const g = Game.newGame(content, 'MERRIN', defaultFamily());
+    g.debugJumpToDay(23, 'Desk');
+    const c = g.planFor().cases.find((x) => x.id === 'd23.merrin')!;
+    const issue = c.issues.find((i) => i.wrong === 'd23-card.office')!;
+    expect(valueIsTrue(issue, null)).toBe(true);
+    expect(valueIsTrue(issue, 'Provision Office, Mercy Street (OS 31)')).toBe(true);
+    expect(valueIsTrue(issue, 'Provision Office No. 4, Bell Lane (OS 44)')).toBe(false);
   });
 
   it('someone else in the photograph looks like someone else', () => {

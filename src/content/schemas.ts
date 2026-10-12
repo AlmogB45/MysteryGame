@@ -260,6 +260,8 @@ export const AuthoredCaseSchema = z.object({
       also: z.array(z.string()).default([]),
       truth: z.string().nullable().default(null),
       truthAttr: z.string().optional(),
+      /** "No such thing" is an equally true correction (a place that does not exist). */
+      orNone: z.boolean().default(false),
       sources: z.array(z.string()).min(1),
       text: z.string().default('The record is wrong.'),
     })

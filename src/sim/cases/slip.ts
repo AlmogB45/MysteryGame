@@ -58,7 +58,7 @@ export function sourceProves(issue: Issue, source: string | null, desk: Doc[], t
 /** Is the chosen value the truth? */
 export function valueIsTrue(issue: Issue, value: string | null): boolean {
   if (issue.truth === undefined || issue.truth === null) return true;
-  if (value === null) return false;
+  if (value === null) return !!issue.orNone;
   if (issue.truthAttr === 'revision') return (/\d+/.exec(value)?.[0] ?? '') === (/\d+/.exec(issue.truth)?.[0] ?? '-');
   // An expiry fault is answered with today's date.
   const attr = issue.truthAttr === 'expiry' ? 'formDate' : (issue.truthAttr ?? 'text');
