@@ -77,6 +77,8 @@ export class DocumentView extends Phaser.GameObjects.Container {
   private wet: Phaser.GameObjects.RenderTexture;
   private zoom = 1;
   private hiddenLayers: Phaser.GameObjects.GameObject[] = [];
+  /** Where a free-text body ends, so hidden layers can sit below it. */
+  private bodyBottom = 0;
   private shadow: Phaser.GameObjects.Rectangle;
   /** Everything that folds away. */
   private paper: Phaser.GameObjects.Container;
@@ -251,6 +253,7 @@ export class DocumentView extends Phaser.GameObjects.Container {
       if (b.height > room) b.setScale(room / b.height);
       b.setAlpha(fade);
       this.addBody(b);
+      this.bodyBottom = top + b.displayHeight;
     }
     // Photo
     if (t?.photo && d.photo) {
@@ -320,7 +323,8 @@ export class DocumentView extends Phaser.GameObjects.Container {
       this.hiddenLayers.push(ut);
     }
     if (d.carbon) {
-      const ct = bs.txt(14, 40, d.carbon, { face: 'type', size: 6.5, color: 0x2a3048, wrap: this.dw - 28, lineSpacing: 2 });
+      // Raised from the carbon below any note written on it (it used to print on top of the note).
+      const ct = bs.txt(14, Math.max(40, this.bodyBottom + 10), d.carbon, { face: 'type', size: 6.5, color: 0x2a3048, wrap: this.dw - 28, lineSpacing: 2 });
       ct.setAlpha(0).setData('layer', 'carbon');
       this.addBody(ct);
       this.hiddenLayers.push(ct);

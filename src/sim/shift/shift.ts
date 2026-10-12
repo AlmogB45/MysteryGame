@@ -225,7 +225,23 @@ export class Shift {
     this.questioned.add(t.id);
     this.tick(TUNING.shift.questionMinutes);
     // The answer depends on what really is the matter with the papers there.
-    const kind = c.issues.find((i) => [i.wrong, ...(i.alsoWrong ?? []), ...i.refs].some((r) => r === t.a || r === t.b))?.kind ?? (c.herrings?.length ? 'herring' : 'default');
+    // An innocent mismatch has an innocent explanation, and asking is how a clerk hears it: a married
+    // name, Fennick's year-only births, the 380 boundary, an old P-4, the flood grace, quarter day.
+    const herringFor = (ref: string): string | undefined => {
+      const f = ref.split('.').pop() ?? '';
+      const where: [string, RegExp][] = [
+        ['married-name', /^name[AB]?$/],
+        ['fennick-year', /^birth/],
+        ['boundary-380', /^(district|address)$/],
+        ['old-p4', /^_rev$/],
+        ['flood-grace', /^expiry$/],
+        ['ration-quarter-day', /^(deathDate|lostDate)$/],
+      ];
+      return where.find(([h, re]) => c.herrings?.includes(h) && re.test(f))?.[0];
+    };
+    const issue = c.issues.find((i) => [i.wrong, ...(i.alsoWrong ?? []), ...i.refs].some((r) => r === t.a || r === t.b))?.kind;
+    const herring = herringFor(t.a) ?? herringFor(t.b);
+    const kind = issue ?? (herring ? `herring-${herring}` : c.herrings?.length ? 'herring' : 'default');
     const rng = new Rng(`${this.game.state.seed}:${c.id}:${t.id}`);
     return this.game.generator.answer(rng, c.petitioner, kind);
   }

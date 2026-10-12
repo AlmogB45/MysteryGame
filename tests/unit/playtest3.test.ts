@@ -10,6 +10,7 @@ import { Rng } from '../../src/sim/rng/rng';
 import { timelyGreeting } from '../../src/sim/shift/greeting';
 import { pickSources } from '../../src/ui/slipChoices';
 import { solveCase } from '../../src/sim/cases/solve';
+import { clearlyDifferent } from '../../src/sim/cases/generate';
 
 const content = buildContent(contentFiles());
 
@@ -98,5 +99,48 @@ describe('round 3 play-through regressions', () => {
         if (applicant && c.petitioner && !c.petitioner.portraitKey) expect(c.petitioner.citizenId, c.id).toBe(applicant);
       }
     }
+  });
+
+  it('someone else in the photograph looks like someone else', () => {
+    // Day 6: a "photo-other" booklet showed a grey bun much like the grey bun at the window.
+    const g = Game.newGame(content, 'PHOTOS', defaultFamily());
+    g.state.day = 6;
+    let made = 0;
+    for (let k = 0; k < 40; k++) {
+      const c = g.generator.generate(new Rng(`photo/${k}`), 6, 1, { form: 'P-4', outcome: 'REJECT', error: 'photo-other' });
+      if (c.intent.error !== 'photo-other' || !c.petitioner) continue;
+      const b = c.docs.find((d) => d.type === 'id_booklet' && d.photoOf);
+      if (!b?.photo) continue;
+      expect(clearlyDifferent(b.photo, c.petitioner.portrait as never), c.id).toBe(true);
+      made++;
+    }
+    expect(made).toBeGreaterThan(10);
+  });
+
+  it('asked about an innocent mismatch, the petitioner gives the innocent explanation', () => {
+    // Day 9: "Wynn Pell" on the booklet, "Wynn Orrin" on the certificate — and the answer was a shrug.
+    let asked = 0;
+    for (let seed = 0; seed < 40 && asked < 3; seed++) {
+      const g = Game.newGame(content, `HERRING${seed}`, defaultFamily());
+      g.debugJumpToDay(9, 'Desk');
+      const s = g.startShift();
+      for (let n = 0; n < 12; n++) {
+        const c = s.next();
+        if (!c) break;
+        const cert = c.docs.find((d) => d.type === 'birth_cert');
+        const book = c.docs.find((d) => d.type === 'id_booklet');
+        if (c.herrings?.includes('married-name') && cert && book && c.petitioner) {
+          const t = s.thread({ kind: 'field', docId: book.id, field: 'name' }, { kind: 'field', docId: cert.id, field: 'name' });
+          expect(t).not.toBeNull();
+          const said = s.question(t!.id) ?? '';
+          expect(content.petitionerLines.ask['herring-married-name'], said).toContain(said);
+          asked++;
+        }
+        const sol = solveCase(s, c);
+        if (sol.slip) s.setSlip(sol.slip);
+        s.act(sol.action);
+      }
+    }
+    expect(asked).toBeGreaterThan(0);
   });
 });

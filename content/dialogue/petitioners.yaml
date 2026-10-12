@@ -80,6 +80,24 @@ petitionerLines:
       - I thought the permit was only for Corrow.
     unsupported:
       - It's always been spelled that way. Ask anyone.
+    herring:
+      - It's always been like that. Nobody's ever minded before.
+    herring-married-name:
+      - That's the name I was born with. I married; the certificate doesn't know that.
+      - I married, love. A birth certificate stays as you were born.
+    herring-fennick-year:
+      - Fennick only ever wrote down the year. My mother said nobody there owned a calendar.
+      - They don't do days in Fennick. Just the year, and a guess.
+    herring-boundary-380:
+      - We never moved. The line moved. They drew it again in 380.
+      - Same street my whole life. They changed which district it's in.
+    herring-old-p4:
+      - It's the form the post office had. They've a drawer full of the old ones.
+    herring-flood-grace:
+      - The Saltmere office was shut for the flood. They said booklets have grace till it's over.
+      - Saltmere's under water half the month. They told us there's grace on the dates.
+    herring-ration-quarter-day:
+      - The twenty-fifth? That was quarter day. Everything was dated quarter day then, for the rations.
     default:
       - Is everything in order?
       - I just want it done, if you don't mind.

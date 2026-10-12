@@ -77,6 +77,14 @@ export interface LedgerErrorSink {
   error(citizenId: string, field: string, to: string): void;
 }
 
+/** Two portraits a player can tell apart on a booklet photo (skin index = head % 6, pale to dark). */
+export function clearlyDifferent(a: { head: number; hair: number; hairTint?: number }, b: { head: number; hair: number; hairTint?: number }): boolean {
+  const skinGap = Math.abs((a.head % 6) - (b.head % 6));
+  const ch = (c: number | undefined, sh: number) => ((c ?? 0) >> sh) & 0xff;
+  const tintGap = [16, 8, 0].reduce((sum, sh) => sum + Math.abs(ch(a.hairTint, sh) - ch(b.hairTint, sh)), 0);
+  return skinGap >= 3 || (a.hair !== b.hair && tintGap > 100);
+}
+
 export class CaseGenerator {
   constructor(
     private content: Content,
@@ -464,12 +472,14 @@ export class CaseGenerator {
         // Someone else's face in the booklet: same sex, roughly the same age, a different look.
         if (idDoc) {
           const own = idDoc.photo;
-          for (let k = 0; k < 60; k++) {
+          for (let k = 0; k < 200; k++) {
             const o = rng.pick(this.pop.citizens);
             const holder = this.pop.byId.get(idDoc.roles.subject as string);
             if (!holder || o.id === holder.id || o.sex !== holder.sex || Math.abs(o.birth.y - holder.birth.y) > 12) continue;
             const p = portraitFor(o, today);
-            if (own && p.hair === own.hair && p.head === own.head) continue;
+            // Different at a glance on a half-size photograph, not in the set of the mouth: skin well apart,
+            // or another hairstyle in a plainly different colour. (Two grey buns in one shade were "someone else".)
+            if (own && !clearlyDifferent(p, own)) continue;
             idDoc.photo = { ...p, hair: p.hair, clothes: p.clothes };
             idDoc.photoOf = o.id;
             break;
