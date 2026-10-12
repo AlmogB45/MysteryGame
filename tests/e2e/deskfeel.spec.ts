@@ -21,6 +21,7 @@ type Desk = {
   testTray(): void;
   testGrabAudit(): { doc: string; folded: boolean; rotation: number; inside: number; outside: number; misses: number; cornerMisses: number }[];
   testSpreadAllTypes(rot: number, fold: boolean): void;
+  testZoneAudit(): string[];
   currentCase(): { id: string; expected: string[]; docs: { id: string; type: string; values: Record<string, string> }[] } | null;
 };
 
@@ -126,6 +127,8 @@ test('grab areas match what is drawn, for every document type, rotated and folde
     expect(audit.length).toBeGreaterThan(15);
     const bad = audit.filter((a) => a.misses > 0 || a.cornerMisses > 0);
     expect(bad, `rot ${rot} fold ${fold}`).toEqual([]);
+    // Every entry can be circled where it is drawn (the R-3 Name line used to swallow its revision box).
+    if (!fold) expect(await d.evaluate((x) => x.testZoneAudit())).toEqual([]);
     if (rot && !fold) await shot(page, '27-all-papers-rotated');
     if (fold && rot) await shot(page, '28-all-papers-folded');
   }
@@ -285,5 +288,36 @@ test('ESC at the desk: puts the stamp down first, then pauses (clock stopped, no
   await waitForScene(page, 'Pause');
   await page.evaluate(() => window.__ledger!.game.scene.start('Handbook', { from: 'Pause' }));
   await waitForScene(page, 'Handbook');
+  expect(pageErrors(page)).toEqual([]);
+});
+
+test('shift timer off: the day still moves case by case, and it ends (END SHIFT, or the bell after quota + 2)', async ({ page }) => {
+  await boot(page);
+  await page.evaluate(() => (window.__ledger!.services as unknown as { updateSettings(s: object): void }).updateSettings({ timer: 'off' }));
+  await toDesk(page, 'TIMEROFF');
+  const d = await desk(page);
+  for (let i = 0; i < 10; i++) await d.evaluate((x) => x.testDismissDialogue());
+  await waitState(page, 'idle');
+  const clock = () => page.evaluate(() => (window.__ledger!.services.session! as unknown as { shift: { clock: number } }).shift.clock);
+  const quota = await page.evaluate(() => (window.__ledger!.services.session! as unknown as { shift: { plan: { quota: number } } }).shift.plan.quota);
+  const t0 = await clock();
+  expect(await page.evaluate(() => window.__ledger!.activeScenes())).toContain('Desk');
+  let served = 0;
+  for (let i = 0; i < quota + 4; i++) {
+    const st = await d.evaluate((x) => x.testState());
+    if (st === 'report' || st === 'closing') break;
+    await d.evaluate((x) => {
+      x.testDismissDialogue();
+      x.testCallNext();
+    });
+    await page.waitForTimeout(1200);
+    if ((await d.evaluate((x) => x.testState())) !== 'serving') continue;
+    await d.evaluate((x) => x.testStamp());
+    served++;
+    await page.waitForTimeout(2600);
+    if (served === 1) expect(await clock()).toBeGreaterThan(t0 + 30);
+  }
+  await page.waitForFunction(() => ['report', 'closing'].includes((window.__ledger!.game.scene.getScene('Desk') as unknown as { testState(): string }).testState()), undefined, { timeout: 20000 });
+  expect(served).toBeLessThanOrEqual(quota + 2);
   expect(pageErrors(page)).toEqual([]);
 });

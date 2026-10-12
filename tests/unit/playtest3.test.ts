@@ -19,6 +19,7 @@ describe('round 3 play-through regressions', () => {
     expect(timelyGreeting('Morning. Ta for seeing me.', 13 * 60)).toBe('Afternoon. Ta for seeing me.');
     expect(timelyGreeting('Good morning. I trust THIS window is the right one.', 15 * 60)).toBe('Good afternoon. I trust THIS window is the right one.');
     expect(timelyGreeting('Morning! Big day.', 16 * 60)).toBe('Afternoon! Big day.');
+    expect(timelyGreeting("Afternoon. I hope I'm in the right place.", 8 * 60 + 20)).toBe("Morning. I hope I'm in the right place.");
     expect(timelyGreeting('Hello. Our foreman gave me the morning off.', 16 * 60)).toBe('Hello. Our foreman gave me the morning off.');
   });
 
@@ -83,6 +84,18 @@ describe('round 3 play-through regressions', () => {
       for (let k = 0; k < 20; k++) {
         const c = g.generator.generate(new Rng(`${seed}/d1/${k}`), 3, 1, { form: 'D-1' });
         if (c.form === 'D-1') expect(c.people.informant).not.toBe(c.people.deceased);
+      }
+    }
+  });
+
+  it('the face at the window is the applicant, not the dead man she applies for', () => {
+    // Day 4: Moira Rook came for her drowned husband, and the window showed his face.
+    const g = Game.newGame(content, 'FACES', defaultFamily());
+    for (const day of [4, 8, 26, 29]) {
+      g.debugJumpToDay(day, 'Desk');
+      for (const c of g.planFor().cases) {
+        const applicant = (c.people as Record<string, string | undefined>).applicant;
+        if (applicant && c.petitioner && !c.petitioner.portraitKey) expect(c.petitioner.citizenId, c.id).toBe(applicant);
       }
     }
   });

@@ -236,9 +236,9 @@ days:
             sealed: true
             values: { name: Moira Rook, ledgerNo: SM 6604-1290, birth: 7.VII.344, district: Saltmere, expiry: 2.II.392, address: 9 Kipper Lane }
         tutorial:
-          - Look closely at the date of death. The magnifier (M) shows figures that have been written over.
+          - Look closely at the date of death. Hold the lamp (L) over it — it shows figures that have been written over.
           - A certificate written over goes to Oske's tray — it may be fraud.
-          - The archive can send things up by tube. The Saltmere ferry log for 385 is SM-FL/385.
+          - The archive can send things up by tube — the request forms are in the DRAWER. The Saltmere ferry log for 385 is SM-FL/385.
         onStamp:
           REFER: { flags: { rookReferred: true } }
     calls:

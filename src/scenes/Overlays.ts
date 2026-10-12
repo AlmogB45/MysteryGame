@@ -195,7 +195,7 @@ export class SettingsScene extends OverlayScene {
     ];
     for (const [k, n] of names) {
       this.rows.add(this.txt(x + 330, ky + 1, n, { size: 7, color: PAL.paperLight }));
-      const b = this.button(x + 420, ky, this.rebinding === k ? '…' : s.keys[k], () => {
+      const b = this.button(x + 420, ky, this.rebinding === k ? '…' : shownKey(s.keys[k]), () => {
         this.rebinding = k;
         this.render(x, y);
       }, { w: 70, h: 12, size: 6, bg: PAL.soot, bgHover: PAL.sootLight, border: PAL.paperDark, textColor: PAL.paperLight });
@@ -208,6 +208,13 @@ export class SettingsScene extends OverlayScene {
     }, { w: 70, h: 12, size: 6, bg: PAL.soot, bgHover: PAL.sootLight, border: PAL.paperDark, textColor: PAL.paperLight });
     this.rows.add(reset.container);
   }
+}
+
+/** How a stored key name reads to a player: digits as digits ("ONE" → "1"). */
+function shownKey(name: string): string {
+  const digits = ['ZERO', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE'];
+  const i = digits.indexOf(name);
+  return i >= 0 ? String(i) : name;
 }
 
 function keyName(e: KeyboardEvent): string {

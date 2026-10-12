@@ -25,7 +25,8 @@ export interface DayPlan {
   cases: Case[];
   weather: DayScript['weather'];
   event: GameEvent | null;
-  newspaper: Headline & { stories: string[] };
+  /** The front page; `feature` is the world's story running under the day's own headline. */
+  newspaper: Headline & { stories: string[]; feature?: { headline: string; sub?: string; body: string[] } };
   posters: Poster[];
   radio: string;
   mail: string[];
@@ -109,9 +110,9 @@ export class StoryDirector {
     const filler = paperRng.fork('stories').shuffle([...this.content.newsStories]).slice(0, 2);
     const arcs = activeArcs(this.content, day);
     const arcPaper = arcs.map((a) => a.headlines[(day - a.from) % Math.max(1, a.headlines.length)]).find(Boolean);
-    // The world's news runs under the day's own headline (or leads, on a quiet day).
-    const arcStories = arcPaper ? [`${arcPaper.headline.toUpperCase()}${arcPaper.sub ? ` — ${arcPaper.sub}` : ''}.`, ...(arcPaper.stories ?? [])] : [];
-    const newspaper = script?.newspaper ? { ...script.newspaper, stories: [...(script.newspaper.stories ?? []), ...arcStories, ...filler].slice(0, Math.max(3, (script.newspaper.stories ?? []).length + 2)) } : arcPaper ? { ...arcPaper, stories: [...(arcPaper.stories ?? []), ...filler].slice(0, 3) } : (event?.newspaper ? { ...event.newspaper, stories: filler } : { ...fallback, stories: [...(fallback.stories ?? []), ...filler].slice(0, 3) });
+    // The world's news runs as a second story under the day's own headline (or leads, on a quiet day).
+    const feature = arcPaper && script?.newspaper ? { headline: arcPaper.headline, sub: arcPaper.sub || undefined, body: arcPaper.stories ?? [] } : undefined;
+    const newspaper = script?.newspaper ? { ...script.newspaper, feature, stories: [...(script.newspaper.stories ?? []), ...filler].slice(0, Math.max(3, (script.newspaper.stories ?? []).length + 1)) } : arcPaper ? { ...arcPaper, stories: [...(arcPaper.stories ?? []), ...filler].slice(0, 3) } : (event?.newspaper ? { ...event.newspaper, stories: filler } : { ...fallback, stories: [...(fallback.stories ?? []), ...filler].slice(0, 3) });
     const posterIds = [...(script?.posters ?? []), ...arcs.flatMap((a) => a.posters), ...(event?.poster ? [event.poster] : []), ...rng.fork('posters').shuffle(BASE_POSTERS)];
     const posters = [...new Set(posterIds)].slice(0, 3).map((id) => this.content.posters.get(id)).filter((p): p is Poster => !!p);
     const arcRadio = arcs.map((a) => a.radio[(day - a.from) % Math.max(1, a.radio.length)]).find(Boolean);
@@ -243,11 +244,14 @@ export class StoryDirector {
     for (const d of a.extraDocs ?? []) c.docs.push(this.buildDoc(d, today));
     // Petitioner: authored overrides on top of generated/portrait defaults.
     if (a.petitioner !== false) {
-      const who = this.pop.byId.get(c.subjectId);
+      // The face at the window is whoever came: the applicant when someone applies for another
+      // (Moira Rook for her drowned husband), otherwise the subject.
+      const faceId = (c.people as Record<string, string | undefined>).applicant ?? c.subjectId;
+      const who = this.pop.byId.get(faceId);
       const base: Petitioner =
         c.petitioner ??
         ({
-          citizenId: c.subjectId,
+          citizenId: faceId,
           portrait: who ? portraitFor(who, today) : { head: 0, eyes: 0, mouth: 0, hair: 0, extra: 0, clothes: 0 },
           name: who ? `${who.given} ${who.surname}` : 'Petitioner',
           greet: '',

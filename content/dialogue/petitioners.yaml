@@ -52,7 +52,8 @@ petitionerLines:
       - Fifteen years and I still don't know which ground they put {@lost} in.
     M-7:
       - We're to be married. The banns have been read.
-      - We need the marriage put in the Ledger. She's waiting outside.
+      - "We need the marriage put in the Ledger. {@partnerIs} waiting outside."
+      - "{@partner}'s outside with the banns. We need the marriage put in the Ledger."
   ask:
     clerical:
       - Is something wrong? It's only a spelling, surely.

@@ -140,7 +140,7 @@ describe('a living world', () => {
       const plan = gd.planFor();
       const arcs = activeArcs(content, day).filter((a) => a.headlines.length);
       if (plan.rest || !arcs.length) continue;
-      const page = [plan.newspaper.headline, ...plan.newspaper.stories].join(' ').toUpperCase();
+      const page = [plan.newspaper.headline, plan.newspaper.feature?.headline ?? '', ...plan.newspaper.stories].join(' ').toUpperCase();
       expect(arcs.some((a) => a.headlines.some((h) => page.includes(h.headline.toUpperCase())))).toBe(true);
       checked++;
     }

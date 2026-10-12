@@ -38,7 +38,7 @@ days:
             uv: [{ text: 'DEPOT 9 · GARDEN SURPLUS · NOT FOR RETURN BELOW', x: 18, y: 150 }]
             body: "Received of J. Harrow, Fen End, forty crowns, for six crates apples (keepers, quince-stock), from the store.\n\nNo receipt to be kept."
         tutorial:
-          - Hold the UV lamp (U) over his papers. Some paper carries a mark you only see in that light.
+          - Press the lamp (L) twice for its UV bulb and hold it over his papers. Some paper carries a mark you only see in that light.
 
   # ------------------------------------------------------------------ Day 17
   - day: 17

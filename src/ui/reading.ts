@@ -17,17 +17,54 @@ export function openNewspaper(scene: RoomScene, plan: DayPlan): void {
   g.lineStyle(1, PAL.ink, 1).lineBetween(162, 62, 478, 62).lineBetween(162, 64, 478, 64);
   c.add(g);
   c.add(scene.txt(320, 68, `${plan.date.d}.${['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][plan.date.m - 1]}.${plan.date.y} · ONE PENNY`, { face: 'label', size: 5, color: PAL.inkSoft, align: 'center' }).setOrigin(0.5, 0));
-  c.add(scene.txt(320, 84, game ? game.text(n.headline) : n.headline, { face: 'news', size: 13, color: PAL.ink, align: 'center', wrap: 300, bold: true, fixedFace: true }).setOrigin(0.5, 0));
-  let y = 130;
+  const head = scene.txt(320, 84, game ? game.text(n.headline) : n.headline, { face: 'news', size: 13, color: PAL.ink, align: 'center', wrap: 300, bold: true, fixedFace: true }).setOrigin(0.5, 0);
+  c.add(head);
+  // The deck follows the headline, however many lines it took.
+  let y = 84 + head.height + 6;
   if (n.sub) {
     const sub = scene.txt(320, y, n.sub, { face: 'news', size: 9, color: PAL.inkSoft, align: 'center', wrap: 300, italic: true, fixedFace: true }).setOrigin(0.5, 0);
     c.add(sub);
     y += sub.height + 10;
   }
-  const stories = [...n.stories];
-  if (plan.event) stories.unshift(plan.event.notice);
-  for (const s of stories) {
-    const t = scene.txt(176, y, `— ${game ? game.text(s) : s}`, { face: 'type', size: 7, color: PAL.ink, wrap: 290 });
+  const say = (s: string) => (game ? game.text(s) : s);
+  const rule = (at: number) => {
+    const r = scene.add.graphics();
+    r.lineStyle(1, PAL.ink, 0.6).lineBetween(176, at, 464, at);
+    c.add(r);
+  };
+  // The world's story: a second column-head with its own deck and body, not a run-on bullet.
+  if (n.feature) {
+    rule(y - 4);
+    const h = scene.txt(320, y, say(n.feature.headline).toUpperCase(), { face: 'news', size: 9, color: PAL.ink, align: 'center', wrap: 290, bold: true, fixedFace: true }).setOrigin(0.5, 0);
+    c.add(h);
+    y += h.height + 2;
+    if (n.feature.sub) {
+      const sb = scene.txt(320, y, say(n.feature.sub), { face: 'news', size: 7, color: PAL.inkSoft, align: 'center', wrap: 290, italic: true, fixedFace: true }).setOrigin(0.5, 0);
+      c.add(sb);
+      y += sb.height + 3;
+    }
+    for (const p of n.feature.body) {
+      const t = scene.txt(176, y, say(p), { face: 'type', size: 6.5, color: PAL.ink, wrap: 290, lineSpacing: 1 });
+      c.add(t);
+      y += t.height + 4;
+    }
+    y += 4;
+  }
+  const briefs = [...n.stories];
+  if (plan.event) briefs.unshift(plan.event.notice);
+  if (briefs.length) {
+    rule(y - 4);
+    c.add(scene.txt(176, y, 'IN BRIEF', { face: 'label', size: 5, color: PAL.inkSoft }));
+    y += 10;
+  }
+  const bottom = 318;
+  for (const s of briefs) {
+    const t = scene.txt(176, y, `— ${say(s)}`, { face: 'type', size: 7, color: PAL.ink, wrap: 290 });
+    // The page ends where the paper does.
+    if (y + t.height > bottom) {
+      t.destroy();
+      break;
+    }
     c.add(t);
     y += t.height + 6;
   }

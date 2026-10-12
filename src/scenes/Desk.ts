@@ -271,8 +271,9 @@ export class DeskScene extends BaseScene implements DeskHost {
       this.coach.anchor('terminal', 498, 148, 138, 104);
     }
     // The pad: threads pulled, or the correction slip when one is clipped.
-    this.padGroup = this.add.graphics();
-    this.padLayer = this.add.container(0, 0);
+    // The slip pad, like the stamp rack, stays above the papers: a paper must never hide the slip.
+    this.padGroup = this.add.graphics().setDepth(RACK_DEPTH);
+    this.padLayer = this.add.container(0, 0).setDepth(RACK_DEPTH);
     this.coach.anchor('slip', SLIP.x - 2, SLIP.y - 2, SLIP.w + 4, SLIP.h + 4);
     this.coach.anchor('findings', SLIP.x - 2, SLIP.y - 2, SLIP.w + 4, SLIP.h + 4);
     this.coach.anchor('papers', 148, 146, 336, 212);
@@ -1206,6 +1207,12 @@ export class DeskScene extends BaseScene implements DeskHost {
       const want = [...new Set(c.expected.map((e) => ACTION_LABEL[e === 'APPROVE' || e === 'SEAL' ? 'RECORD' : e === 'REFER' ? 'TRAY' : 'CONTEST']))].join(' / ');
       this.citation(`CITATION — ${reason} Should have been: ${want}.${this.shift.warnings > TUNING.shift.freeWarningsPerDay ? ' Pay docked.' : ' (Warning)'}`);
     }
+    // Timer off: the day still moves, a case at a time, so the calls, the hatch and the tube arrive in
+    // their order (they used to wait for a clock that never came; the bell rings after quota + 2).
+    if (services.settings.timer === 'off') {
+      this.shift.tick(Math.round((this.shift.endMinute - this.shift.plan.shiftStart) / (this.shift.plan.quota + 2)));
+      this.updateClock();
+    }
     if (res.tip) this.time.delayedCall(900, () => this.coinOnCounter(res.tip));
     if (res.streakBonus) this.time.delayedCall(1200, () => toast(this, `A clean run: ${res.streak} in a row. +${res.streakBonus} cr`, 'good', 150));
     this.deskState = 'leaving';
@@ -1718,7 +1725,12 @@ export class DeskScene extends BaseScene implements DeskHost {
     const strays = this.children.list.filter((o) => o.name === 'imprint').length;
     return { dw: v.dw, dh: v.dh, marks: v.doc.stamps.map((m) => ({ x: m.x, y: m.y, action: m.action })), here, far, strays };
   }
+  /** Every field on every paper can be circled at its centre (the R-3 revision box couldn't). */
+  testZoneAudit(): string[] {
+    return [...this.docViews.values()].flatMap((v) => v.zoneAudit());
+  }
   /** Each paper's on-screen bounds (B-017: none may land off the screen). */
+
   testPaperBounds(): { doc: string; x: number; y: number; right: number; bottom: number }[] {
     return [...this.docViews.values()]
       .filter((v) => v.visible && v.active)

@@ -349,6 +349,8 @@ export class CaseGenerator {
         // Both parties bring their booklets, and the notice that was posted at the church door.
         docs.push(idBooklet(ra, a, today, rng), idBooklet(rb, bCit, today, rng));
         docs.push({ id: docId('mn'), type: 'marriage_notice', roles: { partyA: a.id, partyB: bCit.id }, values: { nameA: `${ra.given} ${ra.surname}`, nameB: `${rb.given} ${rb.surname}`, ceremony: formatOfficial(ceremony) }, stamps: [] });
+        // The one waiting outside is the other party ("She's waiting outside" was said of grooms too).
+        vars = { partnerIs: bCit.sex === 'f' ? "She's" : "He's", partner: rb.given };
         break;
       }
       case 'RR-1': {

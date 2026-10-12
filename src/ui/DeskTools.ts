@@ -243,8 +243,12 @@ export class DeskTools {
     input.focus();
     const status = h.txt(188, 150, '', { face: 'hand', size: 8, color: PAL.inkBlue, wrap: 260 });
     c.add(status);
-    const pending = sim.state.archive.tube.filter((t) => !t.delivered);
-    c.add(h.txt(188, 196, pending.length ? `In the tubes: ${pending.length}` : 'Nothing on its way.', { face: 'type', size: 6.5, color: PAL.inkSoft }));
+    const inTubes = () => {
+      const pending = sim.state.archive.tube.filter((t) => !t.delivered);
+      return pending.length ? `In the tubes: ${pending.length}` : 'Nothing on its way.';
+    };
+    const tubesText = h.txt(188, 196, inTubes(), { face: 'type', size: 6.5, color: PAL.inkSoft });
+    c.add(tubesText);
     const close = () => {
       input.destroy();
       c.destroy();
@@ -257,6 +261,7 @@ export class DeskTools {
       if (r) {
         services.audio.sfx('sfx.tube_whoosh', { volume: 0.6, rate: 1.3 });
         status.setText(`Sent. It should come up ${r.arrives}.`);
+        tubesText.setText(inTubes());
         input.set('');
       } else {
         services.audio.sfx('sfx.wrong', { volume: 0.4 });

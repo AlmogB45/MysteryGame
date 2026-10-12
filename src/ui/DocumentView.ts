@@ -451,11 +451,22 @@ export class DocumentView extends Phaser.GameObjects.Container {
   /** Field under a local point (inspect picking). */
   fieldAt(lx: number, ly: number): string | null {
     if (this.folded) return null;
+    // The most specific zone wins: a form's revision box sits inside the wide Name line, and a seal
+    // or photograph inside the paper; the smallest zone under the pen is the one meant.
+    let best: { field: string; area: number } | null = null;
     for (let i = this.fieldZones.length - 1; i >= 0; i--) {
       const z = this.fieldZones[i]!;
-      if (Phaser.Geom.Rectangle.Contains(z.rect, lx, ly)) return z.field;
+      if (!Phaser.Geom.Rectangle.Contains(z.rect, lx, ly)) continue;
+      const area = z.rect.width * z.rect.height;
+      if (!best || area < best.area) best = { field: z.field, area };
     }
-    return null;
+    return best?.field ?? null;
+  }
+
+  /** Fields that can't be circled at their own centre (another zone wins there). Empty when all can. */
+  zoneAudit(): string[] {
+    if (this.folded) return [];
+    return this.fieldZones.filter((z) => this.fieldAt(z.rect.centerX, z.rect.centerY) !== z.field).map((z) => `${this.doc.type}.${z.field}→${this.fieldAt(z.rect.centerX, z.rect.centerY)}`);
   }
 
   /** Centre of a field in the paper's own coordinates (the folded slip's centre when folded). */
