@@ -12,7 +12,7 @@ import { pickSources } from '../../src/ui/slipChoices';
 import { valueIsTrue } from '../../src/sim/cases/slip';
 import { solveCase } from '../../src/sim/cases/solve';
 import { clearlyDifferent } from '../../src/sim/cases/generate';
-import { writeJournal } from '../../src/sim/story/innerLife';
+import { streetToday, writeJournal } from '../../src/sim/story/innerLife';
 
 const content = buildContent(contentFiles());
 
@@ -142,6 +142,23 @@ describe('round 3 play-through regressions', () => {
       // Everyone keeps their place in the town: ids and numbers are dealt as before.
       expect(strangers.length).toBeGreaterThan(500);
     }
+  });
+
+  it('the street does not say the same thing two mornings running (the lodger argument, days 22–26)', () => {
+    const g = Game.newGame(content, 'STREET', defaultFamily());
+    let prev = new Set<string>();
+    const seen = new Map<string, number>();
+    for (let day = 1; day <= 33; day++) {
+      g.state.day = day;
+      const lines = streetToday(g).lines;
+      for (const l of lines) {
+        expect(prev.has(l), `day ${day}: "${l.slice(0, 50)}" again`).toBe(false);
+        seen.set(l, (seen.get(l) ?? 0) + 1);
+      }
+      prev = new Set(lines);
+    }
+    // An arc's street scene is seen once.
+    expect(seen.get('Two men arguing on the corner about whether a lodger counts as a household.') ?? 0).toBeLessThanOrEqual(1);
   });
 
   it('someone else in the photograph looks like someone else', () => {

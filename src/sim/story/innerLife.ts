@@ -198,13 +198,23 @@ export function streetToday(g: Game): { lines: string[]; graffiti: boolean } {
   const day = g.state.day;
   const rng = new Rng(`${g.state.seed}:street:${day}`);
   const fits = (l: StreetLine) => day >= l.minDay && day <= l.maxDay && (!l.if || g.test(l.if));
-  const pool = g.content.streetLines.filter((l) => fits(l) && (l.kind === 'rhyme' || l.kind === 'overheard'));
+  // The overheard lines are dealt in one order per save and walked a day at a time, so the same two men
+  // don't argue about the same lodger every other morning.
+  const order = new Rng(`${g.state.seed}:street-order`).shuffle([...g.content.streetLines]);
+  const overheardOn = (d: number) => order.filter((l) => d >= l.minDay && d <= l.maxDay && (!l.if || g.test(l.if)) && (l.kind === 'rhyme' || l.kind === 'overheard'));
+  let pick: StreetLine | null = null;
+  for (let d = 1; d <= day; d++) {
+    const p = overheardOn(d);
+    const next = p.length ? (p.slice(d % p.length).concat(p.slice(0, d % p.length)).find((l) => l !== pick) ?? null) : null;
+    pick = next;
+  }
   const lines: string[] = g.content.streetLines.filter((l) => l.kind === 'neighbour' && fits(l)).map((l) => g.text(l.text));
   for (const a of activeArcs(g.content, day)) {
-    const l = a.street[(day - a.from) % Math.max(1, a.street.length)];
+    // Each of an arc's street scenes is seen once, on its own morning; then the street moves on.
+    const l = a.street[day - a.from];
     if (l) lines.push(g.text(l));
   }
-  if (pool.length && rng.chance(0.7)) lines.push(g.text(rng.pick(pool).text));
+  if (pick && rng.chance(0.7)) lines.push(g.text(pick.text));
   const graffiti = g.content.streetLines.some((l) => l.kind === 'graffiti' && fits(l));
   return { lines, graffiti };
 }
