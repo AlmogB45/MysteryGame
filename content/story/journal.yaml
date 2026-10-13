@@ -96,6 +96,8 @@ journal:
     variants:
       - if: knows:cause.selection
         text: "Sunday. The Selection Rosters. Oske's signature at the foot of every page, the same patient H. I sat in the archive until the lamp went out."
+      - if: knows:code.crimson
+        text: "Sunday. Panel {@oskePanel}, row {@oskeRow}: I have used his grief as a key, and I am not proud of it. Lists of the dead in the Crimson cabinet, every one amended, not one amendment reversed. There are drawers in there I have not had the stomach to open."
   - day: 29
     text: "They are alive. {spouse}, under her own name, {maiden}. {children}. Alive. And there is a record for me too, up there: dead, 30 November 372, in a careful upright hand I have seen somewhere. She has been told I am dead. She has been mourning me properly."
     variants:
