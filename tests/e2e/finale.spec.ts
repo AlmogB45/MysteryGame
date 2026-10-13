@@ -1,6 +1,29 @@
 import { test, expect } from '@playwright/test';
 import { boot, waitForScene, shot, pageErrors } from './helpers';
 
+test('the first evening of Act V opens the plan (a player could sleep through it)', async ({ page }) => {
+  test.setTimeout(90000);
+  await boot(page);
+  await waitForScene(page, 'Title');
+  await page.evaluate(() => {
+    window.__ledger!.newDebugSession('PLANOPEN');
+    const s = window.__ledger!.services.session! as unknown as { debugJumpToDay(d: number, sc: string): void };
+    s.debugJumpToDay(32, 'Evening');
+    window.__ledger!.goto('Evening');
+  });
+  await waitForScene(page, 'Evening');
+  for (let i = 0; i < 40; i++) {
+    const scenes = await page.evaluate(() => window.__ledger!.activeScenes());
+    if (scenes.includes('Plan')) break;
+    // Through the beat, a surprise card ("All right") and a memory, as a player would.
+    await page.mouse.click(640, 400);
+    await page.mouse.click(640, 291);
+    await page.waitForTimeout(500);
+  }
+  await waitForScene(page, 'Plan', 20000);
+  expect(pageErrors(page)).toEqual([]);
+});
+
 test('four bells: the fallback route plays through to the reunion', async ({ page }) => {
   test.setTimeout(180000);
   await boot(page);

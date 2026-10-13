@@ -80,16 +80,18 @@ export class EveningScene extends RoomScene {
     if (gate?.assisted.length) beats.push(`assist.act${gate.act}`);
     const playable = beats.filter((b) => services.content.dialogues.has(b));
     const memory = pendingMemory(sim, 'evening');
-    const remember = () => memory && this.time.delayedCall(800, () => playMemory(this, memory));
+    const remember = (then?: () => void) => (memory ? this.time.delayedCall(800, () => playMemory(this, memory, then)) : then?.());
     // Tonight's scenes can bring the board home (day 10): hang it once they are over.
     if (playable.length)
       this.time.delayedCall(900, () =>
         this.runDialogues(playable, () => {
           this.showLedger();
-          remember();
+          // "Then he began, very carefully, to plan": the first evening of Act V opens the plan itself, or a
+          // player could sleep through two of the three evenings there are.
+          remember(playable.includes('act5.begin') ? () => this.time.delayedCall(600, () => this.openPlan()) : undefined);
         }),
       );
-    else if (memory) this.time.delayedCall(2000, remember);
+    else if (memory) this.time.delayedCall(2000, () => remember());
   }
 
   private ledgerUp = false;
@@ -101,12 +103,13 @@ export class EveningScene extends RoomScene {
     if (this.ledgerUp || (!plan && !sim.hasTool('pinboard'))) return;
     this.ledgerUp = true;
     this.drawCorkBoard(plan);
-    if (plan)
-      this.hotspot(238, 40, 96, 74, 'The plan', () => {
-        this.scene.launch('Plan', { from: 'Evening' });
-        this.scene.pause();
-      });
+    if (plan) this.hotspot(238, 40, 96, 74, 'The plan', () => this.openPlan());
     else this.hotspot(238, 40, 96, 74, 'The Private Ledger (cork board)', () => this.goto('Pinboard', undefined, 400));
+  }
+
+  private openPlan(): void {
+    this.scene.launch('Plan', { from: 'Evening' });
+    this.scene.pause();
   }
 
   private drawCorkBoard(plan: boolean): void {
