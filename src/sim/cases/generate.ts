@@ -400,7 +400,7 @@ export class CaseGenerator {
           id: docId('rr'),
           type: 'form_rr1',
           roles: { subject: 'rr' },
-          values: { name: `${civ.given} ${civ.surname}`, ledgerNo: civ.ledgerNo, birth: formatOfficial(civ.birth), given: civ.given, claimant: claimant ? `${claimant.given} ${claimant.surname}` : 'The Registry', date: formatOfficial(today), signature: '' },
+          values: { name: `${civ.given} ${civ.surname}`, ledgerNo: civ.ledgerNo, birth: formatOfficial(civ.birth), given: civ.given, claimant: claimant ? `${claimant.given} ${claimant.surname}` : 'The Registry', date: formatOfficial(today), signature: claimant ? `${claimant.given[0]}. ${claimant.surname}` : 'for the Registry' },
           revision: 1,
           stamps: [],
         });
