@@ -79,7 +79,7 @@ events:
     weight: 2
     minDay: 10
     title: Sunshine
-    notice: Sun on the canal for the first time in weeks. People come to the window smiling, which is unsettling.
+    notice: Sun on the canal. People come to the window smiling, which is unsettling.
     weather: clear
     effects: { health: 3 }
   - id: fever-rumour

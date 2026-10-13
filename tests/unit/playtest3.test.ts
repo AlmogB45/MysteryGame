@@ -12,7 +12,7 @@ import { pickSources } from '../../src/ui/slipChoices';
 import { valueIsTrue } from '../../src/sim/cases/slip';
 import { solveCase } from '../../src/sim/cases/solve';
 import { clearlyDifferent } from '../../src/sim/cases/generate';
-import { streetToday, writeJournal } from '../../src/sim/story/innerLife';
+import { officeToday, streetToday, writeJournal } from '../../src/sim/story/innerLife';
 
 const content = buildContent(contentFiles());
 
@@ -157,6 +157,13 @@ describe('round 3 play-through regressions', () => {
       }
       prev = new Set(lines);
     }
+    // The office's news is told once (Mr Fell and his stopwatch, days 29 and 30).
+    const office = new Map<string, number>();
+    for (let day = 1; day <= 35; day++) {
+      g.state.day = day;
+      for (const l of officeToday(g)) office.set(l, (office.get(l) ?? 0) + 1);
+    }
+    for (const [l, n] of office) expect(n, l.slice(0, 50)).toBe(1);
     // An arc's street scene is seen once.
     expect(seen.get('Two men arguing on the corner about whether a lodger counts as a household.') ?? 0).toBeLessThanOrEqual(1);
   });

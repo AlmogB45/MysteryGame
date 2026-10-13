@@ -189,7 +189,7 @@ streetLines:
   - { kind: colleague, minDay: 17, maxDay: 17, text: "Arno Tibb proposed to Dilys in the canteen, on one knee, on the wet floor. She said she'd think about it, and then that she'd thought about it." }
   - { kind: colleague, minDay: 22, maxDay: 22, text: "The canteen has a collection going for Tibb and Dilys. Two crowns and a button. The button is from Mrs Wendle, who says it is a good button." }
   - { kind: colleague, minDay: 27, maxDay: 27, text: "Mrs Wendle's last day. A cake with no sugar in it, and a speech from Oske, who gets her years of service right to the month. She cries. So, briefly, does Oske." }
-  - { kind: colleague, minDay: 28, maxDay: 31, text: "Mrs Wendle's replacement on the tube desk is a young man from Corrow named Mr Fell who times everybody's capsules with a stopwatch." }
+  - { kind: colleague, minDay: 29, maxDay: 29, text: "Mrs Wendle's replacement on the tube desk is a young man from Corrow named Mr Fell who times everybody's capsules with a stopwatch." }
   - { kind: colleague, minDay: 33, maxDay: 33, text: "Tibb and Dilys are married at the registry next door, in their lunch hour. The whole of Closed Records signs the book as witnesses. He signs it too. His hand is quite steady." }
 
 # The seven o'clock broadcast on the Anselbury Home Service, heard on the wireless at home.
