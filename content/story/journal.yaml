@@ -106,7 +106,10 @@ journal:
       - if: "!flag:familyFileArrived"
         text: "Moira Rook's date, put right at last: the fifth, not the third. The tube rattled all morning and I never looked in the basket. I don't know why. Yes I do."
   - day: 30
-    text: "A photograph. A plaque in a square full of green, with my name on it, and fresh flowers. Somebody up there has been putting flowers under my name. I didn't know you could be homesick for a place you've never seen."
+    text: "The last day of March. I stamped and I filed and I did not look up at the Rise once, all day, which took more out of me than looking would have. The carts went up at four bells, the way they always do."
+    variants:
+      - if: flag:plaqueSeen
+        text: "A photograph. A plaque in a square full of green, with my name on it, and fresh flowers. Somebody up there has been putting flowers under my name. I didn't know you could be homesick for a place you've never seen."
   - day: 31
     text: "I spoke to Oske. His daughter's name is Liesl. He thought one of us should stay where she could be mourned properly. I understand him. I will not forgive him. Both of those are true, and the paper agrees with itself."
 
