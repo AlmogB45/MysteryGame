@@ -115,9 +115,11 @@ export const FORGERY_OPTIONS = {
   ],
 } as const;
 
-export function forgeryAvailable(g: Game): { paper: boolean; vale: boolean; verdigris: boolean; carrow: boolean } {
+export function forgeryAvailable(g: Game): { paper: boolean; vale: boolean; verdigris: boolean; carrow: boolean; blankH2: boolean } {
   const f = g.state.flags;
   return {
+    // Pim's capsule held a real blank H-2: its revision is printed on it, so it is not a guess.
+    blankH2: f.heronStampFrom === 'pim' || g.state.allies.includes('pim'),
     paper: !!f.heronPaper || !!f.seedReqArrived,
     vale: g.state.archive.fichesViewed.includes('h.specimen-h2'),
     verdigris: g.state.act5.heronStamp,

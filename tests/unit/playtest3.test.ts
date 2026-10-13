@@ -10,6 +10,7 @@ import { Rng } from '../../src/sim/rng/rng';
 import { timelyGreeting } from '../../src/sim/shift/greeting';
 import { pickSources } from '../../src/ui/slipChoices';
 import { valueIsTrue } from '../../src/sim/cases/slip';
+import { forgeryAvailable } from '../../src/sim/act5/act5';
 import { solveCase } from '../../src/sim/cases/solve';
 import { clearlyDifferent } from '../../src/sim/cases/generate';
 import { officeToday, streetToday, writeJournal } from '../../src/sim/story/innerLife';
@@ -296,6 +297,14 @@ describe('round 3 play-through regressions', () => {
       n++;
     }
     expect(n).toBeGreaterThan(20);
+  });
+
+  it("Pim's blank H-2 carries its own revision: no guess once he has sent it", () => {
+    const g = Game.newGame(content, 'BLANK', defaultFamily());
+    expect(forgeryAvailable(g).blankH2).toBe(false);
+    g.state.allies.push('pim');
+    g.setFlag('heronStampFrom', 'pim');
+    expect(forgeryAvailable(g).blankH2).toBe(true);
   });
 
   it("a Q-9 says the inquirer's relation on the form and the lost one's aloud", () => {

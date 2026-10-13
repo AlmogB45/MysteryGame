@@ -39,7 +39,7 @@ export class ForgeryScene extends BaseScene {
     this.sim = services.session as Game;
 
     this.coach = new Coach(this);
-    this.time.delayedCall(1200, () => this.coach.offer('forgery.intro'));    this.choice = { revision: 3, paper: 'bond', typeface: 'imperial', ink: 'pilcher', date: 'official', trace: 0, stamped: false };
+    this.time.delayedCall(1200, () => this.coach.offer('forgery.intro'));    this.choice = { revision: forgeryAvailable(this.sim).blankH2 ? 4 : 3, paper: 'bond', typeface: 'imperial', ink: 'pilcher', date: 'official', trace: 0, stamped: false };
     this.samples = [];
     this.add.image(0, 0, 'bg.typewriter_desk').setOrigin(0, 0);
     this.add.image(380, 266, 'desk.typewriter').setOrigin(0, 0);
@@ -125,7 +125,7 @@ export class ForgeryScene extends BaseScene {
         this.rows.add(b.container);
       });
     };
-    row(12, 'FORM REVISION', FORGERY_OPTIONS.revision, 'revision', () => true);
+    row(12, av.blankH2 ? 'FORM REVISION (Pim’s blank)' : 'FORM REVISION', FORGERY_OPTIONS.revision, 'revision', (v) => !av.blankH2 || v === 4);
     row(40, 'PAPER', FORGERY_OPTIONS.paper, 'paper', (v) => v === 'bond' || av.paper);
     row(68, 'LETTERS', FORGERY_OPTIONS.typeface, 'typeface', (v) => v === 'imperial' || av.vale);
     row(96, 'INK', FORGERY_OPTIONS.ink, 'ink', (v) => v === 'pilcher' || av.verdigris);
