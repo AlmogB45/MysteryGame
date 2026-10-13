@@ -9,7 +9,7 @@ import { services } from '../app/services';
 import { PAL } from '../ui/palette';
 import { addRain } from '../ui/fx';
 import { openLetters, openNewspaper } from '../ui/reading';
-import { formatLong } from '../sim/calendar/calendar';
+import { formatLong, weekday } from '../sim/calendar/calendar';
 import { toast } from '../ui/widgets';
 import type { DayPlan } from '../sim/story/director';
 import { pendingMemory } from '../sim/story/innerLife';
@@ -73,7 +73,8 @@ export class HomeScene extends RoomScene {
     services.audio.ambience('ambience.rain', { fadeMs: 1500 });
     services.audio.stop('music', 1500);
     this.fadeIn(800);
-    const intro = `${formatLong(this.plan.date)}. ${sunday ? 'Sunday. No office today.' : ''}`;
+    // A rest day is not always a Sunday (the morning after the Address is a Monday).
+    const intro = `${formatLong(this.plan.date)}. ${sunday ? (weekday(this.plan.date) === 'Sunday' ? 'Sunday. No office today.' : 'No office today.') : ''}`;
     this.setCaption(intro);
     const beats = this.plan.script?.morning ?? [];
     // An object, and a memory with it, after the morning's own beats.
