@@ -2,6 +2,7 @@
  * Morning in the flat at 14 Cinder Lane: the post on the mat, the newspaper, the biscuit tin of
  * letters, the wireless, the window. Then the door. Autosaves (the morning checkpoint) on entry.
  */
+import Phaser from 'phaser';
 import { RoomScene } from './RoomScene';
 import { Coach } from '../ui/Coach';
 import { offerSurprise } from '../ui/SurpriseCard';
@@ -47,6 +48,12 @@ export class HomeScene extends RoomScene {
       rain.setMask(rainMask.createGeometryMask());
       rainMask.setVisible(false);
     }
+    const epilogue = !!sim.state.flags.epilogue;
+    if (this.plan.weather === 'sun' || epilogue) {
+      // The window was painted for Ostrel weather; on a sunny morning, light over it and across the floor.
+      this.add.rectangle(64, 48, 102, 124, 0xffe6a8, 0.42).setOrigin(0, 0).setDepth(3).setBlendMode(Phaser.BlendModes.ADD);
+      this.add.polygon(0, 0, [70, 172, 166, 172, 250, 300, 120, 300], 0xffe6a8, 0.12).setOrigin(0, 0).setDepth(3).setBlendMode(Phaser.BlendModes.ADD);
+    }
     this.setupRoomUI();
 
     this.coach = new Coach(this);
@@ -67,14 +74,25 @@ export class HomeScene extends RoomScene {
     this.hotspot(526, 66, 70, 38, 'The wireless', () => this.radio());
     this.hotspot(56, 46, 118, 130, 'The window', () => this.setCaption(WEATHER_WORDS[this.plan.weather] ?? ''));
     const sunday = this.plan.rest;
-    this.hotspot(560, 118, 70, 128, sim.day === 36 ? 'Four bells. Go.' : sunday ? 'Go out (Sunday)' : 'Go to work', () => this.leave());
-    this.hotspot(300, 186, 60, 12, 'The table', () => this.setCaption(this.sim.text('Two chairs. He uses one and puts his hat on the other.')));
+    this.hotspot(560, 118, 70, 128, epilogue ? 'Go to work (the Reunion Registry)' : sim.day === 36 ? 'Four bells. Go.' : sunday ? 'Go out (Sunday)' : 'Go to work', () => this.leave());
+    this.hotspot(300, 186, 60, 12, 'The table', () =>
+      this.setCaption(
+        this.sim.text(
+          epilogue
+            ? "Five cups, none of them matching. A seed packet propped against the teapot: 'Don't be late for the Wall.' And where the full stop should be, a small moth."
+            : 'Two chairs. He uses one and puts his hat on the other.',
+        ),
+      ),
+    );
 
-    services.audio.ambience('ambience.rain', { fadeMs: 1500 });
+    // Rain on the glass only when it is raining.
+    services.audio.ambience(this.plan.weather === 'rain' || this.plan.weather === 'drizzle' ? 'ambience.rain' : 'ambience.street', { fadeMs: 1500 });
     services.audio.stop('music', 1500);
     this.fadeIn(800);
     // A rest day is not always a Sunday (the morning after the Address is a Monday).
-    const intro = `${formatLong(this.plan.date)}. ${sunday ? (weekday(this.plan.date) === 'Sunday' ? 'Sunday. No office today.' : 'No office today.') : ''}`;
+    const intro = epilogue
+      ? `${formatLong(this.plan.date)}. A year on. The flat is too small for five, and nobody minds.`
+      : `${formatLong(this.plan.date)}. ${sunday ? (weekday(this.plan.date) === 'Sunday' ? 'Sunday. No office today.' : 'No office today.') : ''}`;
     this.setCaption(intro);
     const beats = this.plan.script?.morning ?? [];
     // An object, and a memory with it, after the morning's own beats.
