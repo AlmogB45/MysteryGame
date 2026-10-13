@@ -524,7 +524,10 @@ function injectFamily(b: Builder, seed: string, family: FamilyConfig, records: L
   for (const k of kids) records.push({ ...base(k, b.ledgerNo('OS')), ...dead, occupation: 'pupil' });
   // Heron Register: wife and children under her maiden name; him recorded dead, signed H. Oske.
   const heronNo = () => `HR ${rng.int(1000, 9999)}-${String(rng.int(0, 9999)).padStart(4, '0')}`;
-  const heronAddr = `${rng.int(2, 30)} Bell Lane`;
+  // Six Bell Lane, as the family file and the beat that reads it say. The roll that used to choose the
+  // house number is kept, so every number dealt after it stays as it was in existing saves.
+  rng.int(2, 30);
+  const heronAddr = '6 Bell Lane';
   records.push({ ...base(she, heronNo()), key: `heron:${she.id}`, register: 'heron', surname: family.maiden, district: 'upper', address: heronAddr, postal: 'OS 44', occupation: 'seed room hand', clearance: 'heron', notes: ['Selected 9.XI.372 (guardian).', 'Seed Room, Orchard Square.'] });
   for (const k of kids) records.push({ ...base(k, heronNo()), key: `heron:${k.id}`, register: 'heron', surname: family.maiden, district: 'upper', address: heronAddr, postal: 'OS 44', occupation: k.birth.y <= 367 ? 'Heron Office runner' : 'student', clearance: 'heron', notes: ['Selected 9.XI.372 (pure).'] });
   records.push({

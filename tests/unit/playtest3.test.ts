@@ -307,6 +307,15 @@ describe('round 3 play-through regressions', () => {
     expect(forgeryAvailable(g).blankH2).toBe(true);
   });
 
+  it('the family lives at 6 Bell Lane in the Register, as the family file says', () => {
+    for (const seed of ['BELL1', 'BELL2', 'SWEEPE2E']) {
+      const g = Game.newGame(content, seed, defaultFamily());
+      const above = g.population.records.filter((r) => r.register === 'heron' && r.surname === g.state.family.maiden && r.address.includes('Bell Lane'));
+      expect(above.length).toBeGreaterThan(1);
+      for (const r of above) expect(r.address, seed).toBe('6 Bell Lane');
+    }
+  });
+
   it("a Q-9 says the inquirer's relation on the form and the lost one's aloud", () => {
     // The generated files wrote "Father" for a son asking after his father; the authored ones "Mother" for a mother.
     const g = Game.newGame(content, 'QNINE', defaultFamily());
