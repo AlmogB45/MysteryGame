@@ -46,10 +46,21 @@ petitionerLines:
     P-4:
       - They've cancelled my Provision Card. I can't get bread.
       - My ration card's been stopped and nobody will tell me why.
+    # Q-9 lines follow what the form asks for ("Q-9 <request>"), with the plain ones as a fallback.
     Q-9:
-      - I'd like to know where {@lost} is buried. That's all.
       - It's about {@lost}. My {@relation}. I was told you keep the files.
+    Q-9 Place of burial:
+      - I'd like to know where {@lost} is buried. That's all.
       - Fifteen years and I still don't know which ground they put {@lost} in.
+    Q-9 A Remembrance certificate:
+      - A certificate for {@lost}. My {@relation}. Something with a seal on it, for the Wall.
+      - I've come for {@lost}'s Remembrance certificate. I should have come years ago.
+    Q-9 Circumstances of death:
+      - I want to know how {@lost} died. Properly. Not what they told us at the time.
+      - It's about {@lost}. My {@relation}. Nobody ever told us how.
+    Q-9 Any effects returned:
+      - Did anything of {@lost}'s ever come back? A coat. A ring. Anything.
+      - It's about {@lost}. My {@relation}. They never gave us back so much as a shoe.
     M-7:
       - We're to be married. The banns have been read.
       - "We need the marriage put in the Ledger. {@partnerIs} waiting outside."

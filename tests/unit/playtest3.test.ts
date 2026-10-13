@@ -269,6 +269,21 @@ describe('round 3 play-through regressions', () => {
     expect(writeJournal(g)).toContain('I floated a lantern');
   });
 
+  it('a Q-9 petitioner asks for what the form asks for (no burial talk over "circumstances of death")', () => {
+    const g = Game.newGame(content, 'QREQ', defaultFamily());
+    g.state.day = 5;
+    let checked = 0;
+    for (let k = 0; k < 60; k++) {
+      const c = g.generator.generate(new Rng(`q9req/${k}`), 5, 1, { form: 'Q-9' });
+      const form = c.docs.find((d) => d.type === 'form_q9');
+      if (c.form !== 'Q-9' || !form || !c.petitioner) continue;
+      const burial = /buried|which ground/.test(c.petitioner.purpose);
+      if (burial) expect(form.values.request, c.petitioner.purpose).toBe('Place of burial');
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(20);
+  });
+
   it("a Q-9 says the inquirer's relation on the form and the lost one's aloud", () => {
     // The generated files wrote "Father" for a son asking after his father; the authored ones "Mother" for a mother.
     const g = Game.newGame(content, 'QNINE', defaultFamily());

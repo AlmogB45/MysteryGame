@@ -343,10 +343,11 @@ export class CaseGenerator {
         // authored files do); what she says aloud names the lost one ("My daughter").
         const lostIs = inq.childIds.includes(lost.id) ? (lost.sex === 'f' ? 'Daughter' : 'Son') : inq.spouseId === lost.id ? (lost.sex === 'f' ? 'Wife' : 'Husband') : lost.sex === 'f' ? 'Mother' : 'Father';
         const relation = inq.childIds.includes(lost.id) ? (inq.sex === 'f' ? 'Mother' : 'Father') : inq.spouseId === lost.id ? (inq.sex === 'f' ? 'Wife' : 'Husband') : inq.sex === 'f' ? 'Daughter' : 'Son';
-        docs.push(formDoc({ name: `${irec.given} ${irec.surname}`, ledgerNo: irec.ledgerNo, relation, lostName: `${lrec.given} ${lrec.surname}`, lostDate: lrec.deathDate ? formatOfficial(lrec.deathDate) : '', request: rng.pick(['Place of burial', 'A Remembrance certificate', 'Circumstances of death', 'Any effects returned']) }, { inquirer: inq.id, lost: lost.id }, `${irec.given} ${irec.surname}`));
+        const request = rng.pick(['Place of burial', 'A Remembrance certificate', 'Circumstances of death', 'Any effects returned']);
+        docs.push(formDoc({ name: `${irec.given} ${irec.surname}`, ledgerNo: irec.ledgerNo, relation, lostName: `${lrec.given} ${lrec.surname}`, lostDate: lrec.deathDate ? formatOfficial(lrec.deathDate) : '', request }, { inquirer: inq.id, lost: lost.id }, `${irec.given} ${irec.surname}`));
         docs.push(idBooklet(irec, inq, today, rng));
         docs.push(remembranceFile(lrec, lrec.deathDate?.y === 373 && lrec.deathDate.m === 1 ? `Lottery Ground, plot ${rng.int(1, 40)}-${rng.int(1, 90)}` : `Ostrel Cemetery, row ${rng.int(1, 60)}`));
-        vars = { lost: `${lrec.given} ${lrec.surname}`, relation: lostIs.toLowerCase() };
+        vars = { lost: `${lrec.given} ${lrec.surname}`, relation: lostIs.toLowerCase(), request };
         void STAGED;
         break;
       }
@@ -624,7 +625,9 @@ export class CaseGenerator {
       // Someone registering a death or asking after the lost doesn't open with "Morning! Big day.":
       // on those forms the plain greetings only, never the personality's chirpier ones.
       greet: own(form === 'D-1' || form === 'Q-9' ? undefined : pers?.greet, pickLine(L.greet, who.district), 0.55),
-      purpose: pickLine(L.purpose, form),
+      // A Q-9 petitioner asks for what the form asks for (he said "where is he buried" over a request for
+      // the circumstances of death).
+      purpose: pickLine(L.purpose, form === 'Q-9' && vars.request && L.purpose[`Q-9 ${vars.request}`]?.length ? `Q-9 ${vars.request}` : form),
       ask: [pickLine(L.ask, 'default')],
       after: { APPROVE: after('APPROVE'), AMEND: after('AMEND'), REJECT: after('REJECT'), REFER: after('REFER') },
       personality: pers?.id,
