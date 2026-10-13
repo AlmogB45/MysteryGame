@@ -139,3 +139,9 @@ Round 1 = M9 (finished, tagged `m9-done`). Rationale: docs/DESK_REDESIGN.md. **D
 - [x] Tests: slip scoring, thread, red herrings, grab areas, corner folding, stamp placement/clipping, journal & inner-voice triggers, world events
 - [x] Full play-through on all Act V routes + randomized monkey test
 - [x] Bugs fixed, docs/BUGS.md updated; Playwright screenshots of the new desk
+
+## P3 — Playtest Round 3 (a full hand play-through)
+- [x] One save played by hand through the real UI, prologue to credits (all acts, archive codes found in play, plan, forgery, leak, paper route, reunion, epilogue)
+- [x] 31 bugs fixed (B-020…B-050, docs/BUGS.md); regression tests in `tests/unit/playtest3.test.ts` and `tests/e2e/finale.spec.ts`
+- [x] Journal days take `variants`; authored corrections take `orNone`; RoomScene `escapeOverlay()` hook
+- [ ] Art for the placeholders the play-through noticed most (bed, window rain, kiosk plate)

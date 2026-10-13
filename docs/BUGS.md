@@ -20,6 +20,58 @@ Playtest Round 1 (= milestone M9) was complete when this round began.
 
 None.
 
+## Playtest Round 3 — a full hand play-through, day 1 to the credits, 12–13.X.2026
+
+Played as a new player through the real UI (mouse and keyboard, a Playwright-driven browser), every day from the
+prologue to the credits, on one save: Acts I–V, Remembrance night, the archive (Grey, Amber by Pim's mnemonic,
+Crimson, Heron by the four-bells rhyme), the plan (Pim, Tale, Fisk), the forgery (all seven checks passed), the
+leak on Address night, Gate Nine by the paper route, the reunion, the Reunion Registry and the epilogue.
+Every bug below was fixed as found, with a regression test where the sim could carry one
+(`tests/unit/playtest3.test.ts`, `tests/e2e/finale.spec.ts`).
+
+| ID | What the player hit | Fix |
+|---|---|---|
+| B-020 | "fi" drew as "A" in Pixelify Sans ("the Arst person") | Canvas ligatures off for every text style |
+| B-021 | The proof picker cut the list at 24 rows; late in the game the clause a case needed was unreachable | Multi-column picker, every proof listed |
+| B-022 | With the shift timer off the shift could not end (soft-lock) | END SHIFT on the desk when idle; each verdict moves the clock |
+| B-023 | Papers slid under the slip pad and stamp rack, or off screen on TIDY/unfold; the booklet seal covered its own address | Depth bands fixed; papers kept on screen; unfolded papers open leftward clear of the pad; seal moved |
+| B-024 | Greetings ignored the clock ("Morning." at four); D-1 petitioners named the relation backwards ("my mother" from the mother) | `timelyGreeting`; inverse relation in speech |
+| B-025 | Every household shared one `childIds` array: children were their own children, a dead man could register his own death | Fresh arrays per citizen |
+| B-026 | Moira Rook (and other applicants for someone else) showed the dead man's face at the window | The face is the applicant's |
+| B-027 | "Someone else" in a booklet photo could look like the person at the window | Photo-other differs plainly (skin or hair) |
+| B-028 | Asked about an innocent mismatch (married name, Fennick "c."), the petitioner shrugged | Herring-specific answers |
+| B-029 | A story case sent to the tray left no card: the Private Ledger was empty on day 10 | Every decided story case leaves a card; old saves are back-filled |
+| B-030 | The same citizen came to the window twice in one day with papers that disagreed | Generator avoids people already seen that day |
+| B-031 | Q-9 forms gave the lost one's relation where the authored files give the inquirer's | Inquirer's relation on the form, the lost one's aloud |
+| B-032 | Archive section labels unreadable on the crimson and heron bars; the board's count lagged confirmations | Label colour per bar; count follows `choose()` |
+| B-033 | The journal recorded things the player never did: a lantern never bought (d20), her hand never matched (d19), the heron under a UV lamp never used (d16), the maps never opened (d17), Amber never read (d21), Crimson (d28), the signed family file (d29), the plaque photograph never collected (d30), the Murmur scrubbed (d23) | Journal days take `variants` (first matching `if` wins); defaults tell only what always happens |
+| B-034 | ESC in the archive opened the pause menu over an open fiche | `escapeOverlay()` hook: ESC closes the reader first |
+| B-035 | After typing a cabinet code the drawer asked for did not open (its timer died with the restarted scene) | The drawer travels through `scene.restart` data |
+| B-036 | The Wall scene spelled out the Crimson code on day 20 ("Nought, nine, two, one"), so the Selection Order and the whole staging plan could be read a week before Act IV reveals each part | The panel and row stay (a sharp player can still deduce it); the digits are gone; Brannock's day-28 line makes the link |
+| B-037 | Dorran Fisk's booklet photo was an assembled stranger next to his drawn portrait | Booklets of drawn characters use the drawn face (`photoKey`) |
+| B-038 | Ada Merrin's card from OS 44 (a district that doesn't exist) scored "— none" as half right, while Heron Walk (OS 46) scored it full | `orNone` on authored corrections |
+| B-039 | A generated "Hester Vane" came to the window on day 16; the St. Ide's nurse Hester Vane came on day 24 (also Lorne Babb) | Strangers never carry a story person's full name (renamed without an RNG draw, so saves keep their town) |
+| B-040 | The same street scene every other morning (the lodger argument days 22, 24, 26); office news repeated (Mr Fell, days 29–30); a recurring sunny day "for the first time in weeks" | Arc scenes once each; overheard lines walked without repeats; colleague lines once |
+| B-041 | A street line put the Deputy at "Panel Seven" (the panel varies per save) and ran on the morning of Remembrance Day itself | `{@oskePanelWordCap}`, days 22–26 |
+| B-042 | Q-9 petitioners asked "where is he buried" over forms requesting the circumstances of death | Purpose lines per request |
+| B-043 | Brannock's assists said "since you won't open it" / "you should have read Amber" to a player who had | Line `if:` on `code.crimson` / `code.amber` |
+| B-044 | D-1 and Q-9 petitioners opened with district jokes ("Ah. Finally.") | A quiet `somber` greeting pool |
+| B-045 | Act V's plan was only a hotspot on the cork board: a player could sleep through two of the three planning evenings | The first Act V evening opens the plan (after any memory) |
+| B-046 | Pim sends down a real blank H-2, yet the forgery made the revision a guess | Pim's blank fixes Rev. 4 |
+| B-047 | "Monday, 6 April. Sunday. No office today." | Rest-day caption names the real weekday |
+| B-048 | The epilogue morning (a year on, sun) was the rainy flat with "two chairs, his hat on the other" | Sunlight on the window, five cups and her moth on the table, rain ambience only when raining |
+| B-049 | The family's Heron address was a random Bell Lane number; the family file and its beat say 6 | Fixed at 6 (the roll is kept) |
+| B-050 | Reunion claims had an empty signature line | Signed by the claimant |
+
+**Notes, not bugs:** placeholder art shows its limits (the bed is a flat rectangle; the window art has rain painted
+in); the kiosk has an empty gold plate above it;
+on the reunion "Wynn found Bel" is said even if the player never met Wynn (the public leak can carry it).
+Unauthorised archive access costs Scrutiny 8 that decays 3 a day, so it is mild.
+
+### Re-run — end of Playtest Round 3
+
+RERUN_TABLE
+
 ## Re-run — end of Playtest Round 2
 
 | Check | Result |

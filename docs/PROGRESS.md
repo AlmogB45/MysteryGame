@@ -3,7 +3,7 @@
 > A fresh session should be able to continue from here with no memory of earlier conversations.
 
 ## Current milestone
-**M0–M9 done and tagged; P2 — Playtest Round 2 done and tagged `p2-done`.** The game is complete and playable start to finish.
+**M0–M9 done and tagged; P2 — Playtest Round 2 done and tagged `p2-done`; Playtest Round 3 (a full hand play-through) done.** The game is complete and playable start to finish.
 
 ## Last completed step
 P2 (docs/DESK_REDESIGN.md, ROADMAP "P2"):
@@ -15,8 +15,16 @@ P2 (docs/DESK_REDESIGN.md, ROADMAP "P2"):
 
 **Pre-playtest bug pass (after P2):** B-017 (papers off screen), B-018 (hit-stop timer could freeze tweens), B-019 (ESC didn't pause at the desk; now pauses, no mid-shift save) fixed; new opt-in `npm run test:sweep` plays every day through every scene. See docs/BUGS.md.
 
+**Playtest Round 3 (12–13.X.2026):** one save played by hand through the real UI from the prologue to the credits
+(all five acts, archive codes found in play, the plan, a forgery that passed, the leak, the paper route, the
+reunion, the epilogue). 31 bugs found and fixed as B-020…B-050 (docs/BUGS.md), mostly things a new player would
+trip on: a soft-lock with the timer off, the proof picker cut short, a journal that remembered things the player
+never did (journal days now take `variants`), the Crimson code spoken aloud a week early, repeated street life,
+names shared between strangers and story people, and an Act V plan that could be slept through.
+Regression tests: `tests/unit/playtest3.test.ts` (20 tests), `tests/e2e/finale.spec.ts` (the plan opens).
+
 ## Exact next step (optional — nothing is broken)
-1. Playtest Round 3 — see the suggestions at the end of the P2 report (docs/BUGS.md lists open items).
+1. Replace the placeholders the play-through noticed most: the bed, the rain painted into the window, the kiosk's empty plate.
 2. Replace placeholder art/audio (`npm run assets:swap`, docs/ART_AUDIO.md §3); the margin scrap, journal and dream would benefit most.
 3. Writing pass: more margin thoughts for generated cases, more district voices in petitioner lines.
 

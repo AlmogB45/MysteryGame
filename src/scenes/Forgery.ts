@@ -28,7 +28,7 @@ export class ForgeryScene extends BaseScene {
   private samples: { x: number; y: number }[] = [];
   private tracing = false;
   private readonly sigX = 250;
-  private readonly sigY = 268;
+  private readonly sigY = 196; // on the sheet, above the stamp (it used to sit below the paper)
 
   constructor() {
     super('Forgery');
