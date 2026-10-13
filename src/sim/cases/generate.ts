@@ -624,7 +624,8 @@ export class CaseGenerator {
       name: `${who.given} ${who.surname}`,
       // Someone registering a death or asking after the lost doesn't open with "Morning! Big day.":
       // on those forms the plain greetings only, never the personality's chirpier ones.
-      greet: own(form === 'D-1' || form === 'Q-9' ? undefined : pers?.greet, pickLine(L.greet, who.district), 0.55),
+      // Nor with a district joke ("Ah. Finally."): the quiet greetings.
+      greet: own(form === 'D-1' || form === 'Q-9' ? undefined : pers?.greet, pickLine(L.greet, form === 'D-1' || form === 'Q-9' ? 'somber' : who.district), 0.55),
       // A Q-9 petitioner asks for what the form asks for (he said "where is he buried" over a request for
       // the circumstances of death).
       purpose: pickLine(L.purpose, form === 'Q-9' && vars.request && L.purpose[`Q-9 ${vars.request}`]?.length ? `Q-9 ${vars.request}` : form),

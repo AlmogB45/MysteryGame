@@ -9,6 +9,13 @@ petitionerLines:
       - Is this Closed Records? They sent me round from the front desk.
       - I've been in the queue since seven.
       - Sorry. My hands are cold.
+    # Someone registering a death or asking after the lost: quiet openings, whatever their district.
+    somber:
+      - Good morning.
+      - Hello. Is this where I come?
+      - Sorry. Give me a moment.
+      - Morning. I wasn't sure which window.
+      - Hello. They said to come to you.
     corrow:
       - Good morning. One was told this was the correct counter.
       - Ah. Finally.

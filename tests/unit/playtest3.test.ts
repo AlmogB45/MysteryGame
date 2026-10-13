@@ -284,6 +284,20 @@ describe('round 3 play-through regressions', () => {
     expect(checked).toBeGreaterThan(20);
   });
 
+  it('the bereaved open quietly ("Ah. Finally." from a mother registering her daughter)', () => {
+    const g = Game.newGame(content, 'SOMBER', defaultFamily());
+    g.state.day = 6;
+    const quiet = new Set([...(content.petitionerLines.greet.somber ?? []), ...(content.petitionerLines.greet.default ?? [])]);
+    let n = 0;
+    for (let k = 0; k < 60; k++) {
+      const c = g.generator.generate(new Rng(`somber/${k}`), 6, 1, { form: k % 2 ? 'D-1' : 'Q-9' });
+      if (!c.petitioner || (c.form !== 'D-1' && c.form !== 'Q-9')) continue;
+      expect(quiet.has(c.petitioner.greet), c.petitioner.greet).toBe(true);
+      n++;
+    }
+    expect(n).toBeGreaterThan(20);
+  });
+
   it("a Q-9 says the inquirer's relation on the form and the lost one's aloud", () => {
     // The generated files wrote "Father" for a son asking after his father; the authored ones "Mother" for a mother.
     const g = Game.newGame(content, 'QNINE', defaultFamily());
