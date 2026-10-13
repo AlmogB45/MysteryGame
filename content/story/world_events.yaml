@@ -166,7 +166,7 @@ streetLines:
   - { kind: overheard, minDay: 5, text: "\"Lights on the Rise again last night.\" \"Reservoir lamps.\" \"Reservoir lamps don't move.\"" }
   - { kind: overheard, minDay: 9, text: "\"She's stamp-happy, that one at the post office. Approve, approve, approve.\" \"Wish she worked at the Ledger.\"" }
   - { kind: overheard, minDay: 12, text: "\"Did you hear? The young one at Closed Records. Tubed.\" \"Tubed where?\" \"That's the thing about tubed.\"" }
-  - { kind: overheard, minDay: 20, text: "\"Did you see who was at Panel Seven on Saturday? The Deputy himself. Hat off.\"" }
+  - { kind: overheard, minDay: 22, maxDay: 26, text: "\"Did you see who was at Panel {@oskePanelWordCap} on Remembrance night? The Deputy himself. Hat off.\"" }
   - { kind: overheard, minDay: 24, text: "\"There's a carbon on every corner now. Repeats whatever the Lamp says.\"" }
   - { kind: graffiti, minDay: 16, text: "A heron, in chalk, on the railway arch: one leg up, its beak pointing up the Rise." }
 
