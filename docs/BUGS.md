@@ -70,7 +70,14 @@ Unauthorised archive access costs Scrutiny 8 that decays 3 a day, so it is mild.
 
 ### Re-run — end of Playtest Round 3
 
-RERUN_TABLE
+| Check | Result |
+|---|---|
+| `npm run validate` | Content OK — 48 files, 1164 template renders |
+| `npm run check` | 145/145 unit + simulation (was 125 before the round) |
+| `npm run audit:progression` | all 93 required corrections have ≥ 2 proof routes |
+| Playwright (`npm run test:e2e`) | 35/35 passed in one clean run (9.3 min) |
+| `npm run test:sweep` | days 1–35, every scene, every case: passed (20.6 min) |
+| `npm run build` + `npm run desktop:smoke` | built; booted, no console errors |
 
 ## Re-run — end of Playtest Round 2
 
