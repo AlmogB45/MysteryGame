@@ -417,7 +417,8 @@ dialogues:
 
   - id: assist.act4
     lines:
-      - { who: brannock, text: "I'll tell you what's in the Crimson cabinet, child, since you won't open it." }
+      - { who: brannock, if: "!knows:code.crimson", text: "I'll tell you what's in the Crimson cabinet, child, since you won't open it." }
+      - { who: brannock, if: "knows:code.crimson", text: "You opened Crimson. The log says so. Then I'll say aloud what you read there, child, since you won't say it to yourself." }
       - { who: brannock, text: "Ward C was emptied at nine the evening before St. Ide's burned. The bridge-keeper was paid the day before. The Lottery coffins were sand. The 6:10 never ran; the Hallow families went up the Spur by night." }
       - { who: brannock, text: "And your wife and your children are in Bell Lane, under her old name. And your death up there is in his hand." }
     effects: { learn: [date.stides-eve, cause.carried-out, place.ward-c, person.vane, person.toll, person.annis, cause.sand, person.babb, event.train, place.rise-spur, person.garrity, name.spouse.heron, name.child1.heron, district.upper, person.liesl, clue.family-alive, clue.oske-signed] }

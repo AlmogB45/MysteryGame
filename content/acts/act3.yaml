@@ -336,5 +336,6 @@ dialogues:
     lines:
       - { who: brannock, text: "You've been asking the songs questions, child. Good. They answer, if you know the drawers." }
       - { who: brannock, text: "There's a place on the Rise that was called Ostrel Heights before the maps went white. The carts go to Depot 9 at the top of the Rise Road. The heron's a fountain in a square." }
-      - { who: brannock, text: "And the Board marked the children: F0 went, with their mothers, and a teacher or two, a baker. Fathers stayed. That's all in Amber. You should have read Amber." }
+      - { who: brannock, if: "!knows:code.amber", text: "And the Board marked the children: F0 went, with their mothers, and a teacher or two, a baker. Fathers stayed. That's all in Amber. You should have read Amber." }
+      - { who: brannock, if: "knows:code.amber", text: "And the Board marked the children: F0 went, with their mothers, and a teacher or two, a baker. Fathers stayed. You read it in Amber, child. Reading isn't knowing. Put it on your wall." }
     effects: { learn: [place.rise, place.depot9, place.orchard-square, criterion.f0, criterion.mothers, criterion.trades, criterion.fathers-left, person.spouse] }
