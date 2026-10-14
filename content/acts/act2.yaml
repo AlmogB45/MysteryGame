@@ -23,7 +23,7 @@ days:
           name: Edda Marrow
           greet: Good morning. I'm told this is where the Remembrance files are.
           purpose: "My daughter, Pella. They've spelt her name with one L on the Wall, and in the book. It should be two. Before Remembrance, if you can. I'd like her to be right on the Wall."
-          ask: ["She was seven. She sang all the time. Badly. She'd be twenty-three now."]
+          ask: ["She was seven. She sang all the time. Badly. She'd be twenty-two now. Twenty-three in June."]
           after:
             REFER: "The Deputy Registrar? Is there something the matter with it?"
             AMEND: Two Ls. Thank you. Thank you.

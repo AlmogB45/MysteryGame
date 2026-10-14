@@ -39,7 +39,19 @@ export function offerSurprise(scene: BaseScene, sim: Game, where: SurpriseWhere,
       c.add(scene.txt(12, y, fx, { face: 'label', size: 5.5, color: (sp.effects?.money ?? 0) < 0 || (sp.effects?.health ?? 0) < 0 ? PAL.bad : PAL.good }));
       y += 12;
     }
+    // Keyboard: 1, 2… pick a choice; SPACE or ENTER says "All right".
+    let choiceKeys: (() => void)[] = [];
+    let ok: (() => void) | null = null;
+    const onKey = (e: KeyboardEvent) => {
+      const n = Number(e.key);
+      if (choiceKeys.length && n >= 1 && n <= choiceKeys.length) choiceKeys[n - 1]!();
+      else if (ok && (e.key === ' ' || e.key === 'Enter')) ok();
+    };
+    scene.input.keyboard?.on('keydown', onKey);
     const close = () => {
+      scene.input.keyboard?.off('keydown', onKey);
+      ok = null;
+      choiceKeys = [];
       scene.data.set('surprise', false);
       scene.tweens.add({ targets: c, alpha: 0, duration: 250, onComplete: () => c.destroy() });
     };
@@ -50,8 +62,9 @@ export function offerSurprise(scene: BaseScene, sim: Game, where: SurpriseWhere,
       return b;
     };
     if (sp.choices.length) {
-      const buttons = sp.choices.map((ch, i) =>
-        btn(sim.text(ch.text), () => {
+      const pick = (i: number) => {
+          choiceKeys = [];
+          const ch = sp.choices[i]!;
           const result = chooseSurprise(sim, sp, i);
           for (const b of buttons) b.container.destroy();
           y = body.y + body.height + 6;
@@ -65,11 +78,16 @@ export function offerSurprise(scene: BaseScene, sim: Game, where: SurpriseWhere,
           }
           if ((ch.effects?.money ?? 0) > 0) services.audio.sfx('sfx.coin', { volume: 0.6 });
           btn('All right', close);
+          ok = close;
           h = y + 4;
           draw();
-        }),
-      );
-    } else btn('All right', close);
+      };
+      const buttons = sp.choices.map((ch, i) => btn(`${i + 1}. ${sim.text(ch.text)}`, () => pick(i)));
+      choiceKeys = sp.choices.map((_, i) => () => pick(i));
+    } else {
+      btn('All right', close);
+      ok = close;
+    }
     if ((sp.effects?.money ?? 0) > 0) services.audio.sfx('sfx.coin', { volume: 0.6 });
     else services.audio.sfx('sfx.paper', { volume: 0.4 });
     c.setAlpha(0);

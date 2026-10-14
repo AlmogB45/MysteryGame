@@ -8,6 +8,8 @@ posters:
   - { id: murmur, text: "SAY IT ON THE MURMUR", sub: "Kiosks on every corner · Be civil", color: '#3b5a8a' }
   - { id: provision, text: "BREAD FOR ALL", sub: "Carry your Provision Card at all times", color: '#7a6a50' }
   - { id: choir, text: "WIDOWERS' CHOIR", sub: "St. Ives-by-the-Canal · Thursdays · All welcome", color: '#4a3a4a' }
+  - { id: rise-open, text: "THE RISE ROAD IS OPEN", sub: "Trams to Upper Ostrel · every hour from dawn", color: '#4a6a3a' }
+  - { id: registry, text: "REUNION REGISTRY", sub: "Old Customs House · Ask at the second window", color: '#3b5a6b' }
   - { id: assembly, text: "THE FIRST REGISTRAR SPEAKS", sub: "Assembly Address · Sunday 5 April · All wirelesses", color: '#9a3b32' }
 
 radioLines:

@@ -75,12 +75,24 @@ export class HomeScene extends RoomScene {
     this.hotspot(56, 46, 118, 130, 'The window', () => this.setCaption(WEATHER_WORDS[this.plan.weather] ?? ''));
     const sunday = this.plan.rest;
     this.hotspot(560, 118, 70, 128, epilogue ? 'Go to work (the Reunion Registry)' : sim.day === 36 ? 'Four bells. Go.' : sunday ? 'Go out (Sunday)' : 'Go to work', () => this.leave());
+    if (epilogue) {
+      // Five cups, none of them matching, and the seed packet against the teapot (the caption used to be
+      // the only place they were).
+      const g = this.add.graphics().setDepth(5);
+      const cups: [number, number][] = [[302, 0x9a3b32], [314, 0x3b5a6b], [326, 0xe6dcc4], [348, 0x7a6a50], [360, 0x4a6a3a]];
+      for (const [x, col] of cups) {
+        g.fillStyle(col, 1).fillRect(x, 184, 7, 6);
+        g.fillStyle(0x000000, 0.25).fillRect(x + 7, 186, 2, 2);
+      }
+      g.fillStyle(0x5a4a3a, 1).fillRect(334, 180, 10, 10).fillRect(343, 183, 3, 2);
+      g.fillStyle(PAL.paperLight, 1).fillRect(337, 175, 6, 8);
+    }
     this.hotspot(300, 186, 60, 12, 'The table', () =>
       this.setCaption(
         this.sim.text(
           epilogue
             ? "Five cups, none of them matching. A seed packet propped against the teapot: 'Don't be late for the Wall.' And where the full stop should be, a small moth."
-            : 'Two chairs. He uses one and puts his hat on the other.',
+            : 'One chair at the table. The others went for firewood, one winter at a time.',
         ),
       ),
     );

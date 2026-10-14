@@ -88,7 +88,9 @@ days:
         subject: penhallow
         learn: [person.penhallow]
         anyFindingCounts: true
-        expected: [AMEND]
+        # His papers agree with each other and with the Ledger's two entries: recording his request as
+        # written merges them (as Day 1 teaches), and so does contesting the duplicate with a slip.
+        expected: [AMEND, APPROVE]
         petitioner:
           portrait: portrait.penhallow
           greet: Now then.
@@ -97,7 +99,7 @@ days:
           after:
             AMEND: Merged. Like a pit seam. Ta.
             REJECT: So I'm two men and both of them owe money. Grand.
-            APPROVE: Right. Is that it sorted, then?
+            APPROVE: One of me, then. Like it says on my boots. Ta.
         correction:
           field: d2-pen-form.recordedAs
           truth: KM 3318-2049
@@ -132,6 +134,10 @@ days:
           - "Print the Ostrel record and thread its Ledger No. to the one on his booklet: the same man, two digits swapped. Circle 'Recorded as' on his form and CONTEST: the true number is on his booklet."
         onStamp:
           AMEND:
+            flags: { penhallowMerged: true }
+            learn: [cause.transposed-number]
+            amend: [{ citizen: penhallow, field: 'civic:penhallow:x0:note', to: 'Duplicate. Merged into KM 3318-2049 by Closed Records.' }]
+          APPROVE:
             flags: { penhallowMerged: true }
             learn: [cause.transposed-number]
             amend: [{ citizen: penhallow, field: 'civic:penhallow:x0:note', to: 'Duplicate. Merged into KM 3318-2049 by Closed Records.' }]
@@ -225,7 +231,7 @@ days:
           - type: form_l12
             revision: 3
             roles: { subject: rook }
-            values: { name: Bastian Rook, ledgerNo: SM 6604-1187, birth: 3.V.340, field: Date of death, recordedAs: 3.II.385, correctValue: 5.II.385, reason: "He crossed on the 4th. I waved him off.", date: "@today", signature: M. Rook }
+            values: { name: Bastian Rook, ledgerNo: SM 6604-1187, birth: 3.V.340, field: Date of death, recordedAs: 3.II.385, correctValue: 5.II.385, reason: "He crossed on the 4th, both runs. He was lost on the 5th.", date: "@today", signature: M. Rook }
           - type: death_cert
             roles: { deceased: rook }
             sealed: true

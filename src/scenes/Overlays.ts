@@ -59,7 +59,7 @@ export class PauseScene extends OverlayScene {
       const from = this.from;
       this.scene.stop(from);
       this.scene.stop();
-      this.scene.start('Title');
+      this.scene.start('Title', {});
     });
   }
 }
@@ -88,7 +88,7 @@ export class SaveLoadScene extends OverlayScene {
           services.audio.stopAll(300);
           const g = resumeFromFile(file);
           this.scene.stop();
-          this.scene.start(sceneForPhase(g.state));
+          this.scene.start(sceneForPhase(g.state), {});
         }
       }, 360);
       b.label.setOrigin(0, 0.5).setX(8);

@@ -320,6 +320,6 @@ export class FamilyPortraitScene extends BaseScene {
     services.audio.stopAll(0);
     this.cameras.main.setBackgroundColor('#000000');
     this.children.each((c) => (c as unknown as Phaser.GameObjects.Components.Visible).setVisible?.(false));
-    this.scene.start('Cemetery');
+    this.scene.start('Cemetery', {});
   }
 }

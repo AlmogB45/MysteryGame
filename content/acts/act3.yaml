@@ -9,7 +9,7 @@ days:
       paper: The Ostrel Lamp
       headline: MARCH APPLES "A MYSTERY", SAY GREENGROCERS
       sub: Fennick stalls sell keepers at a third of the price
-    mail: [pim.postcard]
+    mail: [pim.postcard, brannock.amber]
     unlock: [uv]
     procedural: 7
     cases:
@@ -175,7 +175,7 @@ days:
       stories: [The Widowers' Choir will sing at the Wall at seven., The Office of Closed Records closes at three.]
     posters: [lanterns, choir]
     shiftIntro: oske.d20
-    flags: { quiet: true }
+    flags: { quiet: true, certificatesDay: 20 }
     procedural: 3
     cases:
       - { id: d20.q1, order: 1, form: Q-9 }
@@ -321,6 +321,16 @@ dialogues:
       - { who: narrator, text: "{protagonist} sat very still at the desk with the paper in both hands, for long enough that a petitioner rang the bell twice." }
       - { who: narrator, text: "Then he folded the seed packet into his notebook, and called the next one, and did not make a single mistake for the rest of the day." }
     effects: { flags: { knowsSpouseHand: true }, learn: [person.spouse, clue.seed-requisition] }
+
+  # The same discovery at home, if the desk let it pass (the evening safety net).
+  - id: hand.spouse.home
+    lines:
+      - { who: narrator, text: "At home he took the misrouted requisition out of his notebook to throw it away, and did not." }
+      - { who: narrator, text: "He laid it on the table beside her letters from the biscuit tin." }
+      - { who: narrator, text: "The sevens are crossed. The date is written out in words — the nineteenth of March — the way nobody in any office in Anselbury writes a date." }
+      - { who: narrator, text: "And where a full stop should be, after the initial, there is a small moth." }
+      - { who: narrator, text: "{protagonist} sat at the lamp with the two papers side by side until the oil ran out, and did not light another." }
+    effects: { flags: { knowsSpouseHand: true, 'handMatch:spouse': true }, learn: [person.spouse, clue.seed-requisition] }
 
   - id: oske.d20
     lines:

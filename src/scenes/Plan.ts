@@ -87,7 +87,7 @@ export class PlanScene extends BaseScene {
       if (!this.spend()) return;
       this.scene.stop(this.from);
       this.scene.stop();
-      this.scene.start('Forgery');
+      this.scene.start('Forgery', {});
     }, !sim.hasTool('typewriter'), 178);
     // ---- Cart
     this.card(24, 172, 190, 74, 'THE CART');

@@ -79,7 +79,7 @@ dialogues:
       - { who: narrator, text: "Ruth Coyle gets her bread. The Fennick baker says Good morning, Mrs Coyle, with an L, very loudly, every single day.", if: "flag:coyleCardCorrected" }
       - { who: narrator, text: "Edda Marrow has the corrected record framed: PELLA, two Ls, like a bell. It hangs in the Seed Room, where Pella works.", if: "flag:pellaCorrected" }
       - { who: narrator, text: "Bastian Rook's widow's pension was paid back, with three years' interest, because a clerk wrote the right date on a slip. He drinks to the clerk every Friday at the Saltmere Arms.", if: "flag:rookDateCorrected" }
-      - { who: narrator, text: "Old Mr Merrin's ration card came back with a postcode nobody had printed in fifteen years: OS 44. He keeps it in his hatband.", if: "flag:merrinCardOS44" }
+      - { who: narrator, text: "Old Mrs Merrin's ration card came back with a postcode nobody had printed in fifteen years: OS 44. She keeps it in her purse, with the quince pip.", if: "flag:merrinCardOS44" }
       - { who: narrator, text: "Arno and Dilys Tibb have a daughter. They called her Wendle, which Mrs Wendle says is not a name, and is secretly delighted by." }
       - { who: narrator, text: "The Widowers' Choir has had to change its name.", if: "ally:tale" }
       - { who: narrator, text: "Sefa Quill kept a file of everything she ever deleted. It is evidence now. She is, she says, very tired, and quite proud.", if: "ally:quill" }

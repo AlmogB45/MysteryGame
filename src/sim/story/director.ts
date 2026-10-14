@@ -1,7 +1,7 @@
 /**
  * StoryDirector: builds each day's plan from the authored day script plus procedural generation.
  */
-import { activeArcs } from './innerLife';
+import { activeArcs, arcBeat } from './innerLife';
 import { TUNING } from '../tuning';
 import { Rng } from '../rng/rng';
 import type { Content } from '../../content/loader';
@@ -42,6 +42,14 @@ export function scaledQuota(q: number): number {
 }
 
 const BASE_POSTERS = ['ledger-is-law', 'coal', 'murmur', 'provision', 'rise'];
+
+/**
+ * Citizens whose records this desk changed in the last fortnight: they don't come back to the window
+ * straight away with another paper (Gerald Chalk had his name put right twice in five days).
+ */
+export function recentlyServed(state: { amendments: { by: string; day: number; citizenId: string }[] }, day: number): string[] {
+  return state.amendments.filter((a) => a.by === 'player' && day - a.day < 14).map((a) => a.citizenId);
+}
 
 export class StoryDirector {
   constructor(
@@ -84,7 +92,7 @@ export class StoryDirector {
       const nProc = Math.max(1, Math.round((script ? script.procedural : 5 + Math.min(4, act)) * TUNING.days.caseFactor) - (mods.fewerPetitioners ?? 0));
       const proc: Case[] = [];
       // Nobody comes to the window twice in a day (one Rowan Leell had two certificates that disagreed).
-      const avoid = new Set<string>();
+      const avoid = new Set<string>(env ? recentlyServed(env.state, day) : []);
       const made = (c: Case): Case => {
         for (const id of Object.values(c.people ?? {})) if (id) avoid.add(id);
         if (c.subjectId) avoid.add(c.subjectId);
@@ -114,15 +122,18 @@ export class StoryDirector {
     const paperRng = rng.fork('paper');
     const fallback = this.content.headlines.length ? paperRng.pick(this.content.headlines) : { paper: 'The Ostrel Lamp', headline: 'NOTHING MUCH HAPPENED', sub: '' };
     // Front page: the day's own, an event's, or a random one; filler paragraphs from the stories pool.
-    const filler = paperRng.fork('stories').shuffle([...this.content.newsStories]).slice(0, 2);
+    // In-brief items walk one shuffle of the pool per save, two a day, so the same brief doesn't come
+    // round again within a fortnight (a crossword prize was won by Mrs Hale of Varrow twice in a week).
+    const pool = new Rng(seed).fork('news-briefs').shuffle([...this.content.newsStories]);
+    const filler = pool.length ? [0, 1].map((k) => pool[(day * 2 + k) % pool.length]!) : [];
     const arcs = activeArcs(this.content, day);
-    const arcPaper = arcs.map((a) => a.headlines[(day - a.from) % Math.max(1, a.headlines.length)]).find(Boolean);
+    const arcPaper = arcs.map((a) => arcBeat(a.headlines, a, day)).find(Boolean);
     // The world's news runs as a second story under the day's own headline (or leads, on a quiet day).
     const feature = arcPaper && script?.newspaper ? { headline: arcPaper.headline, sub: arcPaper.sub || undefined, body: arcPaper.stories ?? [] } : undefined;
     const newspaper = script?.newspaper ? { ...script.newspaper, feature, stories: [...(script.newspaper.stories ?? []), ...filler].slice(0, Math.max(3, (script.newspaper.stories ?? []).length + 1)) } : arcPaper ? { ...arcPaper, stories: [...(arcPaper.stories ?? []), ...filler].slice(0, 3) } : (event?.newspaper ? { ...event.newspaper, stories: filler } : { ...fallback, stories: [...(fallback.stories ?? []), ...filler].slice(0, 3) });
     const posterIds = [...(script?.posters ?? []), ...arcs.flatMap((a) => a.posters), ...(event?.poster ? [event.poster] : []), ...rng.fork('posters').shuffle(BASE_POSTERS)];
     const posters = [...new Set(posterIds)].slice(0, 3).map((id) => this.content.posters.get(id)).filter((p): p is Poster => !!p);
-    const arcRadio = arcs.map((a) => a.radio[(day - a.from) % Math.max(1, a.radio.length)]).find(Boolean);
+    const arcRadio = arcs.map((a) => arcBeat(a.radio, a, day)).find(Boolean);
     const own = script?.radio ?? event?.radio;
     const radio = [own, arcRadio].filter(Boolean).join(' ') || (this.content.radioLines.length ? rng.fork('radio').pick(this.content.radioLines) : '');
     return {

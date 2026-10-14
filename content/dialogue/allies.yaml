@@ -10,7 +10,7 @@ dialogues:
     lines:
       - { who: wynn, text: "Bel Corey. Three Quince Rows." }
       - { who: narrator, text: "She reads it four times, and then she puts the kettle on, because that is what you do." }
-      - { who: wynn, text: "I can make a warden's coat. Green serge, brass buttons. I've seen them on the cart. Give me two nights." }
+      - { who: wynn, text: "I can make a warden's coat. Green serge, brass buttons. I've seen them on the cart. I'll have it done by four bells, if I sit up." }
 
   - id: ally.tale
     lines:

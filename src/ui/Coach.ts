@@ -20,8 +20,19 @@ export class Coach {
   private layer: Phaser.GameObjects.Container | null = null;
   private pulse: Phaser.Tweens.Tween | null = null;
 
-  constructor(private scene: BaseScene) {
+  /** `keys`: SPACE / ENTER press "Next" (the desk routes its own SPACE, so it passes false). */
+  constructor(
+    private scene: BaseScene,
+    keys = true,
+  ) {
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.clear());
+    if (keys) {
+      const press = (e: KeyboardEvent) => {
+        if ((e.key === ' ' || e.key === 'Enter') && this.blocking) this.advance();
+      };
+      scene.input.keyboard?.on('keydown', press);
+      scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.input.keyboard?.off('keydown', press));
+    }
   }
 
   /** Register a screen rectangle a lesson can point at. */

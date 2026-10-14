@@ -219,6 +219,7 @@ archive:
             - id: a.trades
               ref: A-1/0210
               title: "Schedule T — trades"
+              if: day>=16
               learn: [criterion.trades]
               fiche:
                 kind: text
@@ -232,6 +233,7 @@ archive:
             - id: a.corrow-annex
               ref: A-1/0299
               title: "Annex — Corrow additions"
+              if: day>=16
               learn: [criterion.officials]
               fiche:
                 kind: table
@@ -265,6 +267,7 @@ archive:
             - id: a.heights
               ref: A-2/0121
               title: "Ostrel Heights — preparations"
+              if: day>=16
               learn: [place.rise, place.depot9]
               fiche:
                 kind: text
@@ -278,6 +281,7 @@ archive:
             - id: a.heights-map
               ref: A-2/0130
               title: "Ostrel Heights — survey map (369)"
+              if: day>=16
               learn: [clue.ostrel-heights, place.rise, place.orchard-square]
               effects: { flags: { map.rev7: true }, collect: ['map:rev7'] }
               fiche:
@@ -315,6 +319,7 @@ archive:
             - id: c.staging
               ref: C-1/0004
               title: The staging plan
+              if: day>=27
               learn: [date.stides-eve, place.garrow-cutting]
               weight: 3
               fiche:
@@ -331,6 +336,7 @@ archive:
             - id: c.roster
               ref: C-1/0002
               title: The Selection roster — Ostrel (extract)
+              if: day>=28
               learn: [criterion.fathers-left]
               weight: 3
               fiche:

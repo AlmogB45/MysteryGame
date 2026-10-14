@@ -20,6 +20,64 @@ Playtest Round 1 (= milestone M9) was complete when this round began.
 
 None.
 
+## Playtest Round 4 — a hand play-through and a two-seed RNG comparison, 13–14.X.2026
+
+Played as a new player through the real UI (a Playwright-driven browser, mouse and keyboard), seed P4XNMJ8H,
+three children, prologue to credits: every day of Acts I–V (story cases by hand; from day 4 the routine
+generated cases were resolved by the game's solver), the archive (Amber 1801 from Pim's blotter and the
+Lottery card, Crimson 0827 from the Wall, Heron 4910 from the skipping rhyme), the cork board, the map
+cabinet, the UV and carbon lamps, Remembrance night, the plan (Fisk, Pim, Oske, Wynn), the forgery (all seven
+checks), the long crate, the leak, the reunion, the Reunion Registry and the epilogue. Then a headless
+comparison of two seeds (`npx tsx tools/rng-compare.ts`): seed A replays identically; seed B differs in the
+per-save codes, the town, every case, the street, surprises and posters.
+Regression tests: `tests/unit/playtest4.test.ts` (11), `tests/e2e/playtest4.spec.ts` (6).
+
+| ID | What the player hit | Fix |
+|---|---|---|
+| B-051 | Phaser keeps a scene's last start data when restarted without new data: after the first Sunday every weekday evening said "A whole day of his own"; after typing any archive code, **every later archive visit reopened that drawer by itself, logging an unauthorized access and +8 Scrutiny** | Scenes are always started with data (`BaseScene.goto`, every `scene.start`) |
+| B-052 | After dragging any paper, a thread started on the face, the calendar, a clause or a known hand never landed on a paper (stale `dragMoved`) | Reset on every new press that isn't on a paper |
+| B-053 | The keyboard stamp (ENTER) came down on whatever paper lay over the request's middle ("That's not the request. The ink's on it now.") | The request is opened and raised first |
+| B-054 | The terminal's search list said "Ostrel" for a 380-boundary street while the printed extract said "Hallow Junction" | The list shows the Ledger's district |
+| B-055 | World-event news wrapped round: STRIKE ENDS, then DOWN TOOLS again; the election result before polling day; Remembrance wireless the day after Remembrance | `arcBeat` spreads an arc's items over its days without wrapping; Remembrance arc ends on day 20; "VOTES ON THE 2ND" |
+| B-056 | Day 1 records an L-12 its certificate supports; Penhallow's duplicate and Rook's date (form + ferry log) were the same kind of request but cited SO RECORDED as wrong | Both accept SO RECORDED as well as a contest, same effects (D-038) |
+| B-057 | Getting Penhallow wrong meant "two digits transposed" was never learned: a Chapter 1 blank no answer could fill | A wrong story verdict teaches what its citation says |
+| B-058 | The journal remembered things not done: Penhallow "found" when he was missed (d2); "Sunday in the archive" without going (d14); "Sunday. I opened a cabinet" opened on the Saturday (d21); the Tellmark "is mine now" before the typewriter (d32) | Day 2 and 14 variants; wording |
+| B-059 | Keeping a Q file at the counter silently raised Scrutiny even when the game accepted it — including Remembrance Day, when Oske asks the counter to issue certificates | Waived on Remembrance Day; otherwise announced ("somebody writes something down") (D-039) |
+| B-060 | Margin thought "Born the same day of the year as Iris." with Iris at the window (Reunion Registry) | No generic aching thoughts in the epilogue |
+| B-061 | Hester Vane: "My name. Spelt wrong" on a date-of-birth correction; Edda Marrow: Pella "would be twenty-three now" (22 until June); the epilogue's "Old **Mr** Merrin" (a widow); Wynn's "Give me two nights" when recruited on the last night | Lines corrected |
+| B-062 | A marriage recorded at the desk never reached the Ledger: Wanda Quill wed Oskar Dyer (d4) and Lorne Knowle (d32); Gerald Chalk was back with another L-12 five days after his first | M-7 leaves a "Married to" note and the generator respects it; people the desk amended in the last 14 days aren't sent back |
+| B-063 | The same surprise again and again (the kettle five times, the cracked pane three, the coin on the stairs on consecutive days); the same In Brief items within days | 12-day cooldown; In Brief walks one shuffle per save |
+| B-064 | An evening surprise card (Teo and his sums) opened over the night screen and the dream, and vanished unanswered | No surprise once he has gone to bed; cards take 1/2/SPACE/ENTER |
+| B-065 | A tube capsule nobody clicked was never opened: the seed requisition, the Heron Register page, the plaque photograph could all be missed for good | Brought round at the bell (and its arrival beats play) |
+| B-066 | Matching her hand on the seed requisition — the game's emotional peak — was optional and easy to miss | Two margin nudges, then the evening plays the discovery at home beside her letters (D-036) |
+| B-067 | Leaving the Wall without clicking the man with his hat lost the Crimson clue, though day 28 narrates it as seen | He is passed on the towpath on the way home |
+| B-068 | Only the first Act V evening opened the plan; the others could be slept through | Every Act V evening opens on the plan |
+| B-069 | Amber (day 12) and Crimson (day 20) answered Acts III and IV outright: Ostrel Heights, the trades, the staging plan, "Ambrose — dead above" | Cards filed when their act begins, with Brannock's notes (D-037) |
+| B-070 | The prologue's "Go on" sat under the dialogue box; SPACE/ENTER couldn't press it; coach cards and surprise cards outside the desk were mouse-only | Button above the box; keyboard for all three |
+| B-071 | The assertion sheet scrolled with no cue that it did (Chapter 3 was invisible); the notes column showed only the last 26 notes, so the first week's clues were unreachable late in the game | Scroll cues, arrow/page keys; every note, scrollable |
+| B-072 | Poster titles cut mid-word ("COAL: TWO HUNDREDWEI") | Whole words per line, scaled to fit |
+| B-073 | The epilogue's street still said "No entry beyond the Rise Road gate"; the five cups were only in a caption; "Two chairs" with one drawn | Epilogue posters; cups and teapot drawn; caption |
+| B-074 | The M-7 rule asked for "unmarried in the Ledger", which the desk can't show; the 380 boundary herring came from day 1 but its rule from day 3; "Left behind were fathers left behind." | Rule text; rule from day 1; option "the fathers" |
+| B-075 | No money pressure (a careful save ends with ~690 cr) and Standing at 100 from day 4 | Tighter pay and rations (D-040); Standing left as is (note) |
+
+### Re-run — end of Playtest Round 4
+
+| Check | Result |
+|---|---|
+| `npm run validate` | Content OK — 48 files, 1182 template renders |
+| `npm run check` | 156/156 unit + simulation (was 145) |
+| `npm run audit:progression` | every required correction has ≥ 2 proof routes (Penhallow and Rook are no longer required corrections: SO RECORDED also solves them) |
+| `npx tsx tools/rng-compare.ts P4XNMJ8H QW7ZK2LM` | seed A replays identically; seeds differ in codes, town, cases, street, surprises; a careful scripted clerk now ends with ~400 cr (was ~700) |
+| Playwright (`npm run test:e2e`) | 41/41 passed in one clean run (11.3 min), incl. the 6 new Round 4 specs |
+| `npm run test:sweep` | days 1–35, every scene, every case: passed (20.8 min) |
+| `npm run build` | built |
+| `npm run desktop:smoke` | **booted: false** on this machine at the end of the session — and equally for the unchanged previous commit (stashed and rebuilt), while it booted at the start; the same production build boots without errors in Chromium (`vite preview`). Environmental (no GPU context for the Electron window); re-run when the desktop is unlocked. |
+
+**Notes, not bugs:** every signature is drawn in the same handwriting font, so a "Not the same hand" thread
+can't be checked by eye; at native size the handwriting font makes a/i ambiguous (the thread is the safety);
+the female portrait's scarf reads as a beard in the placeholder art; dreams, the evening wireless and office
+gossip are authored per day and identical on every seed; Standing still has little use beyond the pay bonus.
+
 ## Playtest Round 3 — a full hand play-through, day 1 to the credits, 12–13.X.2026
 
 Played as a new player through the real UI (mouse and keyboard, a Playwright-driven browser), every day from the

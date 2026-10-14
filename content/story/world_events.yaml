@@ -48,7 +48,7 @@ arcs:
 
   - id: arc.remembrance
     from: 14
-    to: 21
+    to: 20
     title: Remembrance approaches
     headlines:
       - { paper: The Ostrel Lamp, headline: "LANTERNS ON SALE", sub: "Post offices report brisk trade", stories: ["Ostrel post offices began selling Remembrance lanterns this week at the usual price of four pence, with a lantern for every name on the Wall promised by Saturday."] }
@@ -126,7 +126,7 @@ arcs:
     to: 35
     title: The district council election
     headlines:
-      - { paper: The Ostrel Lamp, headline: "OSTREL VOTES ON THE 4TH", sub: "Four candidates, one promise each" }
+      - { paper: The Ostrel Lamp, headline: "OSTREL VOTES ON THE 2ND", sub: "Four candidates, one promise each" }
       - { paper: The Ostrel Lamp, headline: "MRS ASKEW: 'OPEN THE RISE ROAD'", sub: "Candidate says gate 'a disgrace'", stories: ["Mrs Imelda Askew, the independent candidate for Canal Ward, told a meeting at the Choir Hall that the Rise Road gate was 'a disgrace to a free district'. The Board of Health said the reservoir lands were closed for reasons of public health and were not a matter for the council."] }
       - { paper: The Corrow Standard, headline: "OSTREL RESULT: 'CONTINUITY'", sub: "Turnout 'adequate'" }
       - { paper: The Ostrel Lamp, headline: "ASKEW SECOND", sub: "'I shall keep asking,' she says" }

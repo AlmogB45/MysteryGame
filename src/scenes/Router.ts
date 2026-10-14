@@ -18,11 +18,11 @@ export class ResumeScene extends BaseScene {
     const file = this.registry.get('loadFile') as SaveFile | undefined;
     this.registry.remove('loadFile');
     if (!file) {
-      this.scene.start('Title');
+      this.scene.start('Title', {});
       return;
     }
     const game = resumeFromFile(file);
-    this.scene.start(sceneForPhase(game.state));
+    this.scene.start(sceneForPhase(game.state), {});
   }
 }
 
@@ -35,7 +35,7 @@ export class DevJumpScene extends BaseScene {
     const req = this.registry.get('devJump') as { scene: string; seed: string | null; day: number } | undefined;
     this.registry.remove('devJump');
     if (!req) {
-      this.scene.start('Title');
+      this.scene.start('Title', {});
       return;
     }
     if (!services.session || (req.seed && services.session.state.seed !== req.seed)) {
@@ -45,6 +45,6 @@ export class DevJumpScene extends BaseScene {
     if (s) {
       s.debugJumpToDay?.(req.day || 1, req.scene);
     }
-    this.scene.start(req.scene);
+    this.scene.start(req.scene, {});
   }
 }

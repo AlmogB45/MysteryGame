@@ -69,6 +69,30 @@ letters:
       (Postmark smudged. The stamp is a Corrow stamp.)
     learn: [person.pim, clue.pim-postmark]
 
+  - id: brannock.amber
+    from: I. Brannock, Archive
+    kind: letter
+    face: hand
+    title: A note from the archive
+    body: |
+      Papers come back down from upstairs, now and then, when somebody up there has finished being frightened of them. I file them. Amber had a box this week.
+
+      I don't give numbers. I do keep the bulb on.
+
+      — I. B.
+
+  - id: brannock.crimson
+    from: I. Brannock, Archive
+    kind: letter
+    face: hand
+    title: Another note from the archive
+    body: |
+      Crimson had a box this week. The Friday man brought it down himself, and did not stay for tea, which he usually does.
+
+      Some of it is initialled. You'll know the hand.
+
+      — I. B.
+
   - id: brannock.note
     from: I. Brannock, Archive
     kind: letter

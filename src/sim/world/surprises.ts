@@ -10,6 +10,9 @@ export type SurpriseWhere = Surprise['where'];
 
 const CHANCE: Record<SurpriseWhere, number> = { morning: 0.25, commute: 0.3, evening: 0.35 };
 
+/** A happening doesn't come round again for this many days (the kettle boiled dry five times in a month). */
+export const SURPRISE_COOLDOWN_DAYS = 12;
+
 /** Draw today's surprise for a place (or null). Effects without choices are applied at once. */
 export function drawSurprise(g: Game, where: SurpriseWhere): Surprise | null {
   const s = g.state;
@@ -18,11 +21,16 @@ export function drawSurprise(g: Game, where: SurpriseWhere): Surprise | null {
   s.flags[key] = '';
   const rng = new Rng(s.seed).fork(key);
   if (!rng.chance(CHANCE[where])) return null;
-  const pool = g.content.surprises.filter((x) => x.where === where && s.day >= x.minDay && s.day <= x.maxDay && !(x.once && s.flags[`surprised:${x.id}`]) && (!x.if || g.test(x.if)));
+  const recent = (id: string) => {
+    const last = s.flags[`surprisedDay:${id}`];
+    return typeof last === 'number' && s.day - last < SURPRISE_COOLDOWN_DAYS;
+  };
+  const pool = g.content.surprises.filter((x) => x.where === where && s.day >= x.minDay && s.day <= x.maxDay && !(x.once && s.flags[`surprised:${x.id}`]) && !recent(x.id) && (!x.if || g.test(x.if)));
   if (!pool.length) return null;
   const pick = rng.weighted(pool, (x) => x.weight);
   s.flags[key] = pick.id;
   s.flags[`surprised:${pick.id}`] = true;
+  s.flags[`surprisedDay:${pick.id}`] = s.day;
   if (!pick.choices.length) g.applyEffects(pick.effects);
   return pick;
 }

@@ -352,12 +352,14 @@ export class CaseGenerator {
         break;
       }
       case 'M-7': {
-        const a = this.adults(rng, opts.district, today, (c) => !c.spouseId && today.y - c.birth.y < 40);
+        // Unmarried in the population and in the Ledger as played (a marriage recorded at this desk counts).
+        const wed = (id: string) => !!ctx.civic(id)?.notes.some((n) => n.startsWith('Married to'));
+        const a = this.adults(rng, opts.district, today, (c) => !c.spouseId && !wed(c.id) && today.y - c.birth.y < 40);
         let bCit: Citizen | null = null;
         for (let k = 0; k < 200 && !bCit; k++) {
           const cand = rng.pick(this.pop.citizens);
           const r = ctx.civic(cand.id);
-          if (!cand.story && !this.avoid?.has(cand.id) && cand.id !== a.id && cand.sex !== a.sex && !cand.spouseId && r?.status === 'alive' && cand.truth === 'alive') {
+          if (!cand.story && !this.avoid?.has(cand.id) && cand.id !== a.id && cand.sex !== a.sex && !cand.spouseId && !wed(cand.id) && r?.status === 'alive' && cand.truth === 'alive') {
             const age = today.y - cand.birth.y;
             if (error === 'underage' ? age >= 15 && age <= 16 : age >= 19 && age < 45) bCit = cand;
           }

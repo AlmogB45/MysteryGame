@@ -52,7 +52,7 @@ test('the prologue: from the grave back to 371, and forward to Monday', async ({
         await page.waitForTimeout(300);
       }
       await page.waitForTimeout(500);
-      await clickAt(page, 565, 308);
+      await clickAt(page, 585, 252);
       looked = true;
       continue;
     }

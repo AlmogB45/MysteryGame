@@ -212,7 +212,7 @@ export abstract class BaseScene extends Phaser.Scene {
       g = (color >> 8) & 255,
       b = color & 255;
     this.cameras.main.fadeOut(ms, r, g, b);
-    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start(key, data));
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start(key, data ?? {}));
   }
 
   /** Short screen shake unless reduced motion is on. */

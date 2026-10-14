@@ -123,7 +123,7 @@ rules:
     from: 1
     section: Papers
     title: Form M-7 (Registration of Marriage)
-    text: Requires a sealed Certificate of Banns. Both parties must be living and unmarried in the Ledger, and of age (18). Current revision 2.
+    text: Requires a sealed Certificate of Banns. Both parties must be living in the Ledger, and of age (18). Current revision 2.
     requires: { M-7: [banns] }
     revision: { M-7: 2 }
     cite: { attr: revision, form: M-7, value: '2' }
@@ -175,7 +175,7 @@ rules:
     text: Fennick registers births by year only ("c. 351"). Where a Fennick certificate gives a year and the Ledger a full date in that year, they agree.
 
   - id: herring.boundary
-    from: 3
+    from: 1
     section: The Ledger
     title: The boundary of 380
     text: In the redraw of 380 Sallow Street and the Towpath passed from Ostrel to Hallow Junction. Booklets issued before the redraw still say Ostrel. The Ledger says Hallow Junction. Both are right.

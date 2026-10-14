@@ -23,6 +23,18 @@ export function activeArcs(content: Content, day: number): Arc[] {
   return content.arcs.filter((a) => day >= a.from && day <= a.to);
 }
 
+/**
+ * The item of an arc's sequence (headlines, wireless lines) for a day: the sequence is spread over the
+ * arc's days in order and never wraps, so the last item ("STRIKE ENDS") falls on the arc's last day and
+ * the first ("DOWN TOOLS") is never read again after it.
+ */
+export function arcBeat<T>(list: T[], arc: { from: number; to: number }, day: number): T | undefined {
+  if (!list.length) return undefined;
+  const span = Math.max(1, arc.to - arc.from + 1);
+  const i = Math.floor(((day - arc.from) * list.length) / span);
+  return list[Math.max(0, Math.min(list.length - 1, i))];
+}
+
 function allValues(c: Case): string[] {
   return c.docs.flatMap((d) => [...Object.values(d.values), d.body ?? '', d.title ?? '']);
 }
@@ -103,6 +115,9 @@ export function thoughtFor(g: Game, c: Case): MarginThought | null {
     if (s.flags[`thought:${t.id}`] || day < t.minDay || day > t.maxDay) continue;
     if (t.if && !g.test(t.if)) continue;
     const authored = t.when === 'case' || t.when === 'day';
+    // In the epilogue they are home: the thoughts that ache for them ("born the same day as Iris",
+    // with Iris at the window) no longer belong.
+    if (!authored && s.flags.epilogue) continue;
     if (!authored && (s.flags[`thoughtDay:${day}`] || !rng.chance(0.6))) continue;
     for (const k of Object.keys(vars)) delete vars[k];
     if (!matches(t.when, t.case)) continue;
@@ -187,7 +202,7 @@ export function broadcastTonight(g: Game): string[] {
     out.push(...b.lines.map((l) => g.text(l)));
   }
   for (const a of activeArcs(g.content, g.state.day)) {
-    const line = a.radio[(g.state.day - a.from) % Math.max(1, a.radio.length)];
+    const line = arcBeat(a.radio, a, g.state.day);
     if (line) out.push(g.text(line));
   }
   return out;

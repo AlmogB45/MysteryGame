@@ -70,7 +70,7 @@ export const TUNING = {
   },
 
   pay: {
-    perCorrect: 5,
+    perCorrect: 4,
     /** A contest with the right field, value and source. */
     fullCorrection: 1,
     wrongReason: 2,
@@ -81,7 +81,7 @@ export const TUNING = {
   costs: {
     rent: 10,
     coal: 5,
-    rations: 5,
+    rations: 7,
     medicine: 8,
     linctus: 5,
     choirDonation: 3,
@@ -99,7 +99,7 @@ export const TUNING = {
     pinCensored: 1,
     pocketDocument: 2,
     bribe: 5,
-    thresholds: { cool: 25, greyCoat: 45, search: 65, warning: 85, max: 100 },
+    thresholds: { cool: 25, greyCoat: 35, search: 65, warning: 85, max: 100 },
   },
 
   fatigue: {

@@ -146,7 +146,7 @@ export class DeskScene extends BaseScene implements DeskHost {
 
     this.add.image(0, 0, 'desk.booth').setOrigin(0, 0);
     this.add.image(0, 144, 'desk.surface').setOrigin(0, 0);
-    this.coach = new Coach(this);
+    this.coach = new Coach(this, false);
     this.buildBooth();
     this.buildDesk();
     this.buildStamps();
@@ -334,6 +334,10 @@ export class DeskScene extends BaseScene implements DeskHost {
       // Keyboard play: the held stamp comes down in the middle of the request form.
       const v = this.requestView();
       if (!v) return;
+      // It is meant for the request: bring the request to the top (and open it) so a paper lying over
+      // its middle can't take the ink instead.
+      if (v.folded) this.toggleFold(v);
+      this.raise(v);
       const m = v.getWorldTransformMatrix();
       this.windUp();
       this.time.delayedCall(160, () => this.slam(m.getX(v.dw * 0.55, v.dh * 0.62), m.getY(v.dw * 0.55, v.dh * 0.62)));
@@ -362,6 +366,9 @@ export class DeskScene extends BaseScene implements DeskHost {
     kb.on(`keydown-${K.stampHeron}`, () => free() && this.rackStamps.has('HERON') && this.pickStamp('HERON'));
     // A held stamp: press anywhere to raise it, let go to bring it down.
     this.input.on('pointerdown', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
+      // A new press is a new gesture: a paper dragged earlier must not swallow this one's pointerup (a thread
+      // started on the face or the calendar used to be lost after any paper had been moved).
+      if (!over.some((o) => [...this.docViews.values()].includes(o as DocumentView))) this.dragMoved = false;
       if (p.rightButtonDown()) {
         if (this.held) this.dropStamp();
         else if (this.threadStart) this.threadStart = null;
@@ -1210,6 +1217,7 @@ export class DeskScene extends BaseScene implements DeskHost {
       if (this.partialCount >= 2) this.hint(3);
     } else if (res.score?.result === 'wrong-reason') this.oskeNote(res.score.note);
     if (res.passedTheBuck) toast(this, "In Oske's tray. It wasn't his.", 'info', 150);
+    if (res.noted) toast(this, res.noted, 'bad', 150);
     if (!res.verdict.correct) {
       const reason = c.issues[0]?.text ?? 'The papers agreed with themselves.';
       const want = [...new Set(c.expected.map((e) => ACTION_LABEL[e === 'APPROVE' || e === 'SEAL' ? 'RECORD' : e === 'REFER' ? 'TRAY' : 'CONTEST']))].join(' / ');
@@ -1590,6 +1598,26 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.deskState = 'closing';
     this.dropStamp(true);
     if (this.mode !== 'none') this.setMode('none');
+    // A capsule left in the basket all day is brought round at the bell: what came up the tube (a
+    // misrouted requisition, a page from the Heron Register) is never lost to a player who didn't see it.
+    if (this.tools.pending()) {
+      toast(this, 'At the bell, Mr Fell from the tube desk brings round a capsule nobody opened.', 'info', 150);
+      const beats = this.tools.collect(true);
+      if (beats.length) {
+        const next = () => {
+          const b = beats.shift();
+          if (b) this.runDialogue(b, undefined, next);
+          else this.closeShift();
+        };
+        this.time.delayedCall(900, next);
+        return;
+      }
+    }
+    this.closeShift();
+  }
+
+  /** The bell: the day's calls, then the outro, then the report. */
+  private closeShift(): void {
     const outro = this.shift.plan.script?.shiftOutro;
     const finish = () => this.showReport();
     if (this.shift.hasCalls()) {
@@ -1681,6 +1709,13 @@ export class DeskScene extends BaseScene implements DeskHost {
 
   playBeat(dialogueId: string): void {
     this.runDialogue(dialogueId, undefined);
+  }
+
+  nudge(id: string, text: string, linger: string | null, delayMs: number, stillDue: () => boolean = () => true): void {
+    this.time.delayedCall(delayMs, () => {
+      if (!this.sys.isActive() || this.deskState === 'report' || !stillDue()) return;
+      this.margin({ id, text, linger });
+    });
   }
 
   // ------------------------------------------------------------------ test hooks

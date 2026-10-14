@@ -27,6 +27,7 @@ Then read `docs/ROADMAP.md` and `docs/DECISIONS.md`, run `git log --oneline -30`
 | `npm run test:sweep` | Opt-in (~18 min): every day through Home → Commute → Desk (every case) → Evening → Pinboard; fails on page errors or off-screen papers |
 | `npm run validate` | Content validator (Zod + cross-reference + template tokens) |
 | `npm run audit:progression` | Proves every required correction has ≥2 proof routes; regenerates `docs/PROGRESSION.md` |
+| `npx tsx tools/rng-compare.ts [seedA] [seedB]` | Plays whole saves headlessly: seed A twice (must be identical) and seed B (should vary); reports what the RNG changes |
 | `npm run check` | validate + typecheck + lint + unit tests (run before every commit) |
 | `npm run assets:gen` | Regenerate placeholder art/audio into `assets/placeholder/` |
 | `npm run assets:status` / `assets:swap -- <key> <file>` / `assets:revert -- <key>` | Asset swap workflow (see `docs/ART_AUDIO.md` §3) |

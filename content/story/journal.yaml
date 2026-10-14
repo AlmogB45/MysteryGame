@@ -6,7 +6,10 @@ journal:
   - day: 1
     text: "Monday. A job. Office of Closed Records, Tallow Quay. Deputy Registrar Oske, who was kind, and looked at my routing slip longer than he needed to. We don't decide what's true, he said. We decide whether the paper agrees with itself. I can do that. I have been doing that for fifteen years."
   - day: 2
-    text: "Two stamps, one pen, a red thread. A man from Kessmoor was in the Ledger twice because somebody swapped two digits. I found it. It was a small, clean feeling, like a key going all the way in. Ate. Slept badly."
+    text: "Two stamps, one pen, a red thread. A man from Kessmoor said the Ledger had him twice, and I let it go wrong. The citation came back by the afternoon post: two digits swapped. I had looked straight at them. Ate. Slept badly."
+    variants:
+      - if: flag:penhallowMerged
+        text: "Two stamps, one pen, a red thread. A man from Kessmoor was in the Ledger twice because somebody swapped two digits. I found it. It was a small, clean feeling, like a key going all the way in. Ate. Slept badly."
   - day: 3
     text: "A woman stood at my window whom the Ledger says is dead. I sent her to Oske's tray, as the rules say. She thanked me. I don't know what for."
   - day: 4
@@ -32,7 +35,10 @@ journal:
   - day: 13
     text: "Two memos that contradict each other, from the same office, on the same day. At the lock, when two gates disagree, the water decides. I wonder what decides here."
   - day: 14
-    text: "Sunday in the archive. A school register. Pella Marrow, withdrawn by order of the Board of Health. Withdrawn. Not deceased. I copied it out four times so my hand would believe it."
+    text: "Sunday. Mother Brannock's note said evenings, and the basement door is on Customs Lane. I did not go. I sat at the lamp and thought about why a spelling would need care."
+    variants:
+      - if: knows:clue.withdrawn-order
+        text: "Sunday. The school register is in my notebook now. Pella Marrow, withdrawn by order of the Board of Health. Withdrawn. Not deceased. I copied it out four more times so my hand would believe it."
   - day: 15
     text: "A raise, and a warning, from Oske, in the same breath. Some files are closed because opening them hurts people who have only just stopped bleeding. I haven't stopped. I hadn't noticed."
 
@@ -69,7 +75,7 @@ journal:
     text: "Sunday. The Amber cabinet stayed shut. A young man who liked bridges set it, Brannock says. I sat with the grey drawers instead and read the same lists of the dead until they stopped being lists."
     variants:
       - if: knows:cause.selection
-        text: "Sunday. I opened a cabinet I had no business opening, and read an order signed for the Assembly. Each party recorded deceased to the other. A bridge, a fire, a lottery, a train: four ways to be dead on paper. I read it three times. My hands have not stopped."
+        text: "Sunday. I read it again, the order from the cabinet I had no business opening, signed for the Assembly. Each party recorded deceased to the other. A bridge, a fire, a lottery, a train: four ways to be dead on paper. I read it three times. My hands have not stopped."
       - if: knows:criterion.f0
         text: "The Fever Index registers. I laid the chosen beside the left-behind and the pattern stood up off the page: the children, their mothers, the trades a town needs to start again. And the fathers left behind. The fathers left behind."
   - day: 22
@@ -115,7 +121,7 @@ journal:
 
   # ---- Act V: resolve. Plain. Lists. He is going.
   - day: 32
-    text: "The office's old Tellmark is mine now, after hours. I have spent fifteen years making sure paper agreed with itself. It turns out that is exactly the skill you need to make it lie."
+    text: "The office's old Tellmark could be mine, after hours, if I asked nobody. I have spent fifteen years making sure paper agreed with itself. It turns out that is exactly the skill you need to make it lie."
   - day: 33
     text: "Lists. What I have: a typewriter, a pen, the Heron paper, the cart, the people who'll help. What I need: one more day, one steady hand, one bell."
   - day: 34

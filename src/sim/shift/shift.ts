@@ -10,7 +10,7 @@ import { ledgerExtract } from '../cases/docs';
 import type { Case, CaseEffects, Doc, Stamp, Verdict } from '../cases/types';
 import type { LedgerQuery, QueryResult } from '../ledger/ledger';
 import { clearanceAtLeast } from '../ledger/ledger';
-import type { DayPlan } from '../story/director';
+import { recentlyServed, type DayPlan } from '../story/director';
 import type { CaseRecord, DayReport } from '../state';
 import type { Game } from '../game';
 import { evalCondition } from '../conditions';
@@ -34,6 +34,8 @@ export interface ActResult {
   /** A clean run just reached a multiple of streakEvery. */
   streakBonus: number;
   streak: number;
+  /** A line for the clerk when something he did was noticed upstairs. */
+  noted?: string;
 }
 
 export class Shift {
@@ -134,7 +136,7 @@ export class Shift {
     this.index++;
     if (this.index >= this.queue.length) {
       // Keep the hall busy until the bell.
-      const avoid = new Set(this.queue.flatMap((q) => [q.subjectId, ...Object.values(q.people ?? {})]).filter((x): x is string => !!x));
+      const avoid = new Set([...recentlyServed(this.game.state, this.plan.day), ...this.queue.flatMap((q) => [q.subjectId, ...Object.values(q.people ?? {})]).filter((x): x is string => !!x)]);
       this.queue.push(this.game.director.extraCase(this.plan.day, this.game.state.seed, this.game.act, this.extraCount++, avoid));
     }
     const c = this.current;
@@ -373,12 +375,23 @@ export class Shift {
         this.game.adjust('standing', TUNING.standing.wrong, 'wrong verdict');
         this.standingDelta += TUNING.standing.wrong;
       }
+      // The citation spells out what was wrong, so the clerk knows it now: what the right action would
+      // have taught (Penhallow's swapped digits) is learned anyway, and the Private Ledger is never left
+      // with a blank nobody can fill.
+      for (const r of c.expected) {
+        const taught = c.onStamp[r]?.learn;
+        if (taught?.length) this.game.learn(taught);
+      }
       // A false contest against a closed file draws attention.
       if (action === 'CONTEST' && c.issues.some((i) => i.category === 'qclass')) this.game.adjust('scrutiny', TUNING.verdict.falseContestScrutiny, 'contested a Q file');
     }
-    // Keeping a Q file at the counter that should have gone upstairs draws attention.
-    if (c.expected.includes('REFER') && action !== 'TRAY' && c.issues.some((i) => i.category === 'qclass')) {
+    // Keeping a Q file at the counter that should have gone upstairs draws attention — except on
+    // Remembrance Day, when the Deputy Registrar himself asks the counter to issue certificates. The
+    // clerk is told, in the office's way (Scrutiny itself is never shown).
+    let noted = '';
+    if (c.expected.includes('REFER') && action !== 'TRAY' && c.issues.some((i) => i.category === 'qclass') && this.game.state.flags.certificatesDay !== this.plan.day) {
       this.game.adjust('scrutiny', TUNING.scrutiny.disobeyRefer, 'kept a Q file');
+      noted = 'A Q file kept at the counter. Through the frosted glass, somebody writes something down.';
     }
     if (tag) this.game.state.choices[`case:${c.id}`] = tag;
     this.game.applyCaseOutcome(c, ruling, correct && !passedTheBuck, slip);
@@ -402,7 +415,7 @@ export class Shift {
     }
     for (const d of c.docs) if (d.entities?.length) this.game.noteDoc(d);
     const response = c.petitioner?.after[ruling] ?? '';
-    return { verdict, score, bounced: false, passedTheBuck, response, calls: [...this.dueCalls], tip, streakBonus, streak: this.streak };
+    return { verdict, score, bounced: false, passedTheBuck, response, calls: [...this.dueCalls], tip, streakBonus, streak: this.streak, noted };
   }
 
   /** End the shift (bell or player). Produces the day report and pays wages. */

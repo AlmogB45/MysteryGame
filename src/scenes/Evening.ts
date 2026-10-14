@@ -73,25 +73,36 @@ export class EveningScene extends RoomScene {
     services.audio.music(actMusic(sim.act), { fadeMs: 3000 });
     this.fadeIn(800);
     this.setCaption(`${formatLong(this.sim.today)}. Evening. ${this.sunday ? 'A whole day of his own.' : ''}`);
-    if (sim.day <= 35) offerSurprise(this, sim, 'evening', 2600, () => this.coach.active || !!this.dialogue || !!this.modal);
+    // Never once he has gone to bed: a card with choices used to open over the night and the dream, and the
+    // day moved on with it unanswered.
+    this.data.set('sleeping', false);
+    if (sim.day <= 35) offerSurprise(this, sim, 'evening', 2600, () => this.coach.active || !!this.dialogue || !!this.modal || !!this.data.get('sleeping'));
     const beats = (sim.planFor().script?.evening ?? []).filter((id) => !sim.state.flags[`seen:${id}`]);
     for (const b of beats) sim.setFlag(`seen:${b}`);
+    // Her hand came up the tube and he never matched it at the desk: at home, beside her letters, he
+    // does. (Matched at the desk the moment is better earned; nobody is allowed to miss it.)
+    if (sim.state.flags.seedReqArrived && !sim.state.flags.knowsSpouseHand && !sim.state.flags['seen:hand.spouse.home']) {
+      sim.setFlag('seen:hand.spouse.home');
+      beats.unshift('hand.spouse.home');
+    }
     const gate = sim.actGateCheck();
     if (gate?.assisted.length) beats.push(`assist.act${gate.act}`);
     const playable = beats.filter((b) => services.content.dialogues.has(b));
     const memory = pendingMemory(sim, 'evening');
     const remember = (then?: () => void) => (memory ? this.time.delayedCall(800, () => playMemory(this, memory, then)) : then?.());
     // Tonight's scenes can bring the board home (day 10): hang it once they are over.
+    // "Then he began, very carefully, to plan": every evening of Act V opens on the plan (after any
+    // scene and memory), so none of the few evenings there are can be slept through by accident.
+    const planNow = sim.act >= 5 && sim.day <= 35 ? () => this.time.delayedCall(600, () => this.openPlan()) : undefined;
     if (playable.length)
       this.time.delayedCall(900, () =>
         this.runDialogues(playable, () => {
           this.showLedger();
-          // "Then he began, very carefully, to plan": the first evening of Act V opens the plan itself, or a
-          // player could sleep through two of the three evenings there are.
-          remember(playable.includes('act5.begin') ? () => this.time.delayedCall(600, () => this.openPlan()) : undefined);
+          remember(planNow);
         }),
       );
-    else if (memory) this.time.delayedCall(2000, () => remember());
+    else if (memory) this.time.delayedCall(2000, () => remember(planNow));
+    else if (planNow) this.time.delayedCall(1600, planNow);
   }
 
   private ledgerUp = false;
@@ -215,6 +226,7 @@ export class EveningScene extends RoomScene {
       toast(this, 'Settle the household book first.', 'info', 30);
       return;
     }
+    this.data.set('sleeping', true);
     const report = this.sim.sleep();
     this.showNight(report);
   }

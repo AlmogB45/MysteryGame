@@ -437,6 +437,21 @@ export class Game {
         if (d) this.amendLedger(id, 'district', d, 'player');
         break;
       }
+      case 'M-7': {
+        // The marriage is in the Ledger now (a note on each party's record), so the town can't marry
+        // them again next month (Wanda Quill wed twice in a month).
+        const a = c.people.partyA,
+          b = c.people.partyB;
+        const nameOf = (id: string) => {
+          const r = this.ledger.civic(id);
+          return r ? `${r.given} ${r.surname}` : '';
+        };
+        if (a && b) {
+          this.amendLedger(a, 'note', `Married to ${nameOf(b)}, ${formatOfficial(this.today)}.`, 'player');
+          this.amendLedger(b, 'note', `Married to ${nameOf(a)}, ${formatOfficial(this.today)}.`, 'player');
+        }
+        break;
+      }
       case 'D-1': {
         const id = c.people.deceased;
         if (!id) break;

@@ -83,7 +83,7 @@ days:
       headline: REMEMBRANCE DAY — AND RETURNS
       sub: The Wall to be amended "name by name"
       stories: [The Rise Road open to all from dawn., Reunion Registry opens at the old Customs House.]
-    posters: [lanterns]
+    posters: [lanterns, rise-open, registry]
     shiftIntro: epi.intro
     shiftOutro: epi.outro
     flags: { quiet: true, epilogue: true }

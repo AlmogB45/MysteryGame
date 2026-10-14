@@ -281,14 +281,25 @@ export class PrologueScene extends RoomScene {
     return new Promise<void>((resolve) => {
       const seen = new Set<string>();
       let go: ReturnType<RoomScene['button']> | null = null;
+      let quietSince = 0;
+      const goOn = () => {
+        go?.container.destroy();
+        go = null;
+        this.input.keyboard?.off('keydown', onKey);
+        resolve();
+      };
+      // Keyboard: SPACE or ENTER goes on once the room is quiet (not the same press that closed a line).
+      const onKey = (e: KeyboardEvent) => {
+        if (go && !this.dialogue && (e.key === ' ' || e.key === 'Enter') && this.time.now - quietSince > 300) goOn();
+      };
+      this.input.keyboard?.on('keydown', onKey);
       const visit = (id: string) => {
         seen.add(id);
         this.say(id).then(() => {
+          quietSince = this.time.now;
           if (seen.size >= 3 && !go) {
-            go = this.button(520, 300, 'Go on ›', () => {
-              go?.container.destroy();
-              resolve();
-            }, { w: 90, h: 16, size: 8, bg: PAL.sepiaLight, bgHover: PAL.sepiaHighlight, border: PAL.sepiaDark, textColor: PAL.sepiaDark });
+            // Above the dialogue box (it used to sit half under it whenever a line was showing).
+            go = this.button(540, 244, 'Go on ›', goOn, { w: 90, h: 16, size: 8, bg: PAL.sepiaLight, bgHover: PAL.sepiaHighlight, border: PAL.sepiaDark, textColor: PAL.sepiaDark });
             go.container.setDepth(950);
           }
           this.setCaption(seen.size >= 3 ? 'Go on when you are ready.' : 'Look around.');
@@ -388,7 +399,7 @@ export class PrologueScene extends RoomScene {
             s.state.phase = 'morning';
             s.state.day = 1;
           }
-          this.scene.start('Home');
+          this.scene.start('Home', {});
         },
       });
     });

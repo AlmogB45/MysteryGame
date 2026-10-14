@@ -39,8 +39,12 @@ export class WallScene extends RoomScene {
     }, { w: 84, h: 16, size: 8, bg: PAL.sootDark, bgHover: PAL.soot, border: PAL.paperDark, textColor: PAL.paperLight });
     walk.container.setDepth(950);
     const home = this.button(548, 312, 'Go home ›', () => {
+      if (this.dialogue) return;
       this.sim.setFlag('wallVisited');
-      this.goto('Evening', undefined, 1000);
+      // The night's one clue (where Oske grieves) is not left to chance: walking home along the towpath
+      // he passes the old man at his panel, if he hadn't stopped there already.
+      if (!this.sim.state.flags.sawOskeAtWall) this.runDialogue('wall.oske.leaving', () => this.goto('Evening', undefined, 1000));
+      else this.goto('Evening', undefined, 1000);
     }, { w: 80, h: 16, size: 8, bg: PAL.sootDark, bgHover: PAL.soot, border: PAL.paperDark, textColor: PAL.paperLight });
     home.container.setDepth(950);
     services.audio.ambience('ambience.canal_night', { fadeMs: 1500 });

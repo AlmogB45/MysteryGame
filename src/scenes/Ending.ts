@@ -103,7 +103,7 @@ export class ReunionScene extends BaseScene {
     await card(this, 'A year later.', 2000);
     g.beginEpilogue();
     services.saves.save(g.state, 'auto', 'A year later');
-    this.scene.start('Home');
+    this.scene.start('Home', {});
   }
 }
 

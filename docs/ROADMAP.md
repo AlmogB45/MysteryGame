@@ -145,3 +145,10 @@ Round 1 = M9 (finished, tagged `m9-done`). Rationale: docs/DESK_REDESIGN.md. **D
 - [x] 31 bugs fixed (B-020…B-050, docs/BUGS.md); regression tests in `tests/unit/playtest3.test.ts` and `tests/e2e/finale.spec.ts`
 - [x] Journal days take `variants`; authored corrections take `orNone`; RoomScene `escapeOverlay()` hook
 - [ ] Art for the placeholders the play-through noticed most (bed, window rain, kiosk plate)
+
+## P4 — Playtest Round 4 (a hand play-through and an RNG comparison)
+- [x] One save played by hand through the real UI, prologue to credits; a second seed compared headlessly (`tools/rng-compare.ts`)
+- [x] 25 bugs fixed (B-051…B-075, docs/BUGS.md); regression tests in `tests/unit/playtest4.test.ts` and `tests/e2e/playtest4.spec.ts`
+- [x] Reveal safety nets and pacing (D-036…D-039): her hand, tube capsules, Oske at the Wall, the plan every Act V evening, archive cards filed by act, the grey coat
+- [x] Economy tightened (D-040)
+- [ ] A drawn signature per known hand; per-seed dreams and wireless; Standing with consequences

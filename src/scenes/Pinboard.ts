@@ -77,6 +77,11 @@ export class PinboardScene extends BaseScene {
     if (!this.sim.state.notebook.length) {
       this.txt(320, 160, 'Nothing pinned yet.\nThe people whose cases you decide, the papers you thread or circle at the desk, posts you copy down at the Murmur and cards from the archive all end up here.', { face: 'hand', size: 9, color: PAL.ink, align: 'center', wrap: 360 }).setOrigin(0.5);
     }
+    // Keyboard scrolling of the assertion sheet.
+    this.input.keyboard?.on('keydown-DOWN', () => this.sheet && !this.dropdown && this.scrollBy(24, false));
+    this.input.keyboard?.on('keydown-UP', () => this.sheet && !this.dropdown && this.scrollBy(-24, false));
+    this.input.keyboard?.on('keydown-PAGE_DOWN', () => this.sheet && !this.dropdown && this.scrollBy(200, false));
+    this.input.keyboard?.on('keydown-PAGE_UP', () => this.sheet && !this.dropdown && this.scrollBy(-200, false));
     this.input.keyboard?.on('keydown-ESC', () => {
       if (this.dropdown) return this.closeDropdown();
       if (this.detail) return this.closeDetail();
@@ -306,7 +311,11 @@ export class PinboardScene extends BaseScene {
     g.fillStyle(0x2a2620, 0.92).fillRect(6, 14, SHEET_X - 12, 332);
     c.add(g);
     c.add(this.txt(12, 18, 'YOUR NOTES — drag one to a blank', { face: 'label', size: 4.5, color: PAL.paperLight, wrap: SHEET_X - 22 }));
-    this.sim.state.notebook.slice(-26).forEach((n, i) => {
+    // Every note, newest first; the column scrolls with the wheel (it used to show only the last 26, so
+    // the first week's clues fell off the bottom of a long game).
+    const notes = this.add.container(0, 0);
+    const notebook = [...this.sim.state.notebook].reverse();
+    notebook.forEach((n, i) => {
       const y = 32 + i * 12;
       // One line each: long titles are cut short (the whole note is on its card).
       const t = this.txt(12, y, `· ${this.sim.text(n.title)}`, { face: 'hand', size: 6, color: 0xe6dcc4 });
@@ -314,12 +323,19 @@ export class PinboardScene extends BaseScene {
       t.setInteractive({ useHandCursor: true });
       t.on('pointerdown', (p: Phaser.Input.Pointer) => {
         this.sheetFrom = n;
-        this.sheetFromAt = { x: SHEET_X - 8, y: y + 5 };
+        this.sheetFromAt = { x: SHEET_X - 8, y: y + 5 - this.notesScroll };
         this.drawDragLine(p);
         services.audio.sfx('sfx.string', { volume: 0.35, rate: 1.3 });
       });
-      c.add(t);
+      notes.add(t);
     });
+    notes.setMask(this.make.graphics({}).fillRect(6, 30, SHEET_X - 12, 300).createGeometryMask());
+    this.notesScroll = 0;
+    this.notesMax = Math.max(0, 32 + notebook.length * 12 - 326);
+    this.notesBody = notes;
+    c.add(notes);
+    this.notesCue = this.txt(SHEET_X - 12, 336, '', { face: 'label', size: 4.5, color: PAL.paperLight, align: 'right' }).setOrigin(1, 0);
+    c.add(this.notesCue);
     c.add(this.txt(SHEET_X + 12, 20, 'WHAT I CAN PROVE', { face: 'label', size: 7, color: PAL.stampRed }));
     c.add(this.txt(588, 20, 'Three right answers confirm together.', { face: 'hand', size: 7, color: PAL.inkSoft, align: 'right' }).setOrigin(1, 0));
     const close = this.button(552, 330, 'Close', () => this.closeSheet(), { w: 44, h: 12, size: 7 });
@@ -330,6 +346,31 @@ export class PinboardScene extends BaseScene {
 
   private sheetBody: Phaser.GameObjects.Container | null = null;
   private sheetScroll = 0;
+  private sheetMax = 0;
+  private sheetCue: Phaser.GameObjects.Text | null = null;
+  private notesBody: Phaser.GameObjects.Container | null = null;
+  private notesScroll = 0;
+  private notesMax = 0;
+  private notesCue: Phaser.GameObjects.Text | null = null;
+
+  /** "more below / more above" under each scrolling column. */
+  private refreshCues(): void {
+    const cue = (scroll: number, max: number) => (max <= 0 ? '' : scroll <= 0 ? '▼ more below — scroll' : scroll >= max ? '▲ more above' : '▲ ▼ scroll');
+    this.sheetCue?.setText(cue(this.sheetScroll, this.sheetMax));
+    this.notesCue?.setText(cue(this.notesScroll, this.notesMax));
+  }
+
+  /** Scroll the sheet (or, over the left column, the notes). */
+  private scrollBy(dy: number, overNotes: boolean): void {
+    if (overNotes) {
+      this.notesScroll = Phaser.Math.Clamp(this.notesScroll + dy, 0, this.notesMax);
+      if (this.notesBody) this.notesBody.y = -this.notesScroll;
+    } else {
+      this.sheetScroll = Phaser.Math.Clamp(this.sheetScroll + dy, 0, this.sheetMax);
+      if (this.sheetBody) this.sheetBody.y = -this.sheetScroll;
+    }
+    this.refreshCues();
+  }
 
   private renderSheet(): void {
     if (!this.sheet) return;
@@ -347,12 +388,18 @@ export class PinboardScene extends BaseScene {
     body.setMask(mask.createGeometryMask());
     this.sheet.add(body);
     this.sheetBody = body;
-    const maxScroll = Math.max(0, y - 320);
+    this.sheetMax = Math.max(0, y - 320);
+    this.sheetScroll = Math.min(this.sheetScroll, this.sheetMax);
+    body.y = -this.sheetScroll;
+    if (!this.sheetCue) {
+      this.sheetCue = this.txt(SHEET_X + 12, 334, '', { face: 'label', size: 5, color: PAL.stampRed });
+      this.sheet.add(this.sheetCue);
+    }
+    this.refreshCues();
     this.input.off('wheel');
-    this.input.on('wheel', (_p: unknown, _o: unknown, _dx: number, dy: number) => {
+    this.input.on('wheel', (p: Phaser.Input.Pointer, _o: unknown, _dx: number, dy: number) => {
       if (!this.sheet || this.dropdown) return;
-      this.sheetScroll = Phaser.Math.Clamp(this.sheetScroll + dy * 0.4, 0, maxScroll);
-      if (this.sheetBody) this.sheetBody.y = -this.sheetScroll;
+      this.scrollBy(dy * 0.4, p.worldX < SHEET_X);
     });
   }
 
@@ -493,6 +540,9 @@ export class PinboardScene extends BaseScene {
     this.sheet?.destroy();
     this.sheet = null;
     this.sheetBody = null;
+    this.sheetCue = null;
+    this.notesBody = null;
+    this.notesCue = null;
   }
 
   private leave(): void {

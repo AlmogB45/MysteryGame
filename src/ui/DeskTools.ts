@@ -28,6 +28,8 @@ export interface DeskHost extends BaseScene {
   setOverlay(o: { close(): void } | null): void;
   hasOverlay(): boolean;
   playBeat(dialogueId: string): void;
+  /** A thought in the margin, after a pause (game time passes; the scrap is the clerk's own). */
+  nudge(id: string, text: string, linger: string | null, delayMs: number, stillDue?: () => boolean): void;
   /** In thread mode, something off the paper (a known hand) can be an end of the thread. */
   threadEnd(ref: XRef): void;
   threading(): boolean;
@@ -288,7 +290,17 @@ export class DeskTools {
     }
   }
 
-  collect(): void {
+  /** A capsule is waiting in the basket. */
+  pending(): boolean {
+    return !!this.capsule;
+  }
+
+  /**
+   * Take what came up the tube. `quiet`: the desk is closing — the arrival beats are returned for the
+   * caller to play in order instead of being scheduled.
+   */
+  collect(quiet = false): string[] {
+    const beats: string[] = [];
     const h = this.host;
     const due = h.sim.archive.due(h.sim.day, h.sim.shift?.clock ?? 1439);
     for (const d of due) {
@@ -330,12 +342,21 @@ export class DeskTools {
         if (doc.beat && doc.beatOn === 'arrive' && !h.sim.state.flags[`beat:${doc.beat}`]) {
           h.sim.setFlag(`beat:${doc.beat}`);
           const beat = doc.beat;
-          h.time.delayedCall(700, () => h.playBeat(beat));
+          if (quiet) beats.push(beat);
+          else h.time.delayedCall(700, () => h.playBeat(beat));
+        }
+        // Her hand, on a form from nowhere. He notices before the player has to; then, if nothing comes
+        // of it, he remembers where he has seen it. The finding itself stays the player's.
+        if (doc.signature?.hand === 'spouse' && !h.sim.state.flags.knowsSpouseHand && !quiet) {
+          const unmatched = () => !h.sim.state.flags.knowsSpouseHand;
+          h.nudge('nudge.sevens', 'Crossed sevens. On a form from nowhere.', 'He has seen sevens crossed like that before. Not in any office.', 2400, unmatched);
+          h.nudge('nudge.tin', 'The letters in the biscuit tin. The samples in his notebook. He knows whose sevens these are.', null, 60000, unmatched);
         }
       }
     }
     services.audio.sfx('sfx.paper_slide', { volume: 0.6 });
     this.capsule?.destroy();
     this.capsule = null;
+    return beats;
   }
 }

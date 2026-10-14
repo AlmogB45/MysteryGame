@@ -126,7 +126,7 @@ if (__DEV_TOOLS__) {
     services,
     goto(scene, data) {
       for (const s of game.scene.getScenes(true)) if (s.scene.key !== 'Debug') game.scene.stop(s.scene.key);
-      game.scene.start(scene, data);
+      game.scene.start(scene, data ?? {});
     },
     newDebugSession(seed = 'DEVSEED1') {
       newSession(defaultFamily(), seed);

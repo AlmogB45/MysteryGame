@@ -44,9 +44,9 @@ export class BootScene extends BaseScene {
     const jump = params.get('scene');
     if (jump && __DEV_TOOLS__) {
       this.registry.set('devJump', { scene: jump, seed: params.get('seed'), day: Number(params.get('day') ?? '1') });
-      this.scene.start('DevJump');
+      this.scene.start('DevJump', {});
       return;
     }
-    this.scene.start('Title');
+    this.scene.start('Title', {});
   }
 }

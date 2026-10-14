@@ -3,7 +3,7 @@
 > A fresh session should be able to continue from here with no memory of earlier conversations.
 
 ## Current milestone
-**M0–M9 done and tagged; P2 — Playtest Round 2 done and tagged `p2-done`; Playtest Round 3 (a full hand play-through) done.** The game is complete and playable start to finish.
+**M0–M9 done and tagged; P2 — Playtest Round 2 done and tagged `p2-done`; Playtest Rounds 3 and 4 (full hand play-throughs) done.** The game is complete and playable start to finish.
 
 ## Last completed step
 P2 (docs/DESK_REDESIGN.md, ROADMAP "P2"):
@@ -23,10 +23,22 @@ never did (journal days now take `variants`), the Crimson code spoken aloud a we
 names shared between strangers and story people, and an Act V plan that could be slept through.
 Regression tests: `tests/unit/playtest3.test.ts` (20 tests), `tests/e2e/finale.spec.ts` (the plan opens).
 
+**Playtest Round 4 (13–14.X.2026):** a second full hand play-through (seed P4XNMJ8H, three children, prologue to
+credits, all three Act V routes) and a two-seed RNG comparison (`npx tsx tools/rng-compare.ts [seedA] [seedB]`:
+seed A replays identically; seed B differs in per-save codes, town, cases, street and surprises). 25 bugs
+fixed as B-051…B-075 (docs/BUGS.md): stale Phaser scene data (a phantom +8 Scrutiny on every archive visit),
+threads from the face lost after moving a paper, the keyboard stamp hitting the wrong paper, world-event news
+wrapping round, journal false memories, repeating surprises, re-married petitioners. Reveal pacing reworked
+(D-036…D-040): key discoveries have safety nets (her hand on the seed requisition, tube capsules at the bell,
+Oske at the Wall, the plan every Act V evening), the archive files later acts' papers when those acts begin,
+the grey coat appears after illicit archive access, a tighter purse. Regression tests:
+`tests/unit/playtest4.test.ts` (11), `tests/e2e/playtest4.spec.ts` (6).
+
 ## Exact next step (optional — nothing is broken)
 1. Replace the placeholders the play-through noticed most: the bed, the rain painted into the window, the kiosk's empty plate.
 2. Replace placeholder art/audio (`npm run assets:swap`, docs/ART_AUDIO.md §3); the margin scrap, journal and dream would benefit most.
 3. Writing pass: more margin thoughts for generated cases, more district voices in petitioner lines.
+4. Give each known hand its own signature drawing (now all signatures share one font, so "Not the same hand" can only be taken on the thread's word); per-seed variety for dreams and the evening wireless; a use for Standing beyond the pay bonus.
 
 ## Work in progress
 None.

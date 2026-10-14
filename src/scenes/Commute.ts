@@ -2,12 +2,13 @@
  * The walk to work along Coalgate: posters, weather, the coal queue, the Murmur kiosk, the Rise with
  * its chained road, and — when Scrutiny is high — a man in a grey coat who is always reading a paper.
  */
+import Phaser from 'phaser';
 import { RoomScene } from './RoomScene';
+import { greyCoatToday } from '../sim/world/watch';
 import { offerSurprise } from '../ui/SurpriseCard';
 import { services } from '../app/services';
 import { PAL } from '../ui/palette';
 import { addRain } from '../ui/fx';
-import { TUNING } from '../sim/tuning';
 import type { DayPlan } from '../sim/story/director';
 import { streetToday } from '../sim/story/innerLife';
 
@@ -54,7 +55,9 @@ export class CommuteScene extends RoomScene {
     this.hotspot(150, 210, 110, 60, 'The street', () => this.setCaption(street.lines.join(' ') || 'Coal smoke and wet brick. Nobody says anything worth repeating.'));
     if (street.graffiti) this.drawHeron();
     lines.push(...street.lines.slice(0, 2));
-    if (sim.state.meters.scrutiny >= TUNING.scrutiny.thresholds.greyCoat) lines.push('A man in a grey coat by the lamp post. He is reading a newspaper. He was reading it yesterday, too.');
+    const coat = greyCoatToday(sim.state);
+    if (coat === 'watching') lines.push('A man in a grey coat by the lamp post. He is reading a newspaper. He was reading it yesterday, too.');
+    else if (coat === 'first') lines.push('A man in a grey coat by the lamp post, reading the Corrow Standard. He was not there yesterday. The access log goes upstairs on Fridays.');
     this.setCaption(lines.join(' ') || 'Coalgate. Coal smoke and wet brick.');
     offerSurprise(this, sim, 'commute', 1500, () => !!this.dialogue || !!this.modal);
   }
@@ -68,8 +71,17 @@ export class CommuteScene extends RoomScene {
       g.fillStyle(PAL.paperLight, 1).fillRect(x, y, 34, 46);
       g.fillStyle(col, 1).fillRect(x + 2, y + 2, 30, 18);
       g.lineStyle(1, PAL.paperDark, 1).strokeRect(x + 0.5, y + 0.5, 33, 45);
-      this.txt(x + 17, y + 4, p.text, { face: 'label', size: 3.5, color: PAL.paperLight, align: 'center', wrap: 30 }).setOrigin(0.5, 0);
-      this.txt(x + 17, y + 23, p.sub, { face: 'type', size: 3.5, color: PAL.ink, align: 'center', wrap: 30 }).setOrigin(0.5, 0);
+      // Shrunk to fit their panels: a long word ("HUNDREDWEIGHT") was cut off at the poster's edge.
+      const fit = (t: Phaser.GameObjects.Text, w: number, h: number) => t.setScale(Math.min(1, w / Math.max(1, t.width), h / Math.max(1, t.height)));
+      // Whole words per line (the wrap used to split "HUNDREDWEIGHT"), then scaled to the band.
+      const lines: string[] = [];
+      for (const w of p.text.split(' ')) {
+        const last = lines[lines.length - 1];
+        if (last !== undefined && (last + ' ' + w).length <= 11) lines[lines.length - 1] = `${last} ${w}`;
+        else lines.push(w);
+      }
+      fit(this.txt(x + 17, y + 4, lines.join('\n'), { face: 'label', size: 3.5, color: PAL.paperLight, align: 'center' }).setOrigin(0.5, 0), 30, 15);
+      fit(this.txt(x + 17, y + 23, p.sub, { face: 'type', size: 3.5, color: PAL.ink, align: 'center', wrap: 30 }).setOrigin(0.5, 0), 30, 21);
     });
   }
 
@@ -94,7 +106,7 @@ export class CommuteScene extends RoomScene {
         g.fillCircle(x, 268 - h + 4, 4).fillRect(x - 5, 268 - h + 8, 10, h - 14).fillRect(x - 4, 268 - 8, 3, 8).fillRect(x + 1, 268 - 8, 3, 8);
       }
     }
-    if (this.sim.state.meters.scrutiny >= TUNING.scrutiny.thresholds.greyCoat) {
+    if (greyCoatToday(this.sim.state)) {
       const g = this.add.graphics();
       g.fillStyle(0x6a6e72, 1).fillCircle(588, 214, 5).fillRect(582, 219, 12, 34).fillRect(583, 253, 4, 14).fillRect(589, 253, 4, 14);
       g.fillStyle(0x3a3e44, 1).fillRect(580, 210, 16, 3).fillRect(583, 205, 10, 6);

@@ -12,6 +12,13 @@ dialogues:
       - { who: narrator, text: "Panel {@oskePanelWord}. Row {@oskeRowWord}. {protagonist} looked away first, and walked on, and did not look back to see whether the old man had moved." }
     effects: { learn: [clue.oske-liesl, person.liesl], flags: { sawOskeAtWall: true } }
 
+  - id: wall.oske.leaving
+    lines:
+      - { who: narrator, text: "On the way home the towpath runs close under the Wall. One man has not moved since the choir began." }
+      - { who: narrator, text: "Deputy Registrar Oske, hat in hand, in front of Panel {@oskePanel}. His fingers rest on one line of it — row {@oskeRowWord}." }
+      - { who: narrator, text: "Panel {@oskePanelWord}. Row {@oskeRowWord}. {protagonist} walked on, and did not look back to see whether the old man had moved." }
+    effects: { learn: [clue.oske-liesl, person.liesl], flags: { sawOskeAtWall: true } }
+
   - id: wall.choir
     lines:
       - { who: narrator, text: "The Widowers' Choir: eleven old men and Osmund Tale, conducting with a rolled newspaper." }

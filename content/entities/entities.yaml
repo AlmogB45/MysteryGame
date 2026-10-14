@@ -106,7 +106,7 @@ entities:
   - { id: criterion.under12, type: criterion, label: children under twelve }
   - { id: criterion.mothers, type: criterion, label: "their mothers, or one guardian" }
   - { id: criterion.trades, type: criterion, label: "essential trades (teacher, nurse, baker, seedsman)" }
-  - { id: criterion.fathers-left, type: criterion, label: fathers left behind }
+  - { id: criterion.fathers-left, type: criterion, label: the fathers }
   - { id: criterion.officials, type: criterion, label: "children of Corrow officials, whatever their class" }
   - { id: criterion.f4, type: criterion, label: "children classed F4 (critical)" }
   - { id: criterion.lottery, type: criterion, label: a public lottery }

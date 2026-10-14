@@ -25,7 +25,7 @@ The `StoryDirector` turns the day's authored script (`content/acts/actN.yaml`) p
 | Fatigue | 0–100 | 10 | partly (mirror, blur) | Sleep −45 (−25 if the flat is cold). |
 | Health | 0–100 | 80 | partly (cough) | |
 
-**Scrutiny signals:** ≥25 Oske's tone cools (dialogue variants); ≥45 the man in the grey coat appears on the commute; ≥65 desk search event (lose a pocketed item or a tool for a day); ≥85 formal warning; **100 → reassignment (game over, retry from the morning checkpoint)**.
+**Scrutiny signals:** ≥25 Oske's tone cools (dialogue variants); ≥35 the man in the grey coat appears on the commute (and the morning after an unretyped line in the archive access log); ≥65 desk search event (lose a pocketed item or a tool for a day); ≥85 formal warning; **100 → reassignment (game over, retry from the morning checkpoint)**.
 
 **Scrutiny sources:** restricted terminal query +3; Q-class query after Day 9 +4; using a clearance you don't hold +8 (−5 if the access log is falsified); disobeying a REFER rule +4; pinning a censored post +1; pocketing a desk document +2; bribe accepted +5; Act 5 preparation actions +3…+10.
 
@@ -37,7 +37,7 @@ The `StoryDirector` turns the day's authored script (`content/acts/actN.yaml`) p
 
 ## 3. Economy
 
-Daily costs (charged at sleep): **rent 10**, **coal 5** (optional: skip = cold), **rations 5** (optional: skip = hungry), **medicine 8** (optional). Weekly: none extra. Income: **4 cr per correct case**, +3 bonus at Standing ≥ 70, docked 2 per wrong verdict beyond two warnings. Side spending: Teo's linctus (5), choir donation (3), Act 5 costs: Heron stamp from Fisk (40), cart bribe (20). Debt: money may go to −20; three consecutive days in debt → eviction (game over, retry).
+Daily costs (charged at sleep): **rent 10**, **coal 5** (optional: skip = cold), **rations 7** (optional: skip = hungry), **medicine 8** (optional). Weekly: none extra. Income: **4 cr per correct case**, +3 bonus at Standing ≥ 70, docked 2 per wrong verdict beyond two warnings. Side spending: Teo's linctus (5), choir donation (3), Act 5 costs: Heron stamp from Fisk (40), cart bribe (20). Debt: money may go to −20; three consecutive days in debt → eviction (game over, retry).
 
 ## 4. Cases
 
@@ -87,7 +87,7 @@ Two stamps on the rack — **SO RECORDED** (black, 1) and **CONTESTED** (red, 2)
 Papers are grabbed exactly where they are drawn (rotated or folded; tested for every type), the topmost wins, they move from the grab point and rise on pickup. They fold only by the **dog-ear corner** (hover lifts it; click, C on a focused paper, or gamepad Y); folded slips keep a corner to unfold. TIDY (G) folds everything but the request.
 
 ### Verdict grading
-An action is correct if it is in `acceptedActions(case)`; a correct CONTEST is scored by its slip. Pay: 5 cr per correct case (+1 for a full correction, 2 for a contest with the wrong reason, 0 for an unneeded tray). The first wrong verdict of the day is a free warning; later ones cost Standing −4 and dock pay. A false contest on a sensitive (Q) file adds Scrutiny +3.
+An action is correct if it is in `acceptedActions(case)`; a correct CONTEST is scored by its slip. Pay: 4 cr per correct case (+1 for a full correction, 2 for a contest with the wrong reason, 0 for an unneeded tray). The first wrong verdict of the day is a free warning; later ones cost Standing −4 and dock pay. A false contest on a sensitive (Q) file adds Scrutiny +3.
 
 ### Petitioners
 Procedural petitioners roll a **personality** (`content/dialogue/personalities.yaml`: nervous, chatty, curt, elderly, weary, indignant, hopeful). It colours the greeting, the answer to QUESTION (by discrepancy kind — clerical answers sound like "can you fix it", identity answers sound shifty), the reaction to the verdict, and the odds of a **tip** (1–3 cr after a correct APPROVE/AMEND) or a **bribe** (5–14 cr in an envelope on the counter, only on bad papers; taking it: money + Scrutiny +5; the verdict is graded as usual). A clean run of five correct verdicts pays +2 cr.
