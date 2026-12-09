@@ -49,7 +49,7 @@ export class PauseScene extends OverlayScene {
     this.txt(320, y + 10, 'PAUSED', { face: 'label', size: 8, color: PAL.lamp, align: 'center' }).setOrigin(0.5, 0);
     const bx = x + 30;
     this.menuButton(bx, y + 34, t('menu.resume'), () => this.closeOverlay());
-    this.menuButton(bx, y + 58, "The Clerk's Handbook", () => this.scene.launch('Handbook', { from: 'Pause' }));
+    this.menuButton(bx, y + 58, 'Notes for a New Clerk', () => this.scene.launch('Handbook', { from: 'Pause' }));
     if (data.noSave) this.menuButton(bx, y + 82, t('menu.saveAfterShift'), () => undefined).setDisabled(true);
     else this.menuButton(bx, y + 82, t('menu.save'), () => this.scene.launch('SaveLoad', { mode: 'save', from: 'Pause' }));
     this.menuButton(bx, y + 106, t('menu.load'), () => this.scene.launch('SaveLoad', { mode: 'load', from: 'Pause' }));

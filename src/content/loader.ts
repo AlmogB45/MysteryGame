@@ -145,6 +145,11 @@ export function buildContent(files: Record<string, string>): Content {
   for (const r of rules) {
     for (const [form, docs] of Object.entries(r.requires)) for (const d of docs) if (!docTypeIds.has(d)) problems.push(`rule ${r.id}: requires unknown docType ${d} for ${form}`);
     if (r.until !== undefined && r.until < r.from) problems.push(`rule ${r.id}: until < from`);
+    if (r.bar) {
+      if (!['L-12', 'R-3', 'D-1', 'P-4', 'Q-9', 'M-7'].includes(r.bar.form)) problems.push(`rule ${r.id}: bar on unknown form ${r.bar.form}`);
+      if (r.bar.district && !districts.some((d) => d.id === r.bar?.district)) problems.push(`rule ${r.id}: bar on unknown district ${r.bar.district}`);
+      if (r.bar.born[1] < r.bar.born[0]) problems.push(`rule ${r.id}: bar years run backwards`);
+    }
   }
 
   const dialogues = merged.dialogues ?? [];

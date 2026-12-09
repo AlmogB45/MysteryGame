@@ -4,6 +4,7 @@ rules:
     from: 4
     section: Referral
     title: Figures written over
+    short: "A figure written over: Oske's tray."
     text: Where a date or number on a certificate has been written over, the papers go in the Deputy Registrar's tray. It may be fraud. Hold the lamp close.
     refer: [backdated]
 
@@ -11,6 +12,7 @@ rules:
     from: 9
     section: Papers
     title: Carbon copies
+    short: "A carbon copy is not an original."
     text: A carbon copy is not an original. Requests supported only by carbons are CONTESTED until the original is found.
     memo: { author: H. Oske, date: 10.III.388 }
 
@@ -18,6 +20,7 @@ rules:
     from: 9
     section: The Ledger
     title: Q files at the terminal
+    short: "Do not look up Q files at the terminal."
     text: Clerks will not query Q-class records at the terminal for any reason. Q matters come to me. The log is read.
     memo: { author: H. Oske, date: 10.III.388 }
     steer: true
@@ -26,6 +29,7 @@ rules:
     from: 10
     section: Papers
     title: Signatures
+    short: "A signature must be in the hand of the officer named."
     text: Permits and certificates signed in the name of this Office must be in the hand of the officer named. Run a thread to a known hand. Forgeries are CONTESTED.
     memo: { author: H. Oske, date: 11.III.388 }
 
@@ -34,6 +38,7 @@ rules:
     until: 21
     section: Referral
     title: Remembrance season (1)
+    short: "Every Q-9 goes in Oske's tray this season."
     text: During the Remembrance season every Form Q-9 goes in the Deputy Registrar's tray, without exception.
     memo: { author: H. Oske, date: 14.III.388 }
     refer: [qclass]
@@ -43,6 +48,7 @@ rules:
     until: 21
     section: Referral
     title: Remembrance season (2)
+    short: "Remembrance certificates may be issued at the counter this season."
     text: "From the Central Registry, Corrow: during the Remembrance season Remembrance certificates are to be issued at the counter (SO RECORDED) to next of kin without referral, so that families are not kept waiting."
     memo: { author: Central Registry, date: 14.III.388 }
     allow:

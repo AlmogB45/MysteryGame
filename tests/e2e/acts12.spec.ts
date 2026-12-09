@@ -28,7 +28,7 @@ test('day 4: the Rook certificate under the magnifier', async ({ page }) => {
   for (let i = 0; i < 4; i++) {
     for (let k = 0; k < 40 && (await state()) !== 'idle'; k++) await page.waitForTimeout(250);
     await page.evaluate(() => (window.__ledger!.game.scene.getScene('Desk') as unknown as Desk).testCallNext());
-    await page.waitForTimeout(1400);
+    for (let k = 0; k < 20 && (await state()) !== 'serving'; k++) await page.waitForTimeout(150);
     const id = await page.evaluate(() => (window.__ledger!.game.scene.getScene('Desk') as unknown as Desk).currentCase()?.id);
     if (id === 'd4.rook') break;
     await page.evaluate(() => {

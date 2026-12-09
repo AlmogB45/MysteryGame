@@ -20,6 +20,8 @@ type Desk = {
   testSlipNow(): { field: string; value: string | null; source: string | null } | null;
   testHeld(): string | null;
   threading(): boolean;
+  testHandbookButton(ruleId: string): { x: number; y: number } | null;
+  testHandbookTab(ch: string): { x: number; y: number } | null;
   shift: { currentThreads(): { result: string }[]; verdicts: { caseId: string; slipResult: string | null; correct: boolean }[]; current: { id: string } | null };
 };
 const desk = (page: Page) => page.evaluateHandle(() => window.__ledger!.game.scene.getScene('Desk') as unknown as Desk);
@@ -109,7 +111,7 @@ test('contest from a thread: click, click, CONTESTED, choose the wrong end, stam
   expect(pageErrors(page)).toEqual([]);
 });
 
-test('letting go of a loose end, a clause as an end, and the pen for what no thread shows', async ({ page }) => {
+test('letting go of a loose end, the Handbook’s CROSS-REFERENCE, and the pen for what no thread shows', async ({ page }) => {
   const { req, booklet } = await secondCase(page);
   const d = await desk(page);
   const a = (await d.evaluate((x, id) => x.testAnchor({ kind: 'field', docId: id, field: 'name' }), req.id))!;
@@ -133,16 +135,34 @@ test('letting go of a loose end, a clause as an end, and the pen for what no thr
   await page.mouse.up();
   await page.waitForTimeout(200);
   expect(await d.evaluate((x) => x.threading())).toBe(false);
-  // The rulebook: a clause is an end; the book closes on it and an entry finishes the thread.
+  // The Handbook (Round 6): CROSS-REFERENCE on the map lays the page on the desk; the booklet's district
+  // finishes the thread.
   await page.keyboard.press('b');
   await page.waitForTimeout(500);
-  await shot(page, '74-round5-rulebook-tie');
-  await click(page, 230, 70);
+  const tab = (await d.evaluate((x) => x.testHandbookTab('Anselbury')))!;
+  await click(page, tab.x, tab.y);
+  await page.waitForTimeout(300);
+  await shot(page, '74-round6-handbook-map');
+  const mapBtn = (await d.evaluate((x) => x.testHandbookButton('hb.map')))!;
+  await click(page, mapBtn.x, mapBtn.y);
   await page.waitForTimeout(300);
   expect(await d.evaluate((x) => x.threading())).toBe(true);
-  const b = (await d.evaluate((x, id) => x.testAnchor({ kind: 'field', docId: id, field: 'name' }), booklet.id))!;
+  await shot(page, '74-round6-handbook-leaf');
+  const b = (await d.evaluate((x, id) => x.testAnchor({ kind: 'field', docId: id, field: 'district' }), booklet.id))!;
   await click(page, b.x, b.y);
-  expect(await d.evaluate((x) => x.shift.currentThreads().length)).toBe(1);
+  expect(await d.evaluate((x) => x.shift.currentThreads().map((t) => t.result))).toEqual(['match']);
+  // An entry already in hand: the page's button ties it at once.
+  const n = (await d.evaluate((x, id) => x.testAnchor({ kind: 'field', docId: id, field: 'ledgerNo' }), booklet.id))!;
+  await click(page, n.x, n.y);
+  expect(await d.evaluate((x) => x.threading())).toBe(true);
+  await page.keyboard.press('b');
+  await page.waitForTimeout(500);
+  const prefBtn = (await d.evaluate((x) => x.testHandbookButton('hb.prefixes')))!;
+  await click(page, prefBtn.x, prefBtn.y);
+  await page.waitForTimeout(300);
+  expect(await d.evaluate((x) => x.threading())).toBe(false);
+  expect(await d.evaluate((x) => x.shift.currentThreads().map((t) => t.result))).toEqual(['match', 'match']);
+  await shot(page, '74-round6-handbook-tied');
   // No thread disagrees: the card offers the pen; the pen circles; the slip waits for its blanks.
   await page.keyboard.press('2');
   await page.waitForTimeout(400);

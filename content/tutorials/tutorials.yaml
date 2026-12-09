@@ -50,8 +50,8 @@ tutorials:
     section: The desk
     order: 12
     page: |
-      The red thread is always in your hand. Click an entry, then another — on another paper, the calendar, the person at the window, a rulebook clause, a hand in your notebook. The thread says MATCH, MISMATCH or CAN'T COMPARE, and nothing more. (Click the same entry again, right-click, or click the bare desk to let go of a loose end. Dragging a paper still moves it.)
-      It never says whether a mismatch matters. A married woman's birth certificate keeps her maiden name; the boundary moved in 380; Fennick writes "c. 351". The rulebook says which mismatches are innocent.
+      The red thread is always in your hand. Click an entry, then another — on another paper, the calendar, the person at the window, a hand in your notebook — or press CROSS-REFERENCE on a page of the Handbook. The thread says MATCH, MISMATCH or CAN'T COMPARE, and nothing more. (Click the same entry again, right-click, or click the bare desk to let go of a loose end. Dragging a paper still moves it.)
+      It never says whether a mismatch matters. A married woman's birth certificate keeps her maiden name; the boundary moved in 380; Fennick writes "c. 351". The Handbook's EXCEPTIONS say which mismatches are innocent.
       Threads stay on the desk until you clear them. A thread that disagrees is the start of a contest.
     steps:
       - { text: "Oske: \"Read the request first. Then the papers that are meant to agree with it.\"", target: papers }
@@ -100,8 +100,8 @@ tutorials:
     section: The desk
     order: 16
     page: |
-      Thread what matters: names, numbers, dates of birth, expiry dates against the calendar, seals against a genuine seal, signatures against a known hand, the photograph against the face, revisions against the rulebook or the forms notice.
-      Not every mismatch is a fault. The rulebook's "Papers" and "The Ledger" sections list the innocent ones. Contesting an innocent mismatch counts against you.
+      Thread what matters: names, numbers, dates of birth, expiry dates against the calendar, seals against a genuine seal, signatures against a known hand, the photograph against the face, revisions against the Handbook or the forms notice, towns against the map, Ledger numbers against the prefixes.
+      Not every mismatch is a fault. The Handbook's EXCEPTIONS chapter lists the innocent ones. Contesting an innocent mismatch counts against you.
       Settings → Deduction → Gentle makes the papers worth comparing glow faintly while a thread end is loose.
 
   - id: desk.verdicts
@@ -154,14 +154,16 @@ tutorials:
       - { text: "The Civic Ledger. When the truth is only in the Ledger, print it: then you can thread it and cite it.", target: terminal }
 
   - id: desk.rulebook
-    title: The rulebook
+    title: The Handbook and CROSS-REFERENCE
     section: The desk
     order: 22
     page: |
-      The binder on the left ([key:rulebook]) holds every rule in force today. Rules change; memos arrive. Click a clause and the book closes on your thread; then click the entry it governs. A clause listing the papers a form needs, tied to the request, says what is missing.
-      The rulebook never tells you when the Ledger itself is wrong.
+      The Handbook on the left ([key:rulebook]) holds every fact in force today, in five chapters: ANSELBURY (the map of the districts, and the letters each puts on its Ledger numbers), RESTRICTIONS (who may not apply for what), PAPERS, EXCEPTIONS (the mismatches that are innocent) and DUTIES. A red dot on a tab is a page added today.
+      Every fact has a CROSS-REFERENCE button. Press it and the page lies on your desk; click the entry it governs and the thread says MATCH or MISMATCH. If you already picked up an entry, the button checks it at once.
+      Try the district on a booklet against the map, a Ledger number against the prefixes, a date of birth against a sanction. Some false towns are nearly right.
+      The Handbook never tells you when the Ledger itself is wrong.
     steps:
-      - { text: "Today's rules ([key:rulebook]). Click a clause and it is one end of a thread.", target: rulebook }
+      - { text: "The Handbook ([key:rulebook]). Press CROSS-REFERENCE on a fact, then click the entry it governs: a town against the map, a Ledger number against the prefixes.", target: rulebook }
 
   # ------------------------------------------------------------------ Tools
   - id: tool.lamp

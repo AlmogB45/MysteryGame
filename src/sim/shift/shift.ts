@@ -240,7 +240,7 @@ export class Shift {
         [t.b, t.a],
       ] as const) {
         if (!contestableEnd(end)) continue;
-        const value = refValue(this.game.content, c, desk, refFromKey(other), this.plan.date);
+        const value = refValue(this.game.content, c, desk, refFromKey(other), this.plan.date, refFromKey(end));
         out.push({ threadId: t.id, other, slip: { field: end, value, source: `thread:${t.id}` } });
       }
     }

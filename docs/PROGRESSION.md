@@ -9,16 +9,19 @@
 
 | Fault | Cases | Fewest routes |
 |---|---|---|
-| address | 6 | 2 |
-| clerical | 36 | 2 |
-| double-death | 2 | 3 |
-| expired | 8 | 2 |
+| barred | 2 | 2 |
+| clerical | 39 | 2 |
+| double-death | 1 | 3 |
+| expired | 6 | 2 |
+| forged-seal | 1 | 2 |
 | identity | 15 | 2 |
-| missing-doc | 7 | 2 |
+| missing-doc | 5 | 2 |
 | permit | 1 | 2 |
-| photo | 2 | 2 |
+| photo | 5 | 2 |
 | revision | 7 | 2 |
-| unsealed | 7 | 2 |
+| unknown-place | 2 | 2 |
+| unsealed | 6 | 2 |
+| unsupported | 1 | 2 |
 
 ### Story cases
 
@@ -31,67 +34,71 @@
 | 11 | d11.coyle | clerical | `d11-card.name` | paper:id_booklet, paper:form_p4 |
 | 17 | d17.heronwalk | identity | `d17-form.newAddress` | paper:sheet, notebook:clue.postal-gap, notebook:clue.map-blank |
 | 23 | d23.merrin | identity | `d23-card.office` | paper:pension_slip, notebook:clue.postal-gap |
-| 37 | epi.c3 | identity | `hx564.given` | paper:form_rr1, ledger |
+| 37 | epi.c3 | identity | `hx555.given` | paper:form_rr1, ledger |
 
-## Seed ROUTES-2 — 70 corrections required
+## Seed ROUTES-2 — 73 corrections required
 
 | Fault | Cases | Fewest routes |
 |---|---|---|
 | address | 1 | 2 |
-| clerical | 29 | 2 |
-| double-death | 2 | 3 |
-| expired | 7 | 2 |
-| identity | 10 | 2 |
-| missing-doc | 6 | 2 |
-| permit | 2 | 2 |
-| photo | 4 | 2 |
+| barred | 1 | 2 |
+| clerical | 31 | 2 |
+| double-death | 1 | 3 |
+| expired | 6 | 2 |
+| forged-seal | 1 | 2 |
+| identity | 11 | 2 |
+| missing-doc | 4 | 2 |
+| permit | 1 | 2 |
+| photo | 1 | 2 |
 | revision | 4 | 2 |
-| underage | 1 | 2 |
-| unsealed | 4 | 2 |
+| underage | 2 | 2 |
+| unknown-place | 4 | 2 |
+| unsealed | 5 | 2 |
 
 ### Story cases
 
 | Day | Case | Fault | Circle | Routes |
 |---|---|---|---|---|
-| 1 | d1.c2 | clerical | `f577.name` | ledger, paper:id_booklet |
-| 1 | d1.c3 | expired | `id580.expiry` | calendar, paper:form_r3 |
+| 1 | d1.c2 | clerical | `f568.name` | ledger, paper:id_booklet |
+| 1 | d1.c3 | expired | `id571.expiry` | calendar, paper:form_r3 |
 | 9 | d9.carbon | identity | `d9-carbon-doc._form` | rulebook, paper:carbon |
 | 10 | d10.forged | identity | `d10-permit._sig` | paper:memo, rulebook |
 | 11 | d11.coyle | clerical | `d11-card.name` | paper:id_booklet, paper:form_p4 |
 | 17 | d17.heronwalk | identity | `d17-form.newAddress` | paper:sheet, notebook:clue.postal-gap, notebook:clue.map-blank |
 | 23 | d23.merrin | identity | `d23-card.office` | paper:pension_slip, notebook:clue.postal-gap |
-| 37 | epi.c3 | identity | `hx1117.given` | paper:form_rr1, ledger |
+| 37 | epi.c3 | identity | `hx1105.given` | paper:form_rr1, ledger |
 
-## Seed ROUTES-3 — 86 corrections required
+## Seed ROUTES-3 — 85 corrections required
 
 | Fault | Cases | Fewest routes |
 |---|---|---|
 | address | 1 | 2 |
-| clerical | 34 | 2 |
+| barred | 1 | 2 |
+| clerical | 33 | 2 |
 | double-death | 2 | 3 |
-| expired | 5 | 2 |
-| forged-seal | 2 | 2 |
-| identity | 13 | 2 |
-| missing-doc | 7 | 2 |
-| permit | 7 | 2 |
-| photo | 5 | 2 |
+| expired | 9 | 2 |
+| identity | 12 | 2 |
+| missing-doc | 4 | 2 |
+| permit | 3 | 2 |
+| photo | 3 | 2 |
 | revision | 6 | 2 |
 | underage | 1 | 2 |
-| unsealed | 2 | 2 |
+| unknown-place | 5 | 2 |
+| unsealed | 4 | 2 |
 | unsupported | 1 | 2 |
 
 ### Story cases
 
 | Day | Case | Fault | Circle | Routes |
 |---|---|---|---|---|
-| 1 | d1.c2 | clerical | `f1128.name` | ledger, paper:id_booklet, paper:permit |
-| 1 | d1.c3 | expired | `id1132.expiry` | calendar, paper:form_r3 |
+| 1 | d1.c2 | clerical | `f1116.name` | ledger, paper:id_booklet, paper:permit |
+| 1 | d1.c3 | expired | `id1120.expiry` | calendar, paper:form_r3 |
 | 9 | d9.carbon | identity | `d9-carbon-doc._form` | rulebook, paper:carbon |
 | 10 | d10.forged | identity | `d10-permit._sig` | paper:memo, rulebook |
 | 11 | d11.coyle | clerical | `d11-card.name` | paper:id_booklet, paper:form_p4 |
 | 17 | d17.heronwalk | identity | `d17-form.newAddress` | paper:sheet, notebook:clue.postal-gap, notebook:clue.map-blank |
 | 23 | d23.merrin | identity | `d23-card.office` | paper:pension_slip, notebook:clue.postal-gap |
-| 37 | epi.c3 | identity | `hx1662.given` | paper:form_rr1, ledger |
+| 37 | epi.c3 | identity | `hx1667.given` | paper:form_rr1, ledger |
 
 ## Deduction rules that depend on knowledge from elsewhere
 

@@ -12,6 +12,7 @@ import type { LedgerRecord, Population } from '../population/types';
 import type { RuleParams } from '../rules/rules';
 import { difference } from './compare';
 import type { Case, Doc, FormCode, Issue, Stamp } from './types';
+import { barApplies, onMap, PLACE_ATTRS, prefixOf, prefixOfDistrict } from './handbook';
 
 export interface AnalysisContext {
   content: Content;
@@ -154,7 +155,11 @@ export function isYearOnly(shown: string, truth: string): boolean {
 
 const rulesWhere = (ctx: AnalysisContext, pred: (r: Rule) => boolean) => ctx.rules.filter(pred).map((r) => `rule:${r.id}`);
 
-export function analyzeCase(c: Pick<Case, 'form' | 'docs' | 'people' | 'petitioner'>, ctx: AnalysisContext): Analysis {
+/**
+ * `handbook`: also judge the Handbook's map and sanctions (generated cases; authored cases declare their
+ * own faults, and a story paper from the plateau is not a forger's invented town).
+ */
+export function analyzeCase(c: Pick<Case, 'form' | 'docs' | 'people' | 'petitioner'>, ctx: AnalysisContext, opts: { handbook?: boolean } = {}): Analysis {
   const issues: Issue[] = [];
   const { content, params, today } = ctx;
   const docs = c.docs.filter((d) => !d.reference);
@@ -231,6 +236,13 @@ export function analyzeCase(c: Pick<Case, 'form' | 'docs' | 'people' | 'petition
         if (isMarriedName(ctx, cid, d, f.attr, shown) || (f.attr === 'birth' && isYearOnly(shown, truth))) continue;
         const label = f.label.toLowerCase();
         const sources = [`ledger:${cid}`, ...docsShowing(content, docs, cid, f.attr, truth, d)];
+        // A number under the wrong district's letters: the Handbook's prefix table, against the district
+        // the same paper gives, shows it too.
+        if (f.attr === 'ledgerNo' && prefixOf(shown) !== prefixOf(truth)) {
+          const own = fieldsOf(content, d).find((x) => x.attr === 'district' && d.roles[x.role] === cid);
+          const want = own ? prefixOfDistrict(content, d.values[own.key] ?? '') : null;
+          if (want && want === prefixOf(truth)) sources.push(...rulesWhere(ctx, (r) => r.check === 'prefix'));
+        }
         issues.push(
           diff === 'clerical'
             ? { kind: 'clerical', severity: 'clerical', refs: [`${d.id}.${f.key}`, `ledger:${rec.key}.${f.attr}`], text: `${docType(content, d)?.title}: ${label} "${shown}" — the Ledger has "${truth}".`, wrong: `${d.id}.${f.key}`, truth, truthAttr: f.attr, sources }
@@ -256,6 +268,8 @@ export function analyzeCase(c: Pick<Case, 'form' | 'docs' | 'people' | 'petition
       break;
     }
   }
+
+  if (opts.handbook) handbookIssues(c, ctx, docs, req, issues);
 
   // --- form-specific checks
   if (req) formChecks(form, req, c, ctx, issues);
@@ -404,6 +418,36 @@ function analyzeReunion(c: Pick<Case, 'docs' | 'people'>, issues: Issue[]): Anal
       issues.push({ kind: 'identity', severity: 'substantive', refs: [`${below.id}.${attr}`, `${above.id}.${attr}`], text: `The ${attr === 'given' ? 'given names' : 'dates of birth'} do not match ("${a}" / "${b}").`, wrong: `${above.id}.${attr}`, alsoWrong: [`${below.id}.${attr}`], truth: a, truthAttr: attr === 'given' ? 'name' : 'birth', sources: [below.id, ...(c.people.subject ? [`ledger:${c.people.subject}`] : [])] });
   }
   return { issues, expected: [issues.length ? 'REJECT' : 'APPROVE'], tags: {} };
+}
+
+/** What the Handbook's map and sanctions find wrong (docs/DESK_REDESIGN.md §12). */
+function handbookIssues(c: Pick<Case, 'form' | 'docs' | 'people'>, ctx: AnalysisContext, docs: Doc[], req: Doc | undefined, issues: Issue[]): void {
+  const { content } = ctx;
+  const mapRules = rulesWhere(ctx, (r) => r.check === 'map');
+  // A place that is on no map of Anselbury.
+  if (mapRules.length)
+    for (const d of docs)
+      for (const f of fieldsOf(content, d)) {
+        const v = d.values[f.key];
+        if (!PLACE_ATTRS.has(f.attr) || !v?.trim() || onMap(content, v)) continue;
+        const cid = d.roles[f.role] ?? null;
+        const rec = cid ? ctx.civic(cid) : undefined;
+        const cit = cid ? ctx.pop.byId.get(cid) : undefined;
+        const truth = f.attr === 'district' && rec ? recordValue(rec, 'district') : f.attr === 'birthDistrict' && cit ? districtName(cit.district) : null;
+        const shows = truth ? [...docsShowing(content, docs, cid, 'district', truth, d), ...docsShowing(content, docs, cid, 'birthDistrict', truth, d)] : [];
+        issues.push({ kind: 'unknown-place', severity: 'substantive', refs: [`${d.id}.${f.key}`, ...mapRules], text: `${docType(content, d)?.title}: "${v}" is on no map of Anselbury.`, wrong: `${d.id}.${f.key}`, truth, truthAttr: 'district', orNone: true, sources: [...mapRules, ...(cid ? [`ledger:${cid}`] : []), ...shows] });
+      }
+  // A sanction: the request is closed to this person.
+  const sid = c.people.subject;
+  const rec = sid ? ctx.civic(sid) : undefined;
+  if (!req || !sid || !rec) return;
+  for (const r of ctx.rules) {
+    if (!barApplies(content, r, c.form, rec.birth, recordValue(rec, 'district'))) continue;
+    const birthKey = fieldsOf(content, req).find((f) => f.attr === 'birth' && req.roles[f.role] === sid)?.key;
+    if (!birthKey) continue;
+    const also = docs.filter((d) => d !== req).flatMap((d) => fieldsOf(content, d).filter((f) => f.attr === 'birth' && d.roles[f.role] === sid).map((f) => `${d.id}.${f.key}`));
+    issues.push({ kind: 'barred', severity: 'substantive', refs: [`${req.id}.${birthKey}`, `rule:${r.id}`], text: `${rec.given} ${rec.surname} is barred from Form ${c.form} by ${r.title}.`, wrong: `${req.id}.${birthKey}`, alsoWrong: [...also, `${req.id}._form`], truth: null, sources: [`rule:${r.id}`, `ledger:${sid}`] });
+  }
 }
 
 function siblings(pop: Population, id: string): string[] {

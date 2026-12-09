@@ -144,7 +144,7 @@ Round 1 = M9 (finished, tagged `m9-done`). Rationale: docs/DESK_REDESIGN.md. **D
 - [x] One save played by hand through the real UI, prologue to credits (all acts, archive codes found in play, plan, forgery, leak, paper route, reunion, epilogue)
 - [x] 31 bugs fixed (B-020…B-050, docs/BUGS.md); regression tests in `tests/unit/playtest3.test.ts` and `tests/e2e/finale.spec.ts`
 - [x] Journal days take `variants`; authored corrections take `orNone`; RoomScene `escapeOverlay()` hook
-- [ ] Art for the placeholders the play-through noticed most (bed, window rain, kiosk plate)
+- [x] Art for the placeholders the play-through noticed most (bed, window rain, kiosk plate) — done in P6
 
 ## P4 — Playtest Round 4 (a hand play-through and an RNG comparison)
 - [x] One save played by hand through the real UI, prologue to credits; a second seed compared headlessly (`tools/rng-compare.ts`)
@@ -160,3 +160,11 @@ Round 1 = M9 (finished, tagged `m9-done`). Rationale: docs/DESK_REDESIGN.md. **D
 - [x] Corrections pencilled onto the paper; EXACT / HALF-RIGHT; a day sheet with every case; CERTAIN stamps down
 - [x] Text audit tool (`npm run audit:ui`); 17 clipping/overlap faults fixed (B-076…B-092)
 - [x] Tutorials, handbook and case lessons rewritten for the new flow
+
+## P6 — Round 6 (finished rooms, people who walk in, the Handbook)
+- [x] Finished-look art: the flat (morning and night), Coalgate, the Murmur kiosk and its screen (`tools/art/rooms.ts`); the coal queue in coats and hats
+- [x] Petitioners walk in side-on and turn to face the clerk; turn and walk off (D-047)
+- [x] The Clerk's Handbook: five chapters, one-line facts, a CROSS-REFERENCE button on every fact; the page lies on the desk as a thread end (D-044)
+- [x] Pages that check: the map of Anselbury, the Ledger prefixes, sanctions (the Coal Order, the Elders' Dole); generated faults `unknown-place`, `prefix-slip`, `barred` with two routes each (D-045, D-046)
+- [x] Tests: `tests/unit/handbook.test.ts` (12), `round5.spec.ts` drives the Handbook with the real mouse
+- [ ] Replace placeholder art elsewhere (desk booth, archive, wall) to the same finish as the rooms

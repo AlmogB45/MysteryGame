@@ -90,7 +90,11 @@ export type IssueKind =
   | 'not-kin'
   | 'heron-paper'
   | 'photo'
-  | 'forged-seal';
+  | 'forged-seal'
+  /** A place on a paper that is on no map of Anselbury (the Handbook's map). */
+  | 'unknown-place'
+  /** A request a sanction in the Handbook forbids (born in the barred years, of the barred district). */
+  | 'barred';
 
 export type Severity = 'clerical' | 'substantive' | 'restricted';
 

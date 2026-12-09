@@ -46,7 +46,7 @@ describe('progression', () => {
         checked++;
         const values = pickValues(g, s, sol.slip.field).map((x) => x.value);
         const t = sol.issue.truth;
-        if (t && !values.some((v) => v !== null && (difference(sol.issue!.truthAttr ?? 'text', v, t) === 'same' || v.includes(t)))) missing.push(`day ${d} ${c.id} value "${t}" not offered for ${sol.slip.field}`);
+        if (t && !(sol.issue.orNone && values.includes(null)) && !values.some((v) => v !== null && (difference(sol.issue!.truthAttr ?? 'text', v, t) === 'same' || v.includes(t)))) missing.push(`day ${d} ${c.id} value "${t}" not offered for ${sol.slip.field}`);
         const sources = pickSources(g, s).map((x) => x.value);
         if (sol.slip.source && !sol.slip.source.startsWith('note:') && !sources.includes(sol.slip.source)) missing.push(`day ${d} ${c.id} source ${sol.slip.source} not offered`);
       }

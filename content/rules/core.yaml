@@ -5,6 +5,7 @@ rules:
     from: 1
     section: Verdicts
     title: The clerk's two powers
+    short: "SO RECORDED if the papers agree. CONTESTED if they do not."
     text: |
       A clerk of Closed Records may AFFIRM a record or CONTEST it. Nothing else. What is true is the Ledger's business; the clerk decides only whether the paper agrees with itself.
       SO RECORDED (black) — the papers agree. The request goes to the Ledger as written.
@@ -15,6 +16,7 @@ rules:
     from: 1
     section: Verdicts
     title: The thread
+    short: "A thread says MATCH or MISMATCH. Whether it matters is yours to judge."
     text: |
       Where two papers may disagree, run a thread between them. The thread says whether they agree. It does not say whether it matters: that is the clerk's work, and this binder's.
       Look at the person, too. The photograph in an Identity Booklet must be of the bearer.
@@ -23,12 +25,14 @@ rules:
     from: 3
     section: Papers
     title: Photographs
+    short: "The photograph must be of the person at the window."
     text: An Identity Booklet whose photograph is not of the person at the window is CONTESTED, whatever else it says. Thread the photograph to the face in front of you.
 
   - id: core.seals
     from: 9
     section: Papers
     title: The Registry seal
+    short: "A Registry seal is two red rings lettered SEAL."
     text: |
       The Registry seal is two red rings with SEAL lettered across them. A single ring, a brown ring, or anything else lettered there is not the Registry's.
       A certificate under a false seal is CONTESTED. Thread the seal to a true one, or to this clause.
@@ -37,6 +41,7 @@ rules:
     from: 1
     section: The Ledger
     title: The Ledger is authoritative
+    short: "The Ledger is law — unless a sealed certificate proves it wrong."
     text: |
       The Civic Ledger is law. Where a paper disagrees with the Ledger, the paper is wrong — unless a sealed certificate shows the Ledger was.
       Consult the terminal. Every query is logged.
@@ -45,18 +50,21 @@ rules:
     from: 1
     section: Verdicts
     title: Clerical slips
+    short: "A slip of the pen (a letter, two digits, a day): CONTEST it with the right entry."
     text: A misspelt name, two digits the wrong way round, a day out — these are clerical. CONTEST them with the correct entry, taken from the paper that has it right. The request then goes through, corrected.
 
   - id: core.identity
     from: 1
     section: Verdicts
     title: Wrong person
+    short: "Papers about somebody else: CONTESTED."
     text: Papers that describe a different person — another name, another number, a birth years apart — are CONTESTED. The Ledger, printed at the terminal, says who the person is.
 
   - id: core.expiry
     from: 1
     section: Papers
     title: In date
+    short: "Booklets and permits must be in date today."
     text: Identity booklets and permits must be valid on the day of application. Check the calendar, or the date on the request. An expired paper is CONTESTED with today's date.
     cite: { attr: expiry, value: today }
 
@@ -64,6 +72,7 @@ rules:
     from: 1
     section: Referral
     title: Closed Records (Q)
+    short: "Anything marked Q goes in Oske's tray."
     text: Any record marked Q belongs to the Office of Closed Records. It goes in the Deputy Registrar's tray. Clerks do not contest Q files.
     refer: [qclass]
 
@@ -71,6 +80,7 @@ rules:
     from: 1
     section: Referral
     title: The living recorded dead
+    short: "The Ledger says dead, yet here they stand: Oske's tray."
     text: If the Ledger records as dead a person who is applying in person, the papers go in the Deputy Registrar's tray. Testimony cannot amend a death record.
     refer: [ledgerDead]
 
@@ -78,6 +88,7 @@ rules:
     from: 1
     section: Papers
     title: Form L-12 (Correction of Record)
+    short: "L-12 needs the Identity Booklet and a sealed Certificate of Birth."
     text: Requires the applicant's Identity Booklet and a sealed Certificate of Birth showing the correct entry. Current revision 3.
     requires: { L-12: [id_booklet, birth_cert] }
     revision: { L-12: 3 }
@@ -87,6 +98,7 @@ rules:
     from: 1
     section: Papers
     title: Form R-3 (Change of Residence)
+    short: "R-3 needs the Identity Booklet."
     text: Requires the applicant's Identity Booklet. Current revision 4.
     requires: { R-3: [id_booklet] }
     revision: { R-3: 4 }
@@ -96,6 +108,7 @@ rules:
     from: 1
     section: Papers
     title: Form D-1 (Registration of Death)
+    short: "D-1 needs a sealed Certificate of Death and the informant's Booklet."
     text: Requires a sealed Physician's Certificate of Death and the informant's Identity Booklet. Current revision 2.
     requires: { D-1: [death_cert, id_booklet] }
     revision: { D-1: 2 }
@@ -105,6 +118,7 @@ rules:
     from: 1
     section: Papers
     title: Form P-4 (Provision Card Reinstatement)
+    short: "P-4 needs the Identity Booklet and the cancelled Provision Card."
     text: Requires the applicant's Identity Booklet and the cancelled Provision Card. Current revision 1.
     requires: { P-4: [id_booklet, provision_card] }
     revision: { P-4: 1 }
@@ -114,6 +128,7 @@ rules:
     from: 1
     section: Papers
     title: Form Q-9 (Remembrance Inquiry)
+    short: "Q-9 needs the inquirer's Identity Booklet."
     text: Requires the inquirer's Identity Booklet. Current revision 2. All Q-9 inquiries concern Q files; see Referral.
     requires: { Q-9: [id_booklet] }
     revision: { Q-9: 2 }
@@ -123,6 +138,7 @@ rules:
     from: 1
     section: Papers
     title: Form M-7 (Registration of Marriage)
+    short: "M-7 needs a sealed Certificate of Banns."
     text: Requires a sealed Certificate of Banns. Both parties must be living in the Ledger, and of age (18). Current revision 2.
     requires: { M-7: [banns] }
     revision: { M-7: 2 }
@@ -132,6 +148,7 @@ rules:
     from: 1
     section: Papers
     title: Of age
+    short: "Both parties to a marriage: eighteen or over."
     text: Both parties to a marriage must be eighteen or over. Check the dates of birth.
     cite: { attr: birth, form: M-7, value: 'age:18' }
 
@@ -139,6 +156,7 @@ rules:
     from: 1
     section: Papers
     title: Removal into Corrow
+    short: "Moving into Corrow takes a Residence Permit for Corrow."
     text: A change of residence into Corrow requires a sealed Residence Permit for Corrow, in date.
     permitDistricts: [corrow]
     cite: { attr: newDistrict, form: R-3, value: 'permit:Corrow' }
@@ -147,6 +165,7 @@ rules:
     from: 4
     section: Papers
     title: Form R-3 superseded
+    short: "Form R-3: only Revision 5 from today."
     text: From today Form R-3 Revision 4 is withdrawn. Only Revision 5 is to be accepted.
     memo: { author: H. Oske, date: 5.III.388 }
     revision: { R-3: 5 }
@@ -156,6 +175,7 @@ rules:
     from: 6
     section: Papers
     title: Removal into Saltmere
+    short: "Moving into Saltmere takes a Residence Permit for Saltmere."
     text: Owing to the dock dispute, removal into Saltmere also requires a sealed Residence Permit for Saltmere until further notice.
     memo: { author: H. Oske, date: 7.III.388 }
     permitDistricts: [saltmere]
@@ -166,30 +186,35 @@ rules:
     from: 1
     section: Papers
     title: Married names
+    short: "A birth certificate keeps a woman's maiden name. Not a fault."
     text: A Certificate of Birth is never amended for marriage. A married woman's certificate shows the surname she was born with; the Ledger and her booklet show her married name. This is not a discrepancy.
 
   - id: herring.fennick
     from: 2
     section: Papers
     title: Fennick births
+    short: "Fennick births are by year only (\"c. 351\"). Not a fault."
     text: Fennick registers births by year only ("c. 351"). Where a Fennick certificate gives a year and the Ledger a full date in that year, they agree.
 
   - id: herring.boundary
     from: 1
     section: The Ledger
     title: The boundary of 380
-    text: In the redraw of 380 Sallow Street and the Towpath passed from Ostrel to Hallow Junction. Booklets issued before the redraw still say Ostrel. The Ledger says Hallow Junction. Both are right.
+    short: "Sallow Street and the Towpath: Ostrel before 380, Hallow Junction since. Not a fault."
+    text: In the redraw of 380 Sallow Street and the Towpath passed from Ostrel to Hallow Junction. Booklets issued before the redraw still say Ostrel. The Ledger says Hallow Junction. Both are right. Numbers issued there before the redraw keep their OS.
 
   - id: herring.p4
     from: 4
     section: Papers
     title: Provision forms
+    short: "Form P-4: any revision will do."
     text: Form P-4 is accepted in any revision. Old forms are still in every post office and nobody is to be sent home for them.
 
   - id: herring.ration
     from: 9
     section: Referral
     title: Ration-era dates
+    short: "Deaths of 373–376 are dated to the quarter-day. Not a fault."
     text: Deaths registered between 373 and 376 were dated to the quarter-day of registration. A family's date and the file's date may differ by up to three months. This is not a discrepancy.
 
   - id: flood.grace
@@ -197,5 +222,6 @@ rules:
     until: 30
     section: Papers
     title: Saltmere booklets (flood)
+    short: "Saltmere booklets up to thirty days out of date are still current."
     text: "By order of the Central Registry, after the Saltmere flood: an identity booklet issued in Saltmere may be up to thirty days past its expiry date and is to be treated as current. Do not contest it. Booklets more than thirty days out of date are expired as usual."
     graceExpiry: { district: saltmere, days: 30 }

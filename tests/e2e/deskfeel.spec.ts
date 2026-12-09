@@ -304,13 +304,16 @@ test('shift timer off: the day still moves case by case, and it ends (END SHIFT,
   expect(await page.evaluate(() => window.__ledger!.activeScenes())).toContain('Desk');
   let served = 0;
   for (let i = 0; i < quota + 4; i++) {
+    // The last one has walked off before the bell is rung again (a bell while they leave is ignored).
+    for (let k = 0; k < 30 && !['idle', 'report', 'closing'].includes(await d.evaluate((x) => x.testState())); k++) await page.waitForTimeout(200);
     const st = await d.evaluate((x) => x.testState());
     if (st === 'report' || st === 'closing') break;
     await d.evaluate((x) => {
       x.testDismissDialogue();
       x.testCallNext();
     });
-    await page.waitForTimeout(1200);
+    // They walk in and turn to face the clerk (D-047) before the papers come across.
+    for (let k = 0; k < 16 && (await d.evaluate((x) => x.testState())) === 'arriving'; k++) await page.waitForTimeout(200);
     if ((await d.evaluate((x) => x.testState())) !== 'serving') continue;
     await d.evaluate((x) => x.testStamp());
     served++;

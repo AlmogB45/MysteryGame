@@ -149,7 +149,7 @@ describe('coverage', () => {
         for (const who of new Set(Object.values(c.people))) shift.print(`civic:${who}`);
         const desk = shift.deskDocs();
         const refs: XRef[] = [{ kind: 'calendar' }, { kind: 'face' }];
-        for (const r of g.rules()) if (r.cite || Object.keys(r.requires).length || /seal/i.test(r.text)) refs.push({ kind: 'rule', ruleId: r.id });
+        for (const r of g.rules()) if (r.cite || r.check || r.bar || Object.keys(r.requires).length || /seal/i.test(r.text)) refs.push({ kind: 'rule', ruleId: r.id });
         for (const d of desk) {
           for (const f of docType(content, d)?.fields ?? []) refs.push(field(d.id, f.key));
           for (const k of ['_rev', '_seal', '_photo', '_sig', '_form']) refs.push(field(d.id, k));
@@ -164,7 +164,7 @@ describe('coverage', () => {
               [t.b, t.a],
             ] as const) {
               if (!contestableEnd(end)) continue;
-              const value = refValue(content, c, desk, refFromKey(other), shift.plan.date);
+              const value = refValue(content, c, desk, refFromKey(other), shift.plan.date, refFromKey(end));
               if (scoreSlip(c, { field: end, value, source: `thread:${t.id}` }, desk, [t]).result === 'full') found = true;
             }
           }

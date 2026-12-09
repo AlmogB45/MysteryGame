@@ -34,7 +34,7 @@ for (let s = 0; s < seeds; s++) {
       for (const who of new Set(Object.values(c.people))) shift.print(`civic:${who}`);
       const desk = shift.deskDocs();
       const refs: XRef[] = [{ kind: 'calendar' }, { kind: 'face' }];
-      for (const r of g.rules()) if (r.cite || Object.keys(r.requires).length) refs.push({ kind: 'rule', ruleId: r.id });
+      for (const r of g.rules()) if (r.cite || r.check || r.bar || Object.keys(r.requires).length) refs.push({ kind: 'rule', ruleId: r.id });
       for (const d of desk) {
         const t = docType(content, d);
         for (const f of t?.fields ?? []) refs.push({ kind: 'field', docId: d.id, field: f.key });
@@ -50,7 +50,7 @@ for (let s = 0; s < seeds; s++) {
             [t.b, t.a],
           ] as const) {
             if (!contestableEnd(end)) continue;
-            const value = refValue(content, c, desk, refFromKey(other), shift.plan.date);
+            const value = refValue(content, c, desk, refFromKey(other), shift.plan.date, refFromKey(end));
             if (scoreSlip(c, { field: end, value, source: `thread:${t.id}` }, desk, [t]).result === 'full') ok = true;
           }
         }

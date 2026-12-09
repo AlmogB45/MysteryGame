@@ -48,7 +48,7 @@ describe('case generation', () => {
           const c = g.generator.generate(new Rng(`${form}/${outcome}/${k}`), 3, 1, { form, outcome });
           if (c.intent.outcome !== outcome || c.form !== form) continue; // generator fell back
           made++;
-          const a = analyzeCase(c, g.analysisContext());
+          const a = analyzeCase(c, g.analysisContext(), { handbook: true });
           expect(a.expected[0], `${c.form} ${c.intent.error}`).toBe(outcome);
           expect(c.expected).toEqual(a.expected);
         }

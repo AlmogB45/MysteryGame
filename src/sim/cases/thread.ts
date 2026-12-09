@@ -51,6 +51,6 @@ let threadSeq = 0;
 export function pullThread(content: Content, c: Case, desk: Doc[], a: XRef, b: XRef, today: GameDate): Thread {
   const res = crossReference(content, c, desk, [a, b], today);
   const result: ThreadResult = res.result === 'finding' || res.result === 'explained' ? 'mismatch' : res.result === 'consistent' ? 'match' : 'cannot';
-  const text = result === 'cannot' ? 'These can’t be compared.' : res.text.replace(/^Consistent: /, 'They agree: ');
+  const text = result === 'cannot' ? (res.hint ?? 'These can’t be compared.') : res.text.replace(/^Consistent: /, 'They agree: ');
   return { id: `t${++threadSeq}`, a: refKey(a), b: refKey(b), result, text, ...(res.result === 'explained' ? { explained: true } : {}) };
 }

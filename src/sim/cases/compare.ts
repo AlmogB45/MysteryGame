@@ -47,6 +47,9 @@ export function difference(attr: string, a: string, b: string): Difference {
     return 'substantive';
   }
   if (attr === 'ledgerNo' || attr === 'cardNo') {
+    // The right digits under the wrong district's letters is a copying slip (the Handbook's prefix table).
+    const digits = (v: string) => v.trim().replace(/^[A-Z]{2}\s+/, '');
+    if (attr === 'ledgerNo' && /^[A-Z]{2}\s/.test(a.trim()) && /^[A-Z]{2}\s/.test(b.trim()) && digits(a) === digits(b)) return 'clerical';
     return isAdjacentSwap(a.trim(), b.trim()) ? 'clerical' : 'substantive';
   }
   if (DATE_ATTRS.has(attr)) {

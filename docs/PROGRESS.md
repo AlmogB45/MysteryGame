@@ -3,7 +3,7 @@
 > A fresh session should be able to continue from here with no memory of earlier conversations.
 
 ## Current milestone
-**M0–M9 done and tagged; P2 — Playtest Round 2 done and tagged `p2-done`; Playtest Rounds 3 and 4 (full hand play-throughs) done.** The game is complete and playable start to finish.
+**M0–M9 done and tagged; P2 — Playtest Round 2 done and tagged `p2-done`; Playtest Rounds 3 and 4 (full hand play-throughs) done; Rounds 5 and 6 (simpler mechanics, the Handbook, finished rooms) done.** The game is complete and playable start to finish.
 
 ## Last completed step
 P2 (docs/DESK_REDESIGN.md, ROADMAP "P2"):
@@ -54,14 +54,35 @@ Verified: 166 unit, 44/44 e2e, the all-days sweep, progression audit, build, des
 text scale 1 / 1.15 / 1.3 and the readable font; and a bot that played all 35 days through the contest card
 (every contest EXACT: 110 by one thread, 4 by the pen).
 
+**Round 6 — finished rooms, people who walk in, the Handbook (9.XII.2026):** the flat (morning and night
+share one layout: wallpaper, wainscot, sash window with a view of Coalgate's roofs, curtains, a tiled
+stove, the table with the journal, lamp, household book, tin and writing things, the wireless on its
+shelf, a panelled door, a rug; the evening cork board hangs where a picture once did), Coalgate (brick
+terrace with sash windows and a green door, the railway pier for the chalk heron, the hoarding, the Rise
+with its road and gate, wet setts and tram rails, a gas lamp) and the Murmur kiosk (cast iron and blue
+enamel on the street; a CRT bezel with a brass maker's plate on screen) repainted in `tools/art/rooms.ts`.
+Petitioners now step out of the queue, walk across the glass side-on and turn to face the clerk
+(`src/ui/walker.ts`, D-047). The rulebook is now **the Clerk's Handbook** (`src/ui/HandbookPanel.ts`,
+docs/DESK_REDESIGN.md §12, D-044…D-046): five chapters, a bold one-line fact on every rule, and a
+**CROSS-REFERENCE** button that makes the page an end of the thread. New pages that check: the map of
+Anselbury (`unknown-place`), the Ledger prefixes (`prefix-slip`, clerical), and sanctions — the Coal Order
+(day 6) and the Elders' Dole (day 11) (`barred`). Logic in `src/sim/cases/handbook.ts`. The pause menu's
+tutorial pages are "Notes for a New Clerk". Tests: `tests/unit/handbook.test.ts` (12); `round5.spec.ts`
+drives the Handbook with the mouse.
+
+Documents per petitioner (measured over four whole saves): 1–5 papers including the request, about 3.2
+on average. L-12: 3 (form, booklet, birth certificate); R-3: 2, or 3 with a permit; D-1: 5 (form, death
+certificate, informant's and deceased's booklets, undertaker's slip); P-4: 3; Q-9: 3; M-7: 5 (form, banns,
+two booklets, marriage notice); story cases 1–4. Set per form in `build()` in `src/sim/cases/generate.ts`.
+
 ## Exact next step (optional — nothing is broken)
-1. Replace the placeholders the play-through noticed most: the bed, the rain painted into the window, the kiosk's empty plate.
+1. Bring the desk booth, the archive and the Wall up to the finish of the rooms (`tools/art/rooms.ts` is the model).
 2. Replace placeholder art/audio (`npm run assets:swap`, docs/ART_AUDIO.md §3); the margin scrap, journal and dream would benefit most.
 3. Writing pass: more margin thoughts for generated cases, more district voices in petitioner lines.
 4. Give each known hand its own signature drawing (now all signatures share one font, so "Not the same hand" can only be taken on the thread's word); per-seed variety for dreams and the evening wireless; a use for Standing beyond the pay bonus.
 
 ## Work in progress
-Round 6 (9.XII.2026): finished-look art for the flat, Coalgate and the Murmur kiosk (`tools/art/rooms.ts`); petitioners walk in side-on and turn to face the clerk (`src/ui/walker.ts`). Next: the Handbook and its CROSS-REFERENCE button.
+None.
 
 ## Known bugs
 See docs/BUGS.md ("Open").

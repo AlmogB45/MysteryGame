@@ -187,3 +187,39 @@ from either end (it used to depend on which end was clicked first); a seal again
 struck out in the clerk's red pencil on the paper itself, the true value written above it, and the slip
 takes an EXACT (or HALF-RIGHT) stamp; the papers stay a moment to be seen. The day sheet lists every case
 with its mark. On the cork board, CERTAIN comes down like a stamp on each assertion a batch confirms.
+
+## 12. Round 6 — the Handbook and CROSS-REFERENCE (9.XII.2026)
+
+The rulebook binder was a wall of clauses: eight spreads of paragraphs, a clause clicked anywhere on its
+text. Players read it once and then guessed. Round 6 turns it into **the Clerk's Handbook**
+(`src/ui/HandbookPanel.ts`): the same rules, filed as short **facts** in five tabbed chapters, each with
+its one line in bold (`short:` in the rule YAML) above the fine print, and a **CROSS-REFERENCE** button.
+
+| Chapter | What is in it |
+|---|---|
+| **Anselbury** | the public map (Revision 11: seven districts, the railway through Hallow Junction; above Ostrel the Rise Road and the goods spur run up to the edge of a blank and stop) and the Ledger prefix table (letters and postal ranges; Ostrel's skip from 39 to 50 is printed for anyone to see) |
+| **Restrictions** | sanctions, permits, age, everything that goes in Oske's tray |
+| **Papers** | what each form needs, revisions, seals, photographs, expiry |
+| **Exceptions** | the innocent mismatches (married names, Fennick years, the 380 boundary, old P-4s, quarter-days, the flood) |
+| **Duties** | the clerk's two powers, slips, identity, the Ledger's authority |
+
+**CROSS-REFERENCE** (one button, one meaning): the page becomes one end of the thread. The book closes
+and the page lies on the desk by the book ("now click the entry"); the next entry clicked is the other
+end. If an entry was already in hand when the book was opened, the button ties it at once. The result is
+the thread's usual MATCH / MISMATCH / CAN'T COMPARE, with the page's own words in a toast (*"Ostrelford"
+is on no map of Anselbury*; *Born 2.IV.351, of Kessmoor: barred by The Coal Order*). Nothing else
+changes: the contest card, the slip and the grading take a Handbook thread like any other.
+
+**New checks a page can make** (`src/sim/cases/handbook.ts`, shared by the thread and the analyzer):
+
+| Page | Against | Mismatch when | Fault (generated) |
+|---|---|---|---|
+| `hb.map` (`check: map`) | a district, district of birth, new district, permit district | the place is not one of the listed districts | `unknown-place` — a booklet or certificate naming a town on no map; some are nearly right (*Saltmere Reach*, *Ostrelford*). Truth: the real district, or "—" (`orNone`) |
+| `hb.prefixes` (`check: prefix`) | a Ledger number | its letters are not the district the same paper gives (OS on a Hallow Junction booklet is explained: the 380 boundary) | `prefix-slip` — the right digits under another district's letters, a clerical slip; the slip fills with the corrected number |
+| a sanction (`bar:`) | a date of birth | the form, the years and the district all match | `barred` — **The Coal Order** (day 6: no R-3 out of Kessmoor for anyone born 350–369) and **The Elders' Dole** (day 11: no P-4 for a Fennick holder born before 340) |
+
+Every new fault has two routes (the page, and the Ledger) and one thread that shows it
+(`tests/unit/handbook.test.ts`; `tools/thread-coverage.ts`: unknown-place 29/29, barred 15/15). The
+analyzer judges the map and sanctions on **generated** cases only (`analyzeCase(…, { handbook: true })`):
+authored cases declare their own faults, and a story paper from the plateau is not a forger's town —
+though a thread from the map will still say, truthfully, that Upper Ostrel is on no map.

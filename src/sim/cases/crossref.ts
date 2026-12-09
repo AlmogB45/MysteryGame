@@ -7,6 +7,7 @@ import { compareDates, formatOfficial, parseOfficial, type GameDate } from '../c
 import { correctionAttrOf, docType } from './analyze';
 import { difference } from './compare';
 import type { Case, Doc, Finding, Issue, IssueKind } from './types';
+import { barApplies, barWho, districtOfPrefix, onMap, PLACE_ATTRS, prefixExplained, prefixOf, prefixOfDistrict, withPrefix } from './handbook';
 
 export type XRef =
   | { kind: 'field'; docId: string; field: string }
@@ -21,6 +22,8 @@ export interface XResult {
   result: 'finding' | 'consistent' | 'wrong' | 'explained';
   text: string;
   finding?: Finding;
+  /** Why two things can't be compared, when there is more to say than that (a Handbook page's reason). */
+  hint?: string;
 }
 
 interface Resolved {
@@ -49,6 +52,8 @@ function resolve(content: Content, c: Case, docs: Doc[], ref: XRef, today: GameD
   if (ref.kind === 'face') return c.petitioner ? { ref: 'face', attr: 'face', person: null, value: c.petitioner.citizenId, label: 'The person at the window' } : null;
   if (ref.kind === 'rule') {
     const r = content.ruleById.get(ref.ruleId);
+    // A Handbook page that checks a kind of entry: the map, the prefix table, a sanction.
+    if (r?.check || r?.bar) return { ref: `rule:${ref.ruleId}`, attr: r.bar ? 'bar' : `handbook-${r.check}`, person: null, value: '', label: r.title };
     if (!r?.cite) return { ref: `rule:${ref.ruleId}`, attr: 'rule-text', person: null, value: '', label: r?.title ?? 'Rule' };
     const value = r.cite.value === 'today' ? formatOfficial(today) : r.cite.value;
     return { ref: `rule:${ref.ruleId}`, attr: r.cite.attr === 'expiry' ? 'today' : r.cite.attr, person: null, value, label: r.title, form: r.cite.form };
@@ -84,9 +89,17 @@ function canonicalRefs(r: Resolved): string[] {
  * "Rev. 3"). Null when that end has no value of its own: a seal, a face, a hand, a whole paper, a clause
  * that quotes nothing.
  */
-export function refValue(content: Content, c: Case, desk: Doc[], ref: XRef, today: GameDate): string | null {
+export function refValue(content: Content, c: Case, desk: Doc[], ref: XRef, today: GameDate, other?: XRef): string | null {
   const r = resolve(content, c, desk, ref, today);
   if (!r) return null;
+  // The prefix table, threaded to a Ledger number, says what the number should be: the same digits under
+  // the letters of the district the paper gives.
+  if (r.attr === 'handbook-prefix' && other) {
+    const o = resolve(content, c, desk, other, today);
+    const district = o ? districtOnPaper(content, o) : null;
+    const want = district ? prefixOfDistrict(content, district) : null;
+    return o?.attr === 'ledgerNo' && want && prefixOf(o.value) !== want ? withPrefix(o.value, want) : null;
+  }
   if (['seal', 'face', 'hand', 'paper', 'rule-text'].includes(r.attr)) return null;
   if (r.attr.startsWith('age') || r.value.startsWith('age:') || r.value.startsWith('permit:')) return null;
   if (r.attr === 'revision') return r.value ? `Rev. ${r.value}` : null;
@@ -123,6 +136,10 @@ export function crossReference(content: Content, c: Case, desk: Doc[], refs: XRe
     }
     return { result: 'wrong', text: 'Select two things to compare.' };
   }
+
+  // A Handbook page against an entry: the map, the prefix table, a sanction.
+  const page = rs.length === 2 ? rs.find((r) => r.attr === 'handbook-map' || r.attr === 'handbook-prefix' || r.attr === 'bar') : undefined;
+  if (page) return handbookCheck(content, c, desk, page, rs.find((r) => r !== page) as Resolved, rs);
 
   // A clause that lists the papers a form needs, against the request: is every one of them here?
   const listRule = rs.length === 2 ? rs.find((r) => r.ref.startsWith('rule:') && content.ruleById.get(r.ref.slice(5))?.requires[c.form]) : undefined;
@@ -240,6 +257,55 @@ export function crossReference(content: Content, c: Case, desk: Doc[], refs: XRe
   if (!diffs.length) return { result: 'consistent', text: `Consistent: ${rs.map((r) => r.label).join(', ')}.` };
   const kind: IssueKind = fam === 'revision' ? 'revision' : fam === 'destination' ? 'permit' : worst === 'clerical' ? 'clerical' : 'identity';
   return finding(c, rs, diffs.join('; ') + '.', kind);
+}
+
+/** The district a paper gives for the person an entry is about (the booklet's own "District"). */
+function districtOnPaper(content: Content, r: Resolved): string | null {
+  if (!r.doc) return null;
+  const f = docType(content, r.doc)?.fields.find((x) => x.attr === 'district' && (!r.person || r.doc?.roles[x.role] === r.person));
+  return f ? (r.doc.values[f.key] ?? null) : null;
+}
+
+/** Where the person an entry is about is from, by any paper on the desk. */
+function districtOnDesk(content: Content, desk: Doc[], r: Resolved): string | null {
+  const own = districtOnPaper(content, r);
+  if (own) return own;
+  for (const d of desk) {
+    const f = docType(content, d)?.fields.find((x) => x.attr === 'district' && (!r.person || d.roles[x.role] === r.person));
+    if (f && d.values[f.key]) return d.values[f.key] as string;
+  }
+  return null;
+}
+
+function handbookCheck(content: Content, c: Case, desk: Doc[], page: Resolved, entry: Resolved, rs: Resolved[]): XResult {
+  const v = entry.value.trim();
+  if (page.attr === 'handbook-map') {
+    if (!PLACE_ATTRS.has(entry.attr) || !v) return { result: 'wrong', text: '', hint: 'The map answers for places: a district, a district of birth, a new district.' };
+    if (onMap(content, v)) return { result: 'consistent', text: `${v} is on the map of Anselbury.` };
+    return finding(c, rs, `${entry.label}: "${v}" is on no map of Anselbury.`, 'unknown-place');
+  }
+  if (page.attr === 'handbook-prefix') {
+    if (entry.attr !== 'ledgerNo' || !v) return { result: 'wrong', text: '', hint: 'The prefix table answers for Ledger numbers.' };
+    const p = prefixOf(v);
+    const issuer = p ? districtOfPrefix(content, p) : null;
+    if (!p || !issuer) return finding(c, rs, `${entry.label}: no district on the map issues numbers beginning "${p ?? v.slice(0, 2)}".`, 'identity');
+    const district = districtOnPaper(content, entry);
+    if (!district) return { result: 'wrong', text: '', hint: `${p} is ${issuer}. This paper names no district to check it against.` };
+    if (district.trim().toLowerCase() === issuer.toLowerCase()) return { result: 'consistent', text: `${p} is ${issuer}, as the paper says.` };
+    if (prefixExplained(p, district)) return { result: 'explained', text: `${p} is Ostrel; the paper says ${district}. Numbers issued before the redraw of 380 keep OS.` };
+    return finding(c, rs, `${entry.label} "${v}" begins ${p}, which is ${issuer}; the paper says ${district}.`, 'clerical');
+  }
+  // A sanction.
+  const rule = content.ruleById.get(page.ref.slice(5));
+  if (!rule?.bar) return { result: 'wrong', text: '' };
+  if (entry.attr !== 'birth') return { result: 'wrong', text: '', hint: 'A sanction is checked against a date of birth.' };
+  const formName = content.docTypes.find((t) => t.id === `form_${rule.bar?.form.toLowerCase().replace('-', '')}`)?.title ?? `Form ${rule.bar.form}`;
+  if (rule.bar.form !== c.form) return { result: 'consistent', text: `${rule.title} is about ${formName}; this request is not.` };
+  const born = parseOfficial(v);
+  if (!born) return { result: 'wrong', text: '', hint: 'That date can’t be read.' };
+  const district = districtOnDesk(content, desk, entry);
+  if (barApplies(content, rule, c.form, born, district)) return finding(c, rs, `Born ${v}${district ? `, of ${district}` : ''}: barred by ${rule.title} (${barWho(content, rule)}).`, 'barred');
+  return { result: 'consistent', text: `Not barred by ${rule.title} (${barWho(content, rule)}).` };
 }
 
 function finding(c: Case, rs: Resolved[], text: string, kind: IssueKind): XResult {

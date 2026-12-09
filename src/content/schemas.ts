@@ -142,6 +142,16 @@ export const RuleSchema = z.object({
   steer: z.boolean().default(false),
   /** An expiry grace: booklets from a district may be this many days out of date (the flood). */
   graceExpiry: z.object({ district: z.string(), days: z.number().int() }).optional(),
+  /**
+   * A Handbook fact that checks a kind of entry (docs/DESK_REDESIGN.md §12): `map` — a place must be one
+   * of the districts on the public map; `prefix` — a Ledger number's two letters name the district it was
+   * issued in, which must be the district the paper gives.
+   */
+  check: z.enum(['map', 'prefix']).optional(),
+  /** A sanction: requests on `form` from people born in the years `born` (and of `district`) are barred. */
+  bar: z.object({ form: z.string(), born: z.tuple([z.number().int(), z.number().int()]), district: z.string().optional() }).optional(),
+  /** The fact in one line, set large in the Handbook above the full text. */
+  short: z.string().optional(),
 });
 
 // ---------------- petitioner dialogue ----------------
@@ -545,7 +555,7 @@ export const SurpriseSchema = z.object({
   choices: z.array(z.object({ text: z.string(), effects: EffectsSchema.optional(), result: z.string().optional() })).default([]),
 });
 
-/** A Clerk's Handbook page, plus optional coach steps shown the first time the topic comes up. */
+/** A page of Notes for a New Clerk, plus optional coach steps shown the first time the topic comes up. */
 export const TutorialSchema = z.object({
   id: Id,
   title: z.string(),

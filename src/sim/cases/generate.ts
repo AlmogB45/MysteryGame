@@ -14,6 +14,10 @@ import type { Personality } from '../../content/schemas';
 import { TUNING } from '../tuning';
 import { render, type TemplateContext } from '../../content/template';
 import { STAGED } from '../population/generate';
+import { withPrefix } from './handbook';
+
+/** Towns a forger or a careless clerk writes that are on no map of Anselbury (some of them nearly are). */
+const UNMAPPED_PLACES = ['Marrowby', 'Hollin Cross', 'Pellam', 'Stour End', 'Brackwater', 'Saltmere Reach', 'Ostrelford', 'Kessmoor Vale', 'Fennick Fen'];
 
 export interface GenOptions {
   form?: FormCode;
@@ -44,18 +48,18 @@ const OUTCOME_WEIGHTS: [Stamp, number][] = [
 /** Error kinds available per form and outcome. */
 const ERRORS: Record<string, Record<string, string[]>> = {
   AMEND: {
-    'L-12': ['recordedAs-slip', 'id-ledgerNo', 'form-ledgerNo'],
-    'R-3': ['form-name', 'form-ledgerNo', 'id-birth', 'address-slip'],
+    'L-12': ['recordedAs-slip', 'id-ledgerNo', 'form-ledgerNo', 'prefix-slip'],
+    'R-3': ['form-name', 'form-ledgerNo', 'id-birth', 'address-slip', 'prefix-slip'],
     'D-1': ['form-name', 'form-ledgerNo', 'informant-ledgerNo'],
-    'P-4': ['form-name', 'form-ledgerNo'],
+    'P-4': ['form-name', 'form-ledgerNo', 'prefix-slip'],
     'M-7': ['form-nameA', 'form-ledgerNoB'],
     'Q-9': [],
   },
   REJECT: {
-    'L-12': ['expired-id', 'old-revision', 'missing-cert', 'cert-mismatch', 'unsealed-cert', 'id-other-person', 'photo-other', 'forged-seal'],
-    'R-3': ['expired-id', 'old-revision', 'missing-id', 'permit-missing', 'permit-wrong', 'permit-expired', 'id-other-person', 'address-wrong', 'photo-other', 'forged-seal'],
+    'L-12': ['expired-id', 'old-revision', 'missing-cert', 'cert-mismatch', 'unsealed-cert', 'id-other-person', 'photo-other', 'forged-seal', 'unknown-place'],
+    'R-3': ['expired-id', 'old-revision', 'missing-id', 'permit-missing', 'permit-wrong', 'permit-expired', 'id-other-person', 'address-wrong', 'photo-other', 'forged-seal', 'unknown-place', 'barred'],
     'D-1': ['unsealed-cert', 'missing-cert', 'already-dead', 'cert-date', 'old-revision', 'expired-id', 'photo-other', 'forged-seal'],
-    'P-4': ['expired-id', 'missing-card', 'id-other-person', 'photo-other'],
+    'P-4': ['expired-id', 'missing-card', 'id-other-person', 'photo-other', 'unknown-place', 'barred'],
     'M-7': ['underage', 'banns-date', 'old-revision', 'unsealed-banns'],
     'Q-9': [],
     'RR-1': ['near-miss'],
@@ -70,7 +74,7 @@ const ERRORS: Record<string, Record<string, string[]>> = {
 };
 
 /** Errors that only appear once the clerk has been told about them. */
-const ERROR_FROM_DAY: Record<string, number> = { 'photo-other': 3, 'forged-seal': 9, 'permit-expired': 5 };
+const ERROR_FROM_DAY: Record<string, number> = { 'photo-other': 3, 'forged-seal': 9, 'permit-expired': 5, 'prefix-slip': 2, 'unknown-place': 2 };
 
 /** Transactional access to the Ledger's error overlay, so discarded attempts leave no trace. */
 export interface LedgerErrorSink {
@@ -115,6 +119,14 @@ export class CaseGenerator {
     throw new Error('No suitable citizen found');
   }
 
+  /** Someone a sanction in force bars from this form (born in its years, of its district). */
+  private barred(rng: Rng, form: FormCode, today: GameDate): Citizen {
+    const bars = this.ctx().rules.filter((r) => r.bar?.form === form);
+    if (!bars.length) throw new Error(`No sanction on ${form}`);
+    const bar = rng.pick(bars).bar as NonNullable<(typeof bars)[number]['bar']>;
+    return this.adults(rng, bar.district, today, (_c, r) => r.birth.y >= bar.born[0] && r.birth.y <= bar.born[1]);
+  }
+
   private avoid: ReadonlySet<string> | undefined;
 
   generate(rng: Rng, day: number, act: number, opts: GenOptions = {}): Case {
@@ -131,7 +143,10 @@ export class CaseGenerator {
       const form = opts.form ?? (rng.weighted(FORM_WEIGHTS_BY_ACT[act] ?? FORM_WEIGHTS_BY_ACT[1]!, ([, w]) => w)[0] as FormCode);
       let outcome = opts.outcome ?? (rng.weighted(OUTCOME_WEIGHTS, ([, w]) => w)[0] as Stamp);
       if (form === 'Q-9') outcome = this.ctx().params.seal.has('qclass') ? 'SEAL' : this.ctx().params.refer.has('qclass') ? 'REFER' : outcome;
-      const errs = (outcome === 'APPROVE' ? [] : (ERRORS[outcome]?.[form] ?? [])).filter((e) => day >= (ERROR_FROM_DAY[e] ?? 0) || opts.error === e);
+      const rules = this.ctx().rules;
+      // The Handbook's faults only once the Handbook has the page that shows them.
+      const shown = (e: string) => (e === 'barred' ? rules.some((r) => r.bar?.form === form) : e === 'unknown-place' ? rules.some((r) => r.check === 'map') : e === 'prefix-slip' ? rules.some((r) => r.check === 'prefix') : true);
+      const errs = (outcome === 'APPROVE' ? [] : (ERRORS[outcome]?.[form] ?? [])).filter((e) => (day >= (ERROR_FROM_DAY[e] ?? 0) && shown(e)) || opts.error === e);
       if (outcome !== 'APPROVE' && !errs.length) continue;
       const error = opts.error ?? (errs.length ? rng.pick(errs) : null);
       const mark = this.sink.mark();
@@ -141,7 +156,7 @@ export class CaseGenerator {
           this.sink.rollback(mark);
           continue;
         }
-        const a = analyzeCase(c, this.ctx());
+        const a = analyzeCase(c, this.ctx(), { handbook: true });
         if (a.expected[0] !== outcome) {
           this.sink.rollback(mark);
           continue;
@@ -168,7 +183,7 @@ export class CaseGenerator {
     }
     // Fallback: a plain approve case.
     const c = this.build(rng, day, 'R-3', 'APPROVE', null, {}) as Case;
-    const a = analyzeCase(c, this.ctx());
+    const a = analyzeCase(c, this.ctx(), { handbook: true });
     return { ...c, expected: a.expected, issues: a.issues, tags: a.tags };
   }
 
@@ -232,7 +247,7 @@ export class CaseGenerator {
         break;
       }
       case 'R-3': {
-        subject = opts.subjectId ? (this.pop.byId.get(opts.subjectId) as Citizen) : this.adults(rng, opts.district, today);
+        subject = opts.subjectId ? (this.pop.byId.get(opts.subjectId) as Citizen) : error === 'barred' ? this.barred(rng, form, today) : this.adults(rng, opts.district, today);
         const rec = ctx.civic(subject.id) as LedgerRecord;
         people.subject = subject.id;
         const permitDistricts = [...ctx.params.permitDistricts];
@@ -303,7 +318,7 @@ export class CaseGenerator {
         break;
       }
       case 'P-4': {
-        subject = opts.subjectId ? (this.pop.byId.get(opts.subjectId) as Citizen) : this.adults(rng, opts.district, today);
+        subject = opts.subjectId ? (this.pop.byId.get(opts.subjectId) as Citizen) : error === 'barred' ? this.barred(rng, form, today) : this.adults(rng, opts.district, today);
         people.subject = subject.id;
         if (error === 'ledger-dead') {
           // A paper death: the Ledger has this living person recorded dead.
@@ -505,6 +520,21 @@ export class CaseGenerator {
           }
         }
         break;
+      case 'prefix-slip':
+        // The right digits under another district's letters (the Handbook's prefix table shows it).
+        if (idDoc) {
+          const own = this.content.districtById.get(subject.district)?.prefix;
+          const others = this.content.districts.filter((d) => d.listed && d.prefix !== own).map((d) => d.prefix);
+          idDoc.values.ledgerNo = withPrefix(idDoc.values.ledgerNo ?? '', rng.pick(others));
+        }
+        break;
+      case 'unknown-place': {
+        // A town on no map: on the booklet, or on the certificate's district of birth.
+        const onCert = form === 'L-12' && cert && rng.chance(0.5);
+        const target = onCert ? cert : idDoc;
+        if (target) target.values.district = rng.pick(UNMAPPED_PLACES);
+        break;
+      }
       case 'forged-seal': {
         const sealed = docs.find((d) => d.sealed === true && d.type !== 'id_booklet') ?? cert;
         if (sealed) sealed.sealForged = true;

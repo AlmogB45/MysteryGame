@@ -1,0 +1,41 @@
+# The Clerk's Handbook: facts a paper can be checked against (docs/DESK_REDESIGN.md §12).
+# `check: map` and `check: prefix` are the Anselbury chapter's two pages; `bar` is a sanction.
+# Each page carries a CROSS-REFERENCE button at the desk: press it, then click an entry on the papers.
+rules:
+  - id: hb.map
+    from: 1
+    section: Anselbury
+    title: The map of Anselbury
+    short: Every place on a paper is on this map.
+    text: |
+      The public map (Revision 11) shows seven districts: Corrow, Saltmere, Kessmoor, Fennick, Hallow Junction, Varrow and Ostrel. A district on a paper that is not on this map is not a district. CONTESTED.
+      Some false towns are nearly right. Read them letter by letter.
+    check: map
+
+  - id: hb.prefixes
+    from: 1
+    section: Anselbury
+    title: Ledger prefixes
+    short: A Ledger number begins with the letters of the district that issued it.
+    text: |
+      CR Corrow · SM Saltmere · KM Kessmoor · FN Fennick · HJ Hallow Junction · VR Varrow · OS Ostrel.
+      The letters must agree with the district on the same paper. The right number under the wrong letters is a clerical slip: CONTEST it with the number the Ledger has.
+    check: prefix
+
+  - id: bar.coal
+    from: 6
+    section: Restrictions
+    title: The Coal Order
+    short: No one born 350–369 may move out of Kessmoor.
+    text: For the winter, a Change of Residence (R-3) out of Kessmoor is closed to anyone born between 350 and 369. The pits need every pair of hands. CONTESTED — cross-reference the date of birth with this page.
+    memo: { author: Ministry of Provision, date: 7.III.388 }
+    bar: { form: R-3, born: [350, 369], district: kessmoor }
+
+  - id: bar.dole
+    from: 11
+    section: Restrictions
+    title: The Elders' Dole
+    short: Fennick holders born before 340 draw the Dole, not a Provision Card.
+    text: Since the requisition, Fennick's elders draw the Elders' Dole at the depot. A Provision Card (P-4) is not reinstated for a Fennick holder born before 340. CONTESTED — cross-reference the date of birth with this page.
+    memo: { author: Ministry of Provision, date: 12.III.388 }
+    bar: { form: P-4, born: [0, 339], district: fennick }

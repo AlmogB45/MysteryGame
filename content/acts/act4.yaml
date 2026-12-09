@@ -310,6 +310,7 @@ rules:
     from: 25
     section: Referral
     title: Q files sealed at the counter
+    short: "Q files are SO RECORDED as they stand. Not to the tray."
     text: "From today Q files are no longer to come to my tray. Record them as they stand (SO RECORDED). They will not be opened again."
     memo: { author: H. Oske, date: 26.III.388 }
     seal: [qclass]

@@ -1,5 +1,5 @@
 /**
- * The Clerk's Handbook: every tutorial page, grouped by section, readable at any time from the pause
+ * Notes for a New Clerk (the scene key is still 'Handbook'): every tutorial page, grouped by section, readable at any time from the pause
  * menu. Pages whose `if` isn't met yet (tools not unlocked) stay hidden so nothing is spoiled.
  */
 import Phaser from 'phaser';
@@ -33,7 +33,7 @@ export class HandbookScene extends BaseScene {
     g.fillStyle(0xf2ead4, 1).fillRect(322, 26, 280, 308);
     g.fillStyle(PAL.paperShadow, 1).fillRect(318, 26, 4, 308);
     for (let y = 40; y < 330; y += 36) g.fillStyle(PAL.steel, 1).fillCircle(320, y, 3);
-    this.txt(48, 32, "THE CLERK'S HANDBOOK", { face: 'label', size: 7, color: PAL.stampRed });
+    this.txt(48, 32, 'NOTES FOR A NEW CLERK', { face: 'label', size: 7, color: PAL.stampRed });
     this.txt(48, 42, 'Office of Closed Records · for internal use', { face: 'type', size: 5, color: PAL.inkFaded });
     this.listLayer = this.add.container(0, 0);
     this.pageLayer = this.add.container(0, 0);

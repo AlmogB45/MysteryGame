@@ -71,7 +71,7 @@ export function threadRoute(shift: Shift, c: Case, print = true): { wrong: XRef;
   const content = shift.content;
   const desk = shift.deskDocs();
   const others: XRef[] = [{ kind: 'calendar' }, { kind: 'face' }];
-  for (const r of shift.rulesInForce()) if (r.cite || Object.keys(r.requires).length || /seal/i.test(r.text)) others.push({ kind: 'rule', ruleId: r.id });
+  for (const r of shift.rulesInForce()) if (r.cite || r.check || r.bar || Object.keys(r.requires).length || /seal/i.test(r.text)) others.push({ kind: 'rule', ruleId: r.id });
   for (const d of desk) {
     for (const f of docType(content, d)?.fields ?? []) others.push({ kind: 'field', docId: d.id, field: f.key });
     for (const k of ['_rev', '_seal', '_photo', '_sig', '_form']) others.push({ kind: 'field', docId: d.id, field: k });
@@ -82,7 +82,7 @@ export function threadRoute(shift: Shift, c: Case, print = true): { wrong: XRef;
       if (other.kind === 'field' && wrong.kind === 'field' && other.docId === wrong.docId && other.field === wrong.field) continue;
       const t = pullThread(content, c, desk, wrong, other, shift.plan.date);
       if (t.result !== 'mismatch' || t.explained) continue;
-      const slip: CorrectionSlip = { field: end, value: refValue(content, c, desk, other, shift.plan.date), source: `thread:${t.id}` };
+      const slip: CorrectionSlip = { field: end, value: refValue(content, c, desk, other, shift.plan.date, wrong), source: `thread:${t.id}` };
       if (scoreSlip(c, slip, desk, [t]).result === 'full') return { wrong, other, slip };
     }
   }

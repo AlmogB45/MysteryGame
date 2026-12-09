@@ -23,7 +23,7 @@ import { ACTION_LABEL, type Action } from '../sim/cases/verdict';
 import { solveCase, threadRoute } from '../sim/cases/solve';
 import { timelyGreeting } from '../sim/shift/greeting';
 import { DocumentView, FOLD_H, FOLD_W, cosmeticRng } from '../ui/DocumentView';
-import { RulebookPanel } from '../ui/RulebookPanel';
+import { HandbookPanel, type Chapter } from '../ui/HandbookPanel';
 import { TerminalPanel } from '../ui/TerminalPanel';
 import { DialogueBox, playDialogue } from '../ui/DialogueBox';
 import { makePortrait } from '../ui/portrait';
@@ -98,6 +98,8 @@ export class DeskScene extends BaseScene implements DeskHost {
   private ringTimer = 0;
   private realAccum = 0;
   private bellRung = false;
+  /** The Handbook page laid on the desk while it is a loose end of the thread. */
+  private leaf: Phaser.GameObjects.Container | null = null;
   private tutorialCard: Phaser.GameObjects.Container | null = null;
   private truthText: Phaser.GameObjects.Text | null = null;
   private dragMoved = false;
@@ -139,6 +141,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.overlay = null;
     this.dialogue = null;
     this.bellRung = false;
+    this.leaf = null;
     this.phoneRinging = false;
     this.envelope = null;
     this.picker = null;
@@ -251,7 +254,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     if (this.sim.hasTool('rulebook')) {
       const binder = this.add.image(12, 156, 'desk.binder_closed').setOrigin(0, 0).setInteractive({ useHandCursor: true });
       binder.on('pointerup', () => this.openRulebook());
-      this.txt(47, 244, 'RULES (B)', { face: 'label', size: 5, color: PAL.paperLight, align: 'center' }).setOrigin(0.5, 0);
+      this.txt(47, 244, `HANDBOOK (${shownKey(services.settings.keys.rulebook)})`, { face: 'label', size: 5, color: PAL.paperLight, align: 'center' }).setOrigin(0.5, 0);
       this.coach.anchor('rulebook', 10, 154, 76, 100);
     }
     const K = services.settings.keys;
@@ -808,6 +811,32 @@ export class DeskScene extends BaseScene implements DeskHost {
     const on = !!this.threadStart || this.pen;
     for (const v of this.docViews.values()) v.setCrossRef(on, services.settings.colorblindPatterns);
     this.drawGentleHints();
+    this.refreshLeaf();
+  }
+
+  /** A Handbook page with its thread loose: the page lies on the desk by the book until it is tied. */
+  private refreshLeaf(): void {
+    this.leaf?.destroy();
+    this.leaf = null;
+    const start = this.threadStart;
+    const r = start?.kind === 'rule' ? services.content.ruleById.get(start.ruleId) : undefined;
+    if (!r) return;
+    const c = this.add.container(47, 200).setDepth(RACK_DEPTH);
+    const w = 78;
+    const title = this.txt(-w / 2 + 4, -20, r.title.toUpperCase(), { face: 'label', size: 4.5, color: PAL.stampRed, wrap: w - 8 });
+    const short = this.txt(-w / 2 + 4, title.y + title.height + 1, r.short ?? 'Now the entry it governs.', { face: 'ui', size: 5, color: PAL.ink, wrap: w - 8 });
+    // From the card's top (y -24) to below the fact, with room for the pencilled note.
+    const h = Math.max(44, short.y + short.height + 24 + 14);
+    const g = this.add.graphics();
+    g.fillStyle(0x000000, 0.3).fillRect(-w / 2 + 2, -24 + 3, w, h);
+    g.fillStyle(0xf0e8d2, 1).fillRect(-w / 2, -24, w, h);
+    g.lineStyle(1, PAL.paperShadow, 1).strokeRect(-w / 2 + 0.5, -23.5, w - 1, h - 1);
+    for (let y = -6; y < h - 30; y += 4) g.fillStyle(PAL.paperShadow, 0.5).fillCircle(-w / 2 + 2, y, 0.8);
+    const note = this.txt(0, -24 + h - 9, 'now click the entry', { face: 'hand', size: 6, color: PAL.inkBlue, align: 'center' }).setOrigin(0.5);
+    c.add([g, title, short, note]);
+    c.setAngle(-3).setScale(0.6).setAlpha(0);
+    this.tweens.add({ targets: c, scale: 1, alpha: 1, duration: 160, ease: 'Back.easeOut' });
+    this.leaf = c;
   }
 
   threading(): boolean {
@@ -857,6 +886,8 @@ export class DeskScene extends BaseScene implements DeskHost {
     const t = this.shift.thread(a, b);
     if (!t) return;
     this.tiedAt.set(t.id, this.time.now);
+    // A Handbook page says what it found in words ("'Ostrelford' is on no map of Anselbury").
+    if (a.kind === 'rule' || b.kind === 'rule') toast(this, t.text, t.result === 'mismatch' && !t.explained ? 'bad' : t.result === 'match' ? 'good' : 'info', 150);
     const at = this.anchorOf(b) ?? { x: 320, y: 200 };
     const from = this.anchorOf(a) ?? at;
     const mid = { x: Phaser.Math.Clamp((from.x + at.x) / 2, 50, 590), y: Phaser.Math.Clamp((from.y + at.y) / 2 - 8, 16, 348) };
@@ -1757,15 +1788,15 @@ export class DeskScene extends BaseScene implements DeskHost {
 
   private openRulebook(): void {
     if (this.overlay || !this.sim.hasTool('rulebook')) return;
-    // Every clause can be an end of a thread (the thread is always in hand).
-    const selecting = this.sim.hasTool('crossref') && this.deskState === 'serving';
-    const panel = new RulebookPanel(this, this.sim.rules(), this.sim.day, {
-      selecting,
-      tying: !!this.threadStart,
-      selected: this.threadStart?.kind === 'rule' ? [this.threadStart.ruleId] : [],
-      onSelect: (id) => {
-        // A clause is one end of a thread; close the book so the paper can be the other.
-        panel.close();
+    // Every fact has a CROSS-REFERENCE button: the page is one end of a thread, an entry the other.
+    const start = this.threadStart;
+    const holding = start && start.kind !== 'rule' ? labelOfRef(this.sim, this.shift, refKey(start)) : null;
+    const panel = new HandbookPanel(this, this.sim.rules(), this.sim.day, {
+      canCrossRef: this.sim.hasTool('crossref') && this.deskState === 'serving',
+      holding,
+      onCrossRef: (id) => {
+        // With a page already loose, a second page replaces it (two pages can't be compared).
+        if (this.threadStart?.kind === 'rule') this.letGo();
         this.threadEnd({ kind: 'rule', ruleId: id });
       },
       onClose: () => (this.overlay = null),
@@ -2315,6 +2346,16 @@ export class DeskScene extends BaseScene implements DeskHost {
   testOpen(which: 'rulebook' | 'terminal'): void {
     if (which === 'rulebook') this.openRulebook();
     else this.openTerminal({ ledgerNo: this.shift.current?.docs[0]?.values.ledgerNo });
+  }
+  /** The open Handbook: its chapter, a fact's CROSS-REFERENCE button, a chapter's tab (null when shut). */
+  testHandbookChapter(): Chapter | null {
+    return this.overlay instanceof HandbookPanel ? this.overlay.testChapter() : null;
+  }
+  testHandbookButton(ruleId: string): { x: number; y: number } | null {
+    return this.overlay instanceof HandbookPanel ? this.overlay.testButton(ruleId) : null;
+  }
+  testHandbookTab(ch: Chapter): { x: number; y: number } | null {
+    return this.overlay instanceof HandbookPanel ? this.overlay.testTab(ch) : null;
   }
   testCloseOverlay(): void {
     this.overlay?.close();
