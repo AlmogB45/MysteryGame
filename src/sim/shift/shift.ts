@@ -16,8 +16,9 @@ import type { Game } from '../game';
 import { evalCondition } from '../conditions';
 import { Rng } from '../rng/rng';
 import { acceptedActions, legacyRuling, type Action } from '../cases/verdict';
-import { scoreSlip, type CorrectionSlip, type SlipScore } from '../cases/slip';
-import { pullThread, type Thread } from '../cases/thread';
+import { contestableEnd, scoreSlip, type ContestOption, type CorrectionSlip, type SlipScore } from '../cases/slip';
+import { pullThread, refFromKey, type Thread } from '../cases/thread';
+import { refValue } from '../cases/crossref';
 
 export interface ActResult {
   verdict: Verdict;
@@ -210,6 +211,30 @@ export class Shift {
   currentSlip(): CorrectionSlip | null {
     const c = this.current;
     return c ? (this.slips.get(c.id) ?? null) : null;
+  }
+
+  /**
+   * What the clerk could contest, from his own threads: either end of each mismatch he pulled (newest
+   * first). Choosing one fills the whole slip — that end is wrong; the other end is the truth and, through
+   * the thread, the proof. Which end is wrong is the whole question.
+   */
+  contestOptions(): ContestOption[] {
+    const c = this.current;
+    if (!c) return [];
+    const desk = this.deskDocs();
+    const out: ContestOption[] = [];
+    for (const t of [...this.currentThreads()].reverse()) {
+      if (t.result !== 'mismatch' || t.explained) continue;
+      for (const [end, other] of [
+        [t.a, t.b],
+        [t.b, t.a],
+      ] as const) {
+        if (!contestableEnd(end)) continue;
+        const value = refValue(this.game.content, c, desk, refFromKey(other), this.plan.date);
+        out.push({ threadId: t.id, other, slip: { field: end, value, source: `thread:${t.id}` } });
+      }
+    }
+    return out;
   }
 
   // ------------------------------------------------------------------ questioning

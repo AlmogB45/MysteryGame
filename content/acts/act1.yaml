@@ -28,8 +28,8 @@ days:
         district: ostrel
         tutorial:
           - A Correction of Record. Read the request first.
-          - "THE THREAD: drag from the \"Correct entry\" to the same entry on the Certificate of Birth. Does it match?"
-          - If the papers agree with themselves, stamp SO RECORDED (1), anywhere on the request. Hold to raise the stamp; let go to bring it down.
+          - "THE THREAD: click the \"Correct entry\", then the same entry on the Certificate of Birth. Does it match?"
+          - If the papers agree with themselves, stamp SO RECORDED (1), anywhere on the request.
       - id: d1.c2
         order: 2
         form: R-3
@@ -37,10 +37,9 @@ days:
         error: form-name
         district: ostrel
         tutorial:
-          - Thread the Name on the request to the Name on the booklet.
-          - "A mismatch. To contest it: take the PEN (P) and circle the entry that is wrong. A correction slip clips to the form."
-          - "On the slip: the true value (from the paper that has it right) and the source (that paper, or your thread). Then stamp CONTESTED (2)."
-          - QUESTION (Q) asks the petitioner about a mismatch.
+          - Click the Name on the request, then the Name on the booklet.
+          - "A mismatch. To contest it: pick up CONTESTED (2) and choose the end of your thread that is wrong. The slip fills itself from the other end."
+          - QUESTION (Q) asks the petitioner about a mismatch first, if you want to hear it.
       - id: d1.c3
         order: 3
         form: R-3
@@ -48,8 +47,8 @@ days:
         error: expired-id
         district: kessmoor
         tutorial:
-          - Papers have to be in date. Thread the booklet's "Valid until" to the calendar on the wall.
-          - An expired booklet is CONTESTED. Circle the date; the true value is today's date; the source is the calendar.
+          - Papers have to be in date. Click the booklet's "Valid until", then the calendar on the wall.
+          - An expired booklet is CONTESTED. Choose the booklet's date as the wrong end; the calendar has today's date.
       - id: d1.c4
         order: 4
         form: Q-9
@@ -131,7 +130,7 @@ days:
             body: "OSTREL RATES OFFICE — DEMAND\nTo: A. Penhallow, 6 Coalgate, Ostrel.\nLedger No. OS 3318-2094.\nArrears 377–388: 132 crowns.\nPay within 14 days."
         tutorial:
           - Search the terminal by his name. How many of him are there?
-          - "Print the Ostrel record and thread its Ledger No. to the one on his booklet: the same man, two digits swapped. Circle 'Recorded as' on his form and CONTEST: the true number is on his booklet."
+          - "Print the Ostrel record. Click 'Recorded as' on his form, then the Ledger No. on his booklet: the same man, two digits swapped. CONTEST, choosing 'Recorded as' as the wrong end."
         onStamp:
           AMEND:
             flags: { penhallowMerged: true }

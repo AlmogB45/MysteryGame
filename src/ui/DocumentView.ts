@@ -1,7 +1,8 @@
 /**
  * A paper on the desk: stock image + header + fields (typed or handwritten) + seal + photo + stamps.
- * Draggable; in inspect mode its fields become selectable. Papers can be folded small to keep the desk
- * tidy, and each one carries a little random wear (rings, creases, foxing, faded ink).
+ * Draggable; its fields light up under the pointer (a click ties a thread to one). Papers can be folded
+ * small to keep the desk tidy, and each one carries a little random wear (rings, creases, foxing, faded
+ * ink). A correction that went through is struck through in red pencil, the true value written above.
  */
 import Phaser from 'phaser';
 import type { BaseScene } from '../scenes/BaseScene';
@@ -49,6 +50,17 @@ export interface FieldHit {
   rect: Phaser.Geom.Rectangle; // local coords
 }
 
+/**
+ * Make a text fit a box: shrink it evenly first (down to 75%), then narrow it a little more if it must.
+ * Never stretched, never squashed flat.
+ */
+export function fit(t: Phaser.GameObjects.Text, maxW: number, maxH: number): void {
+  const k = Math.min(1, maxW / Math.max(1, t.width), maxH / Math.max(1, t.height));
+  if (k >= 1) return;
+  const even = Math.max(0.75, k);
+  t.setScale(Math.min(even, maxW / Math.max(1, t.width)), even);
+}
+
 /** Small deterministic PRNG for cosmetic variety (not part of the simulation). */
 export function cosmeticRng(key: string): () => number {
   let h = 2166136261;
@@ -71,6 +83,8 @@ export class DocumentView extends Phaser.GameObjects.Container {
   readonly dw: number;
   readonly dh: number;
   private fieldZones: { field: string; rect: Phaser.Geom.Rectangle; marker: Phaser.GameObjects.Graphics }[] = [];
+  /** The value text of each field (for the red pencil). */
+  private valueTexts = new Map<string, Phaser.GameObjects.Text>();
   /** Stamp ink, drawn into a texture the size of the paper so it is clipped to the paper's edge. */
   private ink: Phaser.GameObjects.RenderTexture;
   /** Wet ink while it spreads. */
@@ -208,33 +222,49 @@ export class DocumentView extends Phaser.GameObjects.Container {
     const typeFace = d.typeface === 'vale' ? 'type' : t?.terminal ? 'terminal' : 'type';
     // Header + form code + revision
     const headerText = d.title ?? t?.header ?? t?.title ?? '';
-    if (headerText) {
-      const hdr = bs.txt(this.dw / 2, t?.terminal ? 3 : 10, headerText.toUpperCase(), { face: 'label', size: 5, color: PAL.inkSoft, align: 'center', fixedFace: false });
+    // An open booklet has a spine down the middle: its heading goes half on each page, not across the fold.
+    const spine = t?.stock === 'doc.id' && headerText.includes(' · ');
+    const heads: [string, number, number][] = spine
+      ? [
+          [headerText.split(' · ')[0] ?? '', this.dw / 4, this.dw / 2 - 8],
+          [headerText.split(' · ').slice(1).join(' · '), (this.dw * 3) / 4, this.dw / 2 - 8],
+        ]
+      : headerText
+        ? [[headerText, this.dw / 2, this.dw - 16]]
+        : [];
+    for (const [text, cx, room] of heads) {
+      const hdr = bs.txt(cx, t?.terminal ? 3 : spine ? 6 : 10, text.toUpperCase(), { face: 'label', size: 5, color: PAL.inkSoft, align: 'center', fixedFace: false });
       hdr.setOrigin(0.5, 0);
-      if (hdr.width > this.dw - 16) hdr.setScale((this.dw - 16) / hdr.width, 1);
+      fit(hdr, room, 8);
       this.addBody(hdr);
     }
     // The paper as a whole (circle it when the fault is the paper itself: a carbon, a missing enclosure).
     this.fieldZone('_form', new Phaser.Geom.Rectangle(10, t?.terminal ? 1 : 7, this.dw - 20 - TAB, 12));
     if (t?.code) {
-      const rev = bs.txt(this.dw - 27, 33, `${t.code}\nRev. ${d.revision ?? 1}`, { face: 'label', size: 5, color: PAL.ink, align: 'center' });
-      rev.setOrigin(0.5, 0);
+      // The form-number box (drawn in the stock, 38×18): the code over the revision, inside it.
+      const rev = bs.txt(this.dw - 27, 36, `${t.code}\nRev. ${d.revision ?? 1}`, { face: 'label', size: 5, color: PAL.ink, align: 'center', lineSpacing: 0 });
+      rev.setOrigin(0.5, 0.5);
+      fit(rev, 34, 16);
       this.addBody(rev);
-      this.fieldZone('_rev', new Phaser.Geom.Rectangle(this.dw - 46, 30, 38, 14));
+      this.fieldZone('_rev', new Phaser.Geom.Rectangle(this.dw - 46, 27, 38, 18));
     }
     // Fields
     for (const f of t?.fields ?? []) {
+      // Printed labels are small and stay small (a larger text setting must not push them into the entry).
+      const room = Math.max(20, Math.min(f.w + 20, this.dw - f.x - 4));
       const label = bs.txt(f.x, f.y, f.label, { face: 'label', size: 4.5, color: PAL.inkFaded });
-      if (label.width > f.w + 20) label.setScale((f.w + 20) / label.width, 1);
+      fit(label, room, 7);
       this.addBody(label);
       const value = d.values[f.key] ?? '';
       const isSig = f.attr === 'signature';
       const face = isSig || this.hand() ? 'hand' : typeFace;
       const size = f.size ?? (face === 'hand' ? 7 : face === 'terminal' ? 8 : 6.5);
       const vt = bs.txt(f.x, f.y + 5, value, { face, size, color: face === 'terminal' ? PAL.ink : inkColor });
-      if (vt.width > f.w) vt.setScale(f.w / vt.width, Math.max(0.85, f.w / vt.width));
+      // The entry fits its box and the paper (the right page of a booklet used to cut "Hallow Junction").
+      fit(vt, Math.min(f.w, this.dw - f.x - 3), 13);
       vt.setAlpha(fade);
       this.addBody(vt);
+      this.valueTexts.set(f.key, vt);
       this.fieldZone(f.key, new Phaser.Geom.Rectangle(f.x - 1, f.y - 1, f.w + 2, 15));
       // Overwritten figures: a faint second impression visible on close inspection.
       if (d.overwritten?.[f.key]) {
@@ -360,10 +390,10 @@ export class DocumentView extends Phaser.GameObjects.Container {
     const code = this.docType?.code ?? '';
     const title = (this.doc.title ?? this.docType?.title ?? '').toUpperCase();
     const head = bs.txt(4, 3, code ? `${code} · ${title}` : title, { face: 'label', size: 4, color: PAL.inkSoft });
-    if (head.width > FOLD_W - 8) head.setScale((FOLD_W - 8) / head.width, 1);
+    fit(head, FOLD_W - 8, 8);
     const name = this.doc.values.name ?? this.doc.values.nameA ?? this.doc.values.lostName ?? '';
     const who = bs.txt(4, 16, name, { face: this.hand() ? 'hand' : 'type', size: 5.5, color: PAL.ink });
-    if (who.width > FOLD_W - 8) who.setScale((FOLD_W - 8) / who.width, 1);
+    fit(who, FOLD_W - 8, 12);
     c.add([head, who]);
     return c;
   }
@@ -541,7 +571,6 @@ export class DocumentView extends Phaser.GameObjects.Container {
     for (const z of this.fieldZones) {
       const g = z.marker;
       g.clear();
-      if (!this.crossRefMode) continue;
       const r = z.rect;
       const state = this.stateOf(z.field);
       if (state === 'pending') {
@@ -557,12 +586,74 @@ export class DocumentView extends Phaser.GameObjects.Container {
       } else if (state === 'match') {
         g.lineStyle(1.5, PAL.good, 1).strokeRect(r.x + 0.5, r.y + 0.5, r.width - 1, r.height - 1);
       } else if (hover === z.field) {
-        g.fillStyle(PAL.highlight, 0.12).fillRect(r.x, r.y, r.width, r.height);
+        g.fillStyle(PAL.highlight, 0.14).fillRect(r.x, r.y, r.width, r.height);
         g.lineStyle(1, PAL.highlight, 0.9).strokeRect(r.x + 0.5, r.y + 0.5, r.width - 1, r.height - 1);
-      } else {
+      } else if (this.crossRefMode) {
         g.lineStyle(1, PAL.inkFaded, 0.22).strokeRect(r.x + 0.5, r.y + 0.5, r.width - 1, r.height - 1);
       }
     }
+  }
+
+  /** A thread has just been tied here: the entry flashes (red for a mismatch, green for a match). */
+  pulse(field: string, color: number): void {
+    const z = this.fieldZones.find((f) => f.field === field);
+    if (!z || this.folded) return;
+    const g = this.bs.add.graphics();
+    const r = z.rect;
+    g.fillStyle(color, 0.22).fillRect(r.x, r.y, r.width, r.height);
+    g.lineStyle(1.5, color, 1).strokeRect(r.x + 0.5, r.y + 0.5, r.width - 1, r.height - 1);
+    this.addBody(g);
+    this.bs.tweens.add({ targets: g, alpha: 0, delay: 350, duration: services.settings.reducedMotion ? 1 : 650, onComplete: () => g.destroy() });
+  }
+
+  /**
+   * The correction goes through: the clerk's red pencil strikes out the wrong entry and writes the true
+   * value above it (a fault with no value — a seal, a face, a missing paper — is crossed out). Animated.
+   */
+  strike(field: string, value: string | null): void {
+    const z = this.fieldZones.find((f) => f.field === field);
+    if (!z || this.folded) return;
+    const bs = this.bs;
+    const red = 0xb0342a;
+    const quick = services.settings.reducedMotion;
+    const r = z.rect;
+    const vt = this.valueTexts.get(field);
+    const g = bs.add.graphics();
+    this.addBody(g);
+    const pen = { k: 0 };
+    let draw: () => void;
+    if (vt && vt.text.trim()) {
+      // One quick stroke through the words, slightly rising, slightly long.
+      const x0 = vt.x - 2,
+        x1 = vt.x + vt.displayWidth + 2,
+        y0 = vt.y + vt.displayHeight * 0.58,
+        y1 = vt.y + vt.displayHeight * 0.48;
+      draw = () => {
+        g.clear();
+        g.lineStyle(1.25, red, 0.9).lineBetween(x0, y0, x0 + (x1 - x0) * pen.k, y0 + (y1 - y0) * pen.k);
+      };
+    } else {
+      // A cross through the seal, the photograph, the header of a paper that shouldn't be.
+      const pad = 2;
+      draw = () => {
+        g.clear();
+        const k1 = Math.min(1, pen.k * 2),
+          k2 = Math.max(0, pen.k * 2 - 1);
+        g.lineStyle(1.25, red, 0.85).lineBetween(r.x + pad, r.y + pad, r.x + pad + (r.width - 2 * pad) * k1, r.y + pad + (r.height - 2 * pad) * k1);
+        if (k2 > 0) g.lineBetween(r.right - pad, r.y + pad, r.right - pad - (r.width - 2 * pad) * k2, r.y + pad + (r.height - 2 * pad) * k2);
+      };
+    }
+    bs.tweens.add({ targets: pen, k: 1, duration: quick ? 1 : 180, ease: 'Quad.easeOut', onUpdate: draw, onComplete: draw });
+    if (!value) return;
+    // The true value, pencilled small above the entry (inside the paper).
+    const t = bs.txt(0, 0, value, { face: 'hand', size: 6.5, color: red, bold: true });
+    const w = Math.min(t.width, this.dw - 8);
+    if (t.width > w) t.setScale(w / t.width);
+    const tx = Phaser.Math.Clamp((vt?.x ?? r.x) + 4, 4, this.dw - 4 - w);
+    const ty = Math.max(2, r.y - t.displayHeight * 0.55);
+    t.setPosition(tx, ty).setRotation(-0.03).setAlpha(0);
+    this.addBody(t);
+    bs.tweens.add({ targets: t, alpha: 1, delay: quick ? 0 : 150, duration: quick ? 1 : 220 });
   }
 
   /** Reveal or hide layers for the magnifier / UV lamp / carbon scrubbing. */

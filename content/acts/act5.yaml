@@ -114,7 +114,7 @@ days:
             values: { name: '{spouse} {maiden}', ledgerNo: '@heron:player_spouse.ledgerNo', birth: '@heron:player_spouse.birth', given: '{spouse}', address: '@heron:player_spouse.address', below: '{spouse} {surname}', status: Living }
         tutorial:
           - "The Reunion Registry. If the person above is the person recorded dead below — the same given name, the same date of birth — SO RECORDED, and the Wall is amended."
-          - If the names or the dates differ, it is someone else's hope. CONTEST it, gently — circle what differs; the claim below is your source.
+          - If the names or the dates differ, it is someone else's hope. Thread what differs to the claim below, and CONTEST it, gently.
         onStamp:
           APPROVE: { flags: { familyReturned: true } }
       - { id: epi.c2, order: 2, form: RR-1, outcome: APPROVE }

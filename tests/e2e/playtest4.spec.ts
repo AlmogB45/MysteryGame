@@ -126,7 +126,7 @@ test('a thread from the face still lands on a paper after a paper has been dragg
   await page.mouse.down();
   await page.mouse.move(a.x + 30, a.y + 20, { steps: 8 });
   await page.mouse.up();
-  await page.keyboard.press('Tab');
+  // Round 5: the thread is always in hand. Dragged from the face to the photograph…
   const f = await canvasPoint(page, 172, 78);
   const p = await canvasPoint(page, photo!.x, photo!.y);
   await page.mouse.move(f.x, f.y);
@@ -134,8 +134,16 @@ test('a thread from the face still lands on a paper after a paper has been dragg
   await page.mouse.move(p.x, p.y, { steps: 12 });
   await page.mouse.up();
   await page.waitForTimeout(400);
-  const threads = await page.evaluate(() => (window.__ledger!.game.scene.getScene('Desk') as unknown as DeskT).shift.currentThreads().length);
-  expect(threads).toBe(1);
+  const count = () => page.evaluate(() => (window.__ledger!.game.scene.getScene('Desk') as unknown as DeskT).shift.currentThreads().length);
+  expect(await count()).toBe(1);
+  // …or clicked: the photograph, then the face (pulling the same pair again replaces it).
+  await page.mouse.click(p.x, p.y);
+  await page.waitForTimeout(200);
+  await page.mouse.click(f.x, f.y);
+  await page.waitForTimeout(400);
+  expect(await count()).toBe(1);
+  const loose = await page.evaluate(() => (window.__ledger!.game.scene.getScene('Desk') as unknown as { threading(): boolean }).threading());
+  expect(loose).toBe(false);
   expect(pageErrors(page)).toEqual([]);
 });
 

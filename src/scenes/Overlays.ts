@@ -179,8 +179,8 @@ export class SettingsScene extends OverlayScene {
     this.rows.add(this.txt(x + 330, ky, t('settings.keys').toUpperCase(), { face: 'label', size: 6, color: PAL.lamp }));
     ky += 12;
     const names: [keyof KeyBindings, string][] = [
-      ['thread', 'Thread'],
-      ['pen', 'Pen'],
+      ['pen', 'Pen (circle)'],
+      ['thread', 'Let go of thread'],
       ['stampRecord', 'So recorded'],
       ['stampContest', 'Contested'],
       ['tray', "Oske's tray"],

@@ -23,6 +23,7 @@ export class FamilyPortraitScene extends BaseScene {
   private family!: { surname: string; maiden: string; husband: string; wife: string; children: ChildPick[]; count: number };
   private figures: Phaser.GameObjects.Image[] = [];
   private caption!: Phaser.GameObjects.Text;
+  private motto!: Phaser.GameObjects.Text;
   private cardLayer!: Phaser.GameObjects.Container;
   private picker: Phaser.GameObjects.Container | null = null;
   private confirmed = false;
@@ -61,7 +62,7 @@ export class FamilyPortraitScene extends BaseScene {
     heading.setOrigin(0.5, 0);
     this.caption = this.txt(186, 282, '', { face: 'hand', size: 13, color: PAL.sepiaDark, align: 'center', wrap: 320 });
     this.caption.setOrigin(0.5, 0);
-    this.txt(186, 326, t('portrait.sub'), { face: 'hand', size: 10, color: PAL.sepiaDark, align: 'center' }).setOrigin(0.5, 0).setAlpha(0.8);
+    this.motto = this.txt(186, 326, t('portrait.sub'), { face: 'hand', size: 10, color: PAL.sepiaDark, align: 'center' }).setOrigin(0.5, 0).setAlpha(0.8);
 
     this.cardLayer = this.add.container(0, 0);
     this.buildCards();
@@ -253,6 +254,9 @@ export class FamilyPortraitScene extends BaseScene {
     }
     const names = kids.map((k) => k.given);
     this.caption.setText(`${this.family.husband} & ${this.family.wife}, with ${listJoin(names)}.\nA Sunday in the meadow.`);
+    // Two lines fit above the motto; a long family (or larger text) shrinks to fit rather than running into it.
+    this.caption.setScale(Math.min(1, 42 / Math.max(1, this.caption.height)));
+    this.motto?.setY(Math.max(326, this.caption.y + this.caption.displayHeight + 1));
   }
 
   private dedupeChildren(): void {

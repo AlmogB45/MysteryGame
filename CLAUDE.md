@@ -27,6 +27,8 @@ Then read `docs/ROADMAP.md` and `docs/DECISIONS.md`, run `git log --oneline -30`
 | `npm run test:sweep` | Opt-in (~18 min): every day through Home → Commute → Desk (every case) → Evening → Pinboard; fails on page errors or off-screen papers |
 | `npm run validate` | Content validator (Zod + cross-reference + template tokens) |
 | `npm run audit:progression` | Proves every required correction has ≥2 proof routes; regenerates `docs/PROGRESSION.md` |
+| `npm run audit:ui [-- --scale 1.3]` | With `npm run dev` running: screenshots every scene into `screenshots/audit/` and flags text off-screen, squashed, overflowing or overlapping |
+| `npx tsx tools/thread-coverage.ts [seeds]` | How many contests a run of days asks for can be made from one thread (Round 5: 97%) |
 | `npx tsx tools/rng-compare.ts [seedA] [seedB]` | Plays whole saves headlessly: seed A twice (must be identical) and seed B (should vary); reports what the RNG changes |
 | `npm run check` | validate + typecheck + lint + unit tests (run before every commit) |
 | `npm run assets:gen` | Regenerate placeholder art/audio into `assets/placeholder/` |
@@ -43,6 +45,7 @@ Then read `docs/ROADMAP.md` and `docs/DECISIONS.md`, run `git log --oneline -30`
 - Event bus: `src/sim/bus.ts` (sim → presentation events).
 
 ### Non-obvious design points
+- **The thread needs no mode** (`docs/DESK_REDESIGN.md` §11): click an entry, then another; CONTESTED opens a card asking which end of the clerk's own disagreeing threads is wrong (`Shift.contestOptions()`), and the slip fills itself. The pen is only for faults no comparison shows.
 - **Actions vs rulings** (`src/sim/cases/verdict.ts`, `docs/DESK_REDESIGN.md`): the player has actions RECORD / CONTEST (+ correction slip, `slip.ts`) / TRAY / HERON, but content and story effects are still keyed by the old ruling names (`expected: [AMEND]`, `onStamp: APPROVE:`, petitioner `after:`). `actionFor()` maps between them — keep authoring rulings in YAML.
 - Required corrections declare `correction: { field, truth, sources }`; the solver/audit (`src/sim/cases/solve.ts`, `src/sim/story/audit.ts`) must find ≥2 routes, so new cases need two independent proofs.
 - Saves: bump `STATE_VERSION` (`src/sim/state.ts`) and add a migration in `src/sim/save/migrations.ts` whenever `GameState` shape changes; never edit a released migration.

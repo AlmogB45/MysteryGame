@@ -16,6 +16,7 @@
     "test:e2e": "playwright test",
     "test:sweep": "playwright test --grep @sweep",
     "validate": "tsx tools/validate-content.ts",
+    "audit:ui": "tsx tools/ui-audit.ts",
     "assets:gen": "tsx tools/gen-assets.ts",
     "assets:status": "tsx tools/assets.ts status",
     "assets:swap": "tsx tools/assets.ts swap",

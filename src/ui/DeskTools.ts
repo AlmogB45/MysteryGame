@@ -142,24 +142,29 @@ export class DeskTools {
       c.destroy();
       h.setOverlay(null);
     };
-    c.add(h.txt(112, 54, h.threading() ? 'Click a hand to tie the thread to it.' : 'Known hands — samples he carries. With the thread, tie a signature to one.', { face: 'hand', size: 7, color: PAL.inkSoft, wrap: 410 }));
+    c.add(h.txt(112, 54, h.threading() ? 'Click a hand to tie your thread to it.' : 'Known hands — samples he carries. Click one to tie a thread to it, then click a signature.', { face: 'hand', size: 7, color: PAL.inkSoft, wrap: 410 }));
     let y = 70;
     for (const id of sim.knownHands()) {
       const hand = services.content.hands.get(id);
       if (!hand) continue;
       const row = h.add.container(112, y);
-      const name = h.txt(0, 0, sim.text(hand.name), { face: 'type', size: 6.5, color: PAL.ink });
-      const sample = h.txt(130, -2, sim.text(hand.sample).split('\n')[0] ?? '', { face: 'hand', size: 8, color: id === 'carrow' ? PAL.verdigris : PAL.inkBlue, wrap: 280 });
-      row.add([name, sample]);
-      const zone = h.add.zone(0, -2, 420, 16).setOrigin(0, 0).setInteractive({ useHandCursor: h.threading() });
+      // The name in a column of its own (a long one used to run under the sample), the sample beside it.
+      const name = h.txt(0, 0, sim.text(hand.name), { face: 'type', size: 6.5, color: PAL.ink, wrap: 150 });
+      const sample = h.txt(160, -2, sim.text(hand.sample).split('\n')[0] ?? '', { face: 'hand', size: 8, color: id === 'carrow' ? PAL.verdigris : PAL.inkBlue });
+      if (sample.width > 255) sample.setScale(255 / sample.width);
+      const rowH = Math.max(16, name.height + 4);
+      const hover = h.add.rectangle(-4, -3, 424, rowH, PAL.highlight, 0).setOrigin(0, 0);
+      row.add([hover, name, sample]);
+      const zone = h.add.zone(-4, -3, 424, rowH).setOrigin(0, 0).setInteractive({ useHandCursor: true });
+      zone.on('pointerover', () => hover.setFillStyle(PAL.highlight, 0.18));
+      zone.on('pointerout', () => hover.setFillStyle(PAL.highlight, 0));
       zone.on('pointerup', () => {
-        if (!h.threading()) return;
         close();
         h.threadEnd({ kind: 'hand', handId: id });
       });
       row.add(zone);
       c.add(row);
-      y += 18;
+      y += rowH + 2;
     }
     y += 6;
     c.add(h.txt(112, y, 'COPIED IN', { face: 'label', size: 5, color: PAL.inkFaded }));

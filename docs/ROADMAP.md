@@ -152,3 +152,11 @@ Round 1 = M9 (finished, tagged `m9-done`). Rationale: docs/DESK_REDESIGN.md. **D
 - [x] Reveal safety nets and pacing (D-036…D-039): her hand, tube capsules, Oske at the Wall, the plan every Act V evening, archive cards filed by act, the grey coat
 - [x] Economy tightened (D-040)
 - [ ] A drawn signature per known hand; per-seed dreams and wireless; Standing with consequences
+
+## P5 — Round 5 (simpler mechanics, more rewarding solving, clipping and polish)
+- [x] The thread needs no mode (click, click); the map cabinet and the cork board follow
+- [x] CONTESTED asks which end of your thread is wrong; the slip fills itself; the pen for the rest
+- [x] Comparisons that let a thread carry a missing paper, a permit (either end), a false seal
+- [x] Corrections pencilled onto the paper; EXACT / HALF-RIGHT; a day sheet with every case; CERTAIN stamps down
+- [x] Text audit tool (`npm run audit:ui`); 17 clipping/overlap faults fixed (B-076…B-092)
+- [x] Tutorials, handbook and case lessons rewritten for the new flow

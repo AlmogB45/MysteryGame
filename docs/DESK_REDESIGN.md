@@ -151,3 +151,39 @@ folded slips keep a corner to unfold.
   `REFER/SEAL→TRAY`).
 - *Unsolvable corrections* → `docs/PROGRESSION.md` audit + a test that every generated and authored correction
   has at least two independent sources the player can reach.
+
+## 11. Round 5 — simpler hands, the same head (9.XII.2026)
+
+Playtesters found the Round 2 desk clunky to *operate*: two tool modes (THREAD with TAB, PEN with P), a
+circle drawn with the pen, a slip with two long pickers (true value; proof — up to forty options, the whole
+rulebook among them), then the stamp. Eight actions for one contest, most of them clerical. The thinking
+was never in the pickers; it was in deciding which paper is wrong.
+
+**The thread is always in hand.** No mode: click an entry, then another (or the calendar, the face, a
+clause in the rulebook, a hand in the notebook). Dragging a paper still moves it — a click is a click, a
+drag is a drag. A loose end follows the pointer; every entry that can take it shows faintly; click the
+bare desk, right-click, ESC or the same entry again to let it go. From the face or the calendar a drag
+works too. The map cabinet works the same way (click a place, then the same place on the other edition).
+On the cork board, a card's pin is the thread's handle: drag from it to another card.
+
+**A contest is one choice.** Picking up CONTESTED with no slip on the form opens Oske's card: *which entry
+is wrong?* It lists both ends of every thread of the clerk's own that disagrees (newest first, numbered,
+keys 1–9). The chosen end is the wrong entry; the other end is the true value; the thread is the proof —
+the slip fills itself (`Shift.contestOptions()`, `refValue()` in crossref.ts) and the red stamp comes to
+hand. Choosing the wrong end of a mismatch scores a *wrong reason*; a thread to a paper that is itself
+wrong scores *half-right*. The scoring (`slip.ts`) is unchanged.
+
+**The pen stays for what no thread can show** — a figure written over, a place that doesn't exist, a note
+from the archive as proof: "Circle it myself" on the card (or P) takes the pen out for one click, and the
+slip's TRUE and PROOF pickers work as before (a thread from that entry pre-fills them). Measured over
+generated days (`tools/thread-coverage.ts`, `tests/unit/round5.test.ts`), 97% of the contests a day asks
+for can be made from one thread; the rest are story cases written for the pen.
+
+**Comparisons added so that a thread can carry the fault:** a clause that lists the papers a form needs,
+tied to the request, names what is missing (`missing-doc`); a removal clause and the new district agree
+from either end (it used to depend on which end was clicked first); a seal against a clause about seals.
+
+**Solving is felt.** A mismatch flashes both entries red (a match green). A correction that goes through is
+struck out in the clerk's red pencil on the paper itself, the true value written above it, and the slip
+takes an EXACT (or HALF-RIGHT) stamp; the papers stay a moment to be seen. The day sheet lists every case
+with its mark. On the cork board, CERTAIN comes down like a stamp on each assertion a batch confirms.

@@ -1,8 +1,8 @@
 /**
- * The Private Ledger: a cork board in the flat. Notebook items become pinned index cards. The same red
- * thread as at the desk (docs/DESK_REDESIGN.md §5): drag from card to card and it says what they share.
- * The assertion sheet holds the fill-in-the-blank deductions, confirmed in threes; a blank is filled by
- * threading a card to it — the card is the source, as on a correction slip.
+ * The Private Ledger: a cork board in the flat. Notebook items become pinned index cards: click one to
+ * read it, drag it to move it, drag from its pin to another card to tie a red thread between them (it
+ * says what they share). The assertion sheet holds the fill-in-the-blank deductions, confirmed in threes;
+ * a blank is filled by choosing, or by dragging a note onto it — the note is the source.
  */
 import Phaser from 'phaser';
 import { BaseScene } from './BaseScene';
@@ -21,17 +21,28 @@ const BOARD = { x: 18, y: 16, w: 604, h: 300 };
 /** The assertion sheet starts here; the notes column sits to its left. */
 const SHEET_X = 168;
 
+/** Cut a wrapped text at a word, with an ellipsis, so it is no taller than `maxH`. */
+function clampLines(t: Phaser.GameObjects.Text, maxH: number): void {
+  if (t.height <= maxH) return;
+  const words = t.text.split(/\s+/);
+  while (words.length > 1 && t.height > maxH) {
+    words.pop();
+    t.setText(`${words.join(' ').replace(/[,;:.—-]+$/, '')}…`);
+  }
+}
+
 export class PinboardScene extends BaseScene {
   private coach!: Coach;
   private sim!: Game;
   private cards = new Map<string, Phaser.GameObjects.Container>();
   private strings!: Phaser.GameObjects.Graphics;
-  private stringMode = false;
+  /** A thread being drawn from a card's pin. */
   private stringFrom: string | null = null;
+  /** Assertions confirmed by the last fill: their CERTAIN comes down like a stamp. */
+  private justConfirmed = new Set<string>();
   private sheet: Phaser.GameObjects.Container | null = null;
   private dropdown: Phaser.GameObjects.Container | null = null;
   private detail: Phaser.GameObjects.Container | null = null;
-  private stringBtn!: ReturnType<BaseScene['button']>;
   private moved = false;
 
   constructor() {
@@ -49,8 +60,8 @@ export class PinboardScene extends BaseScene {
     this.sheet = null;
     this.dropdown = null;
     this.detail = null;
-    this.stringMode = false;
     this.stringFrom = null;
+    this.justConfirmed.clear();
     this.add.image(0, 0, 'bg.pinboard').setOrigin(0, 0);
     this.strings = this.add.graphics().setDepth(500);
     if (!this.sim.state.flags[`pinboard:${this.sim.day}`]) {
@@ -62,11 +73,6 @@ export class PinboardScene extends BaseScene {
 
     const bar = this.add.container(0, 0).setDepth(900);
     const sheetBtn = this.button(18, 324, 'ASSERTIONS', () => this.openSheet(), { w: 96, h: 18, size: 8, face: 'label', bg: PAL.lamp, bgHover: PAL.highlight, border: PAL.ink });
-    this.stringBtn = this.button(120, 324, `THREAD (${services.settings.keys.thread})`, () => this.toggleString(), { w: 80, h: 18, size: 8, face: 'label', bg: PAL.paper, bgHover: PAL.paperLight, border: PAL.ink });
-    this.input.keyboard?.on(`keydown-${services.settings.keys.thread}`, (e: KeyboardEvent) => {
-      e.preventDefault();
-      if (!this.sheet && !this.detail) this.toggleString();
-    });
     this.dragLine = this.add.graphics().setDepth(1900);
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.drawDragLine(p));
     this.input.on('pointerup', (p: Phaser.Input.Pointer) => this.dropThread(p));
@@ -87,8 +93,8 @@ export class PinboardScene extends BaseScene {
       },
     );
     const back = this.button(546, 324, 'Done', () => this.leave(), { w: 76, h: 18, size: 8, bg: PAL.paper, bgHover: PAL.paperLight, border: PAL.ink });
-    bar.add([sheetBtn.container, this.stringBtn.container, back.container]);
-    this.statusText = this.txt(200, 328, this.status(), { face: 'label', size: 6, color: PAL.paperLight });
+    bar.add([sheetBtn.container, back.container]);
+    this.statusText = this.txt(124, 328, this.status(), { face: 'label', size: 6, color: PAL.paperLight });
     bar.add(this.statusText);
     if (!this.sim.state.notebook.length) {
       this.txt(320, 160, 'Nothing pinned yet.\nThe people whose cases you decide, the papers you thread or circle at the desk, posts you copy down at the Murmur and cards from the archive all end up here.', { face: 'hand', size: 9, color: PAL.ink, align: 'center', wrap: 360 }).setOrigin(0.5);
@@ -136,9 +142,21 @@ export class PinboardScene extends BaseScene {
     const kindColor: Record<string, number> = { document: PAL.inkBlue, post: PAL.terminalBg, fiche: PAL.stampRed, letter: PAL.verdigris, map: PAL.brick, song: PAL.gold, finding: PAL.stampGreen, photo: PAL.gold, note: PAL.inkSoft };
     const band = this.add.rectangle(0, 0, CARD_W, 4, kindColor[item.kind] ?? PAL.inkSoft).setOrigin(0, 0);
     const title = this.txt(5, 6, this.sim.text(item.title), { face: 'label', size: 4.5, color: PAL.inkSoft, wrap: CARD_W - 10 });
-    const sum = this.txt(5, 6 + title.height + 2, this.sim.text(item.summary).slice(0, 150), { face: 'hand', size: 6, color: PAL.inkBlue, wrap: CARD_W - 10, lineSpacing: -1 });
+    clampLines(title, 16);
+    const sum = this.txt(5, 6 + title.height + 2, this.sim.text(item.summary), { face: 'hand', size: 6, color: PAL.inkBlue, wrap: CARD_W - 10, lineSpacing: -1 });
+    // The whole note is on the card when it is opened; here it stops at a word, inside the card.
+    clampLines(sum, CARD_H - 4 - sum.y);
     const pin = this.add.image(CARD_W / 2, 1, 'ui.pin');
-    c.add([bg, band, title, sum, pin]);
+    // The pin is the thread's handle: drag from it to another card.
+    const pinZone = this.add.zone(CARD_W / 2 - 8, -5, 16, 12).setOrigin(0, 0).setInteractive({ useHandCursor: true });
+    pinZone.on('pointerover', () => pin.setScale(1.4));
+    pinZone.on('pointerout', () => pin.setScale(1));
+    pinZone.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      p.event.stopPropagation();
+      this.stringFrom = item.id;
+      services.audio.sfx('sfx.string', { volume: 0.35, rate: 1.3 });
+    });
+    c.add([bg, band, title, sum, pin, pinZone]);
     c.setSize(CARD_W, CARD_H);
     // Containers offset their hit area by half their size; undo it (the same fix as the desk papers).
     c.setInteractive(new Phaser.Geom.Rectangle(0, 0, CARD_W, CARD_H), (area: Phaser.Geom.Rectangle, x: number, y: number, go: Phaser.GameObjects.GameObject) => {
@@ -149,14 +167,9 @@ export class PinboardScene extends BaseScene {
     c.on('pointerdown', () => {
       this.moved = false;
       c.setDepth(400);
-      // With the thread in hand, pressing a card starts a thread from it.
-      if (this.stringMode && !this.stringFrom) {
-        this.stringFrom = item.id;
-        c.setAlpha(0.8);
-      }
     });
     c.on('drag', (_p: Phaser.Input.Pointer, x: number, y: number) => {
-      if (this.stringMode) return;
+      if (this.stringFrom) return;
       this.moved = true;
       c.setPosition(Phaser.Math.Clamp(x, BOARD.x, BOARD.x + BOARD.w - CARD_W), Phaser.Math.Clamp(y, BOARD.y, BOARD.y + BOARD.h - CARD_H));
       this.drawStrings();
@@ -167,9 +180,8 @@ export class PinboardScene extends BaseScene {
       services.audio.sfx('sfx.pin', { volume: 0.5 });
     });
     c.on('pointerup', () => {
-      if (this.moved) return;
-      if (this.stringMode) this.stringClick(item.id);
-      else this.openDetail(item);
+      if (this.moved || this.stringFrom) return;
+      this.openDetail(item);
     });
     this.cards.set(item.id, c);
   }
@@ -192,24 +204,6 @@ export class PinboardScene extends BaseScene {
       const curve = new Phaser.Curves.QuadraticBezier(new Phaser.Math.Vector2(ax, ay), new Phaser.Math.Vector2(mx, my), new Phaser.Math.Vector2(bx, by));
       curve.draw(g, 16);
     }
-  }
-
-  private toggleString(): void {
-    this.stringMode = !this.stringMode;
-    this.stringFrom = null;
-    this.stringBtn.setSelected(this.stringMode);
-    if (this.stringMode) toast(this, 'Click two cards to join them. Click the same pair again to cut the string.', 'info', 290);
-  }
-
-  private stringClick(id: string): void {
-    if (!this.stringFrom) {
-      this.stringFrom = id;
-      this.cards.get(id)?.setAlpha(0.8);
-      return;
-    }
-    const a = this.stringFrom;
-    if (a === id) return; // a click: the start stays held until the second card
-    this.tie(a, id);
   }
 
   /** Tie (or cut) a thread between two cards, and say what they share. */
@@ -265,12 +259,14 @@ export class PinboardScene extends BaseScene {
       if (b) this.fillFromCard(b.a, b.slot, item, p.worldX, p.worldY);
       return;
     }
-    if (this.stringMode && this.stringFrom && !this.sheet) {
-      // Let go over another card: tie them.
+    if (this.stringFrom && !this.sheet) {
+      // Let go over another card: tie them (or cut the thread they already share).
+      const from = this.stringFrom;
+      this.stringFrom = null;
       for (const [id, c] of this.cards) {
-        if (id === this.stringFrom) continue;
+        if (id === from) continue;
         if (p.worldX >= c.x && p.worldX < c.x + CARD_W && p.worldY >= c.y && p.worldY < c.y + CARD_H) {
-          this.tie(this.stringFrom, id);
+          this.tie(from, id);
           return;
         }
       }
@@ -484,6 +480,21 @@ export class PinboardScene extends BaseScene {
     if (confirmed) {
       const stamp = this.txt(560, y - 1, assisted ? 'TOLD' : 'CERTAIN', { face: 'label', size: 6, color: assisted ? PAL.inkSoft : PAL.stampGreen, align: 'right' }).setOrigin(1, 0);
       body.add(stamp);
+      if (this.justConfirmed.has(a.id) && !services.settings.reducedMotion) {
+        const i = [...this.justConfirmed].indexOf(a.id);
+        stamp.setScale(2.4).setAlpha(0).setRotation(-0.12);
+        this.tweens.add({
+          targets: stamp,
+          scale: 1,
+          alpha: 1,
+          rotation: -0.04,
+          delay: 250 + i * 320,
+          duration: 130,
+          ease: 'Quad.easeIn',
+          onStart: () => services.audio.sfx('sfx.stamp_record', { volume: 0.5, rate: 1.1 + i * 0.05 }),
+          onComplete: () => this.shake(50, 0.002),
+        });
+      }
     }
     return lineY + 12;
   }
@@ -543,12 +554,13 @@ export class PinboardScene extends BaseScene {
     services.audio.sfx('sfx.paper', { volume: 0.4, rate: 1.3 });
     if (res.confirmed.length) {
       services.audio.sfx('sfx.confirm', { volume: 0.8 });
-      this.shake(60, 0.002);
-      toast(this, `${res.confirmed.length} certain.`, 'good', 180);
+      toast(this, `${res.confirmed.length} certain. Paper is not truth, but this is.`, 'good', 180);
+      this.justConfirmed = new Set(res.confirmed);
     }
     // The count under the board follows the sheet (it kept the number from when the board was opened).
     this.statusText?.setText(this.status());
     this.renderSheet();
+    this.justConfirmed.clear();
   }
 
   private closeSheet(): void {

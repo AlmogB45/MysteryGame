@@ -100,7 +100,7 @@ days:
             values: { name: Hal Quayle, ledgerNo: OS 7720-0351, birth: 4.IV.351, district: Ostrel, expiry: 3.III.390, address: 8 Rook Yard }
         tutorial:
           - Check the new address against the postal guide on your desk. Is there such a place?
-          - An address that does not exist is CONTESTED. Circle it; your source is whatever shows it doesn't exist.
+          - An address that does not exist is CONTESTED. No thread can show a place that isn't there — take the pen ("Circle it myself"), circle the address, and cite whatever shows it doesn't exist.
         onStamp:
           REJECT: { flags: { heronWalkRejected: true } }
 

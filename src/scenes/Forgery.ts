@@ -68,7 +68,8 @@ export class ForgeryScene extends BaseScene {
       this.renderSheet();
     });
     this.fadeIn(800);
-    toast(this, 'The office, after hours. One lamp. Take your time.', 'info', 20);
+    // Along the foot of the screen, clear of the choices and the sheet.
+    toast(this, 'The office, after hours. One lamp. Take your time.', 'info', 349);
   }
 
   private inSig(x: number, y: number): boolean {

@@ -163,7 +163,7 @@ export function toast(scene: BaseScene, text: string, kind: 'info' | 'good' | 'b
   t.setOrigin(0.5, 0.5);
   const pad = 6;
   const bg = scene.add.rectangle(320, y, t.width + pad * 2, t.height + pad, color, 0.92).setStrokeStyle(1, PAL.paperDark);
-  const c = scene.add.container(0, 0, [bg, t]).setDepth(6000);
+  const c = scene.add.container(0, 0, [bg, t]).setDepth(6000).setName('toast');
   c.setAlpha(0);
   scene.tweens.add({ targets: c, alpha: 1, duration: 150, hold: 1800 + text.length * 25, yoyo: true, onComplete: () => c.destroy() });
 }

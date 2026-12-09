@@ -23,7 +23,7 @@ rules:
     from: 3
     section: Papers
     title: Photographs
-    text: An Identity Booklet whose photograph is not of the person at the window is CONTESTED, whatever else it says. Circle the photograph; the proof is the face in front of you.
+    text: An Identity Booklet whose photograph is not of the person at the window is CONTESTED, whatever else it says. Thread the photograph to the face in front of you.
 
   - id: core.seals
     from: 9
@@ -31,7 +31,7 @@ rules:
     title: The Registry seal
     text: |
       The Registry seal is two red rings with SEAL lettered across them. A single ring, a brown ring, or anything else lettered there is not the Registry's.
-      A certificate under a false seal is CONTESTED. Circle the seal; compare it with a true one, or cite this clause.
+      A certificate under a false seal is CONTESTED. Thread the seal to a true one, or to this clause.
 
   - id: core.authority
     from: 1

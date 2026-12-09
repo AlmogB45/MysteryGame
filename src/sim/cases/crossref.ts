@@ -79,6 +79,22 @@ function canonicalRefs(r: Resolved): string[] {
   return out;
 }
 
+/**
+ * What one end of a thread says, as a value a correction slip can carry (a name, a date, a number,
+ * "Rev. 3"). Null when that end has no value of its own: a seal, a face, a hand, a whole paper, a clause
+ * that quotes nothing.
+ */
+export function refValue(content: Content, c: Case, desk: Doc[], ref: XRef, today: GameDate): string | null {
+  const r = resolve(content, c, desk, ref, today);
+  if (!r) return null;
+  if (['seal', 'face', 'hand', 'paper', 'rule-text'].includes(r.attr)) return null;
+  if (r.attr.startsWith('age') || r.value.startsWith('age:') || r.value.startsWith('permit:')) return null;
+  if (r.attr === 'revision') return r.value ? `Rev. ${r.value}` : null;
+  const v = r.value.trim();
+  // A blank printed as a dash ("Died: —") is not a value anyone can be wrong about.
+  return v && !/^[-—–\s]+$/.test(v) ? v : null;
+}
+
 let findingSeq = 0;
 
 export function crossReference(content: Content, c: Case, desk: Doc[], refs: XRef[], today: GameDate): XResult {
@@ -106,6 +122,25 @@ export function crossReference(content: Content, c: Case, desk: Doc[], refs: XRe
       }
     }
     return { result: 'wrong', text: 'Select two things to compare.' };
+  }
+
+  // A clause that lists the papers a form needs, against the request: is every one of them here?
+  const listRule = rs.length === 2 ? rs.find((r) => r.ref.startsWith('rule:') && content.ruleById.get(r.ref.slice(5))?.requires[c.form]) : undefined;
+  const paper = rs.find((r) => r.attr === 'paper' && r !== listRule);
+  if (listRule && paper) {
+    const needed = content.ruleById.get(listRule.ref.slice(5))?.requires[c.form] ?? [];
+    const missing = needed.filter((t) => !desk.some((d) => d.type === t && !d.reference));
+    if (missing.length) return finding(c, rs, `Missing: ${missing.map((t) => content.docTypeById.get(t)?.title ?? t).join(', ')}.`, 'missing-doc');
+    return { result: 'consistent', text: 'Every required paper is here.' };
+  }
+
+  // A seal against a clause about seals: does it look the way the clause says a Registry seal looks?
+  const sealRule = rs.length === 2 ? rs.find((r) => r.attr === 'rule-text' && /seal/i.test(content.ruleById.get(r.ref.slice(5))?.text ?? '')) : undefined;
+  const seal = rs.find((r) => r.attr === 'seal');
+  if (sealRule && seal) {
+    if (seal.value === 'none') return finding(c, rs, `${seal.label}: none. The clause wants a seal; the paper is unsealed.`, 'unsealed');
+    if (seal.value === 'forged') return finding(c, rs, `${seal.label}: one ring, and the lettering is wrong. Not the Registry's seal.`, 'forged-seal');
+    return { result: 'consistent', text: `${seal.label}: two rings, lettered SEAL, as the clause says.` };
   }
 
   // Comparability: one attribute family, one person.
@@ -150,7 +185,8 @@ export function crossReference(content: Content, c: Case, desk: Doc[], refs: XRe
   const permitRule = rs.find((r) => r.value.startsWith('permit:'));
   if (permitRule && fam === 'destination') {
     const district = permitRule.value.slice(7);
-    const dest = rs.find((r) => r.attr === 'newDistrict');
+    // (The clause carries the attribute too: the destination is the entry, whichever end it is.)
+    const dest = rs.find((r) => r.attr === 'newDistrict' && r !== permitRule);
     if (!dest || dest.value.trim().toLowerCase() !== district.toLowerCase()) return { result: 'consistent', text: 'That clause does not apply to this removal.' };
     const permit = desk.find((d) => d.type === 'permit' && (d.values.district ?? '').toLowerCase() === district.toLowerCase());
     if (!permit) return finding(c, rs, `Removal into ${district} requires a Residence Permit for ${district}; there is none.`, 'permit');

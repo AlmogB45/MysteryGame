@@ -17,6 +17,8 @@ export interface Thread {
   b: string;
   result: ThreadResult;
   text: string;
+  /** A mismatch that explains itself (an L-12's "recorded as" against its "correct entry"). */
+  explained?: boolean;
 }
 
 export function refKey(r: XRef): string {
@@ -50,5 +52,5 @@ export function pullThread(content: Content, c: Case, desk: Doc[], a: XRef, b: X
   const res = crossReference(content, c, desk, [a, b], today);
   const result: ThreadResult = res.result === 'finding' || res.result === 'explained' ? 'mismatch' : res.result === 'consistent' ? 'match' : 'cannot';
   const text = result === 'cannot' ? 'These can’t be compared.' : res.text.replace(/^Consistent: /, 'They agree: ');
-  return { id: `t${++threadSeq}`, a: refKey(a), b: refKey(b), result, text };
+  return { id: `t${++threadSeq}`, a: refKey(a), b: refKey(b), result, text, ...(res.result === 'explained' ? { explained: true } : {}) };
 }

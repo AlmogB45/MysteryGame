@@ -607,7 +607,7 @@ const docForm: ImageGen = (w, h, rng) => {
   const r = new Raster(w, h);
   paper(r, rng);
   r.rect(8, 8, w - 16, 18, PAL.paperShadow, 120); // header band
-  r.outline(w - 46, 30, 38, 14, PAL.inkFaded); // form number box
+  r.outline(w - 46, 27, 38, 18, PAL.inkFaded); // form number box (two lines: the code and the revision)
   for (let y = 56; y < h - 30; y += 16) r.rect(10, y, w - 20, 1, PAL.inkFaded, 70);
   r.rect(0, Math.floor(h * 0.48), w, 1, PAL.paperShadow, 90); // fold
   return r;

@@ -65,6 +65,10 @@ export abstract class RoomScene extends BaseScene {
   protected setCaption(text: string): void {
     this.caption.setText(text);
     this.captionBg.setVisible(!!text);
+    // One line sits in the strip; more lines raise the strip rather than run off the bottom.
+    const h = Math.max(26, this.caption.height + 10);
+    this.captionBg.setPosition(0, 360 - h).setSize(640, h);
+    this.caption.setY(360 - h / 2);
   }
 
   hotspot(x: number, y: number, w: number, h: number, label: string, onClick: () => void, opts: { outline?: boolean } = {}): Hotspot {

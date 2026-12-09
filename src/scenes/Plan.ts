@@ -8,6 +8,13 @@ import { Coach } from '../ui/Coach';
 import { services } from '../app/services';
 import { PAL } from '../ui/palette';
 import { toast } from '../ui/widgets';
+import { fit as fitBox } from '../ui/DocumentView';
+
+/** Fit a text into a box (see DocumentView.fit), and hand it back. */
+function fit(t: Phaser.GameObjects.Text, w: number, h: number): Phaser.GameObjects.Text {
+  fitBox(t, w, h);
+  return t;
+}
 import type { Game } from '../sim/game';
 import { allyStatus, bookCart, evidence, heronStampOptions, leak, recruit, takeHeronStamp, ASSEMBLY_DAY, type AllyId } from '../sim/act5/act5';
 import { TUNING } from '../sim/tuning';
@@ -30,7 +37,8 @@ export class PlanScene extends BaseScene {
     this.sim = services.session as Game;
 
     this.coach = new Coach(this);
-    this.time.delayedCall(600, () => this.coach.offer('plan.intro'));    this.add.image(0, 0, 'bg.pinboard').setOrigin(0, 0).setInteractive();
+    this.time.delayedCall(600, () => this.coach.offer('plan.intro'));
+    this.add.image(0, 0, 'bg.pinboard').setOrigin(0, 0).setInteractive();
     this.layer = this.add.container(0, 0);
     this.input.keyboard?.on('keydown-ESC', () => (this.picker ? this.closePicker() : this.close()));
     this.render();
@@ -72,7 +80,8 @@ export class PlanScene extends BaseScene {
     // ---- Paper
     this.card(24, 36, 190, 130, 'THE PAPER WAY');
     const f = s.act5.forgery;
-    this.layer.add(this.txt(30, 50, `Heron stamp: ${s.act5.heronStamp ? 'in the drawer of his desk' : 'not yet'}\nReclassification (H-2) and transfer: ${f ? 'typed, sent up in the misrouted tray' : 'not yet'}`, { face: 'hand', size: 7, color: PAL.inkBlue, wrap: 178 }));
+    // Each card's words fit above its buttons (at a larger text setting they ran into them).
+    this.layer.add(fit(this.txt(30, 50, `Heron stamp: ${s.act5.heronStamp ? 'in the drawer of his desk' : 'not yet'}\nReclassification (H-2) and transfer: ${f ? 'typed, sent up in the misrouted tray' : 'not yet'}`, { face: 'hand', size: 7, color: PAL.inkBlue, wrap: 178 }), 178, 40));
     let y = 92;
     if (!s.act5.heronStamp)
       for (const o of heronStampOptions(sim)) {
@@ -91,7 +100,7 @@ export class PlanScene extends BaseScene {
     }, !sim.hasTool('typewriter'), 178);
     // ---- Cart
     this.card(24, 172, 190, 74, 'THE CART');
-    this.layer.add(this.txt(30, 186, s.act5.cart ? `${s.act5.cart.crate}, cart 3, Monday at four bells. Paid.` : 'Fisk drives cart 3 up the Rise Road at four. On the morning after the Address there is one warden and a long crate.', { face: 'hand', size: 7, color: PAL.inkBlue, wrap: 178 }));
+    this.layer.add(fit(this.txt(30, 186, s.act5.cart ? `${s.act5.cart.crate}, cart 3, Monday at four bells. Paid.` : 'Fisk drives cart 3 up the Rise Road at four. On the morning after the Address there is one warden and a long crate.', { face: 'hand', size: 7, color: PAL.inkBlue, wrap: 178 }), 178, 40));
     this.small(30, 228, `Book the long crate (${TUNING.costs.cartBribe} cr to the warden)`, () => {
       if (!this.spend()) return;
       if (bookCart(sim)) toast(this, 'Fisk nods once. "Four. Don’t be late."', 'good', 300);
@@ -99,14 +108,14 @@ export class PlanScene extends BaseScene {
     }, !!s.act5.cart || !s.allies.includes('fisk'), 178);
     // ---- Exposure
     this.card(24, 252, 190, 70, 'THE LOUD WAY');
-    this.layer.add(this.txt(30, 266, s.act5.leak ? (s.act5.leak.deleted ? 'Posted, and gone within the hour.' : `Posted on ${s.act5.leak.day === ASSEMBLY_DAY ? 'Address night' : 'the Murmur'}. Still up.`) : `Put the evidence on the Murmur. On Address night (Sunday) only one moderator is watching.`, { face: 'hand', size: 7, color: PAL.inkBlue, wrap: 178 }));
+    this.layer.add(fit(this.txt(30, 266, s.act5.leak ? (s.act5.leak.deleted ? 'Posted, and gone within the hour.' : `Posted on ${s.act5.leak.day === ASSEMBLY_DAY ? 'Address night' : 'the Murmur'}. Still up.`) : `Put the evidence on the Murmur. On Address night (Sunday) only one moderator is watching.`, { face: 'hand', size: 7, color: PAL.inkBlue, wrap: 178 }), 178, 36));
     this.small(30, 304, 'Go to the kiosk with the evidence…', () => this.openLeak(), !!s.act5.leak?.posted, 178);
     // ---- Allies
     this.card(226, 36, 390, 286, 'WHO MIGHT HELP');
     allyStatus(sim).forEach((a, i) => {
       const ay = 54 + i * 44;
       this.layer.add(this.txt(234, ay, a.name, { face: 'type', size: 7.5, color: PAL.ink }));
-      this.layer.add(this.txt(234, ay + 11, a.recruited ? `With you. ${a.helps}` : `${a.needs}`, { face: 'hand', size: 6.5, color: a.recruited ? PAL.stampGreen : PAL.inkSoft, wrap: 270 }));
+      this.layer.add(fit(this.txt(234, ay + 11, a.recruited ? `With you. ${a.helps}` : `${a.needs}`, { face: 'hand', size: 6.5, color: a.recruited ? PAL.stampGreen : PAL.inkSoft, wrap: 270 }), 270, 31));
       if (!a.recruited)
         this.small(510, ay, a.ready ? 'Go and see them' : 'Not yet', () => {
           if (!this.spend()) return;

@@ -20,6 +20,32 @@ Playtest Round 1 (= milestone M9) was complete when this round began.
 
 None.
 
+## Round 5 — simpler mechanics, clipping and polish, 9.XII.2026
+
+The desk's contest flow rebuilt (docs/DESK_REDESIGN.md §11, D-041…D-043), then a text audit of every scene
+at text scale 1 and 1.3 (`npm run audit:ui`, screenshots in `screenshots/audit/`, not committed).
+Regression tests: `tests/unit/round5.test.ts` (8), `tests/e2e/round5.spec.ts` (3).
+
+| ID | What the player hit | Fix |
+|---|---|---|
+| B-076 | Threading the removal clause first and the new district second said "That clause does not apply" — the clause was taken for the destination | The destination is the entry, whichever end it is |
+| B-077 | A missing paper could only be contested through the proof picker; no thread could show it | A clause listing a form's papers, tied to the request, names what is missing |
+| B-078 | The form-number box cut its second line ("REV. 4" half under the frame) | Box drawn 18 px tall; the text fits it |
+| B-079 | An open booklet's heading ran across its spine ("CIVIC LEDGER · I│DENTITY") | Half on each page |
+| B-080 | At larger text, booklet entries ran off the right page ("Hallow Junctic") and printed labels ran into their entries | Entries fit their box and the paper; labels stay small (`fit`) |
+| B-081 | Rulebook clause titles that wrap ran over their text; four clauses a side overflowed the page at larger text | Text below the title; sides hold what fits by height |
+| B-082 | Cork-board cards cut their note mid-word ("only one child … is marked decease") | Cut at a word, with "…", inside the card |
+| B-083 | Button labels overflowed their buttons at larger text ("Sit at the typewriter (the office, after hours)") | Labels shrink evenly to fit, and refit when settings change |
+| B-084 | The Plan's card texts ran into their buttons, and one ally's needs into the next, at larger text | Fitted to their space |
+| B-085 | The forgery's opening line ("The office, after hours…") lay over the revision buttons | Along the foot of the screen |
+| B-086 | A long room caption ran off the bottom of the screen | The strip grows upward |
+| B-087 | The bell's toast ("Finish this one and go home") lay across the day's report | Cleared when the report opens |
+| B-088 | The notebook's long hand names ran under their samples | A column of their own |
+| B-089 | The stamp keys (1, 2) sat half off the bottom of the screen at larger text | Anchored above the edge |
+| B-090 | The family portrait's motto collided with a two-line caption at larger text | Placed under the caption |
+| B-091 | The thread pad cut each thread at 62 characters; the slip's PROOF line was squashed flat to fit | Short "Paper · Entry" lines; one-line fields shrink evenly |
+| B-092 | A rulebook clause stayed highlighted after the pointer left it | Cleared on pointer-out |
+
 ## Playtest Round 4 — a hand play-through and a two-seed RNG comparison, 13–14.X.2026
 
 Played as a new player through the real UI (a Playwright-driven browser, mouse and keyboard), seed P4XNMJ8H,

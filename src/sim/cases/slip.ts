@@ -16,6 +16,22 @@ export interface CorrectionSlip {
   source: string | null;
 }
 
+/**
+ * A contest the clerk can make from one of his own threads: one end of a mismatch is the wrong entry,
+ * and the other end is both the truth and the proof (docs/DESK_REDESIGN.md §4, Round 5).
+ */
+export interface ContestOption {
+  threadId: string;
+  /** The other end of the thread: what says otherwise. */
+  other: string;
+  slip: CorrectionSlip;
+}
+
+/** Can this end of a thread be the wrong entry? An entry on a paper, or the face; never the calendar, a clause or a hand. */
+export function contestableEnd(ref: string): boolean {
+  return ref === 'face' || (ref.includes('.') && !ref.startsWith('rule:') && !ref.startsWith('hand:'));
+}
+
 export type SlipResult = 'full' | 'partial' | 'wrong-reason' | 'none';
 
 export interface SlipScore {

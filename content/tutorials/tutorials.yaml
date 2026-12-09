@@ -1,8 +1,8 @@
 # The Clerk's Handbook. Every entry is a handbook page (Pause → The Clerk's Handbook). Entries with
 # `steps` also run as coach marks the first time the topic comes up (Settings → Tutorial hints).
 # Step `target` names a screen anchor registered by the scene; `wait` names the UI event that
-# completes the step (bell, inspect-on, inspect-first, inspect-done, finding, question, stamp-picked,
-# stamped, fold, tidy, terminal, printed, rulebook). [key:name] shows the player's key binding.
+# completes the step (bell, thread-on, thread-done, match, mismatch, contest-card, circled, question,
+# stamp-picked, stamped, fold, tidy, terminal, printed, rulebook). [key:name] shows the player's key binding.
 tutorials:
   # ------------------------------------------------------------------ Basics
   - id: basics.story
@@ -42,7 +42,7 @@ tutorials:
     order: 11
     page: |
       "We don't decide what's true. We decide whether the paper agrees with itself." — H. Oske
-      A clerk has two powers over a record. SO RECORDED (black, [key:stampRecord]): the papers agree; the request goes to the Ledger as written. CONTESTED (red, [key:stampContest]): the papers do not agree; you clip a correction slip saying what is wrong, what is true, and what proves it.
+      A clerk has two powers over a record. SO RECORDED (black, [key:stampRecord]): the papers agree; the request goes to the Ledger as written. CONTESTED (red, [key:stampContest]): the papers do not agree; you say which entry is wrong, and a correction slip carries what is true and what proves it.
       Matters that are not yours — Q files, the living recorded dead, anything written over — go in Oske's tray, by the door: drag the request into it, or press [key:tray]. The tray is always safe, but it costs time, and Oske notices who sends him work that was theirs.
 
   - id: desk.first-case
@@ -50,42 +50,41 @@ tutorials:
     section: The desk
     order: 12
     page: |
-      THREAD ([key:thread]): press on any entry and drag to another — on another paper, the calendar, the person at the window, a rulebook clause, a hand in your notebook. Let go. The thread says MATCH, MISMATCH or CAN'T COMPARE, and nothing more.
+      The red thread is always in your hand. Click an entry, then another — on another paper, the calendar, the person at the window, a rulebook clause, a hand in your notebook. The thread says MATCH, MISMATCH or CAN'T COMPARE, and nothing more. (Click the same entry again, right-click, or click the bare desk to let go of a loose end. Dragging a paper still moves it.)
       It never says whether a mismatch matters. A married woman's birth certificate keeps her maiden name; the boundary moved in 380; Fennick writes "c. 351". The rulebook says which mismatches are innocent.
-      Threads stay on the desk until you clear them, and you can cite one as proof.
+      Threads stay on the desk until you clear them. A thread that disagrees is the start of a contest.
     steps:
       - { text: "Oske: \"Read the request first. Then the papers that are meant to agree with it.\"", target: papers }
-      - { text: "Take the THREAD ([key:thread]).", target: thread, wait: thread-on }
-      - { text: "Press on the \"Correct entry\" on the request and drag to the same entry on the Certificate of Birth (the name, or the date of birth). Let go.", target: papers, wait: thread-done }
+      - { text: "Click the \"Correct entry\" on the request. The thread is always in your hand.", target: papers, wait: thread-on }
+      - { text: "Now click the same entry on the Certificate of Birth (the name, or the date of birth).", target: papers, wait: thread-done }
       - { text: "The thread only says whether they agree. Here they do: nothing to contest.", target: findings }
       - { text: "Pick up SO RECORDED ([key:stampRecord]).", target: stamps, wait: stamp-picked }
-      - { text: "Press on the request and hold — the stamp rises — then let go. It lands exactly where you are.", target: papers, wait: stamped }
+      - { text: "Click on the request to stamp it — or press and hold to raise the stamp, and let go to bring it down hard.", target: papers, wait: stamped }
 
   - id: desk.contest
     title: Contesting
     section: The desk
     order: 13
     page: |
-      To contest, say what is wrong. Take the PEN ([key:pen]) and circle the wrong entry — any entry on any paper, or the person's face. A correction slip clips to the request.
-      On the slip choose the TRUE value — only values you have actually seen are offered, so if the truth is in the Ledger, print it first at the terminal — and the PROOF: the paper that has it right, your thread, the calendar, a clause, a note from the archive.
-      Then stamp CONTESTED ([key:stampContest]). A contest without a slip comes straight back.
-      Right entry, right value, right proof: full credit. Right entry but the wrong value or proof: partial, and Oske leaves a note. Contest a record that was fine and it counts against you.
+      To contest, pick up CONTESTED ([key:stampContest]). Oske's card asks one question: which entry is wrong? It offers both ends of every thread of yours that disagrees. Click the wrong end: the correction slip fills itself — the other end of the thread is what is true, and the thread is the proof. Then stamp the request.
+      Choosing the end is the whole of it. The higher authority is usually right — the Ledger over a booklet, a sealed certificate over a letter — but not always, and not every mismatch is a fault.
+      Some faults no thread can show: a paper that isn't there, a figure written over, a note from the archive as your proof. For those, "Circle it myself" takes the pen ([key:pen]): click the wrong entry, then choose the TRUE value and the PROOF on the slip.
+      Right entry, right value, right proof: EXACT, and the correction is pencilled onto the record. Right entry but the wrong value or proof: half-right, and Oske leaves a note. Contest a record that was fine and it counts against you.
     steps:
-      - { text: "Oske: \"This one's wrong somewhere. Take the THREAD ([key:thread]) and thread the name on the request to the name on the booklet.\"", target: papers, wait: mismatch }
-      - { text: "A mismatch. A slip of the pen: the booklet has it right. Take the PEN ([key:pen]) and circle the name on the request.", target: pen, wait: circled }
-      - { text: "A correction slip. Choose what's TRUE — the spelling on the booklet.", target: slip, wait: slip-value }
-      - { text: "And the PROOF — the booklet, or your thread.", target: slip, wait: slip-source }
-      - { text: "Now CONTESTED ([key:stampContest]), on the request.", target: stamps, wait: stamped }
+      - { text: "Oske: \"This one's wrong somewhere. Click the name on the request, then the name on the booklet.\"", target: papers, wait: mismatch }
+      - { text: "A mismatch: a slip of the pen. Pick up CONTESTED ([key:stampContest]).", target: stamps, wait: contest-card }
+      - { text: "Which end is wrong? The booklet has it right. Choose the request's name: the slip takes the true spelling from the other end of your thread.", wait: circled }
+      - { text: "The slip is clipped on. Now stamp the request.", target: papers, wait: stamped }
 
   - id: desk.calendar
     title: Out of date
     section: The desk
     order: 14
     page: |
-      Booklets and permits must be in date. Thread a "Valid until" to the wall calendar. If it has expired, circle the date; the true value is today's date; the proof is the calendar (or the date on the request, which is always today).
+      Booklets and permits must be in date. Click a "Valid until", then the wall calendar. If it has expired, pick up CONTESTED and choose the date as the wrong end: the slip takes today's date from the calendar, and the thread proves it.
     steps:
-      - { text: "Oske: \"Papers go out of date. Thread the booklet's 'Valid until' to the calendar on the wall.\"", target: calendar, wait: thread-done }
-      - { text: "Expired. Circle it with the pen; today's date is what's true; the calendar proves it. Then CONTESTED.", target: pen }
+      - { text: "Oske: \"Papers go out of date. Click the booklet's 'Valid until', then the calendar on the wall.\"", target: calendar, wait: thread-done }
+      - { text: "Expired. Pick up CONTESTED and choose the booklet's date: the calendar's date is what's true.", target: stamps }
 
   - id: desk.tray
     title: Oske's tray
@@ -103,7 +102,7 @@ tutorials:
     page: |
       Thread what matters: names, numbers, dates of birth, expiry dates against the calendar, seals against a genuine seal, signatures against a known hand, the photograph against the face, revisions against the rulebook or the forms notice.
       Not every mismatch is a fault. The rulebook's "Papers" and "The Ledger" sections list the innocent ones. Contesting an innocent mismatch counts against you.
-      Settings → Deduction → Gentle makes the papers worth comparing glow faintly when you take the thread.
+      Settings → Deduction → Gentle makes the papers worth comparing glow faintly while a thread end is loose.
 
   - id: desk.verdicts
     title: Getting it wrong
@@ -159,10 +158,10 @@ tutorials:
     section: The desk
     order: 22
     page: |
-      The binder on the left ([key:rulebook]) holds every rule in force today. Rules change; memos arrive. With the thread in hand, click a clause and then the entry it governs.
+      The binder on the left ([key:rulebook]) holds every rule in force today. Rules change; memos arrive. Click a clause and the book closes on your thread; then click the entry it governs. A clause listing the papers a form needs, tied to the request, says what is missing.
       The rulebook never tells you when the Ledger itself is wrong.
     steps:
-      - { text: "Today's rules ([key:rulebook]). With the thread, a clause can be one end of it.", target: rulebook }
+      - { text: "Today's rules ([key:rulebook]). Click a clause and it is one end of a thread.", target: rulebook }
 
   # ------------------------------------------------------------------ Tools
   - id: tool.lamp
@@ -201,7 +200,7 @@ tutorials:
     order: 33
     if: tool:handwriting
     page: |
-      Your pocket notebook ([key:notebook]) carries samples of the hands you know: Oske's memos, Pim's notes, and — once you've read them — her letters. With the thread in hand, click a signature, then a hand in the notebook. The same hand is a MATCH.
+      Your pocket notebook ([key:notebook]) carries samples of the hands you know: Oske's memos, Pim's notes, and — once you've read them — her letters. Click a signature, then open the notebook and click a hand. The same hand is a MATCH.
     steps:
       - { text: "Your notebook ([key:notebook]) holds samples of known hands. Thread a signature to one.", target: notebook }
 
@@ -221,7 +220,7 @@ tutorials:
     order: 35
     if: tool:maps
     page: |
-      In the drawer. Every edition of the official map. Pull a thread from a place on one edition to the same place on another: what is on one and missing from the other is a MISMATCH.
+      In the drawer. Every edition of the official map. Click a place on one edition, then the same place on another: what is on one and missing from the other is a MISMATCH.
 
   # ------------------------------------------------------------------ Evenings
   - id: evening.home
@@ -272,12 +271,12 @@ tutorials:
     order: 51
     if: tool:pinboard
     page: |
-      Your cork board. Everything copied into your notebook at the desk is pinned here. The same thread as at the desk: drag from one card to another.
+      Your cork board. Everything copied into your notebook at the desk is pinned here. Click a card to read it; drag it to move it. To tie two cards together, drag from one card's pin to the other card.
       The assertion sheet holds sentences with blanks. Fill a blank by threading a card to it, or by choosing from what you know. When three or more of your answers are right, the board confirms them — three at a time. It never tells you which answer is wrong.
       Confirmed chapters open new leads.
     steps:
-      - { text: "Your Private Ledger. Everything copied into your notebook is pinned here. The THREAD works here as at the desk: card to card." }
-      - { text: "Open the assertion sheet. Thread a card to a blank to fill it from that card. When three are right, they're confirmed together. It never says which one is wrong." }
+      - { text: "Your Private Ledger. Everything copied into your notebook is pinned here. Drag from a card's pin to another card to tie them with thread." }
+      - { text: "Open the assertion sheet. Click a blank to choose, or drag a note onto it. When three are right, they're confirmed together. It never says which one is wrong." }
 
   - id: archive.intro
     title: The archive

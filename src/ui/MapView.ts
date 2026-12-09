@@ -161,7 +161,7 @@ export class MapPanel {
     this.container = c;
     this.tabs = scene.add.container(0, 0);
     c.add(this.tabs);
-    this.noteText = scene.txt(40, 310, 'Click a place to read it. Drag the thread from a place on one edition to the same place on the other.', { face: 'type', size: 7, color: PAL.paperLight, wrap: 470 });
+    this.noteText = scene.txt(40, 310, 'Click a place to read it. Then click the same place on the other edition: the thread says whether they agree.', { face: 'type', size: 7, color: PAL.paperLight, wrap: 470 });
     c.add(this.noteText);
     const close = scene.button(586, 4, 'Close', () => this.close(), { w: 48, h: 14, size: 7 });
     const note = scene.button(520, 334, 'Note it', () => this.noteFeature(), { w: 60, h: 14, size: 7 });
@@ -183,13 +183,17 @@ export class MapPanel {
   }
 
   private onMove(p: Phaser.Input.Pointer): void {
-    this.drawThreads(this.from && p.isDown ? { x: p.worldX, y: p.worldY } : null);
+    this.drawThreads((this.from && p.isDown) || this.pending ? { x: p.worldX, y: p.worldY } : null);
   }
+
+  /** A place clicked on one edition: the thread's loose end, waiting for the same place on the other. */
+  private pending: { side: 'L' | 'R'; x: number; y: number } | null = null;
 
   private render(): void {
     this.left?.container.destroy();
     this.right?.container.destroy();
     this.threads = [];
+    this.pending = null;
     const L = this.editions[this.li];
     const R = this.editions[this.ri];
     if (L) {
@@ -231,14 +235,29 @@ export class MapPanel {
     const x0 = (s: 'L' | 'R') => (s === 'L' ? MapPanel.LX : MapPanel.RX);
     const here = this.mapOf(side);
     if (from.side === side && Math.hypot(from.x - x, from.y - y) < 4) {
-      // A click: read the place.
+      // A click: read the place — and, with a loose end on the other edition, tie the thread here.
+      const p = this.pending;
+      if (p && p.side !== side) {
+        this.pending = null;
+        this.tie(p, side, x, y);
+        return;
+      }
       const f = here ? (featuresAt(here, x - x0(side), y - MapPanel.Y)[0] ?? null) : null;
       this.lastFeature = f;
       this.noteText.setText(f ? services.session!.text(f.note ?? f.name) : 'Nothing remarkable there.');
       if (f) services.session!.learn(f.learn);
+      this.pending = { side, x, y };
+      services.audio.sfx('sfx.string', { volume: 0.35, rate: 1.3 });
       this.drawThreads(null);
       return;
     }
+    this.pending = null;
+    this.tie(from, side, x, y);
+  }
+
+  private tie(from: { side: 'L' | 'R'; x: number; y: number }, side: 'L' | 'R', x: number, y: number): void {
+    const x0 = (s: 'L' | 'R') => (s === 'L' ? MapPanel.LX : MapPanel.RX);
+    const here = this.mapOf(side);
     const a = this.mapOf(from.side);
     if (!a || !here || from.side === side) {
       this.drawThreads(null);
@@ -272,7 +291,9 @@ export class MapPanel {
       g.lineStyle(1.5, t.match ? 0x6a8a5a : PAL.string, 0.9).lineBetween(t.ax, t.ay, t.bx, t.by);
       g.fillStyle(t.match ? 0x6a8a5a : PAL.string, 1).fillCircle(t.ax, t.ay, 2).fillCircle(t.bx, t.by, 2);
     }
-    if (this.from && live) g.lineStyle(1.5, PAL.string, 0.7).lineBetween(this.from.x, this.from.y, live.x, live.y);
+    const loose = this.from ?? this.pending;
+    if (loose && live) g.lineStyle(1.5, PAL.string, 0.7).lineBetween(loose.x, loose.y, live.x, live.y);
+    if (this.pending) g.fillStyle(PAL.string, 1).fillCircle(this.pending.x, this.pending.y, 2.5);
   }
 
   /** Test hook: choose the editions on each side (by id). */

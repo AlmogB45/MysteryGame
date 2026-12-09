@@ -34,6 +34,18 @@ Oske at the Wall, the plan every Act V evening), the archive files later acts' p
 the grey coat appears after illicit archive access, a tighter purse. Regression tests:
 `tests/unit/playtest4.test.ts` (11), `tests/e2e/playtest4.spec.ts` (6).
 
+**Round 5 — simpler mechanics, clipping and polish (9.XII.2026):** the desk's contest flow rebuilt
+(docs/DESK_REDESIGN.md §11, D-041…D-043). The thread needs no mode: click an entry, then another. CONTESTED
+opens Oske's card — *which entry is wrong?* — listing both ends of the clerk's own disagreeing threads; the
+chosen end's slip fills itself from the other end (`Shift.contestOptions()`). The pen remains, out for one
+click, for faults no thread shows (3% of generated contests; `tools/thread-coverage.ts`). New comparisons: a
+clause listing a form's papers against the request (what's missing), a permit clause from either end (B-076),
+a seal against the seals clause. Corrections that go through are struck out in red pencil on the paper with
+the true value above and an EXACT/HALF-RIGHT stamp on the slip; the day sheet lists every case. The cork board
+ties cards by dragging from a pin; CERTAIN stamps down on a confirmed batch. A text audit tool
+(`npm run audit:ui`) found and fixed 17 clipping/overlap faults (B-076…B-092), most at text scale 1.3.
+Tests: `tests/unit/round5.test.ts` (8), `tests/e2e/round5.spec.ts` (3).
+
 ## Exact next step (optional — nothing is broken)
 1. Replace the placeholders the play-through noticed most: the bed, the rain painted into the window, the kiosk's empty plate.
 2. Replace placeholder art/audio (`npm run assets:swap`, docs/ART_AUDIO.md §3); the margin scrap, journal and dream would benefit most.

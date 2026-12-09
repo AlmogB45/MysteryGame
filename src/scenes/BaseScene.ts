@@ -32,6 +32,18 @@ export interface UIButton {
   focusable: boolean;
 }
 
+/** Shrink a label evenly until it fits its box (it is never enlarged). */
+export function fitLabel(t: Phaser.GameObjects.Text, w: number, h: number): void {
+  t.setScale(1);
+  // A text's box carries the font's own leading, so it may stand a little taller than the button.
+  const kw = w / Math.max(1, t.width),
+    kh = (h + 5) / Math.max(1, t.height);
+  const k = Math.min(1, kw, kh);
+  if (k >= 1) return;
+  const even = Math.max(0.7, k);
+  t.setScale(Math.min(even, kw), even);
+}
+
 export abstract class BaseScene extends Phaser.Scene {
   protected texts: { obj: Phaser.GameObjects.Text; opts: TextOpts }[] = [];
   protected focusables: UIButton[] = [];
@@ -102,6 +114,8 @@ export abstract class BaseScene extends Phaser.Scene {
       if (!t.obj.active) continue;
       t.obj.setStyle(buildStyle(t.opts, services.settings));
       t.obj.setResolution(getZoom());
+      const box = t.obj.getData('fitBox') as { w: number; h: number } | undefined;
+      if (box) fitLabel(t.obj, box.w, box.h);
     }
   }
 
@@ -125,6 +139,9 @@ export abstract class BaseScene extends Phaser.Scene {
     const text = this.txt(0, 0, label, { size: o.size ?? 10, face: o.face ?? 'ui', color: o.textColor ?? PAL.ink, align: 'center' });
     text.setOrigin(0.5, 0.5);
     text.setPosition(w / 2, h / 2);
+    // A label never runs past its button (a long one, or any at a larger text setting, used to).
+    text.setData('fitBox', { w: w - 6, h: h - 2 });
+    fitLabel(text, w - 6, h - 2);
     let disabled = !!o.disabled;
     let selected = false;
     let hovered = false;
@@ -158,7 +175,10 @@ export abstract class BaseScene extends Phaser.Scene {
       container,
       label: text,
       focusable: true,
-      setLabel: (s) => text.setText(s),
+      setLabel: (s) => {
+        text.setText(s);
+        fitLabel(text, w - 6, h - 2);
+      },
       setDisabled: (d) => {
         disabled = d;
         draw();
