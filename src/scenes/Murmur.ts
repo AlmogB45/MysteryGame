@@ -44,7 +44,10 @@ export class MurmurScene extends BaseScene {
     this.sim = services.session as Game;
 
     this.coach = new Coach(this);
-    this.time.delayedCall(900, () => this.coach.offer('murmur.kiosk'));    this.add.image(0, 0, 'bg.kiosk').setOrigin(0, 0);
+    this.time.delayedCall(900, () => this.coach.offer('murmur.kiosk'));
+    this.add.image(0, 0, 'bg.kiosk').setOrigin(0, 0);
+    // The maker's plate, engraved.
+    this.txt(320, 8, 'PUBLIC MESSAGE KIOSK · No. 14', { face: 'label', size: 4.5, color: 0x4a3418, align: 'center' }).setOrigin(0.5);
     services.audio.sfx('sfx.kiosk_beep', { ui: true });
     this.txt(40, 30, 'THE MURMUR', { face: 'terminal', size: 13, color: PAL.terminalGreen });
     this.txt(136, 34, `· KIOSK 14 · COALGATE · ${formatOfficial(dayToDate(this.sim.day))} ${formatClock(this.now)}`, { face: 'terminal', size: 9, color: 0x6a9a5a });

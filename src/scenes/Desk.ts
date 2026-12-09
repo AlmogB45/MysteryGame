@@ -27,6 +27,8 @@ import { RulebookPanel } from '../ui/RulebookPanel';
 import { TerminalPanel } from '../ui/TerminalPanel';
 import { DialogueBox, playDialogue } from '../ui/DialogueBox';
 import { makePortrait } from '../ui/portrait';
+import { makeWalker, type WalkerSpec } from '../ui/walker';
+import { PORTRAIT_W } from '../ui/portraitLayout';
 import { toast } from '../ui/widgets';
 import { isTouchDevice } from '../app/viewport';
 import { PAL } from '../ui/palette';
@@ -447,12 +449,114 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.coach.event('bell');
     services.audio.sfx('sfx.footsteps', { volume: 0.5 });
     this.mismatchAt = 0;
-    if (c.petitioner) {
-      this.portrait = makePortrait(this, 140, 122, c.petitioner.portrait as never, c.petitioner.portraitKey);
-      this.portrait.setMask(this.windowMask);
-      this.portrait.setDepth(5);
-      this.tweens.add({ targets: this.portrait, y: 42, duration: 700, ease: 'Sine.easeOut', onComplete: () => this.arrive(c) });
-    } else this.arrive(c);
+    if (c.petitioner) this.walkIn(c, () => this.arrive(c));
+    else this.arrive(c);
+  }
+
+  /** Where the face at the window stands (the centre of the 64-wide portrait box) and its top. */
+  private static readonly FACE = { x: 172, y: 42 };
+
+  /** The person's side-on look: their spec, with a drawn character's colours taken from the drawing. */
+  private walkerSpec(c: Case): WalkerSpec | null {
+    const p = c.petitioner;
+    if (!p) return null;
+    const spec = { ...(p.portrait as WalkerSpec) };
+    const key = p.portraitKey;
+    if (key && this.textures.exists(key)) {
+      const at = (x: number, y: number) => this.textures.getPixel(x, y, key);
+      const hair = at(32, 16),
+        coat = at(32, 74),
+        skin = at(22, 38);
+      if (hair && hair.alpha > 0) spec.hairTint = hair.color;
+      if (coat && coat.alpha > 0) spec.clothesTint = coat.color;
+      if (skin && skin.alpha > 0) spec.skinTone = skin.color;
+      spec.sampled = true;
+    }
+    return spec;
+  }
+
+  /**
+   * The bell: the next in the queue steps out on the right, walks across the glass side-on, stops at the
+   * grille and turns to face the clerk. (Reduced motion: they are simply there.)
+   */
+  private walkIn(c: Case, done: () => void): void {
+    const p = c.petitioner;
+    if (!p) return done();
+    const { x: CX, y: Y } = DeskScene.FACE;
+    const front = this.add.container(CX, Y).setDepth(5);
+    front.add(makePortrait(this, -PORTRAIT_W / 2, 0, p.portrait as never, p.portraitKey));
+    front.setMask(this.windowMask);
+    this.portrait = front;
+    if (services.settings.reducedMotion) {
+      front.setAlpha(0);
+      this.tweens.add({ targets: front, alpha: 1, duration: 250, onComplete: done });
+      return;
+    }
+    front.setVisible(false).setScale(0, 1);
+    const from = 372;
+    const w = makeWalker(this, this.walkerSpec(c), from, Y);
+    w.container.setDepth(5).setMask(this.windowMask);
+    const walk = { t: 0 };
+    this.tweens.add({
+      targets: walk,
+      t: 1,
+      duration: 950,
+      ease: 'Sine.easeOut',
+      onUpdate: () => {
+        w.container.x = from + (CX - from) * walk.t;
+        w.pose(walk.t * Math.PI * 5);
+      },
+      onComplete: () => {
+        w.pose(0);
+        // The turn: side-on narrows to nothing, the face opens out from the middle.
+        this.tweens.add({
+          targets: w.container,
+          scaleX: 0,
+          duration: 80,
+          ease: 'Sine.easeIn',
+          onComplete: () => {
+            w.container.destroy();
+            if (!front.active) return done();
+            front.setVisible(true);
+            this.tweens.add({ targets: front, scaleX: 1, duration: 140, ease: 'Back.easeOut', onComplete: done });
+          },
+        });
+      },
+    });
+  }
+
+  /** Done: they turn away from the glass and walk off to the left. */
+  private walkOut(front: Phaser.GameObjects.Container, c: Case): void {
+    if (services.settings.reducedMotion || !c.petitioner) {
+      this.tweens.add({ targets: front, alpha: 0, duration: 300, onComplete: () => front.destroy() });
+      return;
+    }
+    this.tweens.add({
+      targets: front,
+      scaleX: 0,
+      duration: 90,
+      ease: 'Sine.easeIn',
+      onComplete: () => {
+        const x0 = front.x;
+        front.destroy();
+        const w = makeWalker(this, this.walkerSpec(c), x0, DeskScene.FACE.y);
+        w.container.setDepth(5).setMask(this.windowMask).setScale(0, 1);
+        this.tweens.add({ targets: w.container, scaleX: 1, duration: 90, ease: 'Sine.easeOut' });
+        const walk = { t: 0 };
+        this.tweens.add({
+          targets: walk,
+          t: 1,
+          delay: 90,
+          duration: 1000,
+          ease: 'Sine.easeIn',
+          onUpdate: () => {
+            w.container.x = x0 + (-50 - x0) * walk.t;
+            w.pose(walk.t * Math.PI * 5);
+          },
+          onComplete: () => w.container.destroy(),
+        });
+      },
+    });
   }
 
   private arrive(c: Case): void {
@@ -1609,8 +1713,9 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.time.delayedCall(1100, () => {
       if (this.portrait) {
         const p = this.portrait;
-        this.tweens.add({ targets: p, y: 140, duration: 600, ease: 'Sine.easeIn', onComplete: () => p.destroy() });
         this.portrait = null;
+        this.walkOut(p, c);
+        services.audio.sfx('sfx.footsteps', { volume: 0.35, rate: 0.95 });
       }
       this.refreshTally();
       this.refreshPad();

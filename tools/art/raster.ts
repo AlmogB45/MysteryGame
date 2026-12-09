@@ -24,10 +24,10 @@ export class Raster {
     this.data = new Uint8Array(w * h * 4);
   }
 
-  set(x: number, y: number, c: number, a = 255): void {
+  set(x: number, y: number, c: number, a = 255): this {
     x = Math.floor(x);
     y = Math.floor(y);
-    if (x < 0 || y < 0 || x >= this.w || y >= this.h || a <= 0) return;
+    if (x < 0 || y < 0 || x >= this.w || y >= this.h || a <= 0) return this;
     const i = (y * this.w + x) * 4;
     const r = (c >> 16) & 255,
       g = (c >> 8) & 255,
@@ -37,16 +37,17 @@ export class Raster {
       this.data[i + 1] = g;
       this.data[i + 2] = b;
       this.data[i + 3] = 255;
-      return;
+      return this;
     }
     const sa = a / 255;
     const da = (this.data[i + 3] as number) / 255;
     const oa = sa + da * (1 - sa);
-    if (oa <= 0) return;
+    if (oa <= 0) return this;
     this.data[i] = Math.round((r * sa + (this.data[i] as number) * da * (1 - sa)) / oa);
     this.data[i + 1] = Math.round((g * sa + (this.data[i + 1] as number) * da * (1 - sa)) / oa);
     this.data[i + 2] = Math.round((b * sa + (this.data[i + 2] as number) * da * (1 - sa)) / oa);
     this.data[i + 3] = Math.round(oa * 255);
+    return this;
   }
 
   get(x: number, y: number): { c: number; a: number } {

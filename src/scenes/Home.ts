@@ -79,13 +79,14 @@ export class HomeScene extends RoomScene {
       // Five cups, none of them matching, and the seed packet against the teapot (the caption used to be
       // the only place they were).
       const g = this.add.graphics().setDepth(5);
-      const cups: [number, number][] = [[302, 0x9a3b32], [314, 0x3b5a6b], [326, 0xe6dcc4], [348, 0x7a6a50], [360, 0x4a6a3a]];
+      // (Clear of the lamp at 304..332 and the tin at 388.)
+      const cups: [number, number][] = [[278, 0x9a3b32], [338, 0x3b5a6b], [350, 0xe6dcc4], [362, 0x7a6a50], [374, 0x4a6a3a]];
       for (const [x, col] of cups) {
-        g.fillStyle(col, 1).fillRect(x, 184, 7, 6);
-        g.fillStyle(0x000000, 0.25).fillRect(x + 7, 186, 2, 2);
+        g.fillStyle(col, 1).fillRect(x, 183, 7, 6);
+        g.fillStyle(0x000000, 0.25).fillRect(x + 7, 185, 2, 2);
       }
-      g.fillStyle(0x5a4a3a, 1).fillRect(334, 180, 10, 10).fillRect(343, 183, 3, 2);
-      g.fillStyle(PAL.paperLight, 1).fillRect(337, 175, 6, 8);
+      g.fillStyle(0x5a4a3a, 1).fillRect(284, 178, 10, 11).fillRect(293, 181, 3, 2);
+      g.fillStyle(PAL.paperLight, 1).fillRect(287, 173, 6, 8);
     }
     this.hotspot(300, 186, 60, 12, 'The table', () =>
       this.setCaption(

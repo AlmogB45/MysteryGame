@@ -5,9 +5,11 @@
 import { Raster, tintTo } from './raster';
 import { Rng } from '../../src/sim/rng/rng';
 import { PAL, mix } from '../../src/ui/palette';
+import { paintFlat, paintKioskScreen, paintStreet } from './rooms';
 import { bricks, planks, terraces, smoke, person, tree, headstoneShape, paper, heron, vignette } from './paint';
 import {
   PORTRAIT_W,
+  PORTRAIT_SKIN,
   PORTRAIT_H,
   PORTRAIT_LAYERS,
   PORTRAIT_COUNTS,
@@ -230,182 +232,8 @@ const figMourner: ImageGen = (w, h) => {
   return r;
 };
 
-function flat(w: number, h: number, rng: Rng, night: boolean): Raster {
-  const r = new Raster(w, h);
-  const wall = night ? mix(PAL.green, PAL.night, 0.6) : mix(PAL.green, PAL.paperShadow, 0.35);
-  const wallDark = mix(wall, PAL.black, 0.25);
-  r.rect(0, 0, w, 250, wall);
-  // wallpaper stripes
-  for (let x = 0; x < w; x += 12) r.rect(x, 0, 1, 250, wallDark);
-  // floor
-  planks(r, 0, 250, w, 110, rng, night ? { base: mix(PAL.wood, PAL.night, 0.5), dark: PAL.woodDark, light: mix(PAL.woodLight, PAL.night, 0.4) } : undefined, 14);
-  r.rect(0, 246, w, 4, PAL.woodDark);
-  // window: the sky, and the roofs across Coalgate (rain is the scene's own, only on wet days)
-  const sky: [number, number] = night ? [PAL.night, PAL.nightBlue] : [PAL.coldLight, mix(PAL.paperShadow, PAL.coldLight, 0.4)];
-  r.vgrad(60, 50, 110, 120, sky[0], sky[1], 6);
-  if (night) for (let i = 0; i < 6; i++) r.set(rng.int(70, 160), rng.int(56, 96), PAL.lampDim);
-  else {
-    // a smudge of cloud
-    r.ellipse(92, 72, 18, 5, mix(PAL.paperLight, PAL.coldLight, 0.4), 150);
-    r.ellipse(140, 84, 14, 4, mix(PAL.paperLight, PAL.coldLight, 0.5), 120);
-  }
-  const roofFar = night ? mix(PAL.night, PAL.sootDark, 0.4) : mix(PAL.coldDark, PAL.coldLight, 0.45);
-  const roofNear = night ? PAL.sootDark : mix(PAL.coldDark, PAL.soot, 0.35);
-  // far roofs, then near ones with chimney stacks
-  for (let x = 60; x < 170; x += 22) r.poly([[x, 140], [x + 11, 128 + (x % 3) * 2], [x + 22, 140]], roofFar);
-  r.rect(60, 140, 110, 30, roofFar);
-  r.rect(60, 150, 110, 20, roofNear);
-  for (const cx of [72, 104, 146]) {
-    r.rect(cx, 141, 6, 10, roofNear);
-    r.rect(cx - 1, 140, 8, 2, mix(roofNear, PAL.black, 0.2));
-  }
-  for (const [wx, wy] of [[80, 156], [118, 158], [154, 155]] as [number, number][]) r.rect(wx, wy, 4, 4, night ? PAL.lampDim : mix(roofNear, PAL.coldLight, 0.3));
-  r.outline(58, 48, 114, 124, PAL.woodDark);
-  r.outline(59, 49, 112, 122, PAL.woodDark);
-  r.rect(60 + 55 - 1, 50, 2, 120, PAL.woodDark);
-  r.rect(60, 50 + 60 - 1, 110, 2, PAL.woodDark);
-  r.rect(56, 172, 118, 3, PAL.woodDark); // sill
-  // curtain
-  r.rect(48, 44, 16, 140, night ? mix(PAL.stampRed, PAL.night, 0.6) : mix(PAL.stampRed, PAL.paper, 0.3));
-  r.rect(166, 44, 16, 140, night ? mix(PAL.stampRed, PAL.night, 0.6) : mix(PAL.stampRed, PAL.paper, 0.3));
-  // stove (left back)
-  r.rect(200, 170, 50, 76, PAL.sootDark);
-  r.rect(206, 190, 38, 24, night ? mix(PAL.sootDark, PAL.lamp, 0.3) : PAL.soot);
-  r.rect(218, 60, 14, 110, PAL.sootDark);
-  // table + chair (centre)
-  r.rect(290, 190, 170, 8, PAL.woodDark);
-  r.rect(296, 198, 6, 60, PAL.woodDark);
-  r.rect(448, 198, 6, 60, PAL.woodDark);
-  r.rect(470, 170, 6, 90, PAL.woodDark);
-  r.rect(470, 200, 34, 6, PAL.woodDark);
-  r.rect(498, 200, 6, 60, PAL.woodDark);
-  // letter box on table
-  r.rect(390, 176, 40, 14, mix(PAL.wood, PAL.brass, 0.3));
-  r.rect(390, 176, 40, 2, PAL.brass);
-  // radio on shelf
-  r.rect(520, 100, 90, 4, PAL.woodDark);
-  r.rect(530, 70, 60, 30, PAL.wood);
-  r.circle(545, 85, 8, PAL.paperShadow);
-  r.rect(560, 76, 24, 18, night ? PAL.lampDim : PAL.paperDark);
-  // door with letter mat
-  r.rect(560, 120, 70, 126, PAL.woodDark);
-  r.rect(566, 126, 58, 114, PAL.wood);
-  r.circle(572, 186, 2, PAL.brass);
-  r.rect(560, 252, 70, 10, mix(PAL.stampRed, PAL.soot, 0.5));
-  // the foot of his bed (left foreground): an iron frame, a patched quilt, a blanket over the rail
-  const dim = (c: number) => (night ? mix(c, PAL.night, 0.55) : c);
-  const quiltA = dim(mix(PAL.inkBlue, PAL.paperShadow, 0.55));
-  const quiltB = dim(mix(PAL.stampRed, PAL.paperShadow, 0.6));
-  const quiltC = dim(mix(PAL.paper, PAL.paperShadow, 0.3));
-  r.rect(0, 284, 136, 76, quiltC);
-  for (let qy = 0; qy < 4; qy++)
-    for (let qx = 0; qx < 6; qx++) {
-      const c = (qx + qy) % 3 === 0 ? quiltA : (qx + qy) % 3 === 1 ? quiltB : quiltC;
-      r.rect(qx * 23, 290 + qy * 18, 22, 17, c);
-      r.rect(qx * 23, 290 + qy * 18 + 16, 22, 1, dim(mix(c, PAL.black, 0.25)));
-    }
-  // the turned-down hem, and the quilt's soft shadow toward the frame
-  r.rect(0, 282, 136, 8, dim(PAL.paperLight));
-  r.rect(0, 289, 136, 1, dim(PAL.paperShadow));
-  r.rect(126, 284, 10, 76, dim(mix(quiltC, PAL.black, 0.3)), 140);
-  // iron footboard: two posts and rails
-  const iron = dim(mix(PAL.sootDark, PAL.steel, 0.3));
-  const ironLight = dim(PAL.steel);
-  r.rect(136, 262, 5, 98, iron);
-  r.rect(137, 262, 1, 98, ironLight);
-  r.circle(138, 260, 4, iron);
-  r.set(137, 258, ironLight);
-  r.rect(0, 270, 138, 3, iron);
-  r.rect(0, 270, 138, 1, ironLight);
-  for (let bx = 12; bx < 132; bx += 16) r.rect(bx, 273, 2, 10, iron);
-  // a grey army blanket folded over the rail
-  const wool = dim(mix(PAL.soot, PAL.paperShadow, 0.45));
-  r.rect(96, 266, 34, 34, wool);
-  r.rect(96, 272, 34, 2, dim(mix(PAL.stampRed, wool, 0.5)));
-  r.rect(96, 292, 34, 2, dim(mix(PAL.stampRed, wool, 0.5)));
-  r.rect(96, 299, 34, 2, dim(mix(wool, PAL.black, 0.3)));
-  // lamp on table
-  r.rect(320, 160, 4, 30, PAL.brass);
-  r.poly([[308, 160], [336, 160], [330, 146], [314, 146]], night ? PAL.lamp : PAL.lampDim);
-  if (night) {
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const d = Math.hypot(x - 322, y - 170) / 260;
-      if (d < 1) r.set(x, y, PAL.lamp, Math.floor((1 - d) * (1 - d) * 90));
-      else r.set(x, y, PAL.night, 70);
-    }
-  }
-  vignette(r, night ? 180 : 110);
-  return r;
-}
-
-const bgHomeMorning: ImageGen = (w, h, rng) => flat(w, h, rng, false);
-const bgHomeNight: ImageGen = (w, h, rng) => flat(w, h, rng, true);
-
-const bgStreet: ImageGen = (w, h, rng) => {
-  const r = new Raster(w, h);
-  r.vgrad(0, 0, w, 160, mix(PAL.coldLight, PAL.paperShadow, 0.3), PAL.cold, 6);
-  // the Rise behind, with the chained road
-  r.poly([[0, 150], [200, 92], [420, 80], [640, 100], [640, 160], [0, 160]], mix(PAL.cold, PAL.greenDark, 0.4));
-  r.line(470, 150, 520, 92, PAL.coldDark); // Rise Road climbing
-  r.rect(516, 88, 10, 6, PAL.sootDark); // the chained gate
-  // distant terraces and the canal wall behind the street
-  terraces(r, 250, rng, { wall: mix(PAL.cold, PAL.brickDark, 0.35), roof: mix(PAL.coldDark, PAL.soot, 0.5), window: mix(PAL.cold, PAL.coldDark, 0.4), lit: PAL.lampDim, chimney: mix(PAL.coldDark, PAL.soot, 0.5) }, { minH: 70, maxH: 100, litChance: 0.05 });
-  r.rect(250, 236, 390, 14, mix(PAL.stoneDark, PAL.cold, 0.3));
-  // terraces left
-  bricks(r, 0, 60, 260, 190, rng, { base: PAL.brick, dark: PAL.brickDark, light: PAL.brickLight, mortar: mix(PAL.soot, PAL.brick, 0.3) });
-  for (let x = 14; x < 250; x += 56) {
-    r.rect(x, 80, 26, 34, PAL.sootDark);
-    r.rect(x + 2, 82, 22, 30, mix(PAL.cold, PAL.coldDark, 0.5));
-    r.rect(x, 150, 26, 34, PAL.sootDark);
-    r.rect(x + 2, 152, 22, 30, mix(PAL.cold, PAL.coldDark, 0.5));
-  }
-  r.rect(200, 190, 34, 60, PAL.woodDark); // a door
-  // poster wall (blank posters are placed at runtime)
-  r.rect(270, 120, 120, 100, mix(PAL.brick, PAL.soot, 0.4));
-  // pavement + road
-  r.rect(0, 250, w, 20, PAL.stoneDark);
-  for (let x = 0; x < w; x += 24) r.rect(x, 250, 1, 20, PAL.coldDark);
-  r.rect(0, 270, w, 90, mix(PAL.soot, PAL.cold, 0.3));
-  for (let i = 0; i < 400; i++) r.set(rng.int(0, w), rng.int(272, 360), PAL.sootDark);
-  // the Murmur kiosk (right)
-  r.rect(440, 140, 80, 112, PAL.inkBlue);
-  r.rect(436, 132, 88, 12, mix(PAL.inkBlue, PAL.black, 0.3));
-  r.rect(452, 160, 56, 40, PAL.terminalBg);
-  r.rect(455, 163, 50, 34, mix(PAL.terminalBg, PAL.terminalGreen, 0.25));
-  // the keyboard plate: three rows of worn keys
-  r.rect(452, 206, 56, 14, PAL.steel);
-  r.rect(452, 206, 56, 1, PAL.paperShadow);
-  for (let row = 0; row < 3; row++)
-    for (let k = 0; k < 9; k++) r.rect(455 + k * 6 + (row % 2) * 2, 208 + row * 4, 4, 3, rng.chance(0.12) ? PAL.paperShadow : PAL.paperLight);
-  // the coin box: a slot, a returned-coin cup, a printed card ("ONE FARTHING A QUERY")
-  r.rect(456, 230, 48, 22, PAL.steelDark);
-  r.rect(462, 234, 10, 2, PAL.black);
-  r.rect(462, 242, 10, 6, mix(PAL.steelDark, PAL.black, 0.4));
-  r.rect(480, 233, 20, 14, PAL.paperLight);
-  for (let ln = 0; ln < 4; ln++) r.rect(482, 236 + ln * 3, 16 - (ln % 2) * 5, 1, PAL.inkFaded);
-  // lamp post
-  r.rect(600, 110, 4, 140, PAL.sootDark);
-  r.rect(594, 104, 16, 10, PAL.sootDark);
-  r.rect(597, 112, 10, 4, PAL.lampDim);
-  // canal edge at the far right
-  r.rect(530, 262, 110, 8, PAL.stone);
-  vignette(r, 120);
-  return r;
-};
-
-const bgKiosk: ImageGen = (w, h, rng) => {
-  const r = new Raster(w, h);
-  r.fill(PAL.inkBlue);
-  for (let i = 0; i < 800; i++) r.set(rng.int(0, w), rng.int(0, h), mix(PAL.inkBlue, PAL.black, 0.3));
-  r.bevel(20, 16, w - 40, h - 32, mix(PAL.inkBlue, PAL.black, 0.4), PAL.steel, PAL.black);
-  r.rect(30, 26, w - 60, h - 52, PAL.terminalBg);
-  // scanlines
-  for (let y = 26; y < h - 26; y += 2) r.rect(30, y, w - 60, 1, PAL.black, 40);
-  // brass plate + rivets
-  r.rect(w / 2 - 60, 4, 120, 10, PAL.brass);
-  for (const [x, y] of [[26, 22], [w - 27, 22], [26, h - 23], [w - 27, h - 23]] as [number, number][]) r.circle(x, y, 2, PAL.brass);
-  return r;
-};
+const bgHomeMorning: ImageGen = (w, h, rng) => paintFlat(w, h, rng, false);
+const bgHomeNight: ImageGen = (w, h, rng) => paintFlat(w, h, rng, true);
 
 const deskBooth: ImageGen = (w, h, rng) => {
   const r = new Raster(w, h);
@@ -793,7 +621,7 @@ const docManifest: ImageGen = (w, h, rng) => {
 // Portraits
 // ---------------------------------------------------------------------------
 
-const SKIN = [0xf0d0b0, 0xe0b890, 0xc89870, 0xa87850, 0x885838, 0x684028];
+const SKIN = PORTRAIT_SKIN;
 
 function drawPart(r: Raster, layer: PortraitLayer, v: number, ox: number, oy: number, tint?: number) {
   const W = PORTRAIT_W,
@@ -1413,8 +1241,8 @@ export const IMAGE_GENERATORS: Record<string, ImageGen> = {
   'fig.mourner': figMourner,
   'bg.home_morning': bgHomeMorning,
   'bg.home_night': bgHomeNight,
-  'bg.street': bgStreet,
-  'bg.kiosk': bgKiosk,
+  'bg.street': (w, h, rng) => paintStreet(w, h, rng),
+  'bg.kiosk': (w, h, rng) => paintKioskScreen(w, h, rng),
   'desk.booth': deskBooth,
   'desk.surface': deskSurface,
   'desk.terminal': deskTerminal,

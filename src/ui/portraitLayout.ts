@@ -3,6 +3,8 @@
  * `portrait.parts` is a spritesheet of 64×80 frames; layers are drawn in LAYER order.
  */
 export const PORTRAIT_W = 64;
+/** Skin tones by `head` variant (the generator paints the head frames with these; the walker matches them). */
+export const PORTRAIT_SKIN = [0xf0d0b0, 0xe0b890, 0xc89870, 0xa87850, 0x885838, 0x684028];
 export const PORTRAIT_H = 80;
 
 export const PORTRAIT_LAYERS = ['clothes', 'head', 'eyes', 'mouth', 'hair', 'extra'] as const;

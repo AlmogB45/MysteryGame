@@ -100,13 +100,37 @@ export class CommuteScene extends RoomScene {
   private drawPeople(): void {
     // The coal queue (weekdays), drawn as quiet silhouettes.
     if (!this.plan.rest) {
-      for (let i = 0; i < 6; i++) {
-        const x = 30 + i * 22,
-          h = 34 + ((i * 7) % 6);
+      // Coats, hats, a shawl, a child holding a hand, a basket for the coal: each a little different.
+      const queue: { h: number; coat: number; hat: 'cap' | 'bowler' | 'shawl' | 'none'; basket?: boolean; child?: boolean }[] = [
+        { h: 40, coat: 0x2e2c2a, hat: 'cap' },
+        { h: 36, coat: 0x3a3430, hat: 'shawl', basket: true },
+        { h: 41, coat: 0x26282c, hat: 'bowler' },
+        { h: 25, coat: 0x4a3a30, hat: 'none', child: true },
+        { h: 37, coat: 0x3a3836, hat: 'shawl' },
+        { h: 39, coat: 0x2a2a2e, hat: 'cap', basket: true },
+      ];
+      queue.forEach((p, i) => {
+        const x = 32 + i * 21 + (p.child ? -6 : 0);
+        const foot = 268;
         const g = this.add.graphics();
-        g.fillStyle(PAL.sootDark, 0.85);
-        g.fillCircle(x, 268 - h + 4, 4).fillRect(x - 5, 268 - h + 8, 10, h - 14).fillRect(x - 4, 268 - 8, 3, 8).fillRect(x + 1, 268 - 8, 3, 8);
-      }
+        const top = foot - p.h;
+        const head = p.child ? 3.5 : 4;
+        const rim = 0x6a6a6c;
+        // legs and boots
+        g.fillStyle(0x1a1918, 1).fillRect(x - 4, foot - 9, 3, 9).fillRect(x + 1, foot - 9, 3, 9);
+        // coat: wider at the hem, a lit edge on the left (the light is from the street's end)
+        g.fillStyle(p.coat, 1).fillTriangle(x - 6, foot - 8, x + 6, foot - 8, x, top + head * 2);
+        g.fillRect(x - 5, top + head * 2 + 1, 10, p.h - head * 2 - 9);
+        g.fillStyle(rim, 0.5).fillRect(x - 5, top + head * 2 + 2, 1, p.h - head * 2 - 11);
+        // head
+        g.fillStyle(0x2a2622, 1).fillCircle(x, top + head, head);
+        if (p.hat === 'cap') g.fillStyle(0x24221f, 1).fillRect(x - 5, top + 1, 9, 3).fillRect(x + 2, top + 3, 4, 1);
+        if (p.hat === 'bowler') g.fillStyle(0x161616, 1).fillRect(x - 6, top + 2, 12, 2).fillEllipse(x, top + 1, 8, 6);
+        if (p.hat === 'shawl') g.fillStyle(0x4a3c34, 1).fillTriangle(x - 6, top + 10, x + 6, top + 10, x, top - 1).fillRect(x - 5, top + 3, 10, 7);
+        if (p.basket) g.fillStyle(0x5a4632, 1).fillRect(x + 4, foot - 20, 7, 6).lineStyle(1, 0x5a4632, 1).strokeEllipse(x + 7.5, foot - 21, 6, 6);
+        // breathing in the cold: a slow, small sway, each to their own time
+        if (!services.settings.reducedMotion) this.tweens.add({ targets: g, y: -0.6, duration: 1600 + i * 230, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: i * 180 });
+      });
     }
     if (greyCoatToday(this.sim.state)) {
       const g = this.add.graphics();
