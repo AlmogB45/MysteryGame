@@ -27,6 +27,11 @@ export function onZoomChange(fn: (z: number) => void): () => void {
   return () => listeners.delete(fn);
 }
 
+/** A phone or tablet: no mouse wheel, no ESC, no physical keyboard to count on. */
+export function isTouchDevice(): boolean {
+  return typeof window !== 'undefined' && ('ontouchstart' in window || (navigator.maxTouchPoints ?? 0) > 0) && !window.matchMedia?.('(pointer: fine)').matches;
+}
+
 export function windowZoom(): number {
   return computeZoom(window.innerWidth, window.innerHeight);
 }

@@ -10,6 +10,7 @@ import { defaultFamily } from '../sim/state';
 import type { Game } from '../sim/game';
 import { PAL } from '../ui/palette';
 import { DialogueBox } from '../ui/DialogueBox';
+import { isTouchDevice } from '../app/viewport';
 
 export interface Hotspot {
   zone: Phaser.GameObjects.Zone;
@@ -45,12 +46,15 @@ export abstract class RoomScene extends BaseScene {
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
       if (this.hoverLabel.visible) this.hoverLabel.setPosition(Math.min(p.worldX + 8, 560), Math.max(4, p.worldY - 14));
     });
-    this.input.keyboard?.on('keydown-ESC', () => {
+    const escape = () => {
       if (this.dialogue) return;
       if (this.escapeOverlay()) return;
       if (this.modal) this.modal.close();
       else this.openPause();
-    });
+    };
+    this.input.keyboard?.on('keydown-ESC', escape);
+    // No ESC on a phone: a small menu button in the corner does what it does.
+    if (isTouchDevice()) this.button(614, 22, '☰', escape, { w: 22, h: 16, size: 9, bg: PAL.sootDark, bgHover: PAL.soot, border: PAL.paperDark, textColor: PAL.paperLight }).container.setDepth(9500);
   }
 
   /** A scene's own overlay (not the modal slot) that ESC should close before the pause menu opens. */

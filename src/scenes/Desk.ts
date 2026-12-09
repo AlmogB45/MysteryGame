@@ -26,6 +26,7 @@ import { TerminalPanel } from '../ui/TerminalPanel';
 import { DialogueBox, playDialogue } from '../ui/DialogueBox';
 import { makePortrait } from '../ui/portrait';
 import { toast } from '../ui/widgets';
+import { isTouchDevice } from '../app/viewport';
 import { PAL } from '../ui/palette';
 import { TUNING } from '../sim/tuning';
 import { MONTHS, WEEKDAYS, weekdayIndex, formatClock, formatOfficial } from '../sim/calendar/calendar';
@@ -352,7 +353,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     });
     kb.on(`keydown-${K.rulebook}`, () => free() && this.openRulebook());
     kb.on(`keydown-${K.terminal}`, () => free() && this.openTerminal());
-    kb.on(`keydown-${K.pause}`, () => {
+    const escape = () => {
       if (this.picker) this.closePicker();
       else if (this.held) this.dropStamp();
       else if (this.overlay) this.overlay.close();
@@ -360,7 +361,10 @@ export class DeskScene extends BaseScene implements DeskHost {
       else if (this.mode !== 'none') this.setMode('none');
       else if (this.tools.mode) this.tools.off();
       else if (!this.dialogue && !this.pressing) this.openPause();
-    });
+    };
+    kb.on(`keydown-${K.pause}`, escape);
+    // No ESC on a phone: the same thing from a button in the corner of the booth.
+    if (isTouchDevice()) this.button(614, 22, '☰', escape, { w: 22, h: 16, size: 9, bg: PAL.sootDark, bgHover: PAL.soot, border: PAL.paperDark, textColor: PAL.paperLight }).container.setDepth(9500);
     kb.on(`keydown-${K.stampRecord}`, () => free() && this.pickStamp('RECORD'));
     kb.on(`keydown-${K.stampContest}`, () => free() && this.pickStamp('CONTEST'));
     kb.on(`keydown-${K.stampHeron}`, () => free() && this.rackStamps.has('HERON') && this.pickStamp('HERON'));

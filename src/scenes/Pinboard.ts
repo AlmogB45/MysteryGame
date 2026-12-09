@@ -70,6 +70,22 @@ export class PinboardScene extends BaseScene {
     this.dragLine = this.add.graphics().setDepth(1900);
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.drawDragLine(p));
     this.input.on('pointerup', (p: Phaser.Input.Pointer) => this.dropThread(p));
+    this.touchScroll(
+      () => !!this.sheet,
+      (dy, p) => {
+        if (this.dropdown) {
+          this.input.emit('wheel', p, [], 0, dy / 0.3);
+          return;
+        }
+        const overNotes = p.worldX < SHEET_X;
+        if (this.sheetFrom) {
+          this.sheetFrom = null;
+          this.sheetFromAt = null;
+          this.dragLine.clear();
+        }
+        this.scrollBy(dy, overNotes);
+      },
+    );
     const back = this.button(546, 324, 'Done', () => this.leave(), { w: 76, h: 18, size: 8, bg: PAL.paper, bgHover: PAL.paperLight, border: PAL.ink });
     bar.add([sheetBtn.container, this.stringBtn.container, back.container]);
     this.statusText = this.txt(200, 328, this.status(), { face: 'label', size: 6, color: PAL.paperLight });
@@ -446,7 +462,7 @@ export class PinboardScene extends BaseScene {
         const t = this.txt(0, 0, label, { face: 'hand', size: 8, color: confirmed ? PAL.stampGreen : val ? PAL.inkBlue : PAL.inkFaded, bold: !!val });
         if (!confirmed) {
           t.setInteractive({ useHandCursor: true });
-          t.on('pointerup', () => this.openDropdown(a, slot, t.x, t.y + lineY - t.y + 12 - this.sheetScroll));
+          t.on('pointerup', () => !this.touchScrolled && this.openDropdown(a, slot, t.x, t.y + lineY - t.y + 12 - this.sheetScroll));
         }
         put(t);
         if (!confirmed) {
@@ -499,7 +515,7 @@ export class PinboardScene extends BaseScene {
       t.setInteractive({ useHandCursor: true });
       t.on('pointerover', () => t.setColor('#9a3b32'));
       t.on('pointerout', () => t.setColor(id ? '#2a2e3a' : '#6a7288'));
-      t.on('pointerup', () => this.choose(a, slot, id));
+      t.on('pointerup', () => !this.touchScrolled && this.choose(a, slot, id));
       list.add(t);
     });
     if (opts.length * rowH > 290) {

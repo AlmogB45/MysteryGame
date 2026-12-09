@@ -59,6 +59,7 @@ export class MurmurScene extends BaseScene {
     this.maskG = this.make.graphics({}).fillRect(X0, Y0, W, H);
     this.list.setMask(this.maskG.createGeometryMask());
     this.input.on('wheel', (_p: unknown, _o: unknown, _dx: number, dy: number) => this.scrollBy(dy * 0.4));
+    this.touchScroll((p) => p.worldX >= X0 && p.worldX < X0 + W && p.worldY >= Y0 && p.worldY < Y0 + H, (dy) => this.scrollBy(dy));
     this.input.keyboard?.on('keydown-UP', () => this.scrollBy(-24));
     this.input.keyboard?.on('keydown-DOWN', () => this.scrollBy(24));
     this.input.keyboard?.on('keydown-ESC', () => {
@@ -127,7 +128,7 @@ export class MurmurScene extends BaseScene {
     const meta = `@${p.handle} · ${districtName(p.district)} · ${formatOfficial(dayToDate(p.day))} ${formatClock(p.time)}`;
     const head = this.txt(X0 + 4, y, meta, { face: 'terminal', size: 9, color: e.deleted ? 0x4a6a44 : 0x8aba7a });
     this.list.add(head);
-    head.setInteractive({ useHandCursor: true }).on('pointerup', () => this.show({ kind: 'profile', handle: p.handle }));
+    head.setInteractive({ useHandCursor: true }).on('pointerup', () => !this.touchScrolled && this.show({ kind: 'profile', handle: p.handle }));
     const recovered = this.sim.state.feed.recovered.includes(p.id);
     const shownText = e.deleted && !recovered ? `▒▒▒▒▒▒ ${TOMBSTONE}${e.deletedOn ? ` (${formatOfficial(dayToDate(e.deletedOn))})` : ''}` : p.text;
     const body = this.txt(X0 + 12, y + 11, shownText, { face: 'terminal', size: 10, color: e.deleted && !recovered ? 0x4a6a44 : PAL.terminalGreen, wrap: W - 110, lineSpacing: 0 });
@@ -137,6 +138,7 @@ export class MurmurScene extends BaseScene {
     if (tags && !(e.deleted && !recovered)) {
       const tg = this.txt(X0 + 12, bottom + 1, tags, { face: 'terminal', size: 8, color: 0x5a8a4a });
       tg.setInteractive({ useHandCursor: true }).on('pointerup', () => {
+        if (this.touchScrolled) return;
         this.search.set(`#${p.tags.find((t) => t !== p.district) ?? ''}`);
         this.doSearch(this.search.value);
       });

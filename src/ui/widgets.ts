@@ -5,6 +5,23 @@ import Phaser from 'phaser';
 import type { BaseScene } from '../scenes/BaseScene';
 import { PAL } from './palette';
 import type { TextOpts } from './fonts';
+import { isTouchDevice } from '../app/viewport';
+
+/** One hidden DOM input shared by every TextInput on a touch device (the soft keyboard types into it). */
+let domInput: HTMLInputElement | null = null;
+function softKeyboardInput(): HTMLInputElement {
+  if (domInput) return domInput;
+  const el = document.createElement('input');
+  el.type = 'text';
+  el.autocomplete = 'off';
+  el.setAttribute('autocorrect', 'off');
+  el.spellcheck = false;
+  // 16px stops iOS zooming the page; off to the side, nearly invisible, but focusable.
+  el.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0.01;font-size:16px;border:0;padding:0;z-index:-1;';
+  document.body.appendChild(el);
+  domInput = el;
+  return el;
+}
 
 export class TextInput {
   value = '';
@@ -56,15 +73,48 @@ export class TextInput {
     this.caret.setX(4 + (this.value ? this.text.width : 0));
   }
 
+  /** Typing comes from the soft keyboard (a hidden DOM input), not from Phaser's key events. */
+  private soft = false;
+
   focus(): void {
     this.focused = true;
     this.onFocus?.();
+    if (isTouchDevice()) this.openSoftKeyboard();
     this.draw();
   }
 
   blur(): void {
     this.focused = false;
+    if (this.soft) {
+      this.soft = false;
+      softKeyboardInput().blur();
+    }
     this.draw();
+  }
+
+  private openSoftKeyboard(): void {
+    const el = softKeyboardInput();
+    this.soft = true;
+    el.value = this.value;
+    el.maxLength = this.opts.maxLength ?? 40;
+    el.autocapitalize = this.opts.uppercase ? 'characters' : 'words';
+    el.oninput = () => {
+      if (!this.focused) return;
+      this.value = (this.opts.uppercase ? el.value.toUpperCase() : el.value).slice(0, this.opts.maxLength ?? 40);
+      this.onChange?.(this.value);
+      this.draw();
+    };
+    el.onkeydown = (e) => {
+      if (e.key === 'Enter' && this.focused) {
+        e.preventDefault();
+        el.blur();
+        this.onSubmit?.(this.value);
+      }
+    };
+    el.onblur = () => {
+      if (this.soft && this.focused) this.soft = false;
+    };
+    el.focus();
   }
 
   get isFocused(): boolean {
@@ -78,6 +128,7 @@ export class TextInput {
 
   private onKey(e: KeyboardEvent): void {
     if (!this.focused || !this.container.visible) return;
+    if (this.soft && document.activeElement === domInput) return; // the DOM input has it
     if (e.key === 'Enter') {
       e.preventDefault();
       this.onSubmit?.(this.value);
@@ -99,6 +150,7 @@ export class TextInput {
   }
 
   destroy(): void {
+    if (this.soft) softKeyboardInput().blur();
     this.scene.input.keyboard?.off('keydown', this.handler);
     this.container.destroy();
   }

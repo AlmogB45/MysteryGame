@@ -3,7 +3,7 @@
  */
 import Phaser from 'phaser';
 import { services } from './app/services';
-import { VIEW_W, VIEW_H, getZoom, setZoom, windowZoom } from './app/viewport';
+import { VIEW_W, VIEW_H, getZoom, setZoom, windowZoom, isTouchDevice } from './app/viewport';
 import { BootScene } from './scenes/Boot';
 import { TitleScene } from './scenes/Title';
 import { ResumeScene, DevJumpScene } from './scenes/Router';
@@ -99,13 +99,51 @@ const game = new Phaser.Game({
   },
 });
 
+/**
+ * The canvas keeps its integer zoom (crisp pixels), and is then scaled by CSS to fit the window when it
+ * doesn't fit (a phone: 640×360 is wider than most screens) — or, on a touch screen, to fill it.
+ * Phaser maps the pointer through the canvas's on-screen size, so taps land where they look.
+ */
+function fitCanvas(): void {
+  const canvas = game.canvas;
+  if (!canvas) return;
+  const z = getZoom();
+  const s = Math.min(window.innerWidth / (VIEW_W * z), window.innerHeight / (VIEW_H * z));
+  const scale = s < 1 || isTouchDevice() ? s : 1;
+  canvas.style.width = `${Math.floor(VIEW_W * z * scale)}px`;
+  canvas.style.height = `${Math.floor(VIEW_H * z * scale)}px`;
+  game.scale.refresh();
+}
+
 function onResize(): void {
   const z = windowZoom();
-  if (z === getZoom() && game.scale.width === VIEW_W * z) return;
-  game.scale.resize(VIEW_W * z, VIEW_H * z);
-  setZoom(z);
+  if (z !== getZoom() || game.scale.width !== VIEW_W * z) {
+    game.scale.resize(VIEW_W * z, VIEW_H * z);
+    setZoom(z);
+  }
+  fitCanvas();
 }
 window.addEventListener('resize', onResize);
+window.addEventListener('orientationchange', () => setTimeout(onResize, 300));
+game.events.once('ready', fitCanvas);
+
+// Phones: the first tap asks for the whole screen, sideways (Android honours both; iOS ignores them).
+if (isTouchDevice()) {
+  const goFull = () => {
+    window.removeEventListener('pointerup', goFull);
+    const el = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => void };
+    try {
+      const p = el.requestFullscreen?.() ?? el.webkitRequestFullscreen?.();
+      void Promise.resolve(p)
+        .then(() => (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.('landscape'))
+        .catch(() => undefined)
+        .finally(() => setTimeout(onResize, 300));
+    } catch {
+      /* not allowed here */
+    }
+  };
+  window.addEventListener('pointerup', goFull);
+}
 
 // Dev / test hooks (Playwright drives these).
 declare global {

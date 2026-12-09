@@ -3,7 +3,7 @@
  * keyboard focus navigation, and settings-aware restyling.
  */
 import Phaser from 'phaser';
-import { getZoom, onZoomChange, VIEW_W, VIEW_H } from '../app/viewport';
+import { getZoom, isTouchDevice, onZoomChange, VIEW_W, VIEW_H } from '../app/viewport';
 import { services } from '../app/services';
 import { buildStyle, type TextOpts } from '../ui/fonts';
 import { PAL, hex } from '../ui/palette';
@@ -207,6 +207,41 @@ export abstract class BaseScene extends Phaser.Scene {
   }
 
   /** Fade out then start another scene. */
+  /** A finger is (or was, until it lifted) scrolling: taps on what it lifts over don't count. */
+  protected touchScrolled = false;
+
+  /**
+   * Touch screens have no wheel: a finger dragged mostly up or down from inside `area` scrolls it,
+   * like the wheel does (`scroll(dy)`, positive = further down the list). A sideways drag is left alone
+   * (a thread being pulled). Mouse and pen are untouched.
+   */
+  protected touchScroll(area: (p: Phaser.Input.Pointer) => boolean, scroll: (dy: number, p: Phaser.Input.Pointer) => void): void {
+    if (!isTouchDevice()) return;
+    let start: { x: number; y: number } | null = null;
+    let lastY = 0;
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      this.touchScrolled = false;
+      start = area(p) ? { x: p.worldX, y: p.worldY } : null;
+      lastY = p.worldY;
+    });
+    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+      if (!start || !p.isDown) return;
+      if (!this.touchScrolled) {
+        const dx = Math.abs(p.worldX - start.x),
+          dy = Math.abs(p.worldY - start.y);
+        if (dy < 6) return;
+        if (dx > dy) {
+          start = null;
+          return;
+        }
+        this.touchScrolled = true;
+      }
+      scroll(lastY - p.worldY, p);
+      lastY = p.worldY;
+    });
+    this.input.on('pointerup', () => (start = null));
+  }
+
   goto(key: string, data?: object, ms = 400, color = 0x000000): void {
     const r = (color >> 16) & 255,
       g = (color >> 8) & 255,

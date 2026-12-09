@@ -2,19 +2,27 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#000000" />
     <title>The Ledger of Ostrel</title>
     <style>
-      html, body { margin: 0; padding: 0; height: 100%; background: #000; overflow: hidden; }
+      html, body { margin: 0; padding: 0; height: 100%; background: #000; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
       #game { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
       #game canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
       #boot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
               color: #b8a888; font: 14px Georgia, serif; letter-spacing: 0.2em; }
+      #rotate { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center;
+                gap: 14px; background: #000; color: #b8a888; font: 15px Georgia, serif; letter-spacing: 0.08em; text-align: center; z-index: 10; padding: 24px; }
+      #rotate b { font-size: 34px; font-weight: normal; }
+      @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
     </style>
   </head>
   <body>
     <div id="boot">THE LEDGER OF OSTREL</div>
     <div id="game"></div>
+    <div id="rotate"><b>&#x21bb;</b>Turn your phone sideways.<br />The Ledger of Ostrel is played in landscape.</div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
