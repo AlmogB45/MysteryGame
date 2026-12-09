@@ -5,7 +5,10 @@
  */
 import type { Shift } from '../shift/shift';
 import { actionFor, type Action } from './verdict';
-import { contestable, type CorrectionSlip } from './slip';
+import { contestable, scoreSlip, type CorrectionSlip } from './slip';
+import { pullThread, refFromKey } from './thread';
+import { refValue, type XRef } from './crossref';
+import { docType } from './analyze';
 import type { Case, Issue } from './types';
 
 export interface Solution {
@@ -53,4 +56,35 @@ export function actPerfectly(shift: Shift): ReturnType<Shift['act']> {
   const s = solveCase(shift, c);
   if (s.slip) shift.setSlip(s.slip);
   return shift.act(s.action);
+}
+
+/**
+ * The one-thread route to a contest (docs/DESK_REDESIGN.md §11): the two things a clerk could click so
+ * that choosing the first as the wrong end makes an exact slip. Prints the Ledger when the truth is
+ * there, as a player would. Null when no single thread can show the fault (the pen's cases). Used by the
+ * last of Oske's hints and by tests; never to grade.
+ */
+export function threadRoute(shift: Shift, c: Case, print = true): { wrong: XRef; other: XRef; slip: CorrectionSlip } | null {
+  const issue = contestable(c)[0];
+  if (!issue?.wrong) return null;
+  if (print) reachableSource(shift, issue, true);
+  const content = shift.content;
+  const desk = shift.deskDocs();
+  const others: XRef[] = [{ kind: 'calendar' }, { kind: 'face' }];
+  for (const r of shift.rulesInForce()) if (r.cite || Object.keys(r.requires).length || /seal/i.test(r.text)) others.push({ kind: 'rule', ruleId: r.id });
+  for (const d of desk) {
+    for (const f of docType(content, d)?.fields ?? []) others.push({ kind: 'field', docId: d.id, field: f.key });
+    for (const k of ['_rev', '_seal', '_photo', '_sig', '_form']) others.push({ kind: 'field', docId: d.id, field: k });
+  }
+  for (const end of [issue.wrong, ...(issue.alsoWrong ?? [])]) {
+    const wrong = refFromKey(end);
+    for (const other of others) {
+      if (other.kind === 'field' && wrong.kind === 'field' && other.docId === wrong.docId && other.field === wrong.field) continue;
+      const t = pullThread(content, c, desk, wrong, other, shift.plan.date);
+      if (t.result !== 'mismatch' || t.explained) continue;
+      const slip: CorrectionSlip = { field: end, value: refValue(content, c, desk, other, shift.plan.date), source: `thread:${t.id}` };
+      if (scoreSlip(c, slip, desk, [t]).result === 'full') return { wrong, other, slip };
+    }
+  }
+  return null;
 }

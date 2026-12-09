@@ -20,7 +20,7 @@ import type { XRef } from '../sim/cases/crossref';
 import { refKey, refFromKey, type Thread } from '../sim/cases/thread';
 import type { ContestOption, CorrectionSlip } from '../sim/cases/slip';
 import { ACTION_LABEL, type Action } from '../sim/cases/verdict';
-import { solveCase } from '../sim/cases/solve';
+import { solveCase, threadRoute } from '../sim/cases/solve';
 import { timelyGreeting } from '../sim/shift/greeting';
 import { DocumentView, FOLD_H, FOLD_W, cosmeticRng } from '../ui/DocumentView';
 import { RulebookPanel } from '../ui/RulebookPanel';
@@ -204,7 +204,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.endShiftBtn.container.setVisible(false);
     this.coach.anchor('clock', 370, 18, 46, 60);
     // Quota tally, and the forms-in-use notice, on the board.
-    this.tallyText = this.txt(512, 21, '', { face: 'hand', size: 7, color: PAL.ink, wrap: 30 });
+    this.tallyText = this.txt(512, 21, '', { face: 'hand', size: 7, color: PAL.ink });
     this.tallyG = this.add.graphics();
     this.txt(552, 26, this.formsNotice(), { face: 'type', size: 3.6, color: PAL.ink, wrap: 30, lineSpacing: 0 });
     const nz = this.add.zone(546, 20, 40, 38).setOrigin(0, 0).setInteractive({ useHandCursor: true });
@@ -1564,11 +1564,19 @@ export class DeskScene extends BaseScene implements DeskHost {
     if (tier === 1) this.oskeNote(`A mismatch is only a mismatch. If it matters, pick up CONTESTED (${shownKey(services.settings.keys.stampContest)}) and say which end of your thread is wrong.`);
     else if (tier === 2) this.oskeNote('A contest carries a slip: which entry is wrong, what is true, and what proves it. A thread between the two gives you all three.');
     else {
+      // The last hint names the thread to pull, if one can show it; otherwise what to circle and cite.
+      const route = threadRoute(this.shift, c, false);
+      if (route) {
+        const a = this.shortRef(refKey(route.wrong), true),
+          b = this.shortRef(refKey(route.other), true);
+        const ledger = route.other.kind === 'field' && this.shift.deskDocs().find((d) => d.id === (route.other as { docId: string }).docId)?.type === 'ledger_extract';
+        return this.oskeNote(`Click ${a}, then ${b}${ledger ? ' (the Ledger, printed at the terminal)' : ''}. Then CONTESTED: ${a} is the wrong end.`);
+      }
       const sol = solveCase(this.shift, c, false);
       if (!sol.slip) return;
       const what = labelOfRef(this.sim, this.shift, sol.slip.field);
       const proof = sol.slip.source ? labelOfRef(this.sim, this.shift, sol.slip.source) : 'the Ledger, printed at the terminal';
-      this.oskeNote(`Look at ${what}. ${sol.slip.value ? `The true entry is "${sol.slip.value}". ` : ''}The proof is ${proof}.`);
+      this.oskeNote(`Take the pen to ${what}. ${sol.slip.value ? `The true entry is "${sol.slip.value}". ` : ''}The proof is ${proof}.`);
     }
   }
 
@@ -1868,6 +1876,9 @@ export class DeskScene extends BaseScene implements DeskHost {
     const n = this.shift.processed;
     this.tallyText.setText(`Quota ${q}\nDone ${n}${this.shift.streak >= 3 ? `\nRun ${this.shift.streak}` : ''}`);
     this.tallyText.setColor(n >= q ? '#4a6b44' : '#2a2e3a');
+    // On its note, whatever the text size ("Quota 5" used to wrap, and "Done" fall off the paper).
+    this.tallyText.setScale(1);
+    this.tallyText.setScale(Math.min(1, 31 / Math.max(1, this.tallyText.width), 36 / Math.max(1, this.tallyText.height)));
     // His own pencil tally on the cork under the note: a stroke for each case put right (gated in fives),
     // a small cross for each citation.
     const g = this.tallyG;
@@ -2207,6 +2218,18 @@ export class DeskScene extends BaseScene implements DeskHost {
   /** 'pen' takes the pen out; anything else puts it down (the thread needs no mode now). */
   testMode(m: string): void {
     this.setPen(m === 'pen');
+  }
+  /** The one-thread route to the current contest (prints the Ledger if that's where the truth is). */
+  testThreadRoute(): { wrong: XRef; other: XRef; slip: CorrectionSlip } | null {
+    const c = this.shift.current;
+    const r = c ? threadRoute(this.shift, c, true) : null;
+    // A printed extract must be on the desk, as the terminal would put it there.
+    for (const d of this.shift.deskDocs()) if (!this.docViews.has(d.id) && d.type === 'ledger_extract') this.placeDoc(d, 330, 196, false);
+    return r;
+  }
+  /** Pull a thread through the desk's own path (sound, label, pad), by refs. */
+  testPull(a: XRef, b: XRef): void {
+    this.pull(a, b);
   }
   /** The contest card's answers (the ends of the clerk's own disagreeing threads). */
   testContestOptions(): ContestOption[] {

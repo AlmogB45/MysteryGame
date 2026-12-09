@@ -16,6 +16,7 @@ import { contestable, contestableEnd, scoreSlip } from '../../src/sim/cases/slip
 import { pullThread, refFromKey } from '../../src/sim/cases/thread';
 import { refValue, type XRef } from '../../src/sim/cases/crossref';
 import { docType } from '../../src/sim/cases/analyze';
+import { threadRoute } from '../../src/sim/cases/solve';
 import type { Case } from '../../src/sim/cases/types';
 import type { Shift } from '../../src/sim/shift/shift';
 
@@ -172,6 +173,35 @@ describe('coverage', () => {
       }
     }
     expect(n).toBeGreaterThan(30);
+    expect(ok / n).toBeGreaterThanOrEqual(0.95);
+  });
+});
+
+describe('the one-thread route (the last of the hints)', () => {
+  it('names the two things to click, and the slip they make is exact', () => {
+    const { s, c, req } = caseWith('R5H', 'R-3', 'AMEND', 'form-name');
+    const r = threadRoute(s, c)!;
+    expect(r).toBeTruthy();
+    expect(r.wrong).toEqual({ kind: 'field', docId: req.id, field: 'name' });
+    const t = s.thread(r.wrong, r.other)!;
+    const o = s.contestOptions().find((x) => x.threadId === t.id && x.slip.field === `${req.id}.name`)!;
+    expect(scoreSlip(c, o.slip, s.deskDocs(), s.currentThreads()).result).toBe('full');
+  });
+
+  it('finds a route for nearly every generated contest', () => {
+    let n = 0,
+      ok = 0;
+    for (const day of [3, 7, 11, 15, 19, 23, 27, 31]) {
+      const g = newGame('ROUTE', day);
+      const shift = g.startShift();
+      for (const c of shift.queue) {
+        if (c.authored || acceptedActions(c).length !== 1 || acceptedActions(c)[0] !== 'CONTEST' || !contestable(c)[0]) continue;
+        shift.index = shift.queue.indexOf(c);
+        n++;
+        if (threadRoute(shift, c)) ok++;
+      }
+    }
+    expect(n).toBeGreaterThan(10);
     expect(ok / n).toBeGreaterThanOrEqual(0.95);
   });
 });

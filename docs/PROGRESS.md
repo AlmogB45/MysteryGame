@@ -48,7 +48,11 @@ Then polish (B-093…B-097): petitioners seen through the glass only, papers fan
 taking an eager action, key names as players read them, one-click look-ups at the terminal for the names and
 numbers on the case's papers, a thread that twangs when tied, a pencil tally on the quota board, and new
 placeholder art for the flat (bed, window) and the kiosk.
-Tests: `tests/unit/round5.test.ts` (8), `tests/e2e/round5.spec.ts` (3).
+Tests: `tests/unit/round5.test.ts` (10), `tests/e2e/round5.spec.ts` (3). The last of Oske's hints names
+the one thread to pull (`threadRoute()` in solve.ts) when one can show the fault.
+Verified: 166 unit, 44/44 e2e, the all-days sweep, progression audit, build, desktop smoke, the UI audit at
+text scale 1 / 1.15 / 1.3 and the readable font; and a bot that played all 35 days through the contest card
+(every contest EXACT: 110 by one thread, 4 by the pen).
 
 ## Exact next step (optional — nothing is broken)
 1. Replace the placeholders the play-through noticed most: the bed, the rain painted into the window, the kiosk's empty plate.

@@ -77,6 +77,16 @@ export class Shift {
     this.clock = plan.shiftStart;
   }
 
+  /** The content the shift runs under (for the solver and tests). */
+  get content(): Game['content'] {
+    return this.game.content;
+  }
+
+  /** The rules in force today. */
+  rulesInForce(): ReturnType<Game['rules']> {
+    return this.game.rules();
+  }
+
   get current(): Case | null {
     return this.queue[this.index] ?? null;
   }

@@ -49,6 +49,7 @@ Regression tests: `tests/unit/round5.test.ts` (8), `tests/e2e/round5.spec.ts` (3
 | B-094 | The coach and the handbook named the stamp keys "ONE" and "TWO" | Keys shown as players read them (`shownKey`) |
 | B-095 | A clerk who did the next thing while a "Next" card was up (clicked an entry during "Read the request first") was then made to wait for it again | The coach takes an action meant for the next step |
 | B-096 | The second paper of a case landed 40 px under the first, hiding most of it (the first case's date of birth under the booklet) | Papers fan down the whole height of the desk |
+| B-098 | At the largest text size the quota note wrapped "Quota 5" and "Done" fell off the paper | Fitted to the note |
 | B-097 | The flat's window had rain painted into it on dry days; the bed was a beige block; the kiosk had a blank plate | Rooftops through the window (rain only when it rains); a quilt and an iron bed; the kiosk's keys, coin box and name |
 
 ## Playtest Round 4 — a hand play-through and a two-seed RNG comparison, 13–14.X.2026
