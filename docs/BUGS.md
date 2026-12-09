@@ -45,6 +45,11 @@ Regression tests: `tests/unit/round5.test.ts` (8), `tests/e2e/round5.spec.ts` (3
 | B-090 | The family portrait's motto collided with a two-line caption at larger text | Placed under the caption |
 | B-091 | The thread pad cut each thread at 62 characters; the slip's PROOF line was squashed flat to fit | Short "Paper · Entry" lines; one-line fields shrink evenly |
 | B-092 | A rulebook clause stayed highlighted after the pointer left it | Cleared on pointer-out |
+| B-093 | A petitioner leaving the window sank through the counter and over the desk (arrivals rose through it) | Seen through the glass only (a mask on the booth window) |
+| B-094 | The coach and the handbook named the stamp keys "ONE" and "TWO" | Keys shown as players read them (`shownKey`) |
+| B-095 | A clerk who did the next thing while a "Next" card was up (clicked an entry during "Read the request first") was then made to wait for it again | The coach takes an action meant for the next step |
+| B-096 | The second paper of a case landed 40 px under the first, hiding most of it (the first case's date of birth under the booklet) | Papers fan down the whole height of the desk |
+| B-097 | The flat's window had rain painted into it on dry days; the bed was a beige block; the kiosk had a blank plate | Rooftops through the window (rain only when it rains); a quilt and an iron bed; the kiosk's keys, coin box and name |
 
 ## Playtest Round 4 — a hand play-through and a two-seed RNG comparison, 13–14.X.2026
 

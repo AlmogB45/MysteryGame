@@ -46,6 +46,13 @@ export interface Settings {
   tutorialsSeen: string[];
 }
 
+/** How a stored key name reads to a player: digits as digits ("ONE" → "1"). */
+export function shownKey(name: string): string {
+  const digits = ['ZERO', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE'];
+  const i = digits.indexOf(name);
+  return i >= 0 ? String(i) : name;
+}
+
 export const DEFAULT_KEYS: KeyBindings = {
   thread: 'TAB',
   rulebook: 'B',

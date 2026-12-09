@@ -10,6 +10,7 @@ import { showMargin } from '../ui/innerLife';
 import Phaser from 'phaser';
 import { BaseScene, type UIButton } from './BaseScene';
 import { services } from '../app/services';
+import { shownKey } from '../settings/settings';
 import { newSession } from '../app/flow';
 import { defaultFamily } from '../sim/state';
 import type { Game } from '../sim/game';
@@ -106,6 +107,8 @@ export class DeskScene extends BaseScene implements DeskHost {
   private partialCount = 0;
   private mismatchAt = 0;
   private bellG!: Phaser.GameObjects.Graphics;
+  private tallyG!: Phaser.GameObjects.Graphics;
+  private windowMask!: Phaser.Display.Masks.GeometryMask;
   private bellLabel!: Phaser.GameObjects.Text;
   private trayG!: Phaser.GameObjects.Graphics;
   private padPrev: boolean[] = [];
@@ -202,6 +205,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.coach.anchor('clock', 370, 18, 46, 60);
     // Quota tally, and the forms-in-use notice, on the board.
     this.tallyText = this.txt(512, 21, '', { face: 'hand', size: 7, color: PAL.ink, wrap: 30 });
+    this.tallyG = this.add.graphics();
     this.txt(552, 26, this.formsNotice(), { face: 'type', size: 3.6, color: PAL.ink, wrap: 30, lineSpacing: 0 });
     const nz = this.add.zone(546, 20, 40, 38).setOrigin(0, 0).setInteractive({ useHandCursor: true });
     nz.on('pointerup', () => toast(this, `Forms in use today: ${this.formsNotice().replace(/\n/g, ' · ')}`, 'info', 150));
@@ -212,6 +216,9 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.speech.setDepth(50);
     this.speechBg.setDepth(49);
     this.coach.anchor('window', 20, 10, 320, 110);
+    // People are seen through the glass only: they rise from behind the counter and sink behind it again
+    // (they used to slide down over the counter and onto the desk).
+    this.windowMask = this.make.graphics({}).fillRect(10, 4, 324, 119).createGeometryMask();
     // The face at the window: an end of a thread, or a thing to circle (a stranger's photograph).
     const face = this.add.zone(136, 40, 72, 80).setOrigin(0, 0).setInteractive();
     face.on('pointerdown', () => this.shift.current?.petitioner && (this.pressedEnd = { kind: 'face' }));
@@ -313,7 +320,7 @@ export class DeskScene extends BaseScene implements DeskHost {
       img.on('pointerover', () => this.held !== s && this.tweens.add({ targets: img, y: RACK_Y - 3, duration: 80 }));
       img.on('pointerout', () => this.tweens.add({ targets: img, y: RACK_Y, duration: 80 }));
       this.rackStamps.set(s, img);
-      const key = keyFor[s].replace('ONE', '1').replace('TWO', '2').replace('THREE', '3');
+      const key = shownKey(keyFor[s]);
       this.txt(x + 14, 357, key, { face: 'label', size: 5, color: PAL.paperShadow, align: 'center' }).setOrigin(0.5, 1).setDepth(RACK_DEPTH);
     });
     this.txt(458, 308, 'SO RECORDED · CONTESTED', { face: 'label', size: 4.5, color: PAL.paperShadow }).setDepth(RACK_DEPTH);
@@ -442,6 +449,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.mismatchAt = 0;
     if (c.petitioner) {
       this.portrait = makePortrait(this, 140, 122, c.petitioner.portrait as never, c.petitioner.portraitKey);
+      this.portrait.setMask(this.windowMask);
       this.portrait.setDepth(5);
       this.tweens.add({ targets: this.portrait, y: 42, duration: 700, ease: 'Sine.easeOut', onComplete: () => this.arrive(c) });
     } else this.arrive(c);
@@ -459,7 +467,15 @@ export class DeskScene extends BaseScene implements DeskHost {
     const req = c.docs.find((d) => d.type.startsWith('form_')) ?? c.docs[0];
     const rest = c.docs.filter((d) => d !== req).sort((a, b) => this.area(b) - this.area(a));
     if (req) this.placeDoc(req, 150, 148, true);
-    rest.forEach((d, i) => this.placeDoc(d, 318 + (i % 3) * 22, 150 + i * 40, true));
+    // The other papers fan down the right of the request, spread over the whole height of the desk (they
+    // used to stack 40 px apart, the second hiding most of the first — a certificate's date of birth under
+    // the booklet on the very first case).
+    const heights = rest.map((d) => this.size(d).h);
+    rest.forEach((d, i) => {
+      const k = rest.length > 1 ? i / (rest.length - 1) : 0;
+      const y = 150 + k * Math.max(0, 206 - (heights[i] ?? 0));
+      this.placeDoc(d, 318 + (i % 2) * 14, Math.max(150 + i * 30, Math.round(y)), true);
+    });
     if (c.tutorial.length) this.showTutorial(c.tutorial);
     this.refreshPad();
     this.refreshQuestion();
@@ -479,9 +495,14 @@ export class DeskScene extends BaseScene implements DeskHost {
   }
 
   private area(d: Doc): number {
+    const s = this.size(d);
+    return s.w * s.h;
+  }
+
+  private size(d: Doc): { w: number; h: number } {
     const t = docType(services.content, d);
     const img = t ? (this.textures.get(t.stock).getSourceImage() as HTMLImageElement) : null;
-    return img ? img.width * img.height : 0;
+    return img ? { w: img.width, h: img.height } : { w: 0, h: 0 };
   }
 
   private ask(c: Case): void {
@@ -731,6 +752,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.letGo();
     const t = this.shift.thread(a, b);
     if (!t) return;
+    this.tiedAt.set(t.id, this.time.now);
     const at = this.anchorOf(b) ?? { x: 320, y: 200 };
     const from = this.anchorOf(a) ?? at;
     const mid = { x: Phaser.Math.Clamp((from.x + at.x) / 2, 50, 590), y: Phaser.Math.Clamp((from.y + at.y) / 2 - 8, 16, 348) };
@@ -788,6 +810,9 @@ export class DeskScene extends BaseScene implements DeskHost {
     if (slip.source && thenStamp) this.pickStamp('CONTEST');
     else if (!slip.source) toast(this, 'On the slip: choose what is TRUE and the PROOF. Then stamp CONTESTED.', 'info', 170);
   }
+
+  /** When each thread was tied (for its twang). */
+  private tiedAt = new Map<string, number>();
 
   /** An end off the paper (the face, the calendar) pressed: let go over an entry and the thread is tied (a drag). */
   private pressedEnd: XRef | null = null;
@@ -892,6 +917,8 @@ export class DeskScene extends BaseScene implements DeskHost {
     card.setAlpha(0);
     this.tweens.add({ targets: card, alpha: 1, duration: 140 });
     this.contestCard = card;
+    // The lesson's card stands beside this one, not over it.
+    this.coach.anchor('contest', x0, top, W, h);
     services.audio.sfx('sfx.paper', { volume: 0.4, rate: 1.4 });
     this.coach.event('contest-card');
   }
@@ -959,7 +986,10 @@ export class DeskScene extends BaseScene implements DeskHost {
         b = this.anchorOf(refFromKey(t.b));
       if (!a || !b) continue;
       const col = t.result === 'mismatch' ? color : t.result === 'match' ? 0x6a8a5a : PAL.inkFaded;
-      const sag = Math.min(14, Math.hypot(a.x - b.x, a.y - b.y) * 0.08);
+      // A thread just tied twangs, then hangs with its usual sag.
+      const age = this.time.now - (this.tiedAt.get(t.id) ?? -1e6);
+      const twang = services.settings.reducedMotion ? 0 : 16 * Math.exp(-age / 110) * Math.cos(age / 38);
+      const sag = Math.min(14, Math.hypot(a.x - b.x, a.y - b.y) * 0.08) + twang;
       g.lineStyle(t.result === 'mismatch' ? 1.5 : 1, col, 0.9);
       const curve = new Phaser.Curves.QuadraticBezier(new Phaser.Math.Vector2(a.x, a.y), new Phaser.Math.Vector2((a.x + b.x) / 2, (a.y + b.y) / 2 + sag), new Phaser.Math.Vector2(b.x, b.y));
       curve.draw(g, 16);
@@ -1099,7 +1129,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     }
     if (open && !this.shift.currentSlip() && this.shift.contestOptions().length) {
       const K = services.settings.keys;
-      L.add(this.txt(SLIP.x + 4, SLIP.y + SLIP.h - 15, `To contest: pick up CONTESTED (${K.stampContest.replace('TWO', '2')}).`, { face: 'label', size: 4, color: PAL.inkSoft }));
+      L.add(this.txt(SLIP.x + 4, SLIP.y + SLIP.h - 15, `To contest: pick up CONTESTED (${shownKey(K.stampContest)}).`, { face: 'label', size: 4, color: PAL.inkSoft }));
     }
     if (threads.length) {
       const clr = this.txt(SLIP.x + SLIP.w - 30, SLIP.y + 2, 'clear', { face: 'label', size: 4.5, color: PAL.inkFaded }).setInteractive({ useHandCursor: true });
@@ -1531,7 +1561,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     const key = `${c.id}:${tier}`;
     if (this.hintsShown.has(key)) return;
     this.hintsShown.add(key);
-    if (tier === 1) this.oskeNote(`A mismatch is only a mismatch. If it matters, pick up CONTESTED (${services.settings.keys.stampContest.replace('TWO', '2')}) and say which end of your thread is wrong.`);
+    if (tier === 1) this.oskeNote(`A mismatch is only a mismatch. If it matters, pick up CONTESTED (${shownKey(services.settings.keys.stampContest)}) and say which end of your thread is wrong.`);
     else if (tier === 2) this.oskeNote('A contest carries a slip: which entry is wrong, what is true, and what proves it. A thread between the two gives you all three.');
     else {
       const sol = solveCase(this.shift, c, false);
@@ -1636,6 +1666,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     const powerCut = this.sim.state.flags.powerCut === this.sim.day;
     const panel = new TerminalPanel(this, this.shift, {
       prefill,
+      suggestions: this.paperNames(),
       disabled: powerCut ? 'NO POWER. THE TERMINAL IS DARK.' : null,
       onPrint: (doc) => {
         const v = this.placeDoc(doc, 330 + this.ledgerSlipOffset, 196 + this.ledgerSlipOffset, false);
@@ -1652,6 +1683,19 @@ export class DeskScene extends BaseScene implements DeskHost {
     });
     this.overlay = panel;
     this.coach.event('terminal');
+  }
+
+  /** Names and Ledger numbers on the current case's own papers (one-click look-ups at the terminal). */
+  private paperNames(): string[] {
+    const out = new Set<string>();
+    for (const d of this.shift.current?.docs ?? []) {
+      for (const f of docType(services.content, d)?.fields ?? []) {
+        const v = (d.values[f.key] ?? '').trim();
+        if (v && /^(name|ledgerNo)$/.test(f.attr) && !/^[-—–\s]+$/.test(v)) out.add(v);
+      }
+    }
+    // Names first, then numbers.
+    return [...out].sort((a, b) => Number(/\d/.test(a)) - Number(/\d/.test(b)));
   }
 
   private showTutorial(lines: string[]): void {
@@ -1824,6 +1868,29 @@ export class DeskScene extends BaseScene implements DeskHost {
     const n = this.shift.processed;
     this.tallyText.setText(`Quota ${q}\nDone ${n}${this.shift.streak >= 3 ? `\nRun ${this.shift.streak}` : ''}`);
     this.tallyText.setColor(n >= q ? '#4a6b44' : '#2a2e3a');
+    // His own pencil tally on the cork under the note: a stroke for each case put right (gated in fives),
+    // a small cross for each citation.
+    const g = this.tallyG;
+    g.clear();
+    let x = 511;
+    const y = 60;
+    let right = 0;
+    for (const v of this.shift.verdicts) {
+      if (x > 586) break;
+      if (v.correct) {
+        right++;
+        if (right % 5 === 0) {
+          g.lineStyle(1, 0x2a2e3a, 0.85).lineBetween(x - 17, y + 6, x + 1, y);
+          x += 5;
+        } else {
+          g.lineStyle(1, 0x2a2e3a, 0.85).lineBetween(x, y - 1, x + 0.5, y + 7);
+          x += 4;
+        }
+      } else {
+        g.lineStyle(1, PAL.stampRed, 0.9).lineBetween(x, y, x + 4, y + 5).lineBetween(x + 4, y, x, y + 5);
+        x += 7;
+      }
+    }
     this.bellLabel.setVisible(this.deskState === 'idle');
   }
 

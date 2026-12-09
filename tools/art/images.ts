@@ -240,10 +240,31 @@ function flat(w: number, h: number, rng: Rng, night: boolean): Raster {
   // floor
   planks(r, 0, 250, w, 110, rng, night ? { base: mix(PAL.wood, PAL.night, 0.5), dark: PAL.woodDark, light: mix(PAL.woodLight, PAL.night, 0.4) } : undefined, 14);
   r.rect(0, 246, w, 4, PAL.woodDark);
-  // window
-  roomWindow(r, 60, 50, 110, 120, night ? [PAL.night, PAL.nightBlue] : [PAL.coldLight, PAL.paperShadow], PAL.woodDark);
-  if (!night) for (let i = 0; i < 120; i++) { const x = rng.int(62, 168), y = rng.int(52, 168); r.line(x, y, x, y + 3, PAL.rain, 90); }
-  else for (let i = 0; i < 5; i++) r.set(rng.int(70, 160), rng.int(60, 100), PAL.lampDim);
+  // window: the sky, and the roofs across Coalgate (rain is the scene's own, only on wet days)
+  const sky: [number, number] = night ? [PAL.night, PAL.nightBlue] : [PAL.coldLight, mix(PAL.paperShadow, PAL.coldLight, 0.4)];
+  r.vgrad(60, 50, 110, 120, sky[0], sky[1], 6);
+  if (night) for (let i = 0; i < 6; i++) r.set(rng.int(70, 160), rng.int(56, 96), PAL.lampDim);
+  else {
+    // a smudge of cloud
+    r.ellipse(92, 72, 18, 5, mix(PAL.paperLight, PAL.coldLight, 0.4), 150);
+    r.ellipse(140, 84, 14, 4, mix(PAL.paperLight, PAL.coldLight, 0.5), 120);
+  }
+  const roofFar = night ? mix(PAL.night, PAL.sootDark, 0.4) : mix(PAL.coldDark, PAL.coldLight, 0.45);
+  const roofNear = night ? PAL.sootDark : mix(PAL.coldDark, PAL.soot, 0.35);
+  // far roofs, then near ones with chimney stacks
+  for (let x = 60; x < 170; x += 22) r.poly([[x, 140], [x + 11, 128 + (x % 3) * 2], [x + 22, 140]], roofFar);
+  r.rect(60, 140, 110, 30, roofFar);
+  r.rect(60, 150, 110, 20, roofNear);
+  for (const cx of [72, 104, 146]) {
+    r.rect(cx, 141, 6, 10, roofNear);
+    r.rect(cx - 1, 140, 8, 2, mix(roofNear, PAL.black, 0.2));
+  }
+  for (const [wx, wy] of [[80, 156], [118, 158], [154, 155]] as [number, number][]) r.rect(wx, wy, 4, 4, night ? PAL.lampDim : mix(roofNear, PAL.coldLight, 0.3));
+  r.outline(58, 48, 114, 124, PAL.woodDark);
+  r.outline(59, 49, 112, 122, PAL.woodDark);
+  r.rect(60 + 55 - 1, 50, 2, 120, PAL.woodDark);
+  r.rect(60, 50 + 60 - 1, 110, 2, PAL.woodDark);
+  r.rect(56, 172, 118, 3, PAL.woodDark); // sill
   // curtain
   r.rect(48, 44, 16, 140, night ? mix(PAL.stampRed, PAL.night, 0.6) : mix(PAL.stampRed, PAL.paper, 0.3));
   r.rect(166, 44, 16, 140, night ? mix(PAL.stampRed, PAL.night, 0.6) : mix(PAL.stampRed, PAL.paper, 0.3));
@@ -271,9 +292,38 @@ function flat(w: number, h: number, rng: Rng, night: boolean): Raster {
   r.rect(566, 126, 58, 114, PAL.wood);
   r.circle(572, 186, 2, PAL.brass);
   r.rect(560, 252, 70, 10, mix(PAL.stampRed, PAL.soot, 0.5));
-  // bed edge (right foreground)
-  r.rect(0, 280, 140, 80, night ? mix(PAL.paper, PAL.night, 0.6) : PAL.paperShadow);
-  r.rect(0, 276, 140, 6, PAL.woodDark);
+  // the foot of his bed (left foreground): an iron frame, a patched quilt, a blanket over the rail
+  const dim = (c: number) => (night ? mix(c, PAL.night, 0.55) : c);
+  const quiltA = dim(mix(PAL.inkBlue, PAL.paperShadow, 0.55));
+  const quiltB = dim(mix(PAL.stampRed, PAL.paperShadow, 0.6));
+  const quiltC = dim(mix(PAL.paper, PAL.paperShadow, 0.3));
+  r.rect(0, 284, 136, 76, quiltC);
+  for (let qy = 0; qy < 4; qy++)
+    for (let qx = 0; qx < 6; qx++) {
+      const c = (qx + qy) % 3 === 0 ? quiltA : (qx + qy) % 3 === 1 ? quiltB : quiltC;
+      r.rect(qx * 23, 290 + qy * 18, 22, 17, c);
+      r.rect(qx * 23, 290 + qy * 18 + 16, 22, 1, dim(mix(c, PAL.black, 0.25)));
+    }
+  // the turned-down hem, and the quilt's soft shadow toward the frame
+  r.rect(0, 282, 136, 8, dim(PAL.paperLight));
+  r.rect(0, 289, 136, 1, dim(PAL.paperShadow));
+  r.rect(126, 284, 10, 76, dim(mix(quiltC, PAL.black, 0.3)), 140);
+  // iron footboard: two posts and rails
+  const iron = dim(mix(PAL.sootDark, PAL.steel, 0.3));
+  const ironLight = dim(PAL.steel);
+  r.rect(136, 262, 5, 98, iron);
+  r.rect(137, 262, 1, 98, ironLight);
+  r.circle(138, 260, 4, iron);
+  r.set(137, 258, ironLight);
+  r.rect(0, 270, 138, 3, iron);
+  r.rect(0, 270, 138, 1, ironLight);
+  for (let bx = 12; bx < 132; bx += 16) r.rect(bx, 273, 2, 10, iron);
+  // a grey army blanket folded over the rail
+  const wool = dim(mix(PAL.soot, PAL.paperShadow, 0.45));
+  r.rect(96, 266, 34, 34, wool);
+  r.rect(96, 272, 34, 2, dim(mix(PAL.stampRed, wool, 0.5)));
+  r.rect(96, 292, 34, 2, dim(mix(PAL.stampRed, wool, 0.5)));
+  r.rect(96, 299, 34, 2, dim(mix(wool, PAL.black, 0.3)));
   // lamp on table
   r.rect(320, 160, 4, 30, PAL.brass);
   r.poly([[308, 160], [336, 160], [330, 146], [314, 146]], night ? PAL.lamp : PAL.lampDim);
@@ -322,8 +372,17 @@ const bgStreet: ImageGen = (w, h, rng) => {
   r.rect(436, 132, 88, 12, mix(PAL.inkBlue, PAL.black, 0.3));
   r.rect(452, 160, 56, 40, PAL.terminalBg);
   r.rect(455, 163, 50, 34, mix(PAL.terminalBg, PAL.terminalGreen, 0.25));
+  // the keyboard plate: three rows of worn keys
   r.rect(452, 206, 56, 14, PAL.steel);
+  r.rect(452, 206, 56, 1, PAL.paperShadow);
+  for (let row = 0; row < 3; row++)
+    for (let k = 0; k < 9; k++) r.rect(455 + k * 6 + (row % 2) * 2, 208 + row * 4, 4, 3, rng.chance(0.12) ? PAL.paperShadow : PAL.paperLight);
+  // the coin box: a slot, a returned-coin cup, a printed card ("ONE FARTHING A QUERY")
   r.rect(456, 230, 48, 22, PAL.steelDark);
+  r.rect(462, 234, 10, 2, PAL.black);
+  r.rect(462, 242, 10, 6, mix(PAL.steelDark, PAL.black, 0.4));
+  r.rect(480, 233, 20, 14, PAL.paperLight);
+  for (let ln = 0; ln < 4; ln++) r.rect(482, 236 + ln * 3, 16 - (ln % 2) * 5, 1, PAL.inkFaded);
   // lamp post
   r.rect(600, 110, 4, 140, PAL.sootDark);
   r.rect(594, 104, 16, 10, PAL.sootDark);

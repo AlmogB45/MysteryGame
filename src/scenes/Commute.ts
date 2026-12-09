@@ -38,6 +38,8 @@ export class CommuteScene extends RoomScene {
     this.setupRoomUI();
 
     this.hotspot(440, 130, 84, 124, 'The Murmur kiosk', () => this.kiosk());
+    // The kiosk's name on its canopy.
+    this.txt(480, 138, 'THE MURMUR', { face: 'label', size: 5, color: PAL.paperLight, align: 'center' }).setOrigin(0.5);
     this.hotspot(270, 120, 120, 100, 'The poster wall', () => this.setCaption(this.plan.posters.map((p) => p.text).join(' · ')));
     this.hotspot(470, 80, 70, 70, 'The Rise', () => this.setCaption(this.sim.text('The Rise Road climbs to a chained gate. RESERVOIR LANDS — NO ENTRY. Nobody looks at it for long.')));
     const sunday = this.plan.rest;

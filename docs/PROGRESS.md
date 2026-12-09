@@ -44,6 +44,10 @@ a seal against the seals clause. Corrections that go through are struck out in r
 the true value above and an EXACT/HALF-RIGHT stamp on the slip; the day sheet lists every case. The cork board
 ties cards by dragging from a pin; CERTAIN stamps down on a confirmed batch. A text audit tool
 (`npm run audit:ui`) found and fixed 17 clipping/overlap faults (B-076…B-092), most at text scale 1.3.
+Then polish (B-093…B-097): petitioners seen through the glass only, papers fanned down the desk, the coach
+taking an eager action, key names as players read them, one-click look-ups at the terminal for the names and
+numbers on the case's papers, a thread that twangs when tied, a pencil tally on the quota board, and new
+placeholder art for the flat (bed, window) and the kiosk.
 Tests: `tests/unit/round5.test.ts` (8), `tests/e2e/round5.spec.ts` (3).
 
 ## Exact next step (optional — nothing is broken)

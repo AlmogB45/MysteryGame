@@ -73,7 +73,7 @@ tutorials:
     steps:
       - { text: "Oske: \"This one's wrong somewhere. Click the name on the request, then the name on the booklet.\"", target: papers, wait: mismatch }
       - { text: "A mismatch: a slip of the pen. Pick up CONTESTED ([key:stampContest]).", target: stamps, wait: contest-card }
-      - { text: "Which end is wrong? The booklet has it right. Choose the request's name: the slip takes the true spelling from the other end of your thread.", wait: circled }
+      - { text: "Which end is wrong? The booklet has it right. Choose the request's name: the slip takes the true spelling from the other end of your thread.", target: contest, wait: circled }
       - { text: "The slip is clipped on. Now stamp the request.", target: papers, wait: stamped }
 
   - id: desk.calendar

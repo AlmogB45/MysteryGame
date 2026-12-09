@@ -7,6 +7,7 @@
 import Phaser from 'phaser';
 import type { BaseScene } from '../scenes/BaseScene';
 import { services } from '../app/services';
+import { shownKey } from '../settings/settings';
 import type { Tutorial } from '../content/schemas';
 import { PAL } from './palette';
 
@@ -77,8 +78,16 @@ export class Coach {
 
   /** A UI event happened (bell, inspect-on, finding, stamped…). Advances a waiting step. */
   event(name: string): void {
-    const st = this.lesson?.steps[this.step];
-    if (st?.wait === name) this.next();
+    const steps = this.lesson?.steps ?? [];
+    const st = steps[this.step];
+    if (st?.wait === name) return this.next();
+    // A clerk who does the next thing while still reading this card ("Read the request first", then
+    // clicks an entry): take it, rather than wait later for something already done.
+    const ahead = steps[this.step + 1];
+    if (st && !st.wait && ahead?.wait === name) {
+      this.step++;
+      this.next();
+    }
   }
 
   /** Close the current lesson (and mark it seen). */
@@ -118,7 +127,7 @@ export class Coach {
   private text(s: string): string {
     const g = services.session;
     const K = services.settings.keys;
-    const keyed = s.replace(/\[key:(\w+)\]/g, (_, k: string) => (K as unknown as Record<string, string>)[k] ?? k);
+    const keyed = s.replace(/\[key:(\w+)\]/g, (_, k: string) => shownKey((K as unknown as Record<string, string>)[k] ?? k));
     return g ? g.text(keyed) : keyed;
   }
 

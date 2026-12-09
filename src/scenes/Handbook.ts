@@ -5,6 +5,7 @@
 import Phaser from 'phaser';
 import { BaseScene } from './BaseScene';
 import { services } from '../app/services';
+import { shownKey } from '../settings/settings';
 import { PAL } from '../ui/palette';
 import type { Tutorial } from '../content/schemas';
 
@@ -99,7 +100,7 @@ export class HandbookScene extends BaseScene {
     if (!p) return;
     const s = services.session;
     const K = services.settings.keys as unknown as Record<string, string>;
-    const text = p.page.trim().replace(/\[key:(\w+)\]/g, (_, k: string) => K[k] ?? k);
+    const text = p.page.trim().replace(/\[key:(\w+)\]/g, (_, k: string) => shownKey(K[k] ?? k));
     this.pageLayer.add(this.txt(334, 34, p.title.toUpperCase(), { face: 'label', size: 7, color: PAL.stampRed, wrap: 256 }));
     this.pageLayer.add(this.txt(334, 50, s ? s.text(text) : text, { face: 'ui', size: 7, color: PAL.ink, wrap: 258, lineSpacing: 3 }));
   }

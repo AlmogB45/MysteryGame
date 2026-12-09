@@ -9,7 +9,7 @@ import { t } from '../i18n/i18n';
 import { SLOTS, type SlotId } from '../sim/save/save';
 import { resumeFromFile, sceneForPhase } from '../app/flow';
 import type { Settings, TimerMode, KeyBindings } from '../settings/settings';
-import { DEFAULT_KEYS } from '../settings/settings';
+import { DEFAULT_KEYS, shownKey } from '../settings/settings';
 
 abstract class OverlayScene extends BaseScene {
   protected from = '';
@@ -210,12 +210,6 @@ export class SettingsScene extends OverlayScene {
   }
 }
 
-/** How a stored key name reads to a player: digits as digits ("ONE" → "1"). */
-function shownKey(name: string): string {
-  const digits = ['ZERO', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE'];
-  const i = digits.indexOf(name);
-  return i >= 0 ? String(i) : name;
-}
 
 function keyName(e: KeyboardEvent): string {
   const map: Record<string, string> = { ' ': 'SPACE', Tab: 'TAB', Enter: 'ENTER', Escape: 'ESC', Backspace: 'BACKSPACE' };

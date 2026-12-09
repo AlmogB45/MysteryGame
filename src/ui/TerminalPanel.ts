@@ -13,6 +13,8 @@ import { formatOfficial } from '../sim/calendar/calendar';
 import { districtName, recordValue } from '../sim/cases/analyze';
 import type { Doc } from '../sim/cases/types';
 
+const LEDGER_NO = /^[A-Z]{2} \d{4}-\d{4}$/;
+
 export class TerminalPanel {
   readonly container: Phaser.GameObjects.Container;
   private nameIn: TextInput;
@@ -23,7 +25,7 @@ export class TerminalPanel {
   constructor(
     private scene: BaseScene,
     private shift: Shift,
-    private opts: { onPrint: (doc: Doc) => void; onClose: () => void; prefill?: { name?: string; ledgerNo?: string }; disabled?: string | null },
+    private opts: { onPrint: (doc: Doc) => void; onClose: () => void; prefill?: { name?: string; ledgerNo?: string }; disabled?: string | null; suggestions?: string[] },
   ) {
     const c = scene.add.container(0, 0).setDepth(3000);
     const shade = scene.add.rectangle(0, 0, 640, 360, 0x000000, 0.45).setOrigin(0, 0).setInteractive();
@@ -49,6 +51,31 @@ export class TerminalPanel {
     const go = scene.button(468, 74, 'SEARCH', () => this.search(), { w: 56, h: 14, size: 8, face: 'terminal', bg: PAL.terminalBg, bgHover: 0x1a2a18, border: PAL.terminalGreen, textColor: PAL.terminalGreen });
     const close = scene.button(514, 56, 'X', () => this.close(), { w: 14, h: 12, size: 8, face: 'terminal', bg: PAL.terminalBg, bgHover: 0x1a2a18, border: PAL.terminalGreen, textColor: PAL.terminalGreen });
     c.add([go.container, close.container]);
+    // One click for what is already on the papers: the names and numbers on this case (no copying out).
+    const quick = (opts.suggestions ?? []).slice(0, 6);
+    if (quick.length && !opts.disabled) {
+      c.add(scene.txt(118, 92, 'ON THE PAPERS:', { face: 'terminal', size: 8, color: 0x6a9a5a }));
+      let qx = 186;
+      for (const v of quick) {
+        const isNo = LEDGER_NO.test(v);
+        const chip = scene.txt(qx, 92, v, { face: 'terminal', size: 8, color: PAL.terminalGreen });
+        if (qx + chip.width > 524) {
+          chip.destroy();
+          break;
+        }
+        const hl = scene.add.rectangle(qx - 2, 91, chip.width + 4, 10, PAL.terminalGreen, 0.1).setOrigin(0, 0).setStrokeStyle(1, PAL.terminalGreen, 0.5);
+        chip.setInteractive({ useHandCursor: true });
+        chip.on('pointerover', () => hl.setFillStyle(PAL.terminalGreen, 0.25));
+        chip.on('pointerout', () => hl.setFillStyle(PAL.terminalGreen, 0.1));
+        chip.on('pointerup', () => {
+          this.nameIn.set(isNo ? '' : v);
+          this.noIn.set(isNo ? v : '');
+          this.search();
+        });
+        c.add([hl, chip]);
+        qx += chip.width + 8;
+      }
+    }
     this.status = scene.txt(118, 292, '', { face: 'terminal', size: 9, color: PAL.terminalGreen });
     c.add(this.status);
     this.results = scene.add.container(0, 0);
@@ -65,7 +92,7 @@ export class TerminalPanel {
     if (opts.prefill?.name) this.nameIn.set(opts.prefill.name);
     if (opts.prefill?.ledgerNo || opts.prefill?.name) this.search();
     else this.nameIn.focus();
-    this.status.setText('ENTER A NAME OR A LEDGER NUMBER. QUERIES ARE LOGGED.');
+    this.status.setText(quick.length ? 'TYPE A NAME OR NUMBER, OR CHOOSE ONE FROM THE PAPERS. QUERIES ARE LOGGED.' : 'ENTER A NAME OR A LEDGER NUMBER. QUERIES ARE LOGGED.');
   }
 
   private search(): void {
@@ -84,8 +111,8 @@ export class TerminalPanel {
       return;
     }
     this.status.setText(`${res.records.length}${res.truncated ? '+' : ''} RECORD(S). SELECT ONE TO PRINT AN EXTRACT.`);
-    res.records.forEach((r: LedgerRecord, i) => {
-      const y = 98 + i * 22;
+    res.records.slice(0, 8).forEach((r: LedgerRecord, i) => {
+      const y = 108 + i * 22;
       const line = `${r.surname.toUpperCase()}, ${r.given}`.padEnd(26).slice(0, 26) + ` ${r.ledgerNo}  b.${formatOfficial(r.birth)}`;
       // The same district the printed extract will show (the Ledger files 380-boundary streets under Hallow Junction).
       const line2 = `   ${recordValue(r, 'district') ?? districtName(r.district)} · ${r.status === 'alive' ? 'LIVING' : 'DECEASED'}${r.qclass ? ' · CLASS Q' : ''}`;
