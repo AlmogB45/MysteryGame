@@ -45,8 +45,14 @@ export const TUNING = {
 
   /** Stamping feel (docs/DESK_REDESIGN.md §8). */
   feel: {
-    hitStopMs: 70,
-    cameraDip: 2,
+    hitStopMs: 85,
+    cameraDip: 3,
+    /** Camera shake on a stamp's impact (ms, intensity); CONTESTED and the Heron Seal shake harder. */
+    shakeMs: 130,
+    shake: 0.0035,
+    /** The carried stamp: a spring after the hand (stiffness, damping). Lower = heavier. */
+    carrySpring: 380,
+    carryDamping: 34,
   },
 
   days: {

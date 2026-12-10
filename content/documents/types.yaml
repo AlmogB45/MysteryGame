@@ -27,39 +27,39 @@ docTypes:
     stock: doc.permit_res
     tint: '#5e8a5a'
     header: RESIDENCE PERMIT
-    seal: { x: 176, y: 90 }
-    condition: { text: "Void unless FROM is the district on the bearer's booklet.", check: from-district, x: 10, y: 104, w: 176 }
+    seal: { x: 176, y: 86 }
+    condition: { text: "Void unless FROM is the district on the bearer's booklet.", check: from-district, x: 10, y: 100, w: 176 }
     fields:
       - { key: name, label: Name, attr: name, role: subject, x: 10, y: 22, w: 172, size: 7.5 }
       - { key: ledgerNo, label: Ledger No., attr: ledgerNo, role: subject, x: 10, y: 40, w: 86, size: 7.5 }
       - { key: birth, label: Born, attr: birth, role: subject, x: 104, y: 40, w: 78, size: 7.5 }
       - { key: from, label: From, attr: district, role: subject, x: 10, y: 58, w: 86, size: 7.5 }
       - { key: to, label: To, attr: newDistrict, role: subject, x: 104, y: 58, w: 78, size: 7.5 }
-      - { key: newAddress, label: New address, attr: newAddress, role: subject, x: 10, y: 76, w: 150, size: 7 }
-      - { key: expiry, label: Valid until, attr: expiry, role: doc, x: 10, y: 94, w: 86, size: 7.5 }
+      - { key: newAddress, label: New address, attr: newAddress, role: subject, x: 10, y: 76, w: 90, size: 7 }
+      - { key: expiry, label: Valid until, attr: expiry, role: doc, x: 104, y: 76, w: 58, size: 7.5 }
 
   - id: permit_work
     title: Work Permit
     stock: doc.permit_work
     tint: '#b8862a'
     header: WORK PERMIT
-    seal: { x: 176, y: 90 }
-    condition: { text: "Void if the bearer is under 16 on the day it is presented.", check: min-age, x: 10, y: 104, w: 176 }
+    seal: { x: 176, y: 86 }
+    condition: { text: "Void if the bearer is under 16 on the day it is presented.", check: min-age, x: 10, y: 100, w: 176 }
     fields:
       - { key: name, label: Name, attr: name, role: subject, x: 10, y: 22, w: 172, size: 7.5 }
       - { key: ledgerNo, label: Ledger No., attr: ledgerNo, role: subject, x: 10, y: 40, w: 86, size: 7.5 }
       - { key: birth, label: Born, attr: birth, role: subject, x: 104, y: 40, w: 78, size: 7.5 }
-      - { key: trade, label: Trade, attr: trade, role: doc, x: 10, y: 58, w: 172, size: 7.5 }
+      - { key: trade, label: Trade, attr: trade, role: doc, x: 10, y: 58, w: 86, size: 7.5 }
+      - { key: expiry, label: Valid until, attr: expiry, role: doc, x: 104, y: 58, w: 78, size: 7.5 }
       - { key: employer, label: Employer, attr: employer, role: doc, x: 10, y: 76, w: 150, size: 7 }
-      - { key: expiry, label: Valid until, attr: expiry, role: doc, x: 10, y: 94, w: 86, size: 7.5 }
 
   - id: permit_visit
     title: Visitation Permit
     stock: doc.permit_visit
     tint: '#b05868'
     header: VISITATION PERMIT
-    seal: { x: 176, y: 90 }
-    condition: { text: "A visit may not run longer than 14 days, FROM to UNTIL.", check: visit-length, x: 10, y: 104, w: 176 }
+    seal: { x: 176, y: 86 }
+    condition: { text: "A visit may not run longer than 14 days, FROM to UNTIL.", check: visit-length, x: 10, y: 100, w: 176 }
     fields:
       - { key: name, label: Name, attr: name, role: subject, x: 10, y: 22, w: 172, size: 7.5 }
       - { key: ledgerNo, label: Ledger No., attr: ledgerNo, role: subject, x: 10, y: 40, w: 86, size: 7.5 }
@@ -74,8 +74,8 @@ docTypes:
     stock: doc.permit_prov
     tint: '#4a6a9a'
     header: PROVISION PERMIT
-    seal: { x: 176, y: 90 }
-    condition: { text: "Void unless DISTRICT is the district on the bearer's booklet.", check: own-district, x: 10, y: 104, w: 176 }
+    seal: { x: 176, y: 86 }
+    condition: { text: "Void unless DISTRICT is the district on the bearer's booklet.", check: own-district, x: 10, y: 100, w: 176 }
     fields:
       - { key: name, label: Name, attr: name, role: subject, x: 10, y: 22, w: 172, size: 7.5 }
       - { key: ledgerNo, label: Ledger No., attr: ledgerNo, role: subject, x: 10, y: 40, w: 86, size: 7.5 }

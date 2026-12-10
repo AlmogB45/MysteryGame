@@ -110,6 +110,162 @@ function rainBed(seconds: number, rng: Rng, intensity = 1): Track {
 
 export type AudioGen = (rng: Rng) => Track;
 
+// ---------------------------------------------------------------- Round 7: physical sounds
+// A stamp is a thump with a body: a sub punch that drops in pitch, the desk's wooden modes ringing
+// under it, the crack of rubber on paper, a crunch of paper. Threads are plucked strings
+// (Karplus–Strong). Voices are mumbled syllables through vowel formants, muffled by the glass.
+
+/** A sine whose pitch glides exponentially from `f0` to `f1` over `glide` s, decaying with time constant `tau`. */
+function glideThump(f0: number, f1: number, glide: number, tau: number, dur: number, wave: 'sine' | 'tri' = 'sine'): Float32Array {
+  const n = Math.floor(dur * SR);
+  const out = new Float32Array(n);
+  let ph = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    const k = Math.min(1, t / glide);
+    const f = f0 * Math.pow(f1 / f0, k);
+    ph += f / SR;
+    const p = ph - Math.floor(ph);
+    const v = wave === 'sine' ? Math.sin(2 * Math.PI * p) : 4 * Math.abs(p - 0.5) - 1;
+    const atk = Math.min(1, t / 0.0015);
+    out[i] = v * atk * Math.exp(-t / tau);
+  }
+  return out;
+}
+
+/** Damped sinusoids: the resonant modes of a struck body (wood, brass). [freq, tau, gain][] */
+function modes(list: [number, number, number][], dur: number, rng: Rng): Float32Array {
+  const n = Math.floor(dur * SR);
+  const out = new Float32Array(n);
+  for (const [f, tau, g] of list) {
+    const ph = rng.next() * Math.PI * 2;
+    for (let i = 0; i < n; i++) {
+      const t = i / SR;
+      out[i] = (out[i] as number) + Math.sin(2 * Math.PI * f * t + ph) * Math.exp(-t / tau) * g * Math.min(1, t / 0.0008);
+    }
+  }
+  return out;
+}
+
+/** Biquad band-pass (0 dB peak) in place. */
+function bandpassInPlace(buf: Float32Array, f0: number, q: number): void {
+  const w0 = (2 * Math.PI * f0) / SR;
+  const alpha = Math.sin(w0) / (2 * q);
+  const a0 = 1 + alpha;
+  const b0 = alpha / a0,
+    b2 = -alpha / a0,
+    a1 = (-2 * Math.cos(w0)) / a0,
+    a2 = (1 - alpha) / a0;
+  let x1 = 0,
+    x2 = 0,
+    y1 = 0,
+    y2 = 0;
+  for (let i = 0; i < buf.length; i++) {
+    const x = buf[i] as number;
+    const y = b0 * x + b2 * x2 - a1 * y1 - a2 * y2;
+    x2 = x1;
+    x1 = x;
+    y2 = y1;
+    y1 = y;
+    buf[i] = y;
+  }
+}
+
+/** Soft saturation: weight without clipping. */
+function saturate(tr: Track, drive: number): Track {
+  const k = Math.tanh(drive);
+  for (let i = 0; i < tr.buf.length; i++) tr.buf[i] = Math.tanh((tr.buf[i] as number) * drive) / k;
+  return tr;
+}
+
+/** A plucked string (Karplus–Strong), with an optional upward bend as it is pulled taut. */
+function pluck(freq: number, dur: number, rng: Rng, o: { decay?: number; bright?: number; bend?: number } = {}): Float32Array {
+  const n = Math.floor(dur * SR);
+  const out = new Float32Array(n);
+  const N0 = Math.max(2, Math.round(SR / freq));
+  const line = new Float32Array(N0 + 8);
+  for (let i = 0; i < line.length; i++) line[i] = rng.next() * 2 - 1;
+  // a softer pluck: low-pass the excitation
+  const bright = o.bright ?? 0.5;
+  for (let i = 1; i < line.length; i++) line[i] = (line[i] as number) * bright + (line[i - 1] as number) * (1 - bright);
+  const decay = o.decay ?? 0.996;
+  let idx = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    const bend = o.bend ? 1 - o.bend * Math.exp(-t / 0.04) : 1;
+    const N = Math.max(2, Math.min(line.length - 1, Math.round(N0 * bend)));
+    const a = line[idx % N] as number;
+    const b = line[(idx + 1) % N] as number;
+    const v = decay * 0.5 * (a + b);
+    line[idx % N] = v;
+    out[i] = a;
+    idx++;
+  }
+  return out;
+}
+
+/** One mumbled syllable through vowel formants (F1, F2, F3), with an optional consonant onset. */
+const VOWELS: [number, number, number][] = [
+  [730, 1090, 2440], // a
+  [530, 1840, 2480], // e
+  [300, 2200, 2900], // i
+  [570, 840, 2410], // o
+  [320, 900, 2240], // u
+  [500, 1500, 2500], // schwa
+];
+function syllable(rng: Rng, f0: number, formantScale: number): Track {
+  const dur = rng.float(0.085, 0.14);
+  const tr = new Track(dur + 0.03);
+  const n = Math.floor(dur * SR);
+  // glottal source: a band-limited buzz with a small pitch contour and jitter
+  const src = new Float32Array(n);
+  const contour = rng.float(-0.12, 0.1);
+  let ph = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    const f = f0 * (1 + contour * (t / dur)) * (1 + (rng.next() - 0.5) * 0.01);
+    ph += f / SR;
+    let v = 0;
+    const nh = Math.min(24, Math.floor(3800 / f));
+    for (let h = 1; h <= nh; h++) v += Math.sin(2 * Math.PI * ph * h) / h;
+    src[i] = v * 0.5;
+  }
+  const [a1, a2, a3] = rng.pick(VOWELS);
+  const out = new Float32Array(n);
+  for (const [f, g, q] of [
+    [a1 * formantScale, 1, 6],
+    [a2 * formantScale, 0.55, 9],
+    [a3 * formantScale, 0.25, 12],
+  ] as [number, number, number][]) {
+    const b = new Float32Array(src);
+    bandpassInPlace(b, f, q);
+    for (let i = 0; i < n; i++) out[i] = (out[i] as number) + (b[i] as number) * g;
+  }
+  // envelope: quick in, held, out
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    const env = Math.min(1, t / 0.014) * Math.min(1, (dur - t) / 0.035);
+    out[i] = (out[i] as number) * env;
+  }
+  // a consonant at the front, sometimes: a plosive tick or a soft hiss
+  const c = rng.next();
+  if (c < 0.35) tr.mix(filtered(noise(0.012, rng, { decay: 0.004 }), 1200, 5000), 0, 0.35);
+  else if (c < 0.55) tr.mix(filtered(noise(0.04, rng, { attack: 0.01, decay: 0.02 }), 3000, 7000), 0, 0.12);
+  tr.mix(out, c < 0.55 ? 0.012 : 0, 1);
+  // heard through the glass and the grille: muffled
+  return tr.lowpass(2600).normalize(0.8).fadeEdges(0.003, 0.012);
+}
+
+/** Voice banks: base pitch and formant scale. */
+export const VOICE_BANKS: Record<string, [number, number]> = {
+  low: [98, 1],
+  mid: [138, 1.06],
+  high: [205, 1.17],
+  child: [265, 1.28],
+};
+export const SYLLABLES_PER_VOICE = 8;
+
+
 export const AUDIO_GENERATORS: Record<string, AudioGen> = {
   // ---------------- music ----------------
   'music.garden_motif': () => motifTrack({ bpm: 84, repeats: 2 }),
@@ -206,33 +362,136 @@ export const AUDIO_GENERATORS: Record<string, AudioGen> = {
     tr.mix(filtered(noise(0.08, rng, { decay: 0.02 }), 200, 2500), 0, 0.6);
     return tr.normalize(0.9).fadeEdges(0.001, 0.05);
   },
-  // Round 2: layered stamps — a deep thunk, the desk's wooden resonance, the paper's crunch.
+  // Round 7: the thump. A sub punch dropping in pitch, the body, the desk's wooden modes, the crack of
+  // rubber on paper and its crunch; saturated for weight. CONTESTED cracks harder and its head rattles in
+  // the mount; the Heron Seal is deeper still, wet, and rings like brass.
   'sfx.stamp_record': (rng) => {
-    const tr = new Track(0.6);
-    tr.mix(tone(55, 0.4, { wave: 'sine', decay: 0.09, pitchDrop: 10 }), 0, 1);
-    tr.mix(tone(110, 0.25, { wave: 'sine', decay: 0.05, pitchDrop: 6 }), 0.002, 0.35);
-    tr.mix(filtered(noise(0.5, rng, { decay: 0.16 }), 90, 420), 0.004, 0.55); // wood
-    tr.mix(filtered(noise(0.07, rng, { decay: 0.02 }), 1800, 6500), 0, 0.45); // paper
-    return tr.room(0.18, 0.6).normalize(0.95).fadeEdges(0.001, 0.08);
+    const tr = new Track(0.75);
+    tr.mix(glideThump(130, 44, 0.075, 0.13, 0.6), 0, 1);
+    tr.mix(glideThump(210, 92, 0.05, 0.045, 0.25, 'tri'), 0, 0.45);
+    tr.mix(modes([[188, 0.17, 0.32], [297, 0.12, 0.22], [455, 0.08, 0.15], [731, 0.045, 0.1], [1180, 0.025, 0.06]], 0.6, rng), 0.002, 1);
+    tr.mix(filtered(noise(0.008, rng, { decay: 0.0025 }), 1400, 7500), 0, 0.7);
+    tr.mix(filtered(noise(0.07, rng, { attack: 0.002, decay: 0.022 }), 2200, 8500), 0.001, 0.22);
+    tr.room(0.14, 0.55);
+    return saturate(tr, 1.7).normalize(0.98).fadeEdges(0.0005, 0.12);
   },
   'sfx.stamp_contest': (rng) => {
-    const tr = new Track(0.6);
-    tr.mix(tone(62, 0.35, { wave: 'sine', decay: 0.07, pitchDrop: 12 }), 0, 1);
-    tr.mix(tone(180, 0.12, { wave: 'square', decay: 0.03, pitchDrop: 10 }), 0, 0.22); // a harsher edge
-    tr.mix(filtered(noise(0.45, rng, { decay: 0.12 }), 110, 520), 0.003, 0.6);
-    tr.mix(filtered(noise(0.1, rng, { decay: 0.03 }), 2200, 8000), 0, 0.7);
-    return tr.room(0.15, 0.5).normalize(0.98).fadeEdges(0.001, 0.08);
+    const tr = new Track(0.8);
+    tr.mix(glideThump(150, 50, 0.07, 0.12, 0.6), 0, 1);
+    tr.mix(glideThump(260, 110, 0.04, 0.04, 0.22, 'tri'), 0, 0.55);
+    tr.mix(modes([[205, 0.15, 0.3], [322, 0.11, 0.22], [498, 0.07, 0.17], [802, 0.04, 0.13], [1310, 0.022, 0.08]], 0.6, rng), 0.002, 1);
+    tr.mix(filtered(noise(0.012, rng, { decay: 0.004 }), 700, 6000), 0, 0.85);
+    tr.mix(filtered(noise(0.09, rng, { attack: 0.002, decay: 0.03 }), 2000, 8500), 0.001, 0.3);
+    // the head knocking in its mount, a beat after
+    tr.mix(modes([[1840, 0.012, 0.25], [2630, 0.008, 0.15]], 0.06, rng), 0.034, 1);
+    tr.mix(modes([[1790, 0.01, 0.16], [2580, 0.007, 0.1]], 0.05, rng), 0.058, 1);
+    tr.room(0.13, 0.5);
+    return saturate(tr, 2).normalize(0.99).fadeEdges(0.0005, 0.12);
   },
   'sfx.stamp_heron': (rng) => {
-    // Heavier, wetter, with a ring that lingers: the stamp he was never meant to hold.
-    const tr = new Track(1.4);
-    tr.mix(tone(46, 0.6, { wave: 'sine', decay: 0.18, pitchDrop: 6 }), 0, 1);
-    tr.mix(filtered(noise(0.6, rng, { decay: 0.2 }), 70, 300), 0.005, 0.6);
-    tr.mix(filtered(noise(0.25, rng, { attack: 0.02, decay: 0.12 }), 400, 1600), 0.02, 0.35); // wet
-    tr.mix(tone(587, 1.2, { wave: 'sine', decay: 0.9 }), 0.03, 0.12);
-    tr.mix(tone(880, 1.0, { wave: 'sine', decay: 0.7 }), 0.03, 0.06);
-    return tr.room(0.35, 1.2).normalize(0.95).fadeEdges(0.001, 0.2);
+    const tr = new Track(1.6);
+    tr.mix(glideThump(110, 36, 0.1, 0.22, 1), 0, 1);
+    tr.mix(glideThump(170, 78, 0.06, 0.07, 0.4, 'tri'), 0, 0.5);
+    tr.mix(modes([[162, 0.22, 0.32], [251, 0.16, 0.22], [388, 0.11, 0.15]], 0.9, rng), 0.003, 1);
+    tr.mix(filtered(noise(0.3, rng, { attack: 0.012, decay: 0.07 }), 380, 1500), 0.01, 0.3); // wet
+    tr.mix(modes([[587, 0.9, 0.09], [881, 0.7, 0.06], [1322, 0.5, 0.04], [1987, 0.3, 0.02]], 1.5, rng), 0.02, 1); // brass
+    tr.mix(filtered(noise(0.01, rng, { decay: 0.003 }), 1000, 6000), 0, 0.5);
+    tr.room(0.32, 1.2);
+    return saturate(tr, 1.6).normalize(0.97).fadeEdges(0.0005, 0.25);
   },
+  // Down on the bare desk, no paper under it: all wood.
+  'sfx.stamp_desk': (rng) => {
+    const tr = new Track(0.45);
+    tr.mix(modes([[236, 0.12, 0.35], [517, 0.07, 0.25], [1093, 0.03, 0.15], [1780, 0.015, 0.08]], 0.4, rng), 0, 1);
+    tr.mix(filtered(noise(0.006, rng, { decay: 0.002 }), 1500, 8000), 0, 0.5);
+    return tr.room(0.1, 0.4).normalize(0.8).fadeEdges(0.0005, 0.06);
+  },
+  // Lifted out of the rack: a knock of wood, the rubber leaving its socket, a little air.
+  'sfx.stamp_lift': (rng) => {
+    const tr = new Track(0.32);
+    tr.mix(modes([[930, 0.025, 0.3], [1470, 0.016, 0.2], [2210, 0.01, 0.1]], 0.12, rng), 0, 1);
+    tr.mix(filtered(noise(0.02, rng, { decay: 0.006 }), 250, 1400), 0.012, 0.5);
+    tr.mix(filtered(noise(0.2, rng, { attack: 0.05, decay: 0.06 }), 900, 4500), 0.03, 0.18);
+    return tr.normalize(0.7).fadeEdges(0.0005, 0.04);
+  },
+  // Set back in the rack: two knocks, wood on wood.
+  'sfx.stamp_set': (rng) => {
+    const tr = new Track(0.3);
+    tr.mix(modes([[720, 0.03, 0.3], [1260, 0.018, 0.2], [96, 0.04, 0.3]], 0.15, rng), 0, 1);
+    tr.mix(modes([[760, 0.02, 0.18], [1310, 0.012, 0.12]], 0.1, rng), 0.028, 1);
+    tr.mix(filtered(noise(0.005, rng, { decay: 0.0015 }), 1500, 7000), 0, 0.3);
+    return tr.normalize(0.65).fadeEdges(0.0005, 0.04);
+  },
+  // The arm coming down: a short rush of air.
+  'sfx.stamp_swish': (rng) => {
+    const tr = new Track(0.12);
+    const n = noise(0.11, rng, { attack: 0.07, release: 0.01 });
+    tr.mix(filtered(n, 500, 3500), 0, 0.6);
+    return tr.normalize(0.45).fadeEdges(0.002, 0.008);
+  },
+  // The rubber peeling off the paper.
+  'sfx.stamp_peel': (rng) => {
+    const tr = new Track(0.12);
+    let t = 0;
+    for (let k = 0; k < 9; k++) {
+      tr.mix(filtered(noise(0.003, rng, { decay: 0.001 }), 2000, 7000), t, 0.3 + rng.next() * 0.3);
+      t += 0.012 - k * 0.0009;
+    }
+    tr.mix(filtered(noise(0.08, rng, { attack: 0.01, decay: 0.025 }), 2500, 6500), 0, 0.12);
+    return tr.normalize(0.5).fadeEdges(0.0005, 0.02);
+  },
+  // A stamp nudged in the rack (on hover): a tiny wooden rattle.
+  'sfx.stamp_rattle': (rng) => {
+    const tr = new Track(0.1);
+    tr.mix(modes([[1650, 0.008, 0.3], [2480, 0.006, 0.2]], 0.04, rng), 0, 1);
+    tr.mix(modes([[1580, 0.007, 0.2], [2390, 0.005, 0.15]], 0.04, rng), 0.022, 1);
+    return tr.normalize(0.4).fadeEdges(0.0005, 0.01);
+  },
+  // ------- the thread: a brass pin pressed in, the thread drawn taut, and what it says
+  'sfx.pin_tap': (rng) => {
+    const tr = new Track(0.18);
+    tr.mix(modes([[3120, 0.012, 0.3], [4690, 0.008, 0.18], [6200, 0.005, 0.08]], 0.08, rng), 0, 1); // the brass head
+    tr.mix(glideThump(260, 120, 0.02, 0.022, 0.08), 0, 0.5); // pushed home into the paper and the wood
+    tr.mix(filtered(noise(0.025, rng, { decay: 0.007 }), 1800, 7000), 0.002, 0.25);
+    return tr.normalize(0.75).fadeEdges(0.0003, 0.03);
+  },
+  'sfx.thread_taut': (rng) => {
+    const tr = new Track(0.7);
+    tr.mix(filtered(noise(0.06, rng, { attack: 0.02, decay: 0.03 }), 2500, 8000), 0, 0.2); // drawn through the fingers
+    tr.mix(pluck(220, 0.6, rng, { decay: 0.993, bright: 0.6, bend: 0.06 }), 0.045, 0.6);
+    return tr.normalize(0.55).fadeEdges(0.001, 0.08);
+  },
+  'sfx.thread_match': (rng) => {
+    const tr = new Track(0.9);
+    tr.mix(pluck(294, 0.8, rng, { decay: 0.994, bright: 0.45 }), 0, 0.5);
+    tr.mix(pluck(440, 0.8, rng, { decay: 0.993, bright: 0.45 }), 0.06, 0.4);
+    return tr.room(0.25, 1).normalize(0.45).fadeEdges(0.001, 0.15);
+  },
+  // Found: a low hit under two strings a semitone apart, and a cold bell over them.
+  'sfx.thread_mismatch': (rng) => {
+    const tr = new Track(1.5);
+    tr.mix(glideThump(95, 42, 0.12, 0.3, 1), 0, 0.9);
+    tr.mix(modes([[150, 0.3, 0.2], [233, 0.2, 0.1]], 1, rng), 0.002, 1);
+    tr.mix(pluck(146.8, 1.3, rng, { decay: 0.9975, bright: 0.7 }), 0.004, 0.5);
+    tr.mix(pluck(155.6, 1.3, rng, { decay: 0.9975, bright: 0.7 }), 0.012, 0.45);
+    tr.mix(modes([[1245, 0.45, 0.12], [3420, 0.2, 0.05], [2010, 0.3, 0.04]], 1.2, rng), 0.02, 1);
+    tr.mix(filtered(noise(0.01, rng, { decay: 0.003 }), 1200, 6000), 0, 0.4);
+    tr.room(0.3, 1.25);
+    return saturate(tr, 1.3).normalize(0.95).fadeEdges(0.0005, 0.25);
+  },
+  // A loose end let go: the thread goes slack.
+  'sfx.thread_slack': (rng) => {
+    const tr = new Track(0.3);
+    tr.mix(pluck(110, 0.25, rng, { decay: 0.97, bright: 0.3 }), 0, 0.5);
+    tr.mix(filtered(noise(0.08, rng, { attack: 0.01, decay: 0.03 }), 1500, 6000), 0, 0.12);
+    return tr.normalize(0.35).fadeEdges(0.001, 0.05);
+  },
+  // ------- voices: syllables of mumbled speech per bank (voice.<bank>.<n>)
+  ...Object.fromEntries(
+    Object.entries(VOICE_BANKS).flatMap(([bank, [f0, fs]]) =>
+      Array.from({ length: SYLLABLES_PER_VOICE }, (_, i) => [`voice.${bank}.${i}`, (rng: Rng) => syllable(rng, f0 * (1 + (i % 3) * 0.04 - 0.04), fs)] as [string, AudioGen]),
+    ),
+  ),
   'sfx.paper': (rng) => {
     const tr = new Track(0.35);
     tr.mix(filtered(noise(0.3, rng, { attack: 0.03, decay: 0.12 }), 1500, 7000), 0, 0.6);

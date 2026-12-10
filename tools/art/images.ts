@@ -360,27 +360,128 @@ const deskBinderOpen: ImageGen = (w, h, rng) => {
   return r;
 };
 
-/** Stamp handles: approve, amend, reject, refer, seal, heron. */
+/**
+ * Round 7: the clerk's stamps, drawn properly — a lacquered knob you could close a hand round, a turned
+ * neck with two beads, a brass ferrule, a walnut mount with an ivory plate (the key is lettered on it at
+ * runtime), and the rubber die underneath with its ink on the face. Lit from the top left.
+ * Frames: approve, amend, reject (CONTESTED), refer (SO RECORDED), seal, heron.
+ */
 const deskStamps: ImageGen = (w, h) => {
   const r = new Raster(w, h);
-  const colors = [PAL.stampGreen, PAL.stampBlue, PAL.stampRed, PAL.stampBlack, PAL.brass, PAL.verdigris];
-  colors.forEach((c, i) => {
-    const x = i * 28;
-    r.circle(x + 14, 8, 7, c);
-    r.circle(x + 12, 6, 2, mix(c, PAL.white, 0.4));
-    r.rect(x + 11, 13, 6, 10, PAL.woodLight);
-    r.rect(x + 11, 13, 1, 10, PAL.woodDark);
-    r.rect(x + 4, 23, 20, 6, PAL.woodDark);
-    r.rect(x + 5, 29, 18, 4, mix(c, PAL.black, 0.4));
-    if (i === 5) r.set(x + 14, 8, PAL.gold);
+  const FW = 34;
+  // knob lacquer, die ink
+  const kinds: [number, number][] = [
+    [PAL.stampGreen, PAL.stampGreen],
+    [PAL.stampBlue, PAL.stampBlue],
+    [0xa02a24, 0xa8302a],
+    [0x23262e, 0x1e2028],
+    [PAL.brass, PAL.brass],
+    [PAL.verdigris, PAL.verdigris],
+  ];
+  kinds.forEach(([lac, ink], i) => {
+    const x0 = i * FW;
+    const cx = x0 + FW / 2;
+    const heron = i === 5;
+    // --- the knob: a lacquered dome, shaded round, with a hard specular and a rim of reflected light
+    const kTop = 1,
+      kR = 10,
+      kRy = 6.5,
+      kCy = kTop + kRy;
+    r.ellipse(cx, kCy + 0.8, kR + 0.6, kRy + 0.6, mix(lac, PAL.black, 0.65)); // outline
+    r.ellipse(cx, kCy, kR, kRy, mix(lac, PAL.black, 0.35));
+    r.ellipse(cx - 0.8, kCy - 0.8, kR - 1.2, kRy - 1.2, lac);
+    r.ellipse(cx - 2, kCy - 1.8, kR - 4, kRy - 3, mix(lac, PAL.white, 0.18));
+    r.ellipse(cx - 4, kCy - 3, 2.6, 1.4, mix(lac, PAL.white, 0.55));
+    r.set(cx - 5, kCy - 3, mix(lac, PAL.white, 0.85));
+    r.set(cx - 4, kCy - 4, mix(lac, PAL.white, 0.75));
+    // reflected light along the lower right rim
+    for (let a = 0.2; a < 1.3; a += 0.08) r.set(cx + Math.cos(a) * (kR - 1), kCy + Math.sin(a) * (kRy - 1), mix(lac, PAL.white, 0.28));
+    if (heron) {
+      // a heron in gilt on the Heron Seal's knob
+      r.rect(cx - 1, kCy - 3, 1, 5, PAL.gold);
+      r.rect(cx - 1, kCy - 3, 3, 1, PAL.gold);
+      r.set(cx + 2, kCy - 2, PAL.gold);
+      r.rect(cx - 3, kCy + 1, 5, 1, PAL.gold);
+    }
+    // --- the neck: turned wood, two beads, darker to the right
+    const wood = PAL.woodLight,
+      woodD = PAL.wood,
+      woodDD = PAL.woodDark;
+    const neck = (y: number, half: number) => {
+      r.rect(cx - half, y, half * 2, 1, wood);
+      r.set(cx - half, y, mix(wood, PAL.white, 0.25));
+      r.set(cx + half - 1, y, woodD);
+      r.set(cx + half - 2, y, mix(wood, woodD, 0.5));
+    };
+    for (let y = kTop + kRy * 2; y < 24; y++) {
+      const t = (y - 14) / 10;
+      neck(y, Math.round(3 + t * 1.6));
+    }
+    for (const by of [16, 21]) {
+      r.rect(cx - 5, by, 10, 2, woodD);
+      r.rect(cx - 5, by, 9, 1, mix(wood, PAL.white, 0.15));
+      r.set(cx + 4, by + 1, woodDD);
+    }
+    // --- the ferrule: brass, a bright line and a dark one
+    r.rect(cx - 7, 24, 14, 3, PAL.brass);
+    r.rect(cx - 7, 24, 14, 1, mix(PAL.brass, PAL.white, 0.45));
+    r.rect(cx - 7, 26, 14, 1, mix(PAL.brass, PAL.black, 0.35));
+    r.set(cx - 7, 25, mix(PAL.brass, PAL.white, 0.3));
+    r.set(cx + 6, 25, mix(PAL.brass, PAL.black, 0.4));
+    // --- the mount: a walnut block with a bevel and an ivory plate
+    r.rect(x0 + 2, 27, FW - 4, 8, woodDD);
+    r.rect(x0 + 2, 27, FW - 4, 1, mix(woodD, PAL.white, 0.12));
+    r.rect(x0 + 2, 27, 1, 8, woodD);
+    r.rect(x0 + FW - 3, 27, 1, 8, mix(woodDD, PAL.black, 0.4));
+    r.rect(x0 + 2, 34, FW - 4, 1, mix(woodDD, PAL.black, 0.45));
+    r.rect(x0 + 8, 28, FW - 16, 5, 0xe8dcc0);
+    r.rect(x0 + 8, 32, FW - 16, 1, 0xc8b898);
+    r.rect(x0 + 8, 28, 1, 5, 0xf4ecd8);
+    r.rect(x0 + 8, 28, FW - 16, 1, mix(ink, 0xe8dcc0, 0.25)); // a stripe of the stamp's ink across the plate
+    // --- the die: rubber, its face wet with ink
+    r.rect(x0 + 3, 35, FW - 6, 3, 0x3a3634);
+    r.rect(x0 + 3, 35, FW - 6, 1, 0x4c4744);
+    r.rect(x0 + 3, 38, FW - 6, 2, ink);
+    r.rect(x0 + 4, 38, FW - 9, 1, mix(ink, PAL.white, 0.18));
   });
   return r;
 };
 
+/** The rack the stamps stand in, and the ink pad in its tin at the end. */
 const deskStampRack: ImageGen = (w, h, rng) => {
   const r = new Raster(w, h);
   planks(r, 0, 0, w, h, rng, { base: PAL.woodDark, dark: mix(PAL.woodDark, PAL.black, 0.3), light: PAL.wood }, 40);
   r.rect(0, 0, w, 2, PAL.wood);
+  r.rect(0, 2, w, 1, mix(PAL.woodDark, PAL.black, 0.35));
+  // the shelf's front lip, catching the light
+  r.rect(2, h - 7, 116, 2, mix(PAL.wood, PAL.white, 0.12));
+  r.rect(2, h - 5, 116, 3, PAL.wood);
+  r.rect(2, h - 2, 116, 1, mix(PAL.woodDark, PAL.black, 0.4));
+  // three shallow sockets where the dies rest
+  for (const sx of [8, 44, 80]) {
+    r.rect(sx + 2, h - 12, 26, 5, mix(PAL.woodDark, PAL.black, 0.45));
+    r.rect(sx + 2, h - 12, 26, 1, mix(PAL.woodDark, PAL.black, 0.6));
+  }
+  // the ink pad: a steel tin, black felt and red felt side by side
+  const px = 124,
+    py = 10,
+    pw = 50,
+    ph = 24;
+  r.rect(px + 2, py + 3, pw, ph, PAL.black, 90); // its shadow
+  r.rect(px, py, pw, ph, PAL.steelDark);
+  r.rect(px, py, pw, 1, mix(PAL.steel, PAL.white, 0.3));
+  r.rect(px, py, 1, ph, PAL.steel);
+  r.rect(px + 2, py + 2, pw - 4, ph - 4, mix(PAL.steelDark, PAL.black, 0.35));
+  const felt = (fx: number, c: number) => {
+    r.rect(fx, py + 3, (pw - 8) / 2, ph - 6, c);
+    r.speckle(fx, py + 3, (pw - 8) / 2, ph - 6, mix(c, PAL.white, 0.12), 0.08, rng);
+    r.speckle(fx, py + 3, (pw - 8) / 2, ph - 6, mix(c, PAL.black, 0.35), 0.1, rng);
+    r.rect(fx, py + 3, (pw - 8) / 2, 1, mix(c, PAL.white, 0.2));
+  };
+  felt(px + 3, 0x1e2028);
+  felt(px + 4 + (pw - 8) / 2, 0x8a2a24);
+  // the maker's name stamped in the lid's edge
+  r.rect(px + 6, py + ph - 1, pw - 12, 1, mix(PAL.steel, PAL.white, 0.15));
   return r;
 };
 
@@ -572,10 +673,10 @@ function permitStock(tint: number, emblem: Emblem): ImageGen {
       for (let k = 0; k < 3; k++) r.rect(ex + 2 + k * 3, ey + 4, 1, 3, mix(tint, PAL.cream, 0.55));
     }
     // the condition strip along the foot
-    r.rect(8, h - 26, w - 16, 1, mix(tint, PAL.black, 0.2), 200);
+    r.rect(8, h - 30, w - 16, 1, mix(tint, PAL.black, 0.2), 200);
     r.rect(8, h - 4, w - 16, 1, mix(tint, PAL.black, 0.2), 90);
     // the seal ring's guide
-    r.ring(w - 20, h - 38, 13, mix(tint, PAL.cream, 0.45), 1);
+    r.ring(w - 20, h - 42, 13, mix(tint, PAL.cream, 0.45), 1);
     return r;
   };
 }

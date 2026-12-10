@@ -8,6 +8,7 @@ import type { Dialogue, Effects } from '../content/schemas';
 import { services } from '../app/services';
 import { PAL } from './palette';
 import { makePortrait } from './portrait';
+import { Mutter, voiceForSpeaker } from '../audio/voice';
 
 export interface DialogueOpts {
   /** Where the box sits: bottom of the screen (default) or top. */
@@ -90,6 +91,8 @@ export class DialogueBox {
     this.full = line.text;
     this.body.setText('');
     this.typing?.remove();
+    // They mutter as the line types out (the narrator doesn't; a telephone voice is quieter).
+    const mutter = new Mutter(voiceForSpeaker(line.who), { volume: this.opts.channel ? 0.26 : 0.4, now: () => this.scene.time.now });
     let n = 0;
     const speed = services.settings.reducedMotion ? 1 : 18;
     if (speed <= 1) {
@@ -103,6 +106,7 @@ export class DialogueBox {
       callback: () => {
         n++;
         this.body.setText(this.full.slice(0, n));
+        mutter.char(this.full[n - 1] ?? '');
         if (n >= this.full.length) this.typing = null;
       },
     });

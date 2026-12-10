@@ -72,7 +72,7 @@ export const ASSET_DEFS: Def[] = [
   img('desk.terminal', 'desk_terminal', 132, 100, 'Ledger terminal (Tellmark CRT); screen (16,10) size 100×52.'),
   img('desk.binder_closed', 'desk_binder_closed', 70, 86, 'Rulebook binder, closed.'),
   img('desk.binder_open', 'desk_binder_open', 420, 270, 'Rulebook binder, open two-page spread.'),
-  sheet('desk.stamps', 'desk_stamps', 168, 34, 28, 34, 'Stamp handles: approve, amend, reject, refer, seal, heron.'),
+  sheet('desk.stamps', 'desk_stamps', 204, 40, 34, 40, 'Stamps (side view): approve, amend, reject/CONTESTED, refer/SO RECORDED, seal, heron. Lacquered knob, turned neck, brass ferrule, walnut mount with a plate for the key, inked die.'),
   img('desk.stamp_rack', 'desk_stamp_rack', 180, 40, 'Wooden stamp rack.'),
   img('desk.phone', 'desk_phone', 56, 40, 'Desk telephone.'),
   img('desk.capsule', 'desk_capsule', 24, 12, 'Pneumatic tube capsule.'),
@@ -133,6 +133,17 @@ export const ASSET_DEFS: Def[] = [
       ['sfx.stamp_record', 'stamp_record', 'SO RECORDED: deep layered thunk, wooden desk resonance, paper crunch.'],
       ['sfx.stamp_contest', 'stamp_contest', 'CONTESTED: as SO RECORDED but harsher, with a hard edge.'],
       ['sfx.stamp_heron', 'stamp_heron', 'The Heron Seal: heavier, wet, a faint lingering ring; must sound unlike the other two.'],
+      ['sfx.stamp_desk', 'stamp_desk', 'A stamp brought down on the bare desk: all wood.'],
+      ['sfx.stamp_lift', 'stamp_lift', 'A stamp lifted out of the rack: wood knock, rubber leaving its socket.'],
+      ['sfx.stamp_set', 'stamp_set', 'A stamp set back in the rack: two knocks of wood.'],
+      ['sfx.stamp_swish', 'stamp_swish', 'The arm coming down: a short rush of air.'],
+      ['sfx.stamp_peel', 'stamp_peel', 'The rubber peeling off the paper.'],
+      ['sfx.stamp_rattle', 'stamp_rattle', 'A stamp nudged in its rack.'],
+      ['sfx.pin_tap', 'pin_tap', 'A brass pin pressed into a paper (each end of a thread).'],
+      ['sfx.thread_taut', 'thread_taut', 'The thread drawn taut between two pins: a plucked string.'],
+      ['sfx.thread_match', 'thread_match', 'The thread says MATCH: two soft consonant plucks.'],
+      ['sfx.thread_mismatch', 'thread_mismatch', 'The thread says MISMATCH: a low hit, two strings a semitone apart, a cold bell.'],
+      ['sfx.thread_slack', 'thread_slack', 'A loose end let go.'],
       ['sfx.paper', 'paper', 'Paper rustle (pick up).'],
       ['sfx.paper_slide', 'paper_slide', 'Paper slide (drop/hand back).'],
       ['sfx.page_turn', 'page_turn', 'Binder page turn.'],
@@ -163,4 +174,6 @@ export const ASSET_DEFS: Def[] = [
       ['sfx.gate', 'gate', 'Iron gate.'],
     ] as const
   ).map(([k, f, n]) => snd(k, f, 'sfx', k === 'sfx.uv_hum', n)),
+  // Round 7: mumbled syllables, heard through the glass (src/audio/voice.ts).
+  ...['low', 'mid', 'high', 'child'].flatMap((bank) => Array.from({ length: 8 }, (_, i) => snd(`voice.${bank}.${i}`, `voice_${bank}_${i}`, 'sfx', false, `A mumbled syllable (${bank} voice).`))),
 ];

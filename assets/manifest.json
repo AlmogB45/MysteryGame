@@ -325,11 +325,11 @@
       "key": "desk.stamps",
       "kind": "spritesheet",
       "file": "img/desk_stamps.png",
-      "width": 168,
-      "height": 34,
-      "frameWidth": 28,
-      "frameHeight": 34,
-      "notes": "Stamp handles: approve, amend, reject, refer, seal, heron.",
+      "width": 204,
+      "height": 40,
+      "frameWidth": 34,
+      "frameHeight": 40,
+      "notes": "Stamps (side view): approve, amend, reject/CONTESTED, refer/SO RECORDED, seal, heron. Lacquered knob, turned neck, brass ferrule, walnut mount with a plate for the key, inked die.",
       "status": "placeholder"
     },
     {
@@ -1160,6 +1160,17 @@
       "status": "placeholder"
     },
     {
+      "key": "sfx.pin_tap",
+      "kind": "audio",
+      "file": "audio/pin_tap.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A brass pin pressed into a paper (each end of a thread).",
+      "status": "placeholder"
+    },
+    {
       "key": "sfx.stamp",
       "kind": "audio",
       "file": "audio/stamp.wav",
@@ -1182,6 +1193,17 @@
       "status": "placeholder"
     },
     {
+      "key": "sfx.stamp_desk",
+      "kind": "audio",
+      "file": "audio/stamp_desk.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A stamp brought down on the bare desk: all wood.",
+      "status": "placeholder"
+    },
+    {
       "key": "sfx.stamp_heron",
       "kind": "audio",
       "file": "audio/stamp_heron.wav",
@@ -1193,6 +1215,39 @@
       "status": "placeholder"
     },
     {
+      "key": "sfx.stamp_lift",
+      "kind": "audio",
+      "file": "audio/stamp_lift.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A stamp lifted out of the rack: wood knock, rubber leaving its socket.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.stamp_peel",
+      "kind": "audio",
+      "file": "audio/stamp_peel.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "The rubber peeling off the paper.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.stamp_rattle",
+      "kind": "audio",
+      "file": "audio/stamp_rattle.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A stamp nudged in its rack.",
+      "status": "placeholder"
+    },
+    {
       "key": "sfx.stamp_record",
       "kind": "audio",
       "file": "audio/stamp_record.wav",
@@ -1201,6 +1256,28 @@
         "loop": false
       },
       "notes": "SO RECORDED: deep layered thunk, wooden desk resonance, paper crunch.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.stamp_set",
+      "kind": "audio",
+      "file": "audio/stamp_set.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A stamp set back in the rack: two knocks of wood.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.stamp_swish",
+      "kind": "audio",
+      "file": "audio/stamp_swish.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "The arm coming down: a short rush of air.",
       "status": "placeholder"
     },
     {
@@ -1234,6 +1311,50 @@
         "loop": false
       },
       "notes": "Terminal slip printer.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.thread_match",
+      "kind": "audio",
+      "file": "audio/thread_match.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "The thread says MATCH: two soft consonant plucks.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.thread_mismatch",
+      "kind": "audio",
+      "file": "audio/thread_mismatch.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "The thread says MISMATCH: a low hit, two strings a semitone apart, a cold bell.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.thread_slack",
+      "kind": "audio",
+      "file": "audio/thread_slack.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A loose end let go.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.thread_taut",
+      "kind": "audio",
+      "file": "audio/thread_taut.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "The thread drawn taut between two pins: a plucked string.",
       "status": "placeholder"
     },
     {
@@ -1316,6 +1437,358 @@
       "width": 8,
       "height": 8,
       "notes": "Push pin.",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.child.0",
+      "kind": "audio",
+      "file": "audio/voice_child_0.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (child voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.child.1",
+      "kind": "audio",
+      "file": "audio/voice_child_1.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (child voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.child.2",
+      "kind": "audio",
+      "file": "audio/voice_child_2.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (child voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.child.3",
+      "kind": "audio",
+      "file": "audio/voice_child_3.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (child voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.child.4",
+      "kind": "audio",
+      "file": "audio/voice_child_4.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (child voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.child.5",
+      "kind": "audio",
+      "file": "audio/voice_child_5.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (child voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.child.6",
+      "kind": "audio",
+      "file": "audio/voice_child_6.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (child voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.child.7",
+      "kind": "audio",
+      "file": "audio/voice_child_7.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (child voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.high.0",
+      "kind": "audio",
+      "file": "audio/voice_high_0.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (high voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.high.1",
+      "kind": "audio",
+      "file": "audio/voice_high_1.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (high voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.high.2",
+      "kind": "audio",
+      "file": "audio/voice_high_2.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (high voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.high.3",
+      "kind": "audio",
+      "file": "audio/voice_high_3.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (high voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.high.4",
+      "kind": "audio",
+      "file": "audio/voice_high_4.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (high voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.high.5",
+      "kind": "audio",
+      "file": "audio/voice_high_5.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (high voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.high.6",
+      "kind": "audio",
+      "file": "audio/voice_high_6.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (high voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.high.7",
+      "kind": "audio",
+      "file": "audio/voice_high_7.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (high voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.low.0",
+      "kind": "audio",
+      "file": "audio/voice_low_0.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (low voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.low.1",
+      "kind": "audio",
+      "file": "audio/voice_low_1.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (low voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.low.2",
+      "kind": "audio",
+      "file": "audio/voice_low_2.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (low voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.low.3",
+      "kind": "audio",
+      "file": "audio/voice_low_3.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (low voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.low.4",
+      "kind": "audio",
+      "file": "audio/voice_low_4.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (low voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.low.5",
+      "kind": "audio",
+      "file": "audio/voice_low_5.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (low voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.low.6",
+      "kind": "audio",
+      "file": "audio/voice_low_6.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (low voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.low.7",
+      "kind": "audio",
+      "file": "audio/voice_low_7.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (low voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.mid.0",
+      "kind": "audio",
+      "file": "audio/voice_mid_0.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (mid voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.mid.1",
+      "kind": "audio",
+      "file": "audio/voice_mid_1.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (mid voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.mid.2",
+      "kind": "audio",
+      "file": "audio/voice_mid_2.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (mid voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.mid.3",
+      "kind": "audio",
+      "file": "audio/voice_mid_3.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (mid voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.mid.4",
+      "kind": "audio",
+      "file": "audio/voice_mid_4.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (mid voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.mid.5",
+      "kind": "audio",
+      "file": "audio/voice_mid_5.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (mid voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.mid.6",
+      "kind": "audio",
+      "file": "audio/voice_mid_6.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (mid voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.mid.7",
+      "kind": "audio",
+      "file": "audio/voice_mid_7.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (mid voice).",
       "status": "placeholder"
     }
   ]
