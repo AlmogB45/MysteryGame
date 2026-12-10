@@ -29,6 +29,7 @@ Then read `docs/ROADMAP.md` and `docs/DECISIONS.md`, run `git log --oneline -30`
 | `npm run audit:progression` | Proves every required correction has ≥2 proof routes; regenerates `docs/PROGRESSION.md` |
 | `npm run audit:ui [-- --scale 1.3]` | With `npm run dev` running: screenshots every scene into `screenshots/audit/` and flags text off-screen, squashed, overflowing or overlapping |
 | `npx tsx tools/thread-coverage.ts [seeds]` | How many contests a run of days asks for can be made from one thread (Round 5: 97%) |
+| `npx tsx tools/permit-player.ts [seeds]` | A player who follows only the Handbook's stated rules plays every permit case of whole saves (Round 7: 557/557 right and EXACT) |
 | `npx tsx tools/rng-compare.ts [seedA] [seedB]` | Plays whole saves headlessly: seed A twice (must be identical) and seed B (should vary); reports what the RNG changes |
 | `npm run check` | validate + typecheck + lint + unit tests (run before every commit) |
 | `npm run assets:gen` | Regenerate placeholder art/audio into `assets/placeholder/` |

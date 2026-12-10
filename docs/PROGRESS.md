@@ -88,6 +88,10 @@ thump/lift/set/swish/peel sounds. Thread ends are pins with a tap; the thread is
 MISMATCH lands with a heavy sting and a flash. People mutter as lines type out (`src/audio/voice.ts`,
 `voice.<bank>.<n>`). A reading tag shows the hovered entry large with what a click will do.
 Tests: `tests/unit/round7.test.ts` (9), `tests/e2e/round7.spec.ts` (2). Bugs B-099…B-106.
+Verified: 187 unit, 46/46 e2e, the all-days sweep (19.6 min, no errors, every paper on screen), the
+progression audit, the UI audit clean at text scale 1 and 1.3 (bar the family portrait's longest random
+names), build and desktop smoke; and `tools/permit-player.ts`: a player using only the Handbook's stated
+rules gets 557/557 permit cases right and EXACT over four saves (one who ignores the Exceptions misses ~7%).
 
 ## Exact next step (optional — nothing is broken)
 1. Bring the desk booth, the archive and the Wall up to the finish of the rooms (`tools/art/rooms.ts` is the model).

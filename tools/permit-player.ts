@@ -1,0 +1,122 @@
+/**
+ * Round 7 fairness check: a "deductive player" who plays every procedural permit case using only what
+ * a player can see and the rules the Handbook states — no Ledger, no peeking at the answer:
+ *
+ *   1. a booklet whose Class is Q goes in the tray;
+ *   2. every entry the permit shares with the booklet is threaded to it (name, number, born; FROM or
+ *      DISTRICT to the booklet's District);
+ *   3. the permit's CONDITIONS are threaded to what they govern (the booklet's date of birth, the
+ *      booklet's District, the card's UNTIL);
+ *   4. both expiries to the calendar; the photograph to the face; the permit's seal to the seals page
+ *      (from the day it is in force); places to the map; Ledger numbers to the prefix table; dates of
+ *      birth to every sanction in force; the "every permit with a booklet" page to the permit;
+ *   5. if a thread disagrees (and isn't explained), CONTEST — choosing the permit's end wherever the
+ *      permit and the booklet disagree (the booklet is the authority), else the paper's own end;
+ *      otherwise SO RECORDED.
+ *
+ * Reports how often this player is right, and every case it gets wrong (an unfair or ambiguous case).
+ *
+ *   npx tsx tools/permit-player.ts [seeds=4]
+ */
+import { nodeContentFiles } from './node-content';
+import { buildContent } from '../src/content/loader';
+import { Game } from '../src/sim/game';
+import { defaultFamily } from '../src/sim/state';
+import { acceptedActions } from '../src/sim/cases/verdict';
+import { scoreSlip, contestableEnd } from '../src/sim/cases/slip';
+import { isPermitForm } from '../src/sim/cases/permits';
+import { solveCase } from '../src/sim/cases/solve';
+import { requestDoc, docType, districtName } from '../src/sim/cases/analyze';
+import { addDays, compareDates, parseOfficial } from '../src/sim/calendar/calendar';
+import type { XRef } from '../src/sim/cases/crossref';
+
+const content = buildContent(nodeContentFiles());
+const seeds = Number(process.argv[2] ?? 4);
+const F = (docId: string, field: string): XRef => ({ kind: 'field', docId, field });
+let n = 0,
+  right = 0,
+  exact = 0;
+const wrong: string[] = [];
+const byKind = new Map<string, [number, number]>();
+
+for (let s = 0; s < seeds; s++) {
+  for (let day = 1; day <= 35; day++) {
+    const g = Game.newGame(content, `PLAYER${s}`, defaultFamily());
+    g.debugJumpToDay(day, 'Desk');
+    const shift = g.startShift();
+    const rules = g.rules();
+    // The day's planned cases only (the queue tops itself up until the bell).
+    const planned = shift.queue.length;
+    for (let i = 0; i < planned; i++) {
+      const c = shift.next();
+      if (!c) break;
+      if (c.authored || !isPermitForm(c.form)) {
+        const sol = solveCase(shift, c);
+        if (sol.slip) shift.setSlip(sol.slip);
+        shift.act(sol.action);
+        continue;
+      }
+      n++;
+      const kind = (c.intent.error ?? 'clean') + (c.herrings?.length ? `+${c.herrings.join(',')}` : '');
+      const permit = requestDoc(c)!;
+      const book = c.docs.find((d) => d.type === 'id_booklet');
+      const t = docType(content, permit)!;
+      let action: 'RECORD' | 'CONTEST' | 'TRAY' = 'RECORD';
+      if ((book?.values.class ?? '').toUpperCase() === 'Q') action = 'TRAY';
+      else {
+        const pairs: [XRef, XRef][] = [];
+        if (book) {
+          for (const k of ['name', 'ledgerNo', 'birth']) pairs.push([F(permit.id, k), F(book.id, k)]);
+          if (permit.values.from && c.form === 'RP') pairs.push([F(permit.id, 'from'), F(book.id, 'district')]);
+          if (c.form === 'PP') pairs.push([F(permit.id, 'district'), F(book.id, 'district')]);
+          pairs.push([F(book.id, 'expiry'), { kind: 'calendar' }], [F(book.id, '_photo'), { kind: 'face' }]);
+          if (t.condition?.check === 'min-age') pairs.push([F(permit.id, '_cond'), F(book.id, 'birth')]);
+          if (t.condition?.check === 'from-district' || t.condition?.check === 'own-district') pairs.push([F(permit.id, '_cond'), F(book.id, 'district')]);
+          for (const r of rules.filter((r) => r.check === 'map')) pairs.push([{ kind: 'rule', ruleId: r.id }, F(book.id, 'district')]);
+          for (const r of rules.filter((r) => r.bar)) pairs.push([{ kind: 'rule', ruleId: r.id }, F(book.id, 'birth')]);
+        } else for (const r of rules.filter((r) => Object.keys(r.requires).includes(c.form))) pairs.push([{ kind: 'rule', ruleId: r.id }, F(permit.id, '_form')]);
+        if (t.condition?.check === 'visit-length') pairs.push([F(permit.id, '_cond'), F(permit.id, 'expiry')]);
+        pairs.push([F(permit.id, 'expiry'), { kind: 'calendar' }]);
+        for (const r of rules.filter((r) => r.check === 'map')) for (const k of ['to', 'visiting']) if (permit.values[k]) pairs.push([{ kind: 'rule', ruleId: r.id }, F(permit.id, k)]);
+        for (const r of rules.filter((r) => r.check === 'prefix')) pairs.push([{ kind: 'rule', ruleId: r.id }, F(permit.id, 'ledgerNo')]);
+        for (const r of rules.filter((r) => r.id === 'core.seals')) pairs.push([{ kind: 'rule', ruleId: r.id }, F(permit.id, '_seal')]);
+        if (book) pairs.push([F(permit.id, '_seal'), F(book.id, '_seal')]);
+        for (const [a, b] of pairs) shift.thread(a, b);
+        // The Handbook's Exceptions, as a reader of it knows them: the redraw of 380 (an old booklet says
+        // Ostrel for Sallow Street and the Towpath) and the flood grace (a Saltmere booklet a little out of date).
+        const grace = g.analysisContext().params.grace;
+        const innocent = (o: { slip: { field: string }; other: string }): boolean => {
+          const ends = [o.slip.field, o.other];
+          if (book && ends.includes(`${book.id}.district`) && /Sallow Street|Towpath/.test(book.values.address ?? '') && ends.some((e) => e === `${permit.id}.from` || e === `${permit.id}.district`)) return true;
+          if (book && ends.includes(`${book.id}.expiry`)) {
+            const gr = grace.find((x) => districtName(x.district).toLowerCase() === (book.values.district ?? '').toLowerCase());
+            const exp = parseOfficial(book.values.expiry ?? '');
+            if (gr && exp && compareDates(addDays(exp, gr.days), g.analysisContext().today) >= 0) return true;
+          }
+          return false;
+        };
+        const opts = shift.contestOptions().filter((o) => !innocent(o));
+        if (opts.length) {
+          action = 'CONTEST';
+          // A fault of the booklet's own, shown without the permit (the calendar, the face, the map), first;
+          // then, where the two papers disagree, the permit's end (the booklet is the authority).
+          const own = opts.find((o) => book && o.slip.field.startsWith(book.id) && !o.other.startsWith(permit.id));
+          const pick = own ?? opts.find((o) => o.slip.field.startsWith(permit.id) && o.other.startsWith(book?.id ?? '#')) ?? opts.find((o) => o.slip.field.startsWith(permit.id)) ?? opts.find((o) => contestableEnd(o.slip.field)) ?? opts[0]!;
+          shift.setSlip(pick.slip);
+        }
+      }
+      const slip = shift.currentSlip();
+      const score = action === 'CONTEST' ? scoreSlip(c, slip, shift.deskDocs(), shift.currentThreads()).result : null;
+      const res = shift.act(action);
+      const ok = !!res?.verdict.correct;
+      const k = byKind.get(kind) ?? [0, 0];
+      byKind.set(kind, [k[0] + 1, k[1] + (ok ? 1 : 0)]);
+      if (ok) right++;
+      if (ok && (action !== 'CONTEST' || score === 'full')) exact++;
+      else wrong.push(`seed ${s} day ${day} ${c.form} ${kind}: played ${action}${score ? ` (${score})` : ''}, wanted ${acceptedActions(c).join('/')} — ${c.issues[0]?.text ?? 'no fault'}`);
+    }
+  }
+}
+console.log(`permit cases: ${n}; right action ${right} (${((100 * right) / n).toFixed(1)}%); right and EXACT ${exact} (${((100 * exact) / n).toFixed(1)}%)`);
+for (const [k, [a, b]] of [...byKind].sort((x, y) => y[1][0] - x[1][0])) console.log(`  ${k.padEnd(34)} ${b}/${a}`);
+for (const w of wrong.slice(0, 40)) console.log('  ✗', w);

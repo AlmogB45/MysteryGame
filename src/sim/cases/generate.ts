@@ -718,7 +718,7 @@ export class CaseGenerator {
     else if (form === 'WP' && error === 'underage') subject = this.ofAge(rng, opts.district, today, 13, WORK_MIN_AGE - 1, clearOfBirthday);
     else if (form === 'WP' && rng.chance(0.3)) subject = this.ofAge(rng, opts.district, today, WORK_MIN_AGE, 17, clearOfBirthday);
     // From day 8, now and then someone from the streets the boundary moved across (an innocent mismatch).
-    else if ((form === 'RP' || form === 'PP') && day >= 8 && !opts.district && !['res-from', 'prov-district', 'unknown-place', 'barred'].includes(error ?? '') && rng.chance(0.15))
+    else if ((form === 'RP' || form === 'PP') && day >= 8 && !opts.district && !['res-from', 'prov-district', 'unknown-place', 'barred'].includes(error ?? '') && rng.chance(0.1))
       subject = this.adults(rng, 'ostrel', today, (c) => BOUNDARY_380.some((st) => c.street.includes(st)));
     else subject = this.adults(rng, opts.district, today);
     if (!subject) return null;
