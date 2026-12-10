@@ -52,6 +52,11 @@ export class Shift {
   /** Reference documents printed/received during the shift, per case ('' = whole shift). */
   references = new Map<string, Doc[]>();
   warnings = 0;
+
+  /** Wrong verdicts that cost only a warning today (one more while the permits are new). */
+  get freeWarnings(): number {
+    return TUNING.shift.freeWarningsPerDay + (this.plan.day <= TUNING.shift.learningDays ? 1 : 0);
+  }
   standingDelta = 0;
   /** Correct verdicts in a row. */
   streak = 0;
@@ -202,6 +207,14 @@ export class Shift {
   currentThreads(): Thread[] {
     const c = this.current;
     return c ? (this.threads.get(c.id) ?? []) : [];
+  }
+
+  /** Take one thread off the desk (one that could compare nothing). */
+  dropThread(id: string): void {
+    const c = this.current;
+    const list = c ? this.threads.get(c.id) : undefined;
+    const i = list?.findIndex((t) => t.id === id) ?? -1;
+    if (list && i >= 0) list.splice(i, 1);
   }
 
   clearThreads(): void {
@@ -419,7 +432,7 @@ export class Shift {
     } else {
       this.streak = 0;
       this.warnings++;
-      if (this.warnings > TUNING.shift.freeWarningsPerDay) {
+      if (this.warnings > this.freeWarnings) {
         this.game.adjust('standing', TUNING.standing.wrong, 'wrong verdict');
         this.standingDelta += TUNING.standing.wrong;
       }
@@ -491,7 +504,7 @@ export class Shift {
       pay += v.slipResult === 'full' ? TUNING.pay.perCorrect + TUNING.pay.fullCorrection : v.slipResult === 'wrong-reason' ? TUNING.pay.wrongReason : TUNING.pay.perCorrect;
     }
     if (this.game.state.meters.standing >= TUNING.standing.bonusThreshold) pay += TUNING.pay.highStandingBonus;
-    const penalties = Math.max(0, this.warnings - TUNING.shift.freeWarningsPerDay) * TUNING.pay.wrongPenalty;
+    const penalties = Math.max(0, this.warnings - this.freeWarnings) * TUNING.pay.wrongPenalty;
     this.game.adjust('money', pay - penalties, 'wages');
     if (this.bounces) notes.push(`${this.bounces} contest${this.bounces > 1 ? 's' : ''} sent back without a slip.`);
     const cases: CaseRecord[] = this.verdicts.map((v) => ({

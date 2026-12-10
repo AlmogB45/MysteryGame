@@ -42,7 +42,7 @@ function fieldAttr(sim: Game, shift: Shift, ref: string): { family: Family; labe
   const key = ref.slice(i + 1);
   if (!doc) return { family: 'other', label: ref };
   if (key === '_rev') return { family: 'revision', label: 'revision' };
-  if (key.startsWith('_')) return { family: 'none', label: { _seal: 'seal', _photo: 'photograph', _form: 'the paper', _sig: 'signature' }[key] ?? key };
+  if (key.startsWith('_')) return { family: 'none', label: { _seal: 'seal', _photo: 'photograph', _form: 'the paper', _sig: 'signature', _cond: 'conditions' }[key] ?? key };
   const f = sim.content.docTypeById.get(doc.type)?.fields.find((x) => x.key === key);
   return { family: familyOf(f?.attr ?? ''), label: f?.label ?? key };
 }

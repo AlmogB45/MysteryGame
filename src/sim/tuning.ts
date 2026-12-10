@@ -10,6 +10,8 @@ export const TUNING = {
     msPerGameMinute: 940,
     relaxedMultiplier: 1.5,
     freeWarningsPerDay: 1,
+    /** Round 7: while each new permit is being learned (days 1–4), a second wrong verdict is a warning too. */
+    learningDays: 4,
     /** Inspecting is cheap, as at a border booth: a check costs a minute, whatever it finds. */
     consistentCheckMinutes: 1,
     wrongAssertionMinutes: 1,
@@ -26,7 +28,7 @@ export const TUNING = {
     correct: 1,
     citedFinding: 1,
     maxCitedPerCase: 2,
-    wrong: -4,
+    wrong: -3,
     wrongAssertion: 0,
     quotaMissed: -5,
     perExtraCase: 1,

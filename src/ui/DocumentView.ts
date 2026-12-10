@@ -257,7 +257,7 @@ export class DocumentView extends Phaser.GameObjects.Container {
       if (f.optional && d.values[f.key] === undefined) continue;
       // Printed labels are small and stay small (a larger text setting must not push them into the entry).
       const room = Math.max(20, Math.min(f.w + 20, this.dw - f.x - 4));
-      const label = bs.txt(f.x, f.y, f.label, { face: 'label', size: tint ? 5 : 4.5, color: tint ? mixColor(tint, PAL.ink, 0.6) : PAL.inkFaded });
+      const label = bs.txt(f.x, f.y, f.label, { face: 'label', size: 4.5, color: tint ? mixColor(tint, PAL.ink, 0.6) : PAL.inkFaded });
       fit(label, room, 7);
       this.addBody(label);
       const value = d.values[f.key] ?? '';
@@ -266,16 +266,19 @@ export class DocumentView extends Phaser.GameObjects.Container {
       const size = f.size ?? (face === 'hand' ? 7 : face === 'terminal' ? 8 : 6.5);
       // A Q in a booklet's Class is stamped in red: it is the one thing on the booklet that is not the clerk's.
       const isQ = f.attr === 'recordClass' && value.trim().toUpperCase() === 'Q';
-      const vt = bs.txt(f.x, f.y + 5, value, { face, size, color: isQ ? PAL.stampRed : face === 'terminal' ? PAL.ink : inkColor, bold: isQ });
+      // A permit's larger entries sit a pixel lower, clear of their label.
+      // Larger text settings make the labels taller too: the entry moves down with them.
+      const below = (tint ? 7 : 6) + Math.round((services.settings.textScale - 1) * 3);
+      const vt = bs.txt(f.x, f.y + below, value, { face, size, color: isQ ? PAL.stampRed : face === 'terminal' ? PAL.ink : inkColor, bold: isQ });
       // The entry fits its box and the paper (the right page of a booklet used to cut "Hallow Junction").
-      fit(vt, Math.min(f.w, this.dw - f.x - 3), 13);
+      fit(vt, Math.min(f.w, this.dw - f.x - 3), tint ? 10 : 12);
       vt.setAlpha(fade);
       this.addBody(vt);
       this.valueTexts.set(f.key, vt);
       this.fieldZone(f.key, new Phaser.Geom.Rectangle(f.x - 1, f.y - 1, f.w + 2, 15));
       // Overwritten figures: a faint second impression visible on close inspection.
       if (d.overwritten?.[f.key]) {
-        const ghost = bs.txt(f.x + 0.5, f.y + 5.5, d.overwritten[f.key] as string, { face, size, color: inkColor });
+        const ghost = bs.txt(f.x + 0.5, vt.y + 0.5, d.overwritten[f.key] as string, { face, size, color: inkColor });
         ghost.setAlpha(0).setData('layer', 'magnifier');
         this.addBody(ghost);
         this.hiddenLayers.push(ghost);
@@ -285,10 +288,10 @@ export class DocumentView extends Phaser.GameObjects.Container {
     if (t?.condition) {
       const c = t.condition;
       const head = bs.txt(c.x, c.y, 'CONDITIONS', { face: 'label', size: 4.5, color: tint ? mixColor(tint, PAL.ink, 0.5) : PAL.inkFaded });
-      fit(head, c.w, 6);
+      fit(head, c.w, 8);
       this.addBody(head);
-      const ct = bs.txt(c.x, c.y + 6, c.text, { face: 'type', size: 6, color: PAL.ink, wrap: c.w, lineSpacing: 0 });
-      fit(ct, c.w, this.dh - c.y - 8);
+      const ct = bs.txt(c.x, c.y + head.displayHeight + 2, c.text, { face: 'type', size: 6, color: PAL.ink, wrap: c.w, lineSpacing: 0 });
+      fit(ct, c.w, this.dh - ct.y - 2);
       this.addBody(ct);
       this.fieldZone('_cond', new Phaser.Geom.Rectangle(c.x - 1, c.y - 1, c.w + 2, this.dh - c.y - 1));
     }

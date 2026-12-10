@@ -102,7 +102,7 @@ test('a thread from the face still lands on a paper after a paper has been dragg
       const d = window.__ledger!.game.scene.getScene('Desk') as unknown as DeskT & { raise(v: unknown): void; topDocAt(x: number, y: number): unknown };
       const views = [...d.docViews.values()] as unknown as { doc: { id: string; photo?: unknown; type: string }; fieldCenterLocal(f: string): { x: number; y: number } | null; getWorldTransformMatrix(): { getX(x: number, y: number): number; getY(x: number, y: number): number } }[];
       const book = views.find((v) => v.doc.photo);
-      const req = views.find((v) => v.doc.type.startsWith('form_'));
+      const req = views.find((v) => v.doc.type.startsWith('form_') || v.doc.type.startsWith('permit_'));
       if (!book || !req) return null;
       d.raise(book);
       const c = book.fieldCenterLocal('_photo')!;

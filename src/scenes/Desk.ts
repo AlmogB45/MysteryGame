@@ -15,7 +15,7 @@ import { newSession } from '../app/flow';
 import { defaultFamily } from '../sim/state';
 import type { Game } from '../sim/game';
 import type { Shift, ActResult } from '../sim/shift/shift';
-import type { Case, Doc, StampMark } from '../sim/cases/types';
+import type { Case, Doc, Stamp, StampMark } from '../sim/cases/types';
 import type { XRef } from '../sim/cases/crossref';
 import { refKey, refFromKey, type Thread } from '../sim/cases/thread';
 import type { ContestOption, CorrectionSlip } from '../sim/cases/slip';
@@ -36,8 +36,12 @@ import { TUNING } from '../sim/tuning';
 import { MONTHS, WEEKDAYS, weekdayIndex, formatClock, formatOfficial } from '../sim/calendar/calendar';
 import { docType, requestDoc } from '../sim/cases/analyze';
 import { handbookShows } from '../sim/cases/handbook';
+import { Rng } from '../sim/rng/rng';
 import { Mutter, voiceForPerson, voiceForSpeaker, type Voice } from '../audio/voice';
-import { isPermitForm } from '../sim/cases/permits';
+import { isPermitForm, PERMIT_DOC, PERMIT_FORMS, PERMIT_FROM_DAY } from '../sim/cases/permits';
+
+/** The permits' short names on the wall notice. */
+const PERMIT_SHORT = { RP: 'RESID.', WP: 'WORK', VP: 'VISIT', PP: 'PROV.' } as const;
 import { DeskTools, type DeskHost } from '../ui/DeskTools';
 import { Coach } from '../ui/Coach';
 import { pickValues, pickSources, labelOfRef } from '../ui/slipChoices';
@@ -265,9 +269,19 @@ export class DeskScene extends BaseScene implements DeskHost {
     // Quota tally, and the forms-in-use notice, on the board.
     this.tallyText = this.txt(512, 21, '', { face: 'hand', size: 7, color: PAL.ink });
     this.tallyG = this.add.graphics();
-    this.txt(552, 26, this.formsNotice(), { face: 'type', size: 3.6, color: PAL.ink, wrap: 30, lineSpacing: 0 });
+    // The notice: a key to the permits in force (their colours), and a story form's revision on its day.
+    const permits = PERMIT_FORMS.filter((f) => this.sim.day >= PERMIT_FROM_DAY[f]);
+    const ng = this.add.graphics();
+    permits.forEach((f, i) => {
+      const tint = parseInt(services.content.docTypeById.get(PERMIT_DOC[f])?.tint?.slice(1) ?? 'b8a888', 16);
+      ng.fillStyle(tint, 1).fillRect(551, 25 + i * 7, 5, 5);
+      ng.lineStyle(1, PAL.ink, 0.5).strokeRect(551.5, 25.5 + i * 7, 4, 4);
+      this.txt(558, 24.5 + i * 7, PERMIT_SHORT[f], { face: 'label', size: 4, color: PAL.ink });
+    });
+    const revs = this.formsNotice();
+    if (revs) this.txt(551, 26 + permits.length * 7, revs, { face: 'type', size: 3.6, color: PAL.ink, wrap: 32, lineSpacing: 0 });
     const nz = this.add.zone(546, 20, 40, 38).setOrigin(0, 0).setInteractive({ useHandCursor: true });
-    nz.on('pointerup', () => toast(this, `Forms in use today: ${this.formsNotice().replace(/\n/g, ' · ')}`, 'info', 150));
+    nz.on('pointerup', () => toast(this, `Permits in force: ${permits.map((f) => services.content.docTypeById.get(PERMIT_DOC[f])?.title).join(', ')}.${revs ? ` Forms today: ${revs.replace(/\n/g, ' · ')}.` : ''}`, 'info', 150));
     this.coach.anchor('quota', 504, 14, 86, 50);
     // Speech
     this.speechBg = this.add.graphics();
@@ -298,8 +312,10 @@ export class DeskScene extends BaseScene implements DeskHost {
   /** The pinned notice of form revisions in use today (a second route for revision faults). */
   private formsNotice(): string {
     const rev = this.sim.analysisContext().params.revision;
+    // Only the forms that come to the window today (most days, none: everyday business is permits).
+    const today = new Set(this.shift.plan.cases.map((c) => c.form as string));
     return Object.entries(rev)
-      .filter(([f]) => f !== 'P-4' && f !== 'RR-1')
+      .filter(([f]) => f !== 'P-4' && f !== 'RR-1' && today.has(f))
       .map(([f, r]) => `${f} r${r}`)
       .join('\n');
   }
@@ -1053,6 +1069,13 @@ export class DeskScene extends BaseScene implements DeskHost {
       this.floatLabel(mid.x, mid.y, "CAN'T COMPARE", PAL.inkSoft);
       // Say why, when there is a reason worth saying (a Handbook page answers for places, not names).
       if (t.text && a.kind !== 'rule' && b.kind !== 'rule') toast(this, t.text, 'info', 150);
+      // A thread that compares nothing doesn't stay on the desk: its pins come out.
+      this.time.delayedCall(900, () => {
+        if (!this.shift.currentThreads().includes(t)) return;
+        this.shift.dropThread(t.id);
+        services.audio.sfx('sfx.thread_slack', { volume: 0.3, rate: 1.1 });
+        this.refreshPad();
+      });
     }
   }
 
@@ -1253,7 +1276,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     const reduced = services.settings.reducedMotion;
     const now = this.time.now;
     // The reading tag goes with its paper.
-    if (this.readKey && !this.docViews.has(this.readKey.split('.')[0] as string)) this.showReadTag(null, null, 0, 0);
+    if (this.readKey && (!this.docViews.has(this.readKey.split('.')[0] as string) || this.hasOverlay() || this.held || this.deskState !== 'serving')) this.showReadTag(null, null, 0, 0);
     // …and changes with the thread (pin it / tie it here / pull it out).
     else if (this.readTag && !this.readKey.endsWith(`|${this.threadStart ? refKey(this.threadStart) : ''}|${this.pen}`)) {
       const p = this.input.activePointer;
@@ -1368,6 +1391,12 @@ export class DeskScene extends BaseScene implements DeskHost {
    */
   private showReadTag(v: DocumentView | null, field: string | null, x: number, y: number): void {
     const key = v && field ? `${v.doc.id}.${field}` : '';
+    if (!key) {
+      this.readTag?.destroy();
+      this.readTag = null;
+      this.readKey = '';
+      return;
+    }
     const state = `${key}|${this.threadStart ? refKey(this.threadStart) : ''}|${this.pen}`;
     if (state !== this.readKey) {
       this.readKey = state;
@@ -1517,7 +1546,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     const d = this.shift.deskDocs().find((x) => x.id === token.slice(0, i));
     const t = d ? docType(services.content, d) : undefined;
     const key = token.slice(i + 1);
-    const field = key === '_rev' ? 'revision' : key === '_seal' ? 'seal' : key === '_photo' ? 'photo' : key === '_sig' ? 'signature' : key === '_form' ? 'paper' : (t?.fields.find((f) => f.key === key)?.label ?? key);
+    const field = key === '_rev' ? 'revision' : key === '_seal' ? 'seal' : key === '_photo' ? 'photo' : key === '_sig' ? 'signature' : key === '_form' ? 'paper' : key === '_cond' ? 'Conditions' : (t?.fields.find((f) => f.key === key)?.label ?? key);
     if (long) return `${d?.type === 'ledger_extract' ? 'the Ledger' : this.sim.text(d?.title ?? t?.title ?? 'paper')} · ${field}`;
     const title = (d?.type === 'ledger_extract' ? 'Ledger' : (t?.code ?? t?.title ?? d?.title ?? 'paper')).replace(/^(Certificate|Civic Ledger) of /, '').replace(/^Identity /, '');
     return `${title} · ${field}`;
@@ -1893,7 +1922,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     if (!res.verdict.correct) {
       const reason = c.issues[0]?.text ?? 'The papers agreed with themselves.';
       const want = [...new Set(c.expected.map((e) => ACTION_LABEL[e === 'APPROVE' || e === 'SEAL' ? 'RECORD' : e === 'REFER' ? 'TRAY' : 'CONTEST']))].join(' / ');
-      this.citation(`CITATION — ${reason} Should have been: ${want}.${this.shift.warnings > TUNING.shift.freeWarningsPerDay ? ' Pay docked.' : ' (Warning)'}`);
+      this.citation(`CITATION — ${reason} Should have been: ${want}.${this.shift.warnings > this.shift.freeWarnings ? ' Pay docked.' : ' (Warning)'}`);
     }
     // Timer off: the day still moves, a case at a time, so the calls, the hatch and the tube arrive in
     // their order (they used to wait for a clock that never came; the bell rings after quota + 2).
@@ -2566,6 +2595,25 @@ export class DeskScene extends BaseScene implements DeskHost {
   }
   testCallNext(): void {
     this.callNext();
+  }
+  /** Put a generated case of this permit and fault next in the queue (Round 7 e2e). */
+  testQueueGenerated(form: string, outcome: Stamp, error: string | null, seed = 'e2e'): string {
+    const c = this.sim.generator.generate(new Rng(`${seed}:${form}:${error}`), this.sim.day, this.sim.act, { form: form as Case['form'], outcome, error: error ?? undefined });
+    this.shift.queue.splice(this.shift.index + 1, 0, c);
+    return c.id;
+  }
+  /** How many thread pins are drawn on the desk (two per thread, one for a loose end). */
+  testPins(): number {
+    return this.shift.currentThreads().length * 2 + (this.threadStart ? 1 : 0);
+  }
+  /** The reading tag's text, if one is showing. */
+  testReadTag(): string | null {
+    if (!this.readTag) return null;
+    return this.readTag.list.filter((o): o is Phaser.GameObjects.Text => o instanceof Phaser.GameObjects.Text).map((t) => t.text).join(' | ');
+  }
+  /** Where the carried stamp is, and its lean. */
+  testStampPose(): { x: number; y: number; rot: number } | null {
+    return this.stampCursor ? { x: this.stampCursor.x, y: this.stampCursor.y, rot: this.stampImg?.rotation ?? 0 } : null;
   }
   /** Play the current case as the rules require (the argument is ignored), without animation. */
   testStamp(_s?: string): void {

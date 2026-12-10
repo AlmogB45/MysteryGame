@@ -20,6 +20,22 @@ Playtest Round 1 (= milestone M9) was complete when this round began.
 
 None.
 
+## Round 7 — two papers, heavy stamps, pins, voices, 10.XII.2026
+
+Found while building and playing Round 7 with the real mouse (screenshots of every step), the e2e suite
+and the text audit. Regression tests: `tests/unit/round7.test.ts`, `tests/e2e/round7.spec.ts`.
+
+| ID | What the player hit | Fix |
+|---|---|---|
+| B-099 | Threading a permit's CONDITIONS to the booklet's District offered only the booklet as the wrong end: the right contest was impossible from that thread | The card offers the entry the condition governs (FROM, DISTRICT, UNTIL), with the booklet's value as the truth (`governedKey()`) |
+| B-100 | A permit's own expiry had one route to its fault (the calendar) | The In-date page proves it too |
+| B-101 | The booklet sat over the permit's seal | Permit low left, booklet high right: neither hides a word |
+| B-102 | The speech bubble was sized for an empty line once lines typed out | Sized for the whole line before typing |
+| B-103 | The reading tag kept saying "tie the thread here" after the thread was tied, and stayed over the contest card | It follows the thread's state and hides under overlays |
+| B-104 | Permit entries touched their labels; VALID UNTIL ran into CONDITIONS (text audit) | Entries a pixel lower, fields above the conditions strip |
+| B-105 | The wall notice listed six form revisions that came to the window on no day | A key to the permits in force; a story form's revision on its day |
+| B-106 | A thread that compared nothing stayed on the desk as clutter | Its pins come out after its label |
+
 ## Round 5 — simpler mechanics, clipping and polish, 9.XII.2026
 
 The desk's contest flow rebuilt (docs/DESK_REDESIGN.md §11, D-041…D-043), then a text audit of every scene

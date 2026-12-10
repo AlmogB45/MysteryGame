@@ -3,7 +3,7 @@
 > A fresh session should be able to continue from here with no memory of earlier conversations.
 
 ## Current milestone
-**M0–M9 done and tagged; P2 — Playtest Round 2 done and tagged `p2-done`; Playtest Rounds 3 and 4 (full hand play-throughs) done; Rounds 5 and 6 (simpler mechanics, the Handbook, finished rooms) done.** The game is complete and playable start to finish.
+**M0–M9 done and tagged; P2 — Playtest Round 2 done and tagged `p2-done`; Playtest Rounds 3 and 4 (full hand play-throughs) done; Rounds 5 and 6 (simpler mechanics, the Handbook, finished rooms) done; Round 7 (booklet + permit, stamps, pins, voices) done.** The game is complete and playable start to finish.
 
 ## Last completed step
 P2 (docs/DESK_REDESIGN.md, ROADMAP "P2"):
@@ -75,6 +75,20 @@ on average. L-12: 3 (form, booklet, birth certificate); R-3: 2, or 3 with a perm
 certificate, informant's and deceased's booklets, undertaker's slip); P-4: 3; Q-9: 3; M-7: 5 (form, banns,
 two booklets, marriage notice); story cases 1–4. Set per form in `build()` in `src/sim/cases/generate.ts`.
 
+**Round 7 — two papers, heavy stamps, pins, voices (10.XII.2026)** (docs/DESK_REDESIGN.md §13, D-048…D-054):
+everyday business is an **Identity Booklet + one colour-coded Permit** — Residence (green, day 1), Work
+(ochre, day 2), Visitation (rose, day 3), Provision (blue, day 4) — each printing its own condition under
+CONDITIONS (a thread from it, or from its Handbook page, checks it; `src/sim/cases/permits.ts`,
+`generatePermit()`, `permitChecks()`, `conditionCheck()`). The booklet is the authority. Story cases keep
+their papers; the Handbook shows a story form's pages only on its days. Near misses (16-year-old worker,
+14-day visit) and the redraw of 380 keep it a deduction; days 1–4 allow a second warning. Stamps redrawn
+(knob, neck, ferrule, plate with the key, inked die; a rack with an ink pad), carried on a spring with
+lean and bob and an aiming ghost, slammed with hit-stop, shake, shockwave, dust, recoil; synthesised
+thump/lift/set/swish/peel sounds. Thread ends are pins with a tap; the thread is drawn taut (pluck) and
+MISMATCH lands with a heavy sting and a flash. People mutter as lines type out (`src/audio/voice.ts`,
+`voice.<bank>.<n>`). A reading tag shows the hovered entry large with what a click will do.
+Tests: `tests/unit/round7.test.ts` (9), `tests/e2e/round7.spec.ts` (2). Bugs B-099…B-106.
+
 ## Exact next step (optional — nothing is broken)
 1. Bring the desk booth, the archive and the Wall up to the finish of the rooms (`tools/art/rooms.ts` is the model).
 2. Replace placeholder art/audio (`npm run assets:swap`, docs/ART_AUDIO.md §3); the margin scrap, journal and dream would benefit most.
@@ -82,12 +96,7 @@ two booklets, marriage notice); story cases 1–4. Set per form in `build()` in 
 4. Give each known hand its own signature drawing (now all signatures share one font, so "Not the same hand" can only be taken on the thread's word); per-seed variety for dreams and the evening wireless; a use for Standing beyond the pay bonus.
 
 ## Work in progress
-**Round 7 (10.XII.2026)** — simpler papers, heavier stamps, the thread's pins, voices. Done so far: everyday
-business is an Identity Booklet + one colour-coded Permit (Residence green / Work ochre / Visitation rose /
-Provision blue), each with its own condition printed along its foot (`src/sim/cases/permits.ts`,
-`generatePermit()` in generate.ts, `permitChecks()` in analyze.ts, `conditionCheck()` in crossref.ts,
-`content/rules/permits.yaml`, `tests/unit/round7.test.ts`). Story cases keep their own papers. Next: stamps
-(art, carry, thump), thread pins + sounds, muttering voices, readability, docs.
+None.
 
 ## Known bugs
 See docs/BUGS.md ("Open").

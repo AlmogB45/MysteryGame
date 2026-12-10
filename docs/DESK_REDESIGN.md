@@ -223,3 +223,79 @@ Every new fault has two routes (the page, and the Ledger) and one thread that sh
 analyzer judges the map and sanctions on **generated** cases only (`analyzeCase(…, { handbook: true })`):
 authored cases declare their own faults, and a story paper from the plateau is not a forger's town —
 though a thread from the map will still say, truthfully, that Upper Ostrel is on no map.
+
+## 13. Round 7 — two papers, heavy stamps, pins, voices (10.XII.2026)
+
+Players had too much to check on an ordinary petitioner (1–5 papers, 3.2 on average: forms, booklets,
+certificates, slips) and fell back on guessing. Round 7 makes the everyday business **two papers**:
+the bearer's **Identity Booklet** and **one Permit**. The story's own cases keep their papers (they are
+set pieces: letters, rates demands, statements, the Ledger); everything procedural is a permit.
+
+**The four permits** (`src/sim/cases/permits.ts`, `content/documents/types.yaml`, `content/rules/permits.yaml`).
+Each is its own colour of card with its own emblem in the band (so colour is never the only cue), and
+prints its own condition along its foot under CONDITIONS. A thread from CONDITIONS — or from the
+permit's page in the Handbook — checks it.
+
+| Permit | Card | From day | Its condition | Fault (generated) |
+|---|---|---|---|---|
+| Residence (RP) | green, a house | 1 | FROM must be the district on the booklet | `res-from`; the Coal Order (`barred`) |
+| Work (WP) | ochre, a hammer | 2 | the bearer is 16 or over today | `underage` (13–15, never within 3 weeks of a birthday) |
+| Visitation (VP) | rose, a door | 3 | a visit runs 14 days at most, FROM to UNTIL (counting both) | `visit-long` |
+| Provision (PP) | blue, a loaf | 4 | DISTRICT must be the district on the booklet | `prov-district`; the Elders' Dole (`barred`) |
+
+Common faults, one new kind at a time (`PERMIT_ERROR_FROM_DAY`): a slip of the pen on the permit
+(name, number, a day; from day 6 the number under another district's letters), a permit for someone
+else, an expired booklet or permit, someone else's photograph, an unsealed or (from day 9) falsely
+sealed permit, a missing booklet, a town on no map; a booklet whose **Class** is **Q** goes in Oske's
+tray (in Act IV's weeks it is recorded as it stands).
+
+**The booklet is the authority** (`core.booklet`): where a permit disagrees with the booklet, the
+permit is wrong, and the booklet gives the truth. Generated faults never put a *disagreement* on the
+booklet; the booklet can be wrong only in ways that show without the permit (out of date, a stranger's
+photograph, a place on no map).
+
+**Not too easy.** Near misses that a guess gets wrong and a count gets right: a 16- or 17-year-old
+worker (`work-young`), a visit of exactly fourteen days (`visit-fourteen`); and from day 8 the redraw of
+380 — an old booklet says Ostrel, a new permit says Hallow Junction for Sallow Street or the Towpath
+(`boundary-380`, explained by the Handbook's Exceptions; CONDITIONS says EXPLAINED).
+
+**The Handbook** shows each permit's page with a swatch of its card; a page about a story form (L-12,
+R-3, P-4, Q-9…) is shown only on a day one comes to the window (`handbookShows()`; `forms:` on a rule
+when nothing else names its form). The wall notice is a key to the permits in force.
+
+**The contest card from a condition.** A thread from CONDITIONS to the booklet's District offers the
+permit entry the condition governs (FROM, DISTRICT, UNTIL) as a candidate, with the booklet's value as
+the truth (`governedKey()`); the printed condition itself is never offered as "the wrong entry".
+
+**Stamps you can feel.** New art: a lacquered knob (black for SO RECORDED, red for CONTESTED, verdigris
+and gilt for the Heron Seal), a turned neck with two beads, a brass ferrule, a walnut mount with an ivory
+plate (the key is lettered on it), the rubber die wet with ink; a rack with sockets and a two-felt ink
+pad. Lifted with a knock of wood; carried on a spring (`TUNING.feel.carrySpring/carryDamping`) so it
+lags and settles, leans into the movement and swings back, and bobs; a dashed ghost of the impression
+on the paper below (green on the permit, red elsewhere). Press and hold: it rises and trembles. Let go:
+a rush of air, the slam (Expo-in), a squash, an 85 ms hit-stop (+20 for CONTESTED and the Seal), the
+camera dips and shakes, a shockwave ring and a puff of paper dust, the papers jump, the ink spreads,
+the stamp recoils and peels off with a sticky sound, and goes back to the rack with two knocks.
+
+**The thump** (`tools/audio/sounds.ts`): a sub punch gliding 130→44 Hz, a body thud, the desk's wooden
+modes (188–1180 Hz, damped), the crack of rubber on paper, a paper crunch, a small room, soft
+saturation. CONTESTED cracks harder and its head knocks in its mount a beat after; the Seal is deeper,
+wet, with a brass ring. On the bare desk, all wood.
+
+**Pins.** Each end of a thread is a pin pressed into the paper (it comes down from above, a little
+large, and seats itself, with a brass tap). The loose end hangs from its pin to the hand, where the
+second pin waits. Tied: the thread is drawn out to the second pin and pulled taut (a plucked string),
+and only then does it say what it found — MISMATCH lands with a low hit, two strings a semitone apart
+and a cold bell, a short shake and a flash along the thread; MATCH is two soft consonant plucks. The pin
+heads take the colour of the finding (red, green, steel). A loose end let go comes out with a slack
+sound; a thread that compares nothing takes itself off the desk after its label.
+
+**Voices** (`src/audio/voice.ts`). People mutter as their lines type out: syllables of formant-synthesised
+speech (`voice.<bank>.<n>`, low / mid / high / child), muffled as if through the glass, one every few
+letters, pausing at punctuation. A petitioner's bank comes from sex and age, their pitch from their id,
+so the same person sounds the same; the story's speakers have their own. The desk's speech bubble now
+types out (a click finishes it); the narrator is silent.
+
+**Reading.** Hovering an entry shows a reading tag: the paper and entry, the value written large, and
+what a click will do (pin a thread here / tie the thread here / pull the pin out). Permit entries are
+larger (7–7.5) with their labels clear of them.

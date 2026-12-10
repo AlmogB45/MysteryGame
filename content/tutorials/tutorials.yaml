@@ -140,9 +140,9 @@ tutorials:
     page: |
       Every paper has a dog-eared corner at the top right. Hover it and it lifts; click it and the paper folds to a small slip with its title and name. Click the slip's corner to open it again.
       With the keyboard: [key:focusNext] / [key:focusPrev] move between papers, [key:corner] folds the one in focus. On a gamepad: the bumpers, and Y.
-      TIDY ([key:tidy]) folds everything except the request and stacks it neatly.
+      TIDY ([key:tidy]) folds everything except the permit (or the request) and stacks it neatly.
     steps:
-      - { text: "Click a paper's dog-eared corner to fold it small, or TIDY ([key:tidy]) to fold and stack everything except the request.", target: tidy }
+      - { text: "Click a paper's dog-eared corner to fold it small, or TIDY ([key:tidy]) to fold and stack everything except the permit.", target: tidy }
 
   - id: desk.terminal
     title: The Civic Ledger terminal

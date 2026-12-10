@@ -37,7 +37,7 @@ async function click(page: Page, x: number, y: number, button: 'left' | 'right' 
   await page.waitForTimeout(220);
 }
 
-/** Day 1, past the first case, with the second (a misspelt name on an R-3) at the window. */
+/** Day 1, past the first case, with the second (a misspelt name on a Residence Permit) at the window. */
 async function secondCase(page: Page): Promise<{ req: { id: string; values: Record<string, string> }; booklet: { id: string; values: Record<string, string> } }> {
   await boot(page);
   await waitForScene(page, 'Title');
@@ -65,7 +65,7 @@ async function secondCase(page: Page): Promise<{ req: { id: string; values: Reco
     x.testCoach('dismiss');
   });
   const docs = await d.evaluate((x) => x.testDocs());
-  return { req: docs.find((x) => x.type.startsWith('form_'))!, booklet: docs.find((x) => x.type === 'id_booklet')! };
+  return { req: docs.find((x) => x.type.startsWith('form_') || x.type.startsWith('permit_'))!, booklet: docs.find((x) => x.type === 'id_booklet')! };
 }
 
 test('contest from a thread: click, click, CONTESTED, choose the wrong end, stamp — and the pencil', async ({ page }) => {
@@ -101,7 +101,7 @@ test('contest from a thread: click, click, CONTESTED, choose the wrong end, stam
   expect(slip).toEqual({ field: `${req.id}.name`, value: booklet.values.name, source: expect.stringMatching(/^thread:/) });
   expect(await d.evaluate((x) => x.testHeld())).toBe('CONTEST');
   // Down on the request (lower half, clear of the slip and the rack).
-  const r = (await d.evaluate((x, id) => x.testAnchor({ kind: 'field', docId: id, field: 'newDistrict' }), req.id))!;
+  const r = (await d.evaluate((x, id) => x.testAnchor({ kind: 'field', docId: id, field: 'to' }), req.id))!;
   await click(page, r.x + 10, r.y + 30);
   await page.waitForTimeout(900);
   await shot(page, '73-round5-pencilled');

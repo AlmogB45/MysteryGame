@@ -70,7 +70,8 @@ function auditInPage(): Flag[] {
     for (const o of scene.children.list as GO[]) walk(o, o.depth ?? 0, false, false);
     for (const { t, b, masked, scroller } of texts) {
       const s = short(t.text);
-      if (!masked && (b.x < -0.5 || b.y < -0.5 || b.right > 640.5 || b.bottom > 360.5)) flags.push({ kind: 'off-screen', scene: key, text: s, detail: `${Math.round(b.x)},${Math.round(b.y)} → ${Math.round(b.right)},${Math.round(b.bottom)}` });
+      // The credits roll is one text taller than the screen, scrolling through it on purpose.
+      if (!masked && key !== 'Credits' && (b.x < -0.5 || b.y < -0.5 || b.right > 640.5 || b.bottom > 360.5)) flags.push({ kind: 'off-screen', scene: key, text: s, detail: `${Math.round(b.x)},${Math.round(b.y)} → ${Math.round(b.right)},${Math.round(b.bottom)}` });
       const m = t.getWorldTransformMatrix();
       const sx = Math.hypot(m.a, m.b),
         sy = Math.hypot(m.c, m.d);

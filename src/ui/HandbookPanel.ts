@@ -7,7 +7,8 @@
 import Phaser from 'phaser';
 import type { BaseScene } from '../scenes/BaseScene';
 import type { District, Rule } from '../content/schemas';
-import { PAL } from './palette';
+import { PAL, mix } from './palette';
+import { PERMIT_DOC } from '../sim/cases/permits';
 import { services } from '../app/services';
 
 export type Chapter = 'Anselbury' | 'Restrictions' | 'Papers' | 'Exceptions' | 'Duties';
@@ -104,7 +105,8 @@ export class HandbookPanel {
 
   private rulesIn(ch: Chapter): Rule[] {
     // Today's pages first, then sanctions (the restrictions most often missed), then in the order issued.
-    const rank = (r: Rule) => (r.from === this.day && this.day > 1 ? 0 : r.bar ? 1 : 2);
+    // The permits' own pages together (the everyday business), in the order they come to the window.
+    const rank = (r: Rule) => (r.from === this.day && this.day > 1 ? 0 : r.bar ? 1 : r.permit ? 2 : 3);
     return this.rules.filter((r) => chapterOf(r) === ch).sort((a, b) => rank(a) - rank(b) || a.from - b.from || a.id.localeCompare(b.id));
   }
 
@@ -197,7 +199,7 @@ export class HandbookPanel {
   private factTexts(r: Rule, x: number, y: number, w: number, body = true): Phaser.GameObjects.Text[] {
     const s = this.scene;
     const isNew = r.from === this.day && this.day > 1;
-    const title = s.txt(x, y, r.title.toUpperCase(), { face: 'label', size: 5.5, color: isNew ? PAL.stampRed : PAL.inkBlue, wrap: w });
+    const title = s.txt(x, y, r.title.toUpperCase(), { face: 'label', size: 5.5, color: isNew ? PAL.stampRed : PAL.inkBlue, wrap: r.permit ? w - 26 : w });
     const out = [title];
     let yy = y + title.height + 2;
     if (r.short) {
@@ -223,6 +225,19 @@ export class HandbookPanel {
     bg.fillStyle(0xffffff, 0.35).fillRect(x, y, w, h);
     bg.lineStyle(1, PAL.paperShadow, 1).strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
     if (r.from === this.day && this.day > 1) bg.fillStyle(PAL.stampRed, 1).fillRect(x - 4, y + 2, 2, h - 4);
+    // A permit's page carries a swatch of its card: the colour, the band, a ruled foot.
+    const tint = r.permit ? services.content.docTypeById.get(PERMIT_DOC[r.permit])?.tint : undefined;
+    if (tint) {
+      const c = parseInt(tint.slice(1), 16);
+      const sx = x + w - 26,
+        sy = y + 3;
+      bg.fillStyle(0x000000, 0.25).fillRect(sx + 1, sy + 1, 22, 15);
+      bg.fillStyle(mix(PAL.cream, c, 0.25), 1).fillRect(sx, sy, 22, 15);
+      bg.fillStyle(mix(c, PAL.cream, 0.4), 1).fillRect(sx, sy, 22, 4);
+      bg.fillStyle(c, 1).fillRect(sx, sy, 2, 15).fillRect(sx, sy + 4, 22, 1);
+      bg.lineStyle(1, mix(c, PAL.black, 0.3), 1).strokeRect(sx + 0.5, sy + 0.5, 21, 14);
+      bg.fillStyle(mix(c, PAL.black, 0.2), 0.6).fillRect(sx + 4, sy + 7, 12, 1).fillRect(sx + 4, sy + 10, 9, 1);
+    }
     this.layer.add(bg);
     this.layer.add(texts);
     if (r.memo) {

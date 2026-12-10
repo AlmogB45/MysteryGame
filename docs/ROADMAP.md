@@ -168,3 +168,13 @@ Round 1 = M9 (finished, tagged `m9-done`). Rationale: docs/DESK_REDESIGN.md. **D
 - [x] Pages that check: the map of Anselbury, the Ledger prefixes, sanctions (the Coal Order, the Elders' Dole); generated faults `unknown-place`, `prefix-slip`, `barred` with two routes each (D-045, D-046)
 - [x] Tests: `tests/unit/handbook.test.ts` (12), `round5.spec.ts` drives the Handbook with the real mouse
 - [ ] Replace placeholder art elsewhere (desk booth, archive, wall) to the same finish as the rooms
+
+## P7 — Round 7 (two papers, heavy stamps, pins, voices)
+- [x] Everyday business is an Identity Booklet + one colour-coded Permit with its own printed condition (D-048, D-049)
+- [x] Near misses and the 380 boundary keep it a deduction; a gentler first week (D-050, D-051)
+- [x] The Handbook: permit pages with swatches; story-form pages only on their days (D-052); the wall notice is a permit key
+- [x] Stamps redrawn and carried on a spring; the slam's hit-stop, shake, shockwave, recoil; synthesised thump (D-053)
+- [x] Thread pins, a taut thread, MISMATCH with a sting; a reading tag on hover
+- [x] Muttering voices for petitioners and speakers (D-054)
+- [x] Tests: `tests/unit/round7.test.ts`, `tests/e2e/round7.spec.ts`; bugs B-099…B-106
+- [ ] Rewrite the story's own cases as booklet + permit where the story allows (they keep their papers for now)

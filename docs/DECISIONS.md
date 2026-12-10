@@ -101,3 +101,19 @@ UI: *Pixelify Sans*; small caps labels: *Silkscreen*; terminal: *VT323*; typewri
 **D-046 — The map and sanctions judge generated cases only.** `analyzeCase(c, ctx, { handbook: true })` is passed by the generator; story cases keep their authored faults. *Why:* Act III–V papers from Upper Ostrel name a district on no map on purpose; the story decides what that means, not the Handbook. The thread still reports it, which is true and is the point.
 
 **D-047 — Petitioners walk in.** At the bell the next person steps out of the queue on the right of the glass, walks across side-on (`src/ui/walker.ts`, drawn from the same portrait spec, or a drawn character's colours sampled from their portrait), stops at the grille and turns to face the clerk; done, they turn and walk off left. Reduced motion: they are simply there. *Why:* rising from behind the counter (B-093) read as a lift, not a person.
+
+## Round 7 — two papers, heavy stamps, pins, voices (10.XII.2026)
+
+**D-048 — Everyday business is a booklet and one permit.** Procedural cases are an Identity Booklet and one of four colour-coded permits (Residence, Work, Visitation, Provision), each printing its own condition; the old request forms (L-12, R-3, D-1, P-4, Q-9, M-7) are built only when a story case names one. Events and arcs that asked for more of a form get the permit its business needs (`permitForLegacy()`), never a kind before its day. *Why:* the user asked for "only 2 documents… so the player won't feel overwhelmed and will just guess, but actually deduce". Fewer papers leaves the thinking in the rule each permit carries, not in finding which of five papers to look at.
+
+**D-049 — The booklet is the authority; a permit's condition is printed on it.** A disagreement between the two papers is always the permit's fault (generated faults never put one on the booklet), and the condition that matters is on the card itself (and its Handbook page). *Why:* deduction needs a rule the player can apply, not a coin-toss between two papers; and the rule should be where the eye already is.
+
+**D-050 — Not too easy: near misses and one innocent mismatch.** A 16-year-old may work; a 14-day visit is allowed; from day 8 an old booklet may say Ostrel where a new permit says Hallow Junction (the redraw of 380). *Why:* "more accessible but not overly easy". The near misses punish guessing, not counting.
+
+**D-051 — A gentler first week.** Days 1–4 allow a second wrong verdict as a warning (`TUNING.shift.learningDays`), and a wrong verdict costs 3 Standing (was 4). New permit kinds arrive one a day (days 1–4); new fault kinds one at a time after (`PERMIT_ERROR_FROM_DAY`).
+
+**D-052 — The Handbook pages of story forms show only on their days.** `handbookShows()` hides a page whose forms (requires, revision, cite, bar, `forms:`) do not come to the window today. *Why:* on most days the old form pages were clutter between the clerk and the four permits.
+
+**D-053 — The stamp is a physical object; the thread is pinned.** The stamp is carried on a spring with lean and swing, aims with a ghost, and lands with a layered thump, hit-stop, shake, shockwave and recoil; thread ends are pins with a tap, the thread is drawn taut with a pluck, and the finding lands after it (MISMATCH with a heavy sting). Sounds are synthesised (`tools/audio/sounds.ts`). *Why:* the user asked for stamping that feels impactful and a thread that feels like evidence being pinned.
+
+**D-054 — People mutter.** Lines type out with a voice of mumbled syllables (four banks, per-person pitch). *Why:* the user asked for speech sounds; a mumble gives each person presence without voice acting, and the glass justifies the muffling.

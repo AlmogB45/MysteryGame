@@ -69,7 +69,7 @@ test('the new desk: thread, pen, slip, a heavy CONTESTED stamp, and Oske’s tra
   await waitState(page, 'serving');
   await page.waitForTimeout(700);
   const c = await d.evaluate((x) => x.currentCase()!);
-  const form = c.docs.find((x) => x.type.startsWith('form_'))!;
+  const form = c.docs.find((x) => x.type.startsWith('form_') || x.type.startsWith('permit_'))!;
   const id = c.docs.find((x) => x.type === 'id_booklet')!;
   await d.evaluate((x) => x.testMode('thread'));
   const r = await d.evaluate((x, [f, b]) => x.testThread({ kind: 'field', docId: f, field: 'name' }, { kind: 'field', docId: b, field: 'name' }), [form.id, id.id]);
