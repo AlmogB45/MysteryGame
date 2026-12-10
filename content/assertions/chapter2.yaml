@@ -3,7 +3,8 @@ chapters:
     title: The Remembrance File
     act: 2
     gate: true
-    opens: tool:pinboard
+    # Not before the first Remembrance file (day 8): its blanks would tell the story before it happens.
+    opens: tool:pinboard&day>=8
     blurb: The children of St. Ide's, and the young man who asked about them.
     assertions:
       - id: ch2.pella
@@ -17,6 +18,11 @@ chapters:
         slots:
           - { type: person, answer: person.child1 }
         onConfirm: { flags: { knowsChildWithdrawn: true } }
+        reveal:
+          - "Withdrawn."
+          - "Not deceased. Not 'lost in the fire'. Withdrawn, by an order of the Board of Health, a week before there was a fire to be lost in."
+          - "He read the word until it stopped being a word."
+
       - id: ch2.register
         text: "The register calls the children withdrawn, yet [0] was not until [1]."
         slots:

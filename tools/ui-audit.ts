@@ -58,6 +58,8 @@ function auditInPage(): Flag[] {
     const texts: { t: Phaser.GameObjects.Text; b: Phaser.Geom.Rectangle; layer: number; masked: boolean; scroller: boolean }[] = [];
     const walk = (o: GO, layer: number, masked: boolean, scroller: boolean) => {
       if (o.visible === false || (o.alpha !== undefined && o.alpha < 0.05)) return;
+      // Marked by its scene as overlapping or leaving the screen on purpose (a calendar leaf torn off).
+      if ((o as unknown as { getData?: (k: string) => unknown }).getData?.('auditSkip')) return;
       const m = !!o.mask || masked;
       // Lists that scroll under a mask (the Murmur, the assertion sheet, dropdowns) cut text on purpose.
       const sc = scroller || (!!o.mask && o.type === 'Container');

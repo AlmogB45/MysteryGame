@@ -110,11 +110,27 @@ export const TUNING = {
     thresholds: { cool: 25, greyCoat: 35, search: 65, warning: 85, max: 100 },
   },
 
+  /**
+   * Petitioners with a story of their own (Round 8): how many a day, and the mix of tones by act — the
+   * first week mostly mundane and comic, the story's share growing as it does.
+   */
+  vignettes: {
+    perDay: { first: 1, act1: 2, later: 3 },
+    tones: {
+      1: { mundane: 45, comic: 35, tragic: 14, lore: 6 },
+      2: { mundane: 30, comic: 25, tragic: 28, lore: 17 },
+      3: { mundane: 20, comic: 20, tragic: 28, lore: 32 },
+      4: { mundane: 14, comic: 14, tragic: 32, lore: 40 },
+      5: { mundane: 10, comic: 15, tragic: 30, lore: 45 },
+    } as Record<number, Record<'mundane' | 'comic' | 'tragic' | 'lore', number>>,
+  },
+
   fatigue: {
     sleepRecovery: 45,
     coldSleepRecovery: 25,
     archiveVisit: 20,
-    pinboardSession: 8,
+    // The board is the evening itself now (Round 8): an evening at it costs nothing extra.
+    pinboardSession: 0,
     letterReading: 2,
     blurThreshold: 60,
     collapseThreshold: 90,

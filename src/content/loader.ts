@@ -3,7 +3,7 @@
  * Pure: the browser (import.meta.glob), Vitest and Node tools all call `buildContent(files)`.
  */
 import { parse as parseYaml } from 'yaml';
-import { ContentFileSchema, type CitizenDef, type ContentFile, type DocType, type Rule, type PetitionerLines, type Personality, type CoinLines, type Surprise, type Tutorial, type Thought, type JournalDay, type JournalNote, type Memory, type Dream, type LetterParts, type Arc, type StreetLine, type Broadcast, type Dialogue, type DayScript, type Speaker, type Letter, type Poster, type Headline, type GameEvent, type FeedGrammar, type AuthoredPost, type Entity, type Chapter, type ArchiveSection, type Card, type TubeItem, type MapEdition, type Hand, type Song, type District, type FamilyNames, type PopulationNames } from './schemas';
+import { ContentFileSchema, type CitizenDef, type ContentFile, type DocType, type Rule, type PetitionerLines, type Personality, type Vignette, type CoinLines, type Surprise, type Tutorial, type Thought, type JournalDay, type JournalNote, type Memory, type Dream, type LetterParts, type Arc, type StreetLine, type Broadcast, type Dialogue, type DayScript, type Speaker, type Letter, type Poster, type Headline, type GameEvent, type FeedGrammar, type AuthoredPost, type Entity, type Chapter, type ArchiveSection, type Card, type TubeItem, type MapEdition, type Hand, type Song, type District, type FamilyNames, type PopulationNames } from './schemas';
 import { validateTemplate } from './template';
 
 export interface Content {
@@ -40,6 +40,7 @@ export interface Content {
   hands: Map<string, Hand>;
   songs: Map<string, Song>;
   personalities: Personality[];
+  vignettes: Vignette[];
   coinLines: CoinLines;
   surprises: Surprise[];
   tutorials: Map<string, Tutorial>;
@@ -262,6 +263,21 @@ export function buildContent(files: Record<string, string>): Content {
 
   const personalities = merged.personalities ?? [];
   checkUnique(personalities, (p) => p.id, 'personality', problems);
+  const vignettes = merged.vignettes ?? [];
+  checkUnique(vignettes, (v) => v.id, 'vignette', problems);
+  const vignetteIds = new Set(vignettes.map((v) => v.id));
+  for (const v of vignettes) {
+    if (v.days[0] > v.days[1]) problems.push(`vignette ${v.id}: days run backwards`);
+    // Never before its permit comes to the window (the Handbook has no page for it yet).
+    const firstDay: Record<string, number> = { RP: 1, WP: 2, VP: 3, PP: 4 };
+    if (v.days[0] < (firstDay[v.form] ?? 1)) problems.push(`vignette ${v.id}: ${v.form} doesn't come to the window before day ${firstDay[v.form]}`);
+    if (v.follows && !vignetteIds.has(v.follows)) problems.push(`vignette ${v.id}: follows unknown ${v.follows}`);
+    if (v.follows && !v.series) problems.push(`vignette ${v.id}: follows needs a series`);
+    if (v.error && !v.outcome) problems.push(`vignette ${v.id}: an error needs its outcome`);
+    for (const l of v.learn) if (!entityIds.has(l)) problems.push(`vignette ${v.id}: learns unknown entity ${l}`);
+    for (const k of Object.keys(v.after)) if (!['APPROVE', 'AMEND', 'REJECT', 'REFER'].includes(k)) problems.push(`vignette ${v.id}: after.${k} is not a ruling`);
+    for (const k of [...Object.keys(v.thought), ...Object.keys(v.onStamp)]) if (!['APPROVE', 'AMEND', 'REJECT', 'REFER', 'any'].includes(k)) problems.push(`vignette ${v.id}: ${k} is not a ruling`);
+  }
   const surprises = merged.surprises ?? [];
   checkUnique(surprises, (p) => p.id, 'surprise', problems);
   const tutorials = [...(merged.tutorials ?? [])].sort((a, b) => a.order - b.order);
@@ -314,6 +330,7 @@ export function buildContent(files: Record<string, string>): Content {
     hands: new Map(hands.map((h) => [h.id, h])),
     songs: new Map(songs.map((x) => [x.id, x])),
     personalities,
+    vignettes,
     coinLines: merged.coinLines ?? { tip: [], bribe: [] },
     surprises,
     tutorials: new Map(tutorials.map((x) => [x.id, x])),

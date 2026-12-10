@@ -77,3 +77,22 @@ export function underAge(birthText: string, today: GameDate): { age: number; und
   const age = ageOn(b, today);
   return { age, under: age < WORK_MIN_AGE };
 }
+
+/**
+ * What a petitioner is asking for, in one plain line (the ticket on the counter): the permit's purpose
+ * from its own entries, so the clerk knows what is wanted before he reads a word of the papers.
+ */
+export function requestLine(form: string, v: Record<string, string>): string {
+  switch (form) {
+    case 'RP':
+      return `To move from ${v.from ?? '?'} to ${v.newAddress ? `${v.newAddress}, ` : ''}${v.to ?? '?'}.`;
+    case 'WP':
+      return `To work as ${/^[aeiou]/i.test(v.trade ?? '') ? 'an' : 'a'} ${(v.trade ?? 'worker').toLowerCase()} for ${v.employer ?? '?'}.`;
+    case 'VP':
+      return `To visit ${v.host ? `${v.host} in ` : ''}${v.visiting ?? '?'}, ${v.from ?? '?'} to ${v.expiry ?? '?'}.`;
+    case 'PP':
+      return `To draw rations in ${v.district ?? '?'} for a household of ${v.household ?? '?'}.`;
+    default:
+      return '';
+  }
+}

@@ -14,10 +14,13 @@ import type { Game } from '../sim/game';
 import type { NotebookItem } from '../sim/state';
 import type { Assertion, Chapter } from '../content/schemas';
 import { TUNING } from '../sim/tuning';
+import { dayToDate, formatLong, formatOfficial, weekdayIndex, WEEKDAYS } from '../sim/calendar/calendar';
 
 const CARD_W = 120,
   CARD_H = 72;
 const BOARD = { x: 18, y: 16, w: 604, h: 300 };
+/** Cards per page of the board: four across, three down, newest first. */
+const PER_PAGE = 12;
 /** The assertion sheet starts here; the notes column sits to its left. */
 const SHEET_X = 168;
 
@@ -44,6 +47,12 @@ export class PinboardScene extends BaseScene {
   private dropdown: Phaser.GameObjects.Container | null = null;
   private detail: Phaser.GameObjects.Container | null = null;
   private moved = false;
+  /** Which page of notes is up (0 = the newest). */
+  private page = 0;
+  private pageText: Phaser.GameObjects.Text | null = null;
+  private pageButtons: Phaser.GameObjects.Container[] = [];
+  /** What is over the board: the "it adds up" card, or a story turn on black (test hooks read it). */
+  private overlayKind: 'adds-up' | 'reveal' | null = null;
 
   constructor() {
     super('Pinboard');
@@ -62,17 +71,27 @@ export class PinboardScene extends BaseScene {
     this.detail = null;
     this.stringFrom = null;
     this.justConfirmed.clear();
+    this.overlayKind = null;
     this.add.image(0, 0, 'bg.pinboard').setOrigin(0, 0);
     this.strings = this.add.graphics().setDepth(500);
     if (!this.sim.state.flags[`pinboard:${this.sim.day}`]) {
       this.sim.setFlag(`pinboard:${this.sim.day}`);
       this.sim.adjust('fatigue', TUNING.fatigue.pinboardSession, 'an evening at the board');
     }
-    for (const item of this.sim.state.notebook) this.addCard(item);
-    this.drawStrings();
+    this.page = 0;
+    this.layoutPage(true);
 
     const bar = this.add.container(0, 0).setDepth(900);
-    const sheetBtn = this.button(18, 324, 'ASSERTIONS', () => this.openSheet(), { w: 96, h: 18, size: 8, face: 'label', bg: PAL.lamp, bgHover: PAL.highlight, border: PAL.ink });
+    const sheetBtn = this.button(18, 324, 'PIECE IT TOGETHER', () => this.openSheet(), { w: 104, h: 18, size: 7, face: 'label', bg: PAL.lamp, bgHover: PAL.highlight, border: PAL.ink });
+    // Something on the sheet can be answered from what he knows: the button says so.
+    if (this.answerable() > 0 && !services.settings.reducedMotion) this.tweens.add({ targets: sheetBtn.container, alpha: 0.72, duration: 620, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    const prev = this.button(300, 326, '◂ newer', () => this.turnPage(-1), { w: 46, h: 14, size: 6, face: 'label', bg: PAL.paper, bgHover: PAL.paperLight, border: PAL.ink });
+    const next = this.button(394, 326, 'older ▸', () => this.turnPage(1), { w: 46, h: 14, size: 6, face: 'label', bg: PAL.paper, bgHover: PAL.paperLight, border: PAL.ink });
+    this.pageText = this.txt(370, 330, '', { face: 'label', size: 5, color: PAL.paperLight, align: 'center' }).setOrigin(0.5, 0);
+    this.pageButtons = [prev.container, next.container];
+    bar.add([prev.container, next.container, this.pageText]);
+    this.refreshPageNav();
+    this.header();
     this.dragLine = this.add.graphics().setDepth(1900);
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.drawDragLine(p));
     this.input.on('pointerup', (p: Phaser.Input.Pointer) => this.dropThread(p));
@@ -94,10 +113,10 @@ export class PinboardScene extends BaseScene {
     );
     const back = this.button(546, 324, 'Done', () => this.leave(), { w: 76, h: 18, size: 8, bg: PAL.paper, bgHover: PAL.paperLight, border: PAL.ink });
     bar.add([sheetBtn.container, back.container]);
-    this.statusText = this.txt(124, 328, this.status(), { face: 'label', size: 6, color: PAL.paperLight });
+    this.statusText = this.txt(128, 329, this.status(), { face: 'label', size: 5, color: PAL.paperLight });
     bar.add(this.statusText);
     if (!this.sim.state.notebook.length) {
-      this.txt(320, 160, 'Nothing pinned yet.\nThe people whose cases you decide, the papers you thread or circle at the desk, posts you copy down at the Murmur and cards from the archive all end up here.', { face: 'hand', size: 9, color: PAL.ink, align: 'center', wrap: 360 }).setOrigin(0.5);
+      this.txt(320, 160, 'Nothing pinned yet.\nWhat people tell him, the cases that stay with him, the papers he threads at the desk, posts copied down at the Murmur and cards from the archive all end up here.', { face: 'hand', size: 9, color: PAL.ink, align: 'center', wrap: 360 }).setOrigin(0.5);
     }
     // Keyboard scrolling of the assertion sheet.
     this.input.keyboard?.on('keydown-DOWN', () => this.sheet && !this.dropdown && this.scrollBy(24, false));
@@ -122,7 +141,88 @@ export class PinboardScene extends BaseScene {
     const open = this.sim.deduction.openChapters();
     const tot = open.reduce((s, ch) => s + this.sim.deduction.chapterStatus(ch).total, 0);
     const conf = open.reduce((s, ch) => s + this.sim.deduction.chapterStatus(ch).confirmed, 0);
-    return `${this.sim.state.notebook.length} notes · ${conf} of ${tot} certain`;
+    const n = this.answerable();
+    return `${this.sim.state.notebook.length} notes · ${conf} of ${tot} certain${n ? ` · ${n} to work out` : ''}`;
+  }
+
+  /** Open questions whose every blank has something he knows that could fill it. */
+  private answerable(): number {
+    const d = this.sim.deduction;
+    return d
+      .openChapters()
+      .flatMap((ch) => d.assertions(ch))
+      .filter((a) => !d.isConfirmed(a.id) && a.slots.every((sl) => d.options(sl.type).length > 0)).length;
+  }
+
+  /** The notes, newest first (today's at the front). */
+  private ordered(): NotebookItem[] {
+    return this.sim.state.notebook
+      .map((n, i) => ({ n, i }))
+      .sort((a, b) => b.n.day - a.n.day || a.i - b.i)
+      .map((x) => x.n);
+  }
+
+  private refreshPageNav(): void {
+    const pages = Math.max(1, Math.ceil(this.sim.state.notebook.length / PER_PAGE));
+    const show = pages > 1;
+    for (const b of this.pageButtons) b.setVisible(show);
+    this.pageButtons[0]?.setAlpha(this.page > 0 ? 1 : 0.4);
+    this.pageButtons[1]?.setAlpha(this.page < pages - 1 ? 1 : 0.4);
+    this.pageText?.setText(show ? `${this.page + 1} / ${pages}` : '').setVisible(show);
+  }
+
+  private turnPage(d: number): void {
+    const pages = Math.max(1, Math.ceil(this.sim.state.notebook.length / PER_PAGE));
+    const p = Phaser.Math.Clamp(this.page + d, 0, pages - 1);
+    if (p === this.page) return;
+    this.page = p;
+    services.audio.sfx('sfx.page_turn', { volume: 0.4, rate: 1.1 });
+    this.layoutPage(false);
+    this.refreshPageNav();
+  }
+
+  /** Lay this page's cards out in rows, newest first; cards pinned since last time drop in one by one. */
+  private layoutPage(arrive: boolean): void {
+    for (const c of this.cards.values()) c.destroy();
+    this.cards.clear();
+    const items = this.ordered().slice(this.page * PER_PAGE, (this.page + 1) * PER_PAGE);
+    const pins = this.sim.state.pinboard.pins;
+    let k = 0;
+    items.forEach((item, i) => {
+      const fresh = arrive && !pins[item.id];
+      this.addCard(item, this.defaultPos(i));
+      const c = this.cards.get(item.id);
+      if (fresh && c && !services.settings.reducedMotion) {
+        const y = c.y;
+        c.setAlpha(0).setScale(1.15).setY(y - 14);
+        this.tweens.add({
+          targets: c,
+          alpha: 1,
+          scale: 1,
+          y,
+          delay: 350 + k * 260,
+          duration: 180,
+          ease: 'Quad.easeIn',
+          onComplete: () => {
+            services.audio.sfx('sfx.note_pin', { volume: 0.7, rate: 0.92 + Math.random() * 0.16 });
+            this.tweens.add({ targets: c, angle: { from: -2.5, to: 0 }, duration: 260, ease: 'Back.easeOut' });
+          },
+        });
+        k++;
+      }
+    });
+    // Seen: next time they are simply there.
+    for (const n of this.sim.state.notebook) if (!pins[n.id]) pins[n.id] = { x: 0, y: 0 };
+    this.drawStrings();
+  }
+
+  /** The evening, along the top of the board: the date, and what's new. */
+  private header(): void {
+    const today = this.sim.state.notebook.filter((n) => n.day === this.sim.day).length;
+    const n = this.answerable();
+    const line = today ? `${today} new ${today === 1 ? 'note' : 'notes'} tonight.${n ? ' Something on the sheet can be worked out.' : ''}` : n ? 'Nothing new tonight. Something on the sheet can be worked out.' : 'Nothing new tonight.';
+    const t = this.txt(320, 3, `${formatLong(dayToDate(this.sim.day))} — ${line}`, { face: 'hand', size: 6.5, color: PAL.paperLight, align: 'center' }).setOrigin(0.5, 0).setDepth(900);
+    t.setStroke('#2a2018', 3);
   }
 
   // ------------------------------------------------------------------ cards
@@ -132,21 +232,24 @@ export class PinboardScene extends BaseScene {
     return { x: BOARD.x + 14 + (i % cols) * 146, y: BOARD.y + 12 + Math.floor(i / cols) * 92 };
   }
 
-  private addCard(item: NotebookItem): void {
-    const pins = this.sim.state.pinboard.pins;
+  private addCard(item: NotebookItem, pos: { x: number; y: number }): void {
     const idx = this.sim.state.notebook.indexOf(item);
-    const pos = pins[item.id] ?? this.defaultPos(idx);
-    pins[item.id] = pos;
     const c = this.add.container(pos.x, pos.y).setDepth(100 + idx);
     const bg = this.add.image(0, 0, 'ui.card').setOrigin(0, 0);
     const kindColor: Record<string, number> = { document: PAL.inkBlue, post: PAL.terminalBg, fiche: PAL.stampRed, letter: PAL.verdigris, map: PAL.brick, song: PAL.gold, finding: PAL.stampGreen, photo: PAL.gold, note: PAL.inkSoft };
     const band = this.add.rectangle(0, 0, CARD_W, 4, kindColor[item.kind] ?? PAL.inkSoft).setOrigin(0, 0);
-    const title = this.txt(5, 6, this.sim.text(item.title), { face: 'label', size: 4.5, color: PAL.inkSoft, wrap: CARD_W - 10 });
+    // (The card says its own day at the foot: a date in the title is said twice.)
+    const title = this.txt(5, 6, this.sim.text(item.title).replace(/\s*\(\d+\.[IVX]+\.\d+\)$/, ''), { face: 'label', size: 4.5, color: PAL.inkSoft, wrap: CARD_W - 10 });
     clampLines(title, 16);
     const sum = this.txt(5, 6 + title.height + 2, this.sim.text(item.summary), { face: 'hand', size: 6, color: PAL.inkBlue, wrap: CARD_W - 10, lineSpacing: -1 });
     // The whole note is on the card when it is opened; here it stops at a word, inside the card.
     clampLines(sum, CARD_H - 4 - sum.y);
+    // When: today's notes say so in red pencil; older ones carry their day.
+    const isToday = item.day === this.sim.day;
+    const date = dayToDate(item.day);
+    const when = this.txt(CARD_W - 4, CARD_H - 10, isToday ? 'today' : `${WEEKDAYS[weekdayIndex(date)].slice(0, 3)} ${formatOfficial(date).replace(/\.\d+$/, '')}`, { face: 'hand', size: 5.5, color: isToday ? PAL.stampRed : PAL.inkFaded, align: 'right' }).setOrigin(1, 0);
     const pin = this.add.image(CARD_W / 2, 1, 'ui.pin');
+    if (isToday) pin.setTint(0xff8070);
     // The pin is the thread's handle: drag from it to another card.
     const pinZone = this.add.zone(CARD_W / 2 - 8, -5, 16, 12).setOrigin(0, 0).setInteractive({ useHandCursor: true });
     pinZone.on('pointerover', () => pin.setScale(1.4));
@@ -156,7 +259,8 @@ export class PinboardScene extends BaseScene {
       this.stringFrom = item.id;
       services.audio.sfx('sfx.string', { volume: 0.35, rate: 1.3 });
     });
-    c.add([bg, band, title, sum, pin, pinZone]);
+    clampLines(sum, CARD_H - 12 - sum.y);
+    c.add([bg, band, title, sum, when, pin, pinZone]);
     c.setSize(CARD_W, CARD_H);
     // Containers offset their hit area by half their size; undo it (the same fix as the desk papers).
     c.setInteractive(new Phaser.Geom.Rectangle(0, 0, CARD_W, CARD_H), (area: Phaser.Geom.Rectangle, x: number, y: number, go: Phaser.GameObjects.GameObject) => {
@@ -175,7 +279,6 @@ export class PinboardScene extends BaseScene {
       this.drawStrings();
     });
     c.on('dragend', () => {
-      pins[item.id] = { x: Math.round(c.x), y: Math.round(c.y) };
       c.setDepth(100 + idx);
       services.audio.sfx('sfx.pin', { volume: 0.5 });
     });
@@ -553,14 +656,96 @@ export class PinboardScene extends BaseScene {
     const res = this.sim.deduction.fill(a.id, slot, id);
     services.audio.sfx('sfx.paper', { volume: 0.4, rate: 1.3 });
     if (res.confirmed.length) {
-      services.audio.sfx('sfx.confirm', { volume: 0.8 });
-      toast(this, `${res.confirmed.length} certain. Paper is not truth, but this is.`, 'good', 180);
       this.justConfirmed = new Set(res.confirmed);
+      this.time.delayedCall(250 + res.confirmed.length * 320, () => this.celebrate(res.confirmed));
+    } else if (id && a.slots.every((_, i) => this.sim.deduction.fills(a.id)[String(i)])) {
+      // Nothing says which are right: only the rule (three answers that hold together become certain).
+      toast(this, 'Written in. Three answers that hold together become certain.', 'info', 200);
     }
     // The count under the board follows the sheet (it kept the number from when the board was opened).
     this.statusText?.setText(this.status());
     this.renderSheet();
     this.justConfirmed.clear();
+  }
+
+  /** It adds up: the sentences he can now prove, written out whole, with the board's own little music. */
+  private celebrate(ids: string[]): void {
+    const d = this.sim.deduction;
+    const found = ids.map((id) => d.find(id)?.a).filter((a): a is Assertion => !!a);
+    const sentence = (a: Assertion) => this.sim.text(a.text).replace(/\[(\d)\]/g, (_, n: string) => d.label(d.fills(a.id)[n] ?? ''));
+    const c = this.add.container(0, 0).setDepth(2600);
+    const shade = this.add.rectangle(0, 0, 640, 360, 0x000000, 0.6).setOrigin(0, 0).setInteractive();
+    c.add(shade);
+    const w = 440;
+    const body = found.map((a) => this.txt(0, 0, sentence(a), { face: 'hand', size: 8.5, color: PAL.inkBlue, wrap: w - 40, lineSpacing: 1 }));
+    const h = 54 + body.reduce((sum, t) => sum + t.height + 8, 0);
+    const x = 320 - w / 2,
+      y = Math.max(16, 180 - h / 2);
+    const g = this.add.graphics();
+    g.fillStyle(0x000000, 0.35).fillRect(x + 4, y + 4, w, h);
+    g.fillStyle(0xf4ecd8, 1).fillRect(x, y, w, h);
+    g.lineStyle(1, PAL.ink, 1).strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    for (let ly = y + 34; ly < y + h - 6; ly += 12) g.lineStyle(1, 0x8aa0c0, 0.22).lineBetween(x + 12, ly, x + w - 12, ly);
+    c.add(g);
+    const head = this.txt(320, y + 10, 'IT ADDS UP', { face: 'label', size: 9, color: PAL.stampRed, align: 'center' }).setOrigin(0.5, 0);
+    c.add(head);
+    let ty = y + 34;
+    body.forEach((t, i) => {
+      t.setPosition(x + 20, ty).setAlpha(0);
+      ty += t.height + 8;
+      c.add(t);
+      this.tweens.add({ targets: t, alpha: 1, x: { from: x + 14, to: x + 20 }, delay: 700 + i * 650, duration: 420 });
+    });
+    const hint = this.txt(320, y + h + 6, 'click to go on', { face: 'hand', size: 6.5, color: PAL.paperLight, align: 'center' }).setOrigin(0.5, 0).setAlpha(0);
+    c.add(hint);
+    this.tweens.add({ targets: hint, alpha: 0.8, delay: 900 + found.length * 650, duration: 400 });
+    c.setAlpha(0);
+    this.tweens.add({ targets: c, alpha: 1, duration: 260 });
+    services.audio.sfx('sfx.realize', { volume: 0.85 });
+    this.overlayKind = 'adds-up';
+    this.cameras.main.flash(220, 255, 240, 200, false);
+    const reveal = found.flatMap((a) => a.reveal ?? []);
+    let ready = false;
+    this.time.delayedCall(900 + found.length * 650, () => (ready = true));
+    shade.on('pointerup', () => {
+      if (!ready) return;
+      c.destroy();
+      this.overlayKind = null;
+      this.statusText?.setText(this.status());
+      if (reveal.length) this.reveal(reveal.map((l) => this.sim.text(l)));
+    });
+  }
+
+  /** One of the story's turns: the room goes, and what it means is said once, slowly. */
+  private reveal(lines: string[]): void {
+    const c = this.add.container(0, 0).setDepth(2900);
+    const black = this.add.rectangle(0, 0, 640, 360, 0x000000, 1).setOrigin(0, 0).setInteractive().setAlpha(0);
+    c.add(black);
+    services.audio.setDuck(0.25);
+    services.audio.sfx('sfx.reveal', { volume: 1 });
+    this.overlayKind = 'reveal';
+    this.tweens.add({ targets: black, alpha: 1, duration: 900 });
+    if (!services.settings.reducedMotion) this.cameras.main.shake(600, 0.004);
+    let y = 180 - lines.length * 14;
+    lines.forEach((l, i) => {
+      const t = this.txt(320, y, l, { face: 'type', size: 10, color: PAL.paperShadow, align: 'center', wrap: 520, lineSpacing: 3 }).setOrigin(0.5, 0).setAlpha(0);
+      y += t.height + 12;
+      c.add(t);
+      this.tweens.add({ targets: t, alpha: 1, delay: 1400 + i * 2200, duration: 1200 });
+    });
+    let ready = false;
+    this.time.delayedCall(1400 + lines.length * 2200, () => {
+      ready = true;
+      const hint = this.txt(320, 336, 'click', { face: 'hand', size: 6.5, color: PAL.paperShadow, align: 'center' }).setOrigin(0.5, 0).setAlpha(0);
+      c.add(hint);
+      this.tweens.add({ targets: hint, alpha: 0.6, duration: 600 });
+    });
+    black.on('pointerup', () => {
+      if (!ready) return;
+      services.audio.setDuck(1);
+      this.overlayKind = null;
+      this.tweens.add({ targets: c, alpha: 0, duration: 900, onComplete: () => c.destroy() });
+    });
   }
 
   private closeSheet(): void {
@@ -578,6 +763,18 @@ export class PinboardScene extends BaseScene {
   }
 
   /** Test hooks */
+  testOverlay(): 'adds-up' | 'reveal' | null {
+    return this.overlayKind;
+  }
+  /** Fill a blank as a player would (through the sheet's own choice), the confirmation moment included. */
+  testChoose(id: string, slot: number, ent: string): void {
+    const a = this.sim.deduction.find(id)?.a;
+    if (a) this.choose(a, slot, ent);
+  }
+  testCardPos(id: string): { x: number; y: number } | null {
+    const c = this.cards.get(id);
+    return c ? { x: Math.round(c.x), y: Math.round(c.y) } : null;
+  }
   testOpenSheet(): void {
     this.openSheet();
   }

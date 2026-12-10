@@ -702,7 +702,7 @@ export class DocumentView extends Phaser.GameObjects.Container {
     const rnd = cosmeticRng(`${s.seed ?? s.x * 31 + s.y}`);
     const z = this.zoom;
     const c = bs.make.container({ x: 0, y: 0 }, false).setName('imprint');
-    const style = buildStyle({ face: 'label', size: (s.action === 'HERON' ? 7 : 8) * z, color, bold: true, fixedFace: true }, services.settings);
+    const style = buildStyle({ face: 'stamp', size: (s.action === 'HERON' ? 7 : 8) * z, color, bold: true, fixedFace: true }, services.settings);
     const t = bs.make.text({ x: 0, y: 0, text: word, style }, false).setOrigin(0.5);
     const w = Math.max(56 * z, t.width + 12 * z),
       h = 18 * z;

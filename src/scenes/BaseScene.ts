@@ -100,8 +100,13 @@ export abstract class BaseScene extends Phaser.Scene {
 
   /** Create crisp text. All player-facing text goes through here. */
   txt(x: number, y: number, text: string, opts: TextOpts = {}): Phaser.GameObjects.Text {
-    const obj = this.add.text(x, y, text, buildStyle(opts, services.settings));
+    // Labels are printed capitals (the face used to be caps-only, and much text was written for it).
+    const obj = this.add.text(x, y, opts.face === 'label' ? text.toUpperCase() : text, buildStyle(opts, services.settings));
     obj.setResolution(getZoom());
+    if (opts.face === 'label') {
+      const set = obj.setText.bind(obj);
+      obj.setText = (v: string | string[]) => set(Array.isArray(v) ? v.map((l) => l.toUpperCase()) : String(v).toUpperCase());
+    }
     // Slanted faces overhang their advance width; pad so the last glyph isn't clipped.
     if (opts.face === 'hand' || opts.italic) obj.setPadding(1, 0, 3, 1);
     this.texts.push({ obj, opts });

@@ -84,8 +84,8 @@ export class CommuteScene extends RoomScene {
       }
       // Print on a poster is the poster's size whatever the text setting (the hotspot reads it out large).
       const k = services.settings.textScale;
-      fit(this.txt(x + 17, y + 4, lines.join('\n'), { face: 'label', size: 3.5 / k, color: PAL.paperLight, align: 'center' }).setOrigin(0.5, 0), 30, 15);
-      fit(this.txt(x + 17, y + 23, p.sub, { face: 'type', size: 3.5 / k, color: PAL.ink, align: 'center', wrap: 30 }).setOrigin(0.5, 0), 30, 21);
+      fit(this.txt(x + 17, y + 4, lines.join('\n'), { face: 'label', size: 3.5 / k, color: PAL.paperLight, align: 'center', tiny: true }).setOrigin(0.5, 0), 30, 15);
+      fit(this.txt(x + 17, y + 23, p.sub, { face: 'type', size: 3.5 / k, color: PAL.ink, align: 'center', wrap: 30, tiny: true }).setOrigin(0.5, 0), 30, 21);
     });
   }
 

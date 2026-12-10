@@ -178,3 +178,17 @@ Round 1 = M9 (finished, tagged `m9-done`). Rationale: docs/DESK_REDESIGN.md. **D
 - [x] Muttering voices for petitioners and speakers (D-054)
 - [x] Tests: `tests/unit/round7.test.ts`, `tests/e2e/round7.spec.ts`; bugs B-099…B-106
 - [ ] Rewrite the story's own cases as booklet + permit where the story allows (they keep their papers for now)
+
+## P8 — Round 8 (stories at the window, the evening board, readable text)
+- [x] The stamp never disappears when carried (B-107); a stamp can be dragged from the rack onto the permit
+- [x] COMPARE: the red thread in its own box by the Handbook (TAB) (D-055)
+- [x] The request on a tag on the counter; papers one at a time; Class printed only when it isn't General (D-056)
+- [x] Readable text: labels and UI in Atkinson Hyperlegible, nothing under 5 px (D-057)
+- [x] 72 petitioners with stories of their own, comic to tragic, the story's share growing; series that come back (D-058)
+- [x] The evening is the board: the day's notes pinned up, piece it together, it adds up, the story's turns on black (D-059, D-061)
+- [x] No budget screen: the household pays its own way; money asks plain questions (D-060)
+- [x] A calendar leaf for each new day, the act's name, the headline (D-062)
+- [x] The opening tutorial rewritten for all of it
+- [x] Tests: `tests/unit/round8.test.ts`, `tests/e2e/round8.spec.ts`; `tools/vignette-report.ts`, `tools/make-save.ts`; bugs B-107…B-114
+- [ ] More story-bearing vignettes for days 26–31 (story-heavy days leave few ordinary places)
+

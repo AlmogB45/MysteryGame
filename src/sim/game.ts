@@ -22,13 +22,13 @@ import type { Case, CaseEffects, Stamp } from './cases/types';
 import type { CorrectionSlip } from './cases/slip';
 import { evalCondition, type ConditionEnv } from './conditions';
 import type { Rule } from '../content/schemas';
-import { applyNight, gameOverReason, type GameOverReason, type NightReport } from './economy/night';
+import { applyNight, gameOverReason, householdBudget, type GameOverReason, type NightReport } from './economy/night';
 import { Murmur } from './feed/feed';
 import { Deduction, GATE_THRESHOLD } from './deduction/deduction';
 import { Archive } from './archives/archive';
 import { compareHands, type HandComparison } from './deduction/hands';
 import type { Doc } from './cases/types';
-import type { NotebookItem } from './state';
+import type { BudgetChoice, NotebookItem } from './state';
 import { TUNING } from './tuning';
 import { activeArcs } from './story/innerLife';
 
@@ -302,6 +302,33 @@ export class Game {
     return { arrives: d > this.state.day ? `tomorrow morning (${formatOfficial(dayToDate(d))})` : `about ${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}` };
   }
 
+  /**
+   * A conversation he has just had, for the evening board: one that taught him something (or carries a
+   * `note`) leaves a card quoting it. The lore he hears in the day is gathered there by night.
+   */
+  heard(dialogueId: string): void {
+    const d = this.content.dialogues.get(dialogueId);
+    if (!d) return;
+    const note = d.effects?.note;
+    if (note === false) return;
+    const learn = [...(note?.learn ?? []), ...(d.effects?.learn ?? [])];
+    if (!note && !learn.length) return;
+    const lines = d.lines.filter((l) => !l.if || this.test(l.if));
+    const name = (who: string) => {
+      const sp = this.content.speakers.get(who);
+      return sp ? this.text(sp.name) : who;
+    };
+    const voices = [...new Set(lines.map((l) => l.who).filter((w) => w !== 'narrator' && w !== 'clerk' && w !== 'protagonist'))];
+    const quoted = lines
+      .map((l) => {
+        const t = this.text(l.text);
+        return l.who === 'narrator' || l.who === 'clerk' || l.who === 'protagonist' || voices.length < 2 ? t : `${name(l.who)}: ${t}`;
+      })
+      .join(' ');
+    const title = note ? this.text(note.title) : voices.length ? `What ${voices.map(name).slice(0, 2).join(' and ')} said` : 'What he saw';
+    this.addNote({ id: `heard:${dialogueId}`, kind: 'note', title, summary: note?.text ? this.text(note.text) : quoted, day: this.state.day, entities: [...new Set(learn)] });
+  }
+
   /** Add an item to the notebook (the Private Ledger's inbox). Returns false if already there. */
   addNote(item: NotebookItem): boolean {
     if (this.state.notebook.some((n) => n.id === item.id)) return false;
@@ -542,8 +569,11 @@ export class Game {
   }
 
   /** Sleep: pay the night, recover, maybe end the run; otherwise advance to the next morning. */
-  sleep(): NightReport {
-    const report = applyNight(this.state, this.state.budget, (m, d, why) => this.adjust(m, d, why));
+  sleep(budget?: BudgetChoice): NightReport {
+    // The household runs itself; a test (or a story) may still hand it a budget of its own.
+    const b = budget ?? householdBudget(this.state, this.state.budget.extras);
+    this.state.budget = b;
+    const report = applyNight(this.state, b, (m, d, why) => this.adjust(m, d, why));
     // Budget extras are one-off purchases.
     this.state.budget = { ...this.state.budget, extras: [] };
     if (report.gameOver) return report;

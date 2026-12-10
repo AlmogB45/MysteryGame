@@ -18,14 +18,22 @@ import { hex, PAL } from './palette';
 import type { Settings } from '../settings/settings';
 
 export const FACES = {
-  ui: '"Pixelify Sans"',
-  label: '"Silkscreen"',
+  // UI text (speech, buttons, toasts, cards) is set in Atkinson Hyperlegible (Round 8): Pixelify Sans drew
+  // "5" like "S" and "C" like "O" at the sizes the screen allows. Papers keep their typewriter, notes
+  // their hand, the terminal its glow.
+  ui: '"Atkinson Hyperlegible"',
+  // Labels were Silkscreen, a pixel face that only draws true at multiples of 8 px: at the 4–6 px the
+  // desk uses it smeared ("COMPARE" read "OOMPARE"). Atkinson Hyperlegible, bold capitals, reads at any
+  // size and still looks printed (BaseScene.txt upper-cases label text).
+  label: '"Atkinson Hyperlegible"',
   terminal: '"VT323"',
   type: '"Special Elite"',
   hand: '"Caveat"',
   stone: '"Cinzel"',
   news: '"IM Fell English"',
   readable: '"Atkinson Hyperlegible"',
+  /** A rubber stamp's letters (large only: a pixel face, true at 8 px multiples). */
+  stamp: '"Silkscreen"',
 } as const;
 export type Face = keyof typeof FACES;
 
@@ -78,7 +86,11 @@ export interface TextOpts {
   italic?: boolean;
   /** Content text that should never be swapped for the readable face (e.g. carved names). */
   fixedFace?: boolean;
+  /** Print smaller than anyone is meant to read at a glance (a poster across the street): below the 5 px floor. */
+  tiny?: boolean;
 }
+
+const MIN_SIZE = 5;
 
 /** Faces replaced by the readable font when the accessibility option is on. */
 const SWAPPABLE: Face[] = ['ui', 'label', 'type', 'terminal', 'news', 'hand'];
@@ -89,7 +101,9 @@ export function buildStyle(o: TextOpts, s: Pick<Settings, 'textScale' | 'readabl
   const base = o.size ?? 10;
   // Handwriting is drawn larger so it is legible at 2× zoom.
   const sizeBoost = face === 'hand' ? 1.25 : 1;
-  const size = Math.round(base * s.textScale * sizeBoost);
+  // Nothing a player has to read is drawn smaller than 5 px (10 on screen at 2×); fitted labels shrink
+  // by scale where they must, which keeps the glyphs whole.
+  const size = Math.max(o.tiny ? 1 : MIN_SIZE, Math.round(base * s.textScale * sizeBoost));
   let color = o.color ?? PAL.ink;
   if (s.highContrast) color = contrastColor(color);
   const style: Phaser.Types.GameObjects.Text.TextStyle = {
@@ -97,7 +111,7 @@ export function buildStyle(o: TextOpts, s: Pick<Settings, 'textScale' | 'readabl
     fontSize: `${size}px`,
     color: hex(color),
     align: o.align ?? 'left',
-    fontStyle: [o.bold ? 'bold' : '', o.italic ? 'italic' : ''].filter(Boolean).join(' ') || 'normal',
+    fontStyle: [o.bold || (o.face === 'label' && face === 'label') ? 'bold' : '', o.italic ? 'italic' : ''].filter(Boolean).join(' ') || 'normal',
     lineSpacing: o.lineSpacing ?? Math.round(size * 0.15),
   };
   if (o.wrap) style.wordWrap = { width: o.wrap, useAdvancedWrap: true };

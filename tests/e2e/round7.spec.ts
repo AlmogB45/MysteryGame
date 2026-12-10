@@ -24,6 +24,7 @@ type Desk = {
   testStampPose(): { x: number; y: number; rot: number } | null;
   testQueueGenerated(form: string, outcome: string, error: string | null, seed?: string): string;
   threading(): boolean;
+  testCompare(on?: boolean): boolean;
   shift: { currentThreads(): { result: string }[]; verdicts: { caseId: string; slipResult: string | null; correct: boolean }[] };
 };
 const desk = (page: Page) => page.evaluateHandle(() => window.__ledger!.game.scene.getScene('Desk') as unknown as Desk);
@@ -98,7 +99,14 @@ test('a permit’s name against the booklet: pins, a taut thread, MISMATCH with 
   await page.mouse.move(pa.x, pa.y, { steps: 4 });
   await page.waitForTimeout(350);
   expect(await d.evaluate((x) => x.testReadTag())).toContain(permit.values.name);
-  expect(await d.evaluate((x) => x.testReadTag())).toContain('pin a thread here');
+  // The thread still in its box: the tag says how to compare.
+  expect(await d.evaluate((x) => x.testReadTag())).toContain('compare it with another');
+  await click(page, 47, 340);
+  expect(await d.evaluate((x) => x.testCompare())).toBe(true);
+  expect(await heard(page)).toContain('sfx.spool_take');
+  await page.mouse.move(pa.x, pa.y, { steps: 4 });
+  await page.waitForTimeout(350);
+  expect(await d.evaluate((x) => x.testReadTag())).toContain('pin the thread here');
   // First end: a pin goes in.
   await click(page, a.x, a.y);
   expect(await d.evaluate((x) => x.testPins())).toBe(1);
@@ -156,6 +164,7 @@ test('a Work Permit for a fourteen-year-old: CONDITIONS against the booklet’s 
   expect((await heard(page)).some((k) => k.startsWith('voice.'))).toBe(true);
   const cond = (await d.evaluate((x, id) => x.testAnchor({ kind: 'field', docId: id, field: '_cond' }), permit.id))!;
   const born = (await d.evaluate((x, id) => x.testAnchor({ kind: 'field', docId: id, field: 'birth' }), booklet.id))!;
+  await page.keyboard.press('Tab');
   await click(page, cond.x, cond.y);
   await click(page, born.x, born.y);
   await page.waitForTimeout(400);

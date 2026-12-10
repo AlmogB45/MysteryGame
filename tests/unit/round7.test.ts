@@ -144,7 +144,7 @@ describe('the permits', () => {
     expect(booklet.values.class).toBe('Q');
     expect(acceptedActions(c)).toEqual(['TRAY']);
     const plain = caseWith('R7G', 'RP', 'APPROVE', undefined, 3);
-    expect(plain.booklet.values.class).toBe('General');
+    expect(plain.booklet.values.class).toBeUndefined();
   });
 
   it('day 1 teaches with permits: record, contest the permit, an expired booklet, and a Q for the tray', () => {

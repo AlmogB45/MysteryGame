@@ -299,3 +299,28 @@ types out (a click finishes it); the narrator is silent.
 **Reading.** Hovering an entry shows a reading tag: the paper and entry, the value written large, and
 what a click will do (pin a thread here / tie the thread here / pull the pin out). Permit entries are
 larger (7–7.5) with their labels clear of them.
+
+## 14. Round 8 — stories at the window, the evening board, readable text (10.XII.2026)
+
+**At the desk.** The red thread has a box: COMPARE, by the Handbook (TAB). Taken up, the spool lifts, a
+thread runs from it to the hand with a pin ready, a red rule goes round the desk and every entry shows it
+can take a pin; put down, papers are only papers (D-055). The request is a tag on the counter (the
+permit's colour, "To visit Mrs Pell in Fennick, 6.III.388 to 14.III.388.") and the papers come under
+the glass one at a time (D-056). A stamp can be dragged straight from the rack to the permit and let go.
+The carried stamp's spring is integrated in small steps (it flew off the screen at 20 fps: B-107).
+
+**Who comes.** 1–3 of the day's people are vignettes (`content/dialogue/vignettes.yaml`, D-058): 72 of
+them — a man who needs a work permit to walk a goat (and, later, to marry its owner), a boy too young for
+the pit, a woman who meets the 6:10 every year though it never comes, a census man who couldn't find
+thirty-one households behind a gate, a mother whose daughter writes from a district on no map, a
+neighbour from Cinder Lane who remembers his lamp. `npx tsx tools/vignette-report.ts` shows who came on
+which day over whole saves (2.2 a working day; all 72 come).
+
+**The evening.** No budget (D-060). The board opens on the day's notes (D-059); PIECE IT TOGETHER opens
+the sheet; three right answers add up (D-061); the story's turns are said on black. The day ends with a
+line of what the household cost and how many more things he is certain of.
+
+**Mornings.** A calendar leaf for each new day, the act's name when one begins, the paper's headline (D-062).
+
+**Text.** Labels and UI in Atkinson Hyperlegible, nothing under 5 px (D-057).
+

@@ -3,7 +3,7 @@
 > A fresh session should be able to continue from here with no memory of earlier conversations.
 
 ## Current milestone
-**M0–M9 done and tagged; P2 — Playtest Round 2 done and tagged `p2-done`; Playtest Rounds 3 and 4 (full hand play-throughs) done; Rounds 5 and 6 (simpler mechanics, the Handbook, finished rooms) done; Round 7 (booklet + permit, stamps, pins, voices) done.** The game is complete and playable start to finish.
+**M0–M9 done and tagged; P2 — Playtest Round 2 done and tagged `p2-done`; Playtest Rounds 3 and 4 (full hand play-throughs) done; Rounds 5 and 6 (simpler mechanics, the Handbook, finished rooms) done; Round 7 (booklet + permit, stamps, pins, voices) and Round 8 (stories at the window, the evening board, readable text) done.** The game is complete and playable start to finish.
 
 ## Last completed step
 P2 (docs/DESK_REDESIGN.md, ROADMAP "P2"):
@@ -92,6 +92,26 @@ Verified: 187 unit, 46/46 e2e, the all-days sweep (19.6 min, no errors, every pa
 progression audit, the UI audit clean at text scale 1 and 1.3 (bar the family portrait's longest random
 names), build and desktop smoke; and `tools/permit-player.ts`: a player using only the Handbook's stated
 rules gets 557/557 permit cases right and EXACT over four saves (one who ignores the Exceptions misses ~7%).
+
+**Round 8 — stories at the window, the evening board, readable text (10.XII.2026)** (docs/DESK_REDESIGN.md §14,
+D-055…D-062): the carried stamp no longer disappears (its spring flew off the screen at low frame rates,
+B-107), and a stamp can be dragged from the rack onto the permit. The red thread has its own **COMPARE**
+box by the Handbook (TAB) — entries take pins only when it is up. The request is a **tag on the counter**
+in one plain line, the permit and booklet come under the glass one at a time, and a booklet prints its
+Class only when it is Q. Labels and UI text are **Atkinson Hyperlegible** (nothing under 5 px). **72
+petitioners with stories of their own** (`content/dialogue/vignettes.yaml`: comic, tragic, mundane, lore;
+series that return across the weeks; the story's share growing; most leave the papers' fault to the
+draw). **The evening is the board**: his from the first evening; what he hears goes up by itself
+(`Game.heard()`); after the evening's scenes it opens on the day's notes pinned up by day; three right
+answers add up on a card; the story's turns (`reveal:`) are said on black. **No budget screen**: the
+household pays its own way; money asks plain yes/no questions when the story does. **Each day opens on a
+calendar leaf** with the act's name and the headline. The tutorial was rewritten for all of it.
+Tools: `tools/vignette-report.ts`, `tools/make-save.ts`. Tests: `tests/unit/round8.test.ts` (11),
+`tests/e2e/round8.spec.ts` (3). Bugs B-107…B-114.
+Verified: 199 unit, 49/49 e2e, the all-days sweep (19.1 min, no errors, every paper on screen), the
+progression audit (every correction ≥2 routes), the UI audit clean (0 flags) at text scale 1 and 1.3, build
+and desktop smoke, the fairness bot 422/422 right and EXACT (storied petitioners included), the vignette
+report (all 72 come over two saves, 2.2 a working day), and a replayed seed identical.
 
 ## Exact next step (optional — nothing is broken)
 1. Bring the desk booth, the archive and the Wall up to the finish of the rooms (`tools/art/rooms.ts` is the model).

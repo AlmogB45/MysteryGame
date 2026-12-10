@@ -176,6 +176,7 @@ export class DialogueBox {
     if (this.done) return;
     this.done = true;
     services.session?.applyEffects(this.dialogue.effects);
+    services.session?.heard(this.dialogue.id);
     this.typing?.remove();
     this.scene.input.keyboard?.off('keydown', this.keyHandler);
     services.audio.setDuck(1);

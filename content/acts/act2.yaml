@@ -99,7 +99,7 @@ days:
 
   # ------------------------------------------------------------------ Day 10
   - day: 10
-    title: A cork board
+    title: Ten days of notes
     weather: rain
     quota: 7
     newspaper:
@@ -108,7 +108,7 @@ days:
       sub: Widowers' Choir "proud of the old songs"
     unlock: [handwriting]
     procedural: 6
-    evening: [ledger.start]
+    evening: [ledger.d10]
     deskDocs:
       - type: memo
         id: d10-memo
@@ -382,8 +382,14 @@ dialogues:
     lines:
       - { who: narrator, text: "At the Coalgate market, on the way home, he bought a cork board and a card of drawing pins for four crowns, and did not quite know why." }
       - { who: narrator, text: "He put it on the wall by the window, where the photograph had been until he couldn't look at it any more." }
-      - { who: narrator, text: "A clerk keeps a ledger. This one would be his own." }
-    effects: { money: -4, unlock: [pinboard], flags: { ledgerStarted: true } }
+      - { who: narrator, text: "A clerk keeps a ledger. This one would be his own: what he heard, what he saw, and what it added up to." }
+    effects: { money: -4, unlock: [pinboard], flags: { ledgerStarted: true }, note: false }
+
+  - id: ledger.d10
+    lines:
+      - { who: narrator, text: "Ten days of notes on the board now, and the pins running short." }
+      - { who: narrator, text: "Three of them, from the first week, would not leave him alone: a man in two districts; a woman at his window whom the Ledger called dead; a ferryman drowned on a 5 that had been a 3." }
+      - { who: narrator, text: "Paper is not truth. He wrote it at the top of the board, and then felt foolish, and left it there." }
 
   - id: sunday.d14
     lines:

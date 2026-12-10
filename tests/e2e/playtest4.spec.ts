@@ -126,7 +126,9 @@ test('a thread from the face still lands on a paper after a paper has been dragg
   await page.mouse.down();
   await page.mouse.move(a.x + 30, a.y + 20, { steps: 8 });
   await page.mouse.up();
-  // Round 5: the thread is always in hand. Dragged from the face to the photograph…
+  // Round 8: the red thread is taken up (COMPARE, Tab); then dragged from the face to the photograph…
+  await page.keyboard.press('Tab');
+  await page.waitForTimeout(150);
   const f = await canvasPoint(page, 172, 78);
   const p = await canvasPoint(page, photo!.x, photo!.y);
   await page.mouse.move(f.x, f.y);

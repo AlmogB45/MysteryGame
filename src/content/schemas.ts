@@ -185,7 +185,12 @@ export const EffectsSchema = z.object({
   call: z.string().optional(),
   toast: z.string().optional(),
   learn: z.array(z.string()).optional(),
-  note: z.string().optional(),
+  /**
+   * A note for the evening board: what he heard or saw, in his own pencil. A dialogue that teaches
+   * (`learn`) leaves one by itself (its lines, quoted); `note` overrides the title and text, or (`false`)
+   * keeps a teaching dialogue off the board.
+   */
+  note: z.union([z.literal(false), z.object({ title: z.string(), text: z.string().optional(), learn: z.array(z.string()).optional() })]).optional(),
   unlock: z.array(z.string()).optional(),
   ally: z.string().optional(),
   collect: z.array(z.string()).optional(),
@@ -439,6 +444,8 @@ export const AssertionSchema = z.object({
   slots: z.array(z.object({ type: z.string(), answer: z.string() })).min(1),
   onConfirm: EffectsSchema.optional(),
   if: z.string().optional(),
+  /** What it means, said once, slowly, on a black screen when it is confirmed (the story's turns). */
+  reveal: z.array(z.string()).optional(),
 });
 
 export const ChapterSchema = z.object({
@@ -545,6 +552,44 @@ export const PersonalitySchema = z.object({
   /** Answers when questioned about a Finding, by Finding kind (+ default). */
   question: LinePool.default({}),
   after: LinePool.default({}),
+});
+
+/**
+ * A petitioner with a story of their own (Round 8): an authored request riding on a generated booklet and
+ * permit. Comic, tragic, mundane — and, as the days go on, carrying the story (plainly or between the
+ * lines). A `series` brings the same person back on later days (each part `follows` the one before).
+ */
+export const VignetteSchema = z.object({
+  id: Id,
+  tone: z.enum(['comic', 'tragic', 'mundane', 'lore']),
+  form: z.enum(['RP', 'WP', 'VP', 'PP']),
+  /** First and last day it can come to the window. */
+  days: z.tuple([z.number().int(), z.number().int()]),
+  if: z.string().optional(),
+  /** Comes on the first day it can (story timing), rather than when the draw allows. */
+  must: z.boolean().default(false),
+  weight: z.number().positive().default(1),
+  series: z.string().optional(),
+  /** The vignette of the same series that must have been served first. */
+  follows: z.string().optional(),
+  outcome: z.enum(['APPROVE', 'AMEND', 'REJECT', 'REFER']).optional(),
+  error: z.string().optional(),
+  /** Entries forced onto the permit (an employer, a host, a place). */
+  values: z.record(z.string(), z.string()).default({}),
+  /** Who comes: their age in years today, and sex. */
+  age: z.tuple([z.number().int(), z.number().int()]).optional(),
+  sex: z.enum(['f', 'm']).optional(),
+  district: z.string().optional(),
+  greet: z.string().optional(),
+  purpose: z.string(),
+  ask: z.array(z.string()).default([]),
+  after: z.record(z.string(), z.string()).default({}),
+  /** His pencil in the margin once it is decided (per ruling, or `any`). */
+  thought: z.record(z.string(), z.string()).default({}),
+  /** A card for the evening board. */
+  note: z.object({ title: z.string(), text: z.string() }).optional(),
+  learn: z.array(z.string()).default([]),
+  onStamp: z.record(z.string(), EffectsSchema).default({}),
 });
 
 export const CoinLinesSchema = z.object({ tip: z.array(z.string()).default([]), bribe: z.array(z.string()).default([]) });
@@ -705,6 +750,7 @@ export const ContentFileSchema = z
     hands: z.array(HandSchema).optional(),
     songs: z.array(SongSchema).optional(),
     personalities: z.array(PersonalitySchema).optional(),
+    vignettes: z.array(VignetteSchema).optional(),
     coinLines: CoinLinesSchema.optional(),
     surprises: z.array(SurpriseSchema).optional(),
     tutorials: z.array(TutorialSchema).optional(),
@@ -731,6 +777,7 @@ export type DocFieldDef = z.infer<typeof DocFieldSchema>;
 export type Rule = z.infer<typeof RuleSchema>;
 export type PetitionerLines = z.infer<typeof PetitionerLinesSchema>;
 export type Personality = z.infer<typeof PersonalitySchema>;
+export type Vignette = z.infer<typeof VignetteSchema>;
 export type CoinLines = z.infer<typeof CoinLinesSchema>;
 export type Surprise = z.infer<typeof SurpriseSchema>;
 export type Tutorial = z.infer<typeof TutorialSchema>;

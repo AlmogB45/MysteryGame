@@ -19,4 +19,5 @@ export function resolveDialogue(game: Game, id: string, pick: ChoicePicker = fir
     if (ch.next) return resolveDialogue(game, ch.next, pick, depth + 1);
   }
   game.applyEffects(d.effects);
+  game.heard(id);
 }

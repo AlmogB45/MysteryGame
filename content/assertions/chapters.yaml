@@ -9,23 +9,37 @@ chapters:
     act: 2
     gate: true
     opens: tool:pinboard
-    blurb: The three small wrongs of the first week.
+    blurb: The small wrongs of the first week, and the office that puts them right.
     assertions:
+      - id: ch1.slip
+        text: "He asked for a post at [0]. A routing slip sent him to [1] instead, and Oske read it twice."
+        slots:
+          - { type: office, answer: office.provision }
+          - { type: office, answer: office.closed-records }
       - id: ch1.penhallow
+        if: knows:person.penhallow
         text: "[0] was recorded twice, once in each district, because of [1]."
         slots:
           - { type: person, answer: person.penhallow }
           - { type: cause, answer: cause.transposed-number }
       - id: ch1.coyle
+        if: knows:person.coyle
         text: "[0] was recorded dead after [1] at [2]."
         slots:
           - { type: person, answer: person.coyle }
           - { type: cause, answer: cause.sanatorium-mixup }
           - { type: place, answer: place.varrow-sanatorium }
       - id: ch1.rook
+        if: knows:person.rook
         text: "[0]'s death was made to look older by [1], for [2]."
         slots:
           - { type: person, answer: person.rook }
           - { type: cause, answer: cause.backdated }
           - { type: cause, answer: cause.pension-fraud }
         onConfirm: { flags: { rookSolved: true } }
+      - id: ch1.qfiles
+        if: knows:clue.q-ostrel
+        text: "Every Q file comes to this office from [0]. Pim has never seen one from [1]."
+        slots:
+          - { type: district, answer: district.ostrel }
+          - { type: district, answer: district.corrow }

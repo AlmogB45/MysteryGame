@@ -1,0 +1,866 @@
+# Petitioners with a story of their own (Round 8, docs/DESK_REDESIGN.md §14). Each rides on a generated
+# Identity Booklet + permit (the papers are real cases: the analyzer decides what is right), with the
+# person's own words over them. Tones: comic, tragic, mundane, lore. The first week is mostly mundane and
+# comic; the story's share grows as it does (TUNING.vignettes.tones). `series` brings the same person back
+# (each part `follows` the last, on a later day). `must` comes on the first day it can (story timing).
+# Most leave `outcome` open: the day's draw decides what is wrong with their papers, as with anyone (their
+# words fit any answer), so a story never makes the desk easier. `outcome`/`error` fix it where the story
+# turns on it (a boy too young for the pit, a place on no map).
+# {@vars}: name, given, surname, district (theirs), and the permit's entries (to, from, visiting, host,
+# trade, employer, household, newDistrict).
+vignettes:
+  # ================================================================== the first week: small lives
+  - id: v.first-rooms
+    tone: mundane
+    form: RP
+    days: [1, 3]
+    purpose: "Rooms of our own at last. Two of them, and a window that shuts. I need the permit recorded before the landlord changes his mind."
+    after: { APPROVE: "Two rooms. Ta. My mother will say it's too far." }
+    thought: { APPROVE: "Two rooms and a window that shuts. He remembered being that pleased about a window." }
+
+  - id: v.clockmaker
+    tone: comic
+    form: RP
+    days: [1, 9]
+    district: ostrel
+    age: [60, 80]
+    sex: m
+    values: { to: Hallow Junction, newAddress: 4 Clockhouse Square }
+    purpose: "I'm moving to Hallow Junction. Clockhouse Square. The trains there run to the minute, and I mended clocks for forty years. Ostrel's clocks are a personal insult."
+    ask: ["Is it the date? I set my watch by the 8:12. I'm never wrong about dates."]
+    after:
+      APPROVE: "Clockhouse Square. I shall die happy, and punctually."
+      AMEND: "A mistake. On a form. I'm not surprised: there isn't a clock in this building that agrees with another."
+      REJECT: "Back again, then. Like the cuckoo."
+
+  - id: v.goat.1
+    tone: comic
+    series: goat
+    form: WP
+    days: [2, 8]
+    district: ostrel
+    age: [30, 60]
+    sex: m
+    outcome: APPROVE
+    values: { trade: Goat walker, employer: "Mrs Pell's Dairy, Fennick" }
+    purpose: "Work permit. Goat walker. Mrs Pell has a goat that won't go out with anyone but me. It bit the vet. It bit the vicar. It likes me."
+    after: { APPROVE: "Thank you. I'll tell Marigold. That's the goat." }
+    thought: { APPROVE: "Goat walker. Somewhere in the Ministry there is a list of trades, and now it has that on it." }
+
+  - id: v.twins
+    tone: comic
+    form: RP
+    days: [2, 10]
+    outcome: AMEND
+    error: permit-name
+    purpose: "My brother filled the permit in for me. We're twins. He thinks being born eleven minutes earlier means he knows how to spell my name."
+    ask: ["Is the name wrong? Of course it's wrong. He's done it since school."]
+    after:
+      AMEND: "Corrected. I'm going to frame that slip and hang it in his hallway."
+      APPROVE: "Hm. Well, if it's fine, it's fine. I'll tell him he was right. I won't, actually."
+
+  - id: v.pigeons
+    tone: comic
+    form: PP
+    days: [4, 12]
+    age: [55, 85]
+    values: { household: '1' }
+    purpose: "Provision permit. Household of one. The depot says the pigeons don't count. I say fourteen pigeons eat like a household, and they don't even say thank you."
+    after: { APPROVE: "Household of one. And fourteen. Ta." }
+
+  - id: v.night-nurse
+    tone: mundane
+    form: VP
+    days: [3, 12]
+    sex: f
+    age: [24, 45]
+    purpose: "I'm on nights at the Infirmary, so it's a short visit. My mother's in {@visiting}. She's not ill. She just likes to see I'm eating."
+    after: { APPROVE: "Thank you. I'll be asleep on the train before it leaves." }
+
+  - id: v.accordion
+    tone: comic
+    form: WP
+    days: [2, 14]
+    values: { trade: Accordionist, employer: The Long Hall Tea Dances }
+    purpose: "Work permit. Accordionist. It's a proper job, whatever my father says. There's a uniform. It's a waistcoat, but it's a uniform."
+    after: { APPROVE: "Thursdays at the Long Hall, if you dance. Nobody under seventy does, but you're very welcome." }
+
+  - id: v.boy-pit
+    tone: tragic
+    form: WP
+    days: [2, 12]
+    age: [14, 15]
+    outcome: REJECT
+    error: underage
+    values: { trade: Pit hand, employer: Kessmoor Colliery }
+    purpose: "Work permit. Kessmoor Colliery. Dad's chest has gone, the doctor says from the dust. Somebody has to go down, and I'm the eldest."
+    ask: ["I'll be sixteen soon enough. That's near enough, isn't it? Please. It's near enough."]
+    after:
+      REJECT: "Right. Right. I'll tell Mam. She'll say good. She'll cry, and say good."
+      APPROVE: "Thank you. Thank you, sir. I'll be careful. Dad says keep your lamp clean and your head down."
+    thought:
+      REJECT: "The rule is the rule. He wrote it down, and it was the right answer, and it did not feel like one."
+      APPROVE: "He sent a boy down a pit. The Ledger will not mind. He minded."
+
+  - id: v.poet
+    tone: comic
+    form: RP
+    days: [2, 14]
+    district: corrow
+    values: { to: Kessmoor, newAddress: 9 Band Hall Street }
+    purpose: "Moving to Kessmoor. For the poetry. Nobody has ever written a good poem about Corrow, and I've tried for six years."
+    ask: ["Is something wrong? It's not the rhyme scheme, I hope."]
+    after: { APPROVE: "Kessmoor! Slag heaps! Brass bands! I feel a sonnet coming on." }
+
+  - id: v.widow-household
+    tone: tragic
+    form: PP
+    days: [4, 16]
+    sex: f
+    age: [50, 80]
+    values: { household: '1' }
+    purpose: "It says one, now. It said two on the last one. They told me I had to come and have it changed. I didn't know there'd be a queue."
+    after: { APPROVE: "Thank you. You've a kind way of stamping, if that's a thing." }
+    thought: { APPROVE: "Household of one. He had filled in that box himself, once, and sat looking at it." }
+
+  - id: v.mother-in-law
+    tone: comic
+    form: VP
+    days: [3, 20]
+    sex: m
+    outcome: REJECT
+    error: visit-long
+    purpose: "A visit to my mother-in-law. My wife filled in the dates. I think she's trying to tell me something."
+    ask: ["Too long? Is it? Is it really? Oh, thank goodness. I mean: what a shame."]
+    after:
+      REJECT: "Too long. I'll have to go home and tell her. I'll be very sad about it all the way."
+      APPROVE: "Well. That's that, then. Pray for me."
+
+  - id: v.signwriter
+    tone: comic
+    form: WP
+    days: [5, 16]
+    values: { trade: Signwriter, employer: Ostrel Corporation }
+    purpose: "Signwriter. I did the NO LOITERING over the Customs House door. Then I loitered there a good while, admiring it. Lovely serifs."
+    after: { APPROVE: "If you want your name on a door, sir, I'm your man. Gold leaf, or plain." }
+
+  - id: v.expired-widower
+    tone: tragic
+    form: RP
+    days: [3, 14]
+    sex: m
+    age: [55, 80]
+    outcome: REJECT
+    error: expired-id
+    purpose: "I'm going to my daughter's in {@to}. I can't manage the stairs any more. She's put the bed downstairs."
+    ask: ["Expired? I haven't needed it. I haven't been anywhere, you see. Not since."]
+    after:
+      REJECT: "I'll go to the Ledger Office for a new one. They'll have me fill in a form, I expect. Forms."
+    thought: { REJECT: "Not since. He knew exactly how long a man can go without needing to be anybody." }
+
+  - id: v.fen-ferret
+    tone: comic
+    form: WP
+    days: [2, 15]
+    sex: m
+    values: { trade: Ratcatcher, employer: Saltmere Docks }
+    purpose: "Ratcatcher, Saltmere Docks. The ferret's called Ledger. No offence. He's very thorough, and he never lets anything go."
+    after: { APPROVE: "Ledger says thank you. He's in my coat. Don't look." }
+
+  - id: v.lights-sister
+    tone: lore
+    form: VP
+    days: [5, 9]
+    must: true
+    district: ostrel
+    sex: f
+    values: { visiting: Hallow Junction }
+    purpose: "My sister's in Hallow Junction, top of Signal Box Lane. From her attic you can see the Rise. She says there are lights up there at night, where there's nothing. I'm going to sit with her and look."
+    after: { APPROVE: "If we see them, I'll send you a postcard. No. I won't. People who send postcards about lights get talked to." }
+    note: { title: "A woman visiting her sister", text: "Her sister's attic in Hallow Junction looks at the Rise. \"There are lights up there at night, where there's nothing.\" Then: people who send postcards about lights get talked to." }
+    learn: [rumour.rise-lights]
+    thought: { any: "Lights where there's nothing. The Murmur says it too. The Murmur says a great many things." }
+
+  - id: v.newlyweds
+    tone: mundane
+    form: RP
+    days: [3, 20]
+    age: [20, 30]
+    outcome: AMEND
+    error: permit-ledgerNo
+    purpose: "We married on Saturday. We're moving in together. He's outside with the cart; he's not allowed in, the porter said, unless he takes his hat off, and he won't."
+    after:
+      AMEND: "Wrong number? He wrote it. He was nervous. He's been nervous since Saturday."
+      APPROVE: "Thank you! I'll wave to him. He'll wave back with the hat."
+
+  # ------------------------------------------------------------------ Fenwick & Lark: a life, across the weeks
+  - id: v.lark.1
+    tone: mundane
+    series: lark
+    form: WP
+    days: [3, 7]
+    sex: f
+    age: [18, 22]
+    outcome: APPROVE
+    values: { trade: Shop girl, employer: Fennick Co-operative }
+    purpose: "My first permit. Shop girl at the Co-operative, the big one with the bell over the door. Tom says I'll be running it in a year. Tom says a lot of things."
+    after: { APPROVE: "My first stamp. Can I — no, I'll not touch it. Thank you." }
+    thought: { APPROVE: "Tom says a lot of things. She will be back; that sort always comes back with news." }
+
+  - id: v.lark.2
+    tone: mundane
+    series: lark
+    follows: v.lark.1
+    form: RP
+    days: [11, 18]
+    purpose: "It's me again. From the Co-operative. Tom and I are getting a place. It's above a bakery, so it's always warm, and it always smells of bread, and we'll be enormous."
+    after: { APPROVE: "We'll have you to tea. You won't come. But we'll ask." }
+
+  - id: v.lark.3
+    tone: mundane
+    series: lark
+    follows: v.lark.2
+    form: VP
+    days: [22, 28]
+    purpose: "Hello again. A visit to my mother's. I've news for her and I'm not telling her by letter. I'm not telling you either. Well. You can probably guess. Tom can't stop grinning."
+    after: { APPROVE: "If it's a boy, Tom wants to call him Ledger. I've said no." }
+    thought: { APPROVE: "He found he was smiling at the bell for some time after she had gone." }
+
+  - id: v.lark.4
+    tone: mundane
+    series: lark
+    follows: v.lark.3
+    form: PP
+    days: [32, 35]
+    outcome: APPROVE
+    values: { household: '3' }
+    purpose: "Provision permit. Household of three. Three! I had to have the depot man write it twice; I made him. She's asleep in the pram outside with Tom. Her name's June."
+    after: { APPROVE: "Household of three. Say goodbye to the clerk, June. She's asleep. She says goodbye." }
+    thought: { APPROVE: "A month of her, through a window. Rooms, a bakery, a June. He had been at the window a month. It had been a month." }
+
+  # ------------------------------------------------------------------ The goat
+  - id: v.goat.2
+    tone: comic
+    series: goat
+    follows: v.goat.1
+    form: VP
+    days: [10, 19]
+    values: { visiting: Fennick, host: Mrs Pell }
+    purpose: "Visitation. Fennick. The Spring Show. Marigold's entered for Best in Breed. I'm only going as her handler, but she won't be handled by anyone else, so in a sense I'm going as her."
+    after: { APPROVE: "If she wins, I'll bring you a rosette. If she loses, I'll bring you the judge's hat. She'll have eaten the rest of him." }
+
+  - id: v.goat.3
+    tone: comic
+    series: goat
+    follows: v.goat.2
+    form: RP
+    days: [20, 31]
+    outcome: APPROVE
+    values: { to: Fennick, newAddress: "Pell's Dairy, Long Drove" }
+    purpose: "Residence permit. I'm moving to Fennick. To the dairy. Marigold won Best in Breed and she's pining in the week without me, Mrs Pell says. Mrs Pell also says she's been pining. Mrs Pell, I mean. Not the goat."
+    after: { APPROVE: "We're to be married in May. Mrs Pell and me, not the goat. The goat's giving her away." }
+    thought: { APPROVE: "Somebody, somewhere, was being married in May. He wrote it down on the edge of the blotter so as to have something to look at." }
+
+  # ================================================================== Act II: the season of Remembrance
+  - id: v.school-nine
+    tone: lore
+    form: PP
+    days: [9, 15]
+    must: true
+    district: ostrel
+    sex: f
+    age: [33, 45]
+    values: { household: '2' }
+    purpose: "Provision permit. Me and my boy. He's in the top class at Lantern Row. There's nine of them in it. Nine! I had forty-one in mine, and a strap for every one."
+    ask: ["Nine, I said. Where'd they all go, the children my age had? The fever, I suppose. Everyone says the fever."]
+    after: { APPROVE: "Nine. I keep saying it. Thank you." }
+    note: { title: "Nine in the top class", text: "A mother from Lantern Row: \"There's nine in the top class. I had forty-one in mine.\" The children of 372 would be in that class now." }
+    learn: [clue.missing-generation, place.lantern-row-school]
+    thought: { any: "Lantern Row. {child1} was in the infant class there, in the spring of 372." }
+
+  - id: v.six-ten
+    tone: tragic
+    form: VP
+    days: [10, 26]
+    district: ostrel
+    sex: f
+    age: [55, 80]
+    values: { visiting: Hallow Junction }
+    purpose: "I go to Hallow Junction once a year, for the sixth of February. I meet the 6:10. My son was on it. I know it doesn't come. I meet it anyway."
+    ask: ["They'll tell you it crashed. Ninety-four. I've never met a soul who saw it crash. I've met plenty who saw it leave."]
+    after: { APPROVE: "Thank you. I'll stand on the platform. Somebody ought to." }
+    note: { title: "The woman who meets the 6:10", text: "Every sixth of February she meets the 6:10 at Hallow Junction. Her son was on it. \"I've never met a soul who saw it crash. I've met plenty who saw it leave.\"" }
+    learn: [event.train]
+    thought: { APPROVE: "Saw it leave. Not crash. He wrote the two words on his blotter and looked at them." }
+
+  - id: v.wall-panel
+    tone: tragic
+    form: VP
+    days: [12, 20]
+    district: varrow
+    sex: m
+    age: [45, 75]
+    values: { visiting: Ostrel }
+    purpose: "For Remembrance. My girl's name is on the Wall, Panel Fourteen, near the top. My eyes aren't what they were. My wife used to read it out to me. Now I bring a pencil and feel for it."
+    after: { APPROVE: "Panel Fourteen. If you're passing, she was called Rhoda. Say it. People don't." }
+    thought: { APPROVE: "Rhoda. He said it under his breath, and then, because it seemed only fair, the others." }
+
+  - id: v.pim-saltmere
+    tone: lore
+    form: VP
+    days: [13, 19]
+    must: true
+    if: day>=13
+    sex: f
+    district: saltmere
+    values: { visiting: Ostrel }
+    purpose: "Visiting my sister in Ostrel. I clean at the Saltmere Port Registry, nights. If anyone asks, there's no new clerk there. There's been nobody new since Candlemas. People keep asking."
+    ask: ["A young man? Ink on his cuff? No. Nobody like that. I'd remember. They never send us anyone young."]
+    after: { APPROVE: "Nobody new. Since Candlemas. I don't know why I'm telling you. You've that sort of face." }
+    note: { title: "The cleaner from Saltmere", text: "She cleans the Saltmere Port Registry, nights. \"There's been nobody new since Candlemas.\" Pim was sent to Saltmere Port Registry. Pim was not sent to Saltmere Port Registry." }
+    learn: [clue.pim-not-saltmere, person.pim]
+    thought: { any: "Sea air, Oske said. A good post for a young man." }
+
+  - id: v.lantern-maker
+    tone: mundane
+    form: WP
+    days: [12, 20]
+    values: { trade: Lantern maker, employer: Coalgate Paper Works }
+    purpose: "Seasonal work. Paper lanterns, for Remembrance. Twelve hundred by the twentieth. I'll be folding in my sleep. I fold in my sleep already, my husband says. Sheets, mostly."
+    after: { APPROVE: "Buy one from the corner shop, won't you. One of mine has a crease in the shape of a heron. I can't help it." }
+
+  - id: v.dole-man
+    tone: tragic
+    form: PP
+    days: [11, 20]
+    outcome: REJECT
+    error: barred
+    purpose: "My provision permit. The depot says there's a new order and my year's on it. I was born in the wrong year, apparently. I'd have chosen another if they'd asked."
+    ask: ["The Elders' Dole, they called it. Somebody's dole. Not mine."]
+    after:
+      REJECT: "Barred. That's a word for a gate, my mother used to say. Not a man."
+      APPROVE: "Thank you. I won't say anything. I'll just eat it quietly."
+    thought: { REJECT: "He had stamped the order into the man's papers as well as anyone could. It was still the order." }
+
+  - id: v.brass-band
+    tone: comic
+    form: VP
+    days: [8, 18]
+    sex: m
+    values: { visiting: Kessmoor, host: The Colliery Band }
+    purpose: "Visiting Kessmoor. Second cornet. The band's first cornet broke his lip on a pork pie, and there's nobody else in the valley can hit the top C. I can hit the top C. I hit it in the queue just now, as a matter of fact."
+    after: { APPROVE: "Listen out on Sunday. If the wind's right, you'll hear it from here. If you hear a man fall off a stage, that's the other cornet." }
+
+  - id: v.fever-son
+    tone: tragic
+    form: RP
+    days: [8, 22]
+    district: ostrel
+    outcome: REJECT
+    error: res-from
+    purpose: "I'm moving out of Ostrel. I can't walk down my street any more. Every house has a lantern in the window in March and ours is the only one with three."
+    ask: ["The district's wrong? It's the district I've lived in my whole life. It's the district I'm leaving."]
+    after: { REJECT: "I'll fix it. I'll come back. I'll walk down the street one more week. I can do a week." }
+    thought: { any: "Three lanterns. He had never put his in the window. He carried it to the canal so nobody would count." }
+
+  - id: v.census-man
+    tone: lore
+    form: WP
+    days: [20, 27]
+    must: true
+    sex: m
+    values: { trade: Census enumerator, employer: Corrow Ministry of Provision }
+    purpose: "Extension to my permit, for the census. I'm to count Ostrel. I counted Ostrel. The Rise Road houses are on my list: thirty-one households. I couldn't find them. There's a gate."
+    ask: ["A gate, I said. A man in a grey coat came out and signed my book for me. Thirty-one households. Very civil."]
+    after: { APPROVE: "If you want to know how many people live in Ostrel, sir, the answer is: more than I counted." }
+    note: { title: "The census man", text: "Thirty-one Rise Road households on his list. He couldn't find them: \"There's a gate.\" A man in a grey coat signed his book for him." }
+    learn: [clue.census-gap, place.rise]
+    thought: { any: "A man in a grey coat. There had been a grey coat on the corner of Coalgate, two mornings running." }
+
+  # ================================================================== Act III: things that should not be
+  - id: v.apples
+    tone: lore
+    form: WP
+    days: [15, 20]
+    must: true
+    sex: m
+    values: { trade: Barrow seller, employer: "Harrow & Sons, Fennick" }
+    purpose: "Barrow licence — work permit, sorry. Apples, on Coalgate. Fresh ones. In March. Don't ask me where from. I'm not allowed to say and I don't rightly know."
+    ask: ["They come in a crate with a bird on the lid. A long-legged one. That's all I know."]
+    after: { APPROVE: "Have one. Go on. They taste like September." }
+    note: { title: "Apples in March", text: "A barrow man on Coalgate selling fresh apples in March. \"Don't ask me where from.\" The crates have a long-legged bird on the lid." }
+    learn: [clue.march-apples, motif.heron]
+    thought: { APPROVE: "It tasted like September. Like the orchard at Wendel's Rise, the one summer they went." }
+
+  - id: v.depot-carter
+    tone: lore
+    form: WP
+    days: [17, 24]
+    must: true
+    sex: m
+    values: { trade: Coal carter, employer: Ostrel Coal Board (Depot 9) }
+    purpose: "Coal carter. Depot 9. Don't ask me where Depot 9 is; I drive up the Rise Road to a gate, and a man takes the reins, and I sit in a hut and have a cup of tea, and the cart comes back empty."
+    ask: ["Up the Rise. There's nothing up the Rise. Except a gate, and the tea, which is very good."]
+    after: { APPROVE: "Best tea in Anselbury, the gate hut. Real milk. Funny, that." }
+    note: { title: "The carter for Depot 9", text: "Depot 9 is up the Rise Road, behind a gate. A man takes the reins; the cart comes back empty. The tea in the gate hut is made with real milk." }
+    learn: [place.depot9, clue.tonnage]
+    thought: { any: "Real milk. There had been no real milk in Coalgate since the winter." }
+
+  - id: v.quince-girl
+    tone: lore
+    form: VP
+    days: [18, 26]
+    sex: f
+    age: [16, 22]
+    values: { visiting: Fennick }
+    purpose: "Visiting my gran in Fennick. I'm taking her quince seed in a twist of paper. She says quince won't take down here. It wants height, and somebody who talks to it."
+    after: { APPROVE: "If they take, I'll bring you a quince. You look like a man who's never had a quince." }
+    thought: { any: "Quince seeds. {spouse} kept them in a saucer on the sill, for the garden they were going to have. He had never thrown them out." }
+
+  - id: v.upper-daughter
+    tone: lore
+    form: VP
+    days: [20, 30]
+    must: true
+    sex: f
+    age: [50, 70]
+    outcome: REJECT
+    error: unknown-place
+    values: { visiting: Upper Ostrel, host: Agnes Pryce }
+    purpose: "I want to visit my daughter. She's in Upper Ostrel. The district office said there's no such place. She writes to me every Remembrance. The letters come with no stamp on them."
+    ask: ["Not on the map? Then where do her letters come from? They're in her hand. I'd know her hand."]
+    after:
+      REJECT: "Not on the map. Not on any map. I'll keep the letters, then. I'll keep writing back. I give them to the coal man."
+      APPROVE: "Recorded? Truly? Oh, God. Oh, thank you. I'll pack tonight."
+    note: { title: "A mother with no map", text: "Her daughter Agnes is in \"Upper Ostrel\". No map has it. The letters come every Remembrance, in her hand, with no stamp. She gives her replies to the coal man." }
+    learn: [district.upper, place.rise]
+    thought: { any: "Her hand. She would know her hand. He knew a hand like that too, and kept it in a biscuit tin." }
+
+  - id: v.heron-gone
+    tone: lore
+    form: VP
+    days: [16, 24]
+    series: ebb
+    follows: v.ebb.1
+    purpose: "It's me again — Ebb, from the Old Weir lock. The heron's gone. Fifteen years it stood at that lock and never drank, and on Tuesday it went up off the water and away over the Rise. I'm going to my granddaughter's. I don't like the lock without it."
+    after: { APPROVE: "Up over the Rise. As if it knew where it was going. Herons do, I suppose." }
+    note: { title: "Old Ebb and the heron", text: "The heron at the Old Weir lock — the one that never drinks — flew up off the water and away over the Rise. \"As if it knew where it was going.\"" }
+    learn: [clue.heron-gone, motif.heron]
+    thought: { any: "\"It's waiting,\" {spouse} had said, at the lock. \"It's very patient. It's like your father.\"" }
+
+  - id: v.ebb.1
+    tone: mundane
+    series: ebb
+    form: VP
+    days: [4, 10]
+    sex: m
+    age: [68, 82]
+    purpose: "Ebb. Forty years lock-keeper at the Old Weir. Retired now; they've a lad from Corrow does it with a stopwatch. I'm off to see my granddaughter in {@visiting}. She has a laugh like a sluice gate."
+    after: { APPROVE: "If you're ever at the Old Weir of a Sunday, there's a heron there. Never drinks. Say good morning to it for me." }
+    thought: { APPROVE: "The Old Weir, on Sundays. He had not been since." }
+
+  - id: v.ebb.3
+    tone: tragic
+    if: flag:vig:v.heron-gone
+    form: PP
+    days: [27, 33]
+    sex: f
+    age: [18, 30]
+    values: { household: '1' }
+    purpose: "I've come about my grandad's permit — no, it's mine. Household of one. He passed on Sunday. He said if I came here to tell the clerk at window two, because you'd been kind about the heron."
+    after: { APPROVE: "He'd have liked that stamp. He liked things done properly. Locks. Stamps." }
+    thought: { APPROVE: "He did not remember being kind about the heron. He hoped he had been." }
+
+  - id: v.grey-coats
+    tone: lore
+    form: WP
+    days: [21, 28]
+    sex: f
+    values: { trade: Seamstress, employer: Varrow Mantle Works }
+    purpose: "Seamstress, Varrow Mantle Works. It's steady. We're doing a big order: grey greatcoats, a hundred and forty, all with the same little brass buttons. A bird on them. Long legs."
+    ask: ["Who for? The order just says 'Department'. Departments don't wear coats, I said. Foreman didn't laugh."]
+    after: { APPROVE: "If you see a grey coat with a heron on its buttons, that's my stitching. Don't tell it I said so." }
+    note: { title: "A hundred and forty grey coats", text: "Varrow Mantle Works is sewing 140 grey greatcoats for \"Department\", every one with brass heron buttons." }
+    learn: [clue.grey-coats, motif.heron]
+
+  - id: v.choir-tenor
+    tone: comic
+    form: VP
+    days: [16, 22]
+    district: kessmoor
+    sex: m
+    age: [55, 80]
+    values: { visiting: Ostrel, host: Osmund Tale }
+    purpose: "Visiting Ostrel for the Remembrance concert. Widowers' Choir, second tenors. There are two of us. The other one's deaf. So really it's me."
+    after: { APPROVE: "Come and hear us on the twentieth. If a tenor sounds sharp, that's the other one." }
+
+  # ================================================================== Act IV: closer to home
+  - id: v.cinder-lane
+    tone: tragic
+    form: RP
+    days: [24, 31]
+    district: ostrel
+    sex: f
+    age: [40, 65]
+    values: { to: Varrow, newAddress: 3 Weaver's Row }
+    purpose: "I'm leaving Cinder Lane after twenty years. — Oh. It's you. The lamp man. Third floor, with the little girl who raced raindrops down the window and always picked the slow one."
+    ask: ["I'm sorry. I shouldn't have said. You've the same face, only it's been out in the rain."]
+    after: { APPROVE: "You keep your lamp lit, love. We all saw it. We all said: he's still waiting up." }
+    note: { title: "A neighbour from Cinder Lane", text: "She knew me: \"the lamp man, third floor\". She remembered {child1} racing raindrops down the window. \"We all saw your lamp. We all said: he's still waiting up.\"" }
+    thought: { any: "{child1} always picked the slow raindrop, because it was the one nobody else would pick." }
+
+  - id: v.flood-boatman
+    tone: mundane
+    form: RP
+    days: [24, 29]
+    district: saltmere
+    purpose: "Residence. I'm moving out of Saltmere while the water's in. The ground floor's a pond and the first floor's a pond with ambitions. I'll be back when it's dry. Saltmere's never dry."
+    after: { APPROVE: "Ta. I'll send you a fish." }
+
+  - id: v.retired-gravedigger
+    tone: tragic
+    form: PP
+    days: [24, 30]
+    sex: m
+    age: [60, 80]
+    outcome: AMEND
+    error: permit-birth
+    purpose: "Provision permit. I dug at the Lottery Ground thirty years. My back's gone. Ask me anything about graves; I'll not tell you. You don't want to know what's in a grave. Or what isn't."
+    after:
+      AMEND: "Wrong birthday? Ha. Put whatever you like. I've buried better men with worse dates."
+      APPROVE: "Thank you. Mind how you go."
+    thought: { any: "What isn't. He said what isn't." }
+
+  - id: v.flowers-girl
+    tone: lore
+    form: WP
+    days: [30, 34]
+    sex: f
+    age: [16, 19]
+    values: { trade: Florist's girl, employer: "Pryce's, Coalgate" }
+    purpose: "Work permit. Florist's girl, at Pryce's on Coalgate. We send flowers up the Rise every week, in a crate. Daffodils, mostly. Somebody up there buys flowers for a dead man every single week."
+    ask: ["Up the Rise, I said. The coal man takes them. The order's signed with a little moth instead of a name."]
+    after: { APPROVE: "Daffodils are cheaper than roses. That's what the lady wrote, once, on the order." }
+    note: { title: "Flowers up the Rise", text: "Pryce's on Coalgate sends daffodils up the Rise every week, for a dead man. The order is signed with a little moth. \"Daffodils are cheaper than roses.\"" }
+    learn: [clue.flowers]
+    thought: { any: "Daffodils. They were cheaper than roses. He had said that, at the grave, fifteen years running." }
+
+  - id: v.signal-son
+    tone: tragic
+    form: WP
+    days: [25, 31]
+    sex: m
+    age: [20, 30]
+    values: { trade: Signalman, employer: Hallow Junction Station }
+    purpose: "Signalman, Hallow Junction. My father had the Rise Spur box. Night work, goods only. He never would say what the goods were. He said: some things you signal through and don't look at."
+    after: { APPROVE: "He's not well now. He talks in his sleep. Numbers. Ninety-four, he says. Ninety-four." }
+    thought: { any: "Ninety-four. The 6:10 had ninety-four dead." }
+
+  # ================================================================== Act V: the inversion
+  - id: v.cart-girl
+    tone: lore
+    form: WP
+    days: [32, 35]
+    sex: f
+    values: { trade: Linen carter, employer: Ostrel Coal Board (Depot 9) }
+    purpose: "Linen carter. The dawn cart, up the Rise Road. Four bells. They want everything in crates; even the linen goes in crates. A man could fit in a crate, my brother says. My brother says a lot of things."
+    after: { APPROVE: "Four bells. If you're ever up then. Which you won't be. Nobody is." }
+    note: { title: "The dawn cart", text: "The linen goes up the Rise Road at four bells, in crates. \"A man could fit in a crate.\"" }
+    learn: [rumour.dawn-cart]
+
+  - id: v.election
+    tone: comic
+    form: PP
+    days: [29, 35]
+    sex: f
+    age: [60, 85]
+    purpose: "Provision permit. And while you're stamping it — Askew, for Council. Open the Rise Road. I've had a leaflet tucked in it since Tuesday. Don't tell me you can't read it; I printed it very large."
+    ask: ["Is that a no? You can't vote at the window, I know. But you can think. Nobody's stopping you thinking."]
+    after: { APPROVE: "Vote Askew. Open the Rise Road. Good afternoon." }
+
+  - id: v.last-honest
+    tone: tragic
+    form: RP
+    days: [32, 35]
+    outcome: REJECT
+    error: forged-seal
+    purpose: "Residence permit. I paid a man on Coalgate for it. I'll be honest, since you'll see anyway. My boy's in Hallow Junction and the office there won't have me. A man on Coalgate said he could make anything look true."
+    ask: ["It's a good seal, isn't it? He said nobody would know. You know. Of course you know."]
+    after:
+      REJECT: "You were always going to. I'm glad it was you. You've a kind face, for a man who knows a forgery."
+      APPROVE: "You — you've let it through. Why? No. Don't tell me. Thank you."
+    thought:
+      REJECT: "Anything look true. He was going to need a man like that. He was going to need to be one."
+      APPROVE: "He let it through. The Ledger is law. He had begun, without deciding to, to break it."
+
+  # ================================================================== more small lives (filling the weeks)
+  - id: v.baker
+    tone: mundane
+    form: RP
+    days: [2, 30]
+    purpose: "Moving nearer the ovens. Four o'clock starts, and I've been walking an hour each way. My feet have written to the Ministry."
+    after: { APPROVE: "Come by for a heel of bread, end of the day. They're free after six. Don't tell the owner." }
+
+  - id: v.tram
+    tone: mundane
+    form: WP
+    days: [2, 30]
+    outcome: AMEND
+    error: permit-ledgerNo
+    values: { trade: Tram conductor, employer: Corrow Tramways }
+    purpose: "Tram conductor, Corrow line. 'Fares, please' forty times an hour. I say it in my sleep. My wife says it back, which is how we know we're both awake."
+    after:
+      AMEND: "A wrong number? Not mine, surely. I punch numbers all day. — Oh. It is mine. Don't tell the tramways."
+      APPROVE: "Fares, please. Sorry. Habit."
+
+  - id: v.laundress-second
+    tone: mundane
+    form: WP
+    days: [6, 30]
+    sex: f
+    values: { trade: Laundress, employer: Varrow Steam Laundry }
+    purpose: "A second job. Evenings, at the steam laundry. The first job's mornings, at the other steam laundry. I don't mind. It's warm, and nobody talks to you over the noise."
+    after: { APPROVE: "Thank you. I'll be wrinkled as a prune by Friday." }
+
+  - id: v.wrong-photo
+    tone: comic
+    form: VP
+    days: [4, 25]
+    outcome: REJECT
+    error: photo-other
+    purpose: "Visitation. Just a few days. I've been told my photograph doesn't look like me. That's because I've had my hair cut. And grown a bit. And it might be my cousin."
+    ask: ["It is my cousin, all right? I lost mine. He said we look alike. We don't, do we. I can see it now."]
+    after:
+      REJECT: "Fair enough. Fair enough. I'll tell him you said he's better looking. You didn't. I'll say it anyway."
+
+  - id: v.honeymoon
+    tone: comic
+    form: VP
+    days: [6, 30]
+    district: corrow
+    age: [20, 30]
+    values: { visiting: Saltmere }
+    purpose: "Visitation, Saltmere. It's our honeymoon. We wanted Fennick, but my mother is in Fennick. My husband says the sea is very romantic. I've seen the sea at Saltmere. It's brown."
+    after: { APPROVE: "Brown, but romantic. Thank you!" }
+
+  - id: v.old-soldier
+    tone: tragic
+    form: PP
+    days: [8, 30]
+    sex: m
+    age: [70, 90]
+    outcome: REJECT
+    error: expired-id
+    purpose: "My ration permit. They sent me from the depot. I don't see as well as I did, so you'll forgive me if I've brought the wrong booklet. I've a drawer of them. My wife's, my son's. I kept them all."
+    after: { REJECT: "Out of date. Like me. Ha. I'll find the right one. I'll go through the drawer." }
+    thought: { any: "A drawer of booklets. He had one too, at the back of the wardrobe: three, and a little one with no photograph yet." }
+
+  - id: v.unsealed-hurry
+    tone: mundane
+    form: RP
+    days: [5, 30]
+    outcome: REJECT
+    error: unsealed-permit
+    purpose: "Residence permit. They gave it me at the district office at five to five. The clerk was putting his coat on. I said, have you sealed it? He said, it's sealed in spirit."
+    after: { REJECT: "Sealed in spirit. I'll go back and ask for it in wax." }
+
+  - id: v.q-mother
+    tone: tragic
+    form: RP
+    days: [8, 26]
+    district: ostrel
+    sex: f
+    age: [40, 65]
+    outcome: REFER
+    error: qclass-id
+    purpose: "Residence permit. I'm leaving Ostrel. There's a letter on my booklet — a Q. It's been there since the winter of 372. They put it on when they took my children's names off the register."
+    ask: ["What does the Q mean? Nobody will say. It means you send me somewhere else, doesn't it. Everyone does."]
+    after:
+      REFER: "Upstairs. They always send me upstairs. There's never anybody upstairs."
+      APPROVE: "You stamped it. Nobody stamps it. Thank you."
+    thought: { any: "Since the winter of 372. His own booklet had no Q on it. He had never looked to see why not." }
+
+  # ================================================================== the later weeks
+  - id: v.postman
+    tone: lore
+    form: WP
+    days: [17, 24]
+    must: true
+    sex: m
+    values: { trade: Postman, employer: Ostrel Sorting Office }
+    purpose: "Postman, Ostrel. Twelve years. You'll know the codes: OS 31 to OS 62. Only there's no OS 40 to 49. I deliver to OS 39, and to OS 50, and the bit in between is a wall with a gate in it."
+    ask: ["Letters for the forties? They come. We put them in a sack marked Depot. A van takes the sack. I've never asked. You don't, in the Post."]
+    after: { APPROVE: "If you've ever posted a letter to the forties, sir, it went in the sack. I'm only saying." }
+    note: { title: "The postman's sack", text: "Ostrel's post codes skip OS 40 to 49. \"The bit in between is a wall with a gate in it.\" Letters for the forties go in a sack marked Depot; a van takes it." }
+    learn: [clue.postal-gap]
+
+  - id: v.teacher-f2
+    tone: lore
+    form: RP
+    days: [21, 29]
+    must: true
+    sex: f
+    age: [45, 65]
+    purpose: "I'm leaving Ostrel. I taught at Lantern Row thirty years. In 372 a man came round with cards. Teachers, nurses, bakers, seedsmen, he said: we need you. Then he looked at my card, and it said F2, and he walked on."
+    ask: ["F2. I never knew what it meant. Only that it wasn't what he wanted."]
+    after: { APPROVE: "Thank you. I'll miss the children. There aren't many to miss." }
+    note: { title: "The teacher who was passed over", text: "In 372 a man with cards said: teachers, nurses, bakers, seedsmen — \"we need you\". Then he saw F2 on her card and walked on." }
+    learn: [criterion.trades, clue.fever-index-card]
+    thought: { any: "Seedsmen. {spouse} worked at Pryce's, weighing out seed. They needed her. Of course they needed her." }
+
+  - id: v.father-left
+    tone: tragic
+    form: RP
+    days: [22, 31]
+    sex: m
+    age: [40, 60]
+    outcome: AMEND
+    error: permit-name
+    purpose: "I'm giving up the rooms. My wife and my boy went in the fever winter; I wasn't let see them. Fifteen years I've kept his bed made. A man can't keep a bed made forever. Can he?"
+    ask: ["The name? I wrote it badly. My hand shakes, signing things away."]
+    after:
+      AMEND: "Thank you for putting it right. I should like to leave it right, at least."
+      APPROVE: "Thank you. I'll leave the bed. Somebody will want a good bed."
+    thought: { any: "The fathers stayed. The fathers were let stay. He had thought, for fifteen years, that he was the only one." }
+
+  - id: v.official-wife
+    tone: lore
+    form: RP
+    days: [24, 31]
+    district: corrow
+    sex: f
+    age: [40, 60]
+    values: { to: Fennick, newAddress: 2 Granary Yard }
+    purpose: "A house in Fennick, for the summers. Corrow is so close in summer. My husband's at the Ministry. Our daughter has the most marvellous lungs. She's away. Has been since she was small."
+    ask: ["Away where? Oh — school. Somewhere very select. They don't take just anyone. My husband saw to it."]
+    after: { APPROVE: "Thank you. You're very efficient. My husband says the lower windows are the efficient ones." }
+    note: { title: "A Ministry wife", text: "Her daughter has been \"away\" since she was small, somewhere \"very select. They don't take just anyone. My husband saw to it.\" Her husband is at the Ministry in Corrow." }
+    learn: [criterion.officials]
+    thought: { any: "Saw to it. {child1} went because {child1.he} was the right kind of child. Nobody had asked about the right kind of father." }
+
+  - id: v.watchman
+    tone: lore
+    form: WP
+    days: [16, 30]
+    if: tool:archive
+    sex: m
+    age: [50, 70]
+    values: { trade: Night watchman, employer: Customs House }
+    purpose: "Night watchman, the Customs House. Renewal. I've seen your lamp in the basement window of a Sunday, sir. I don't say anything. I'm paid to watch, not to say."
+    after: { APPROVE: "Mind the third step down, sir. It's loose. I've been meaning to tell somebody. I'm telling you." }
+    thought: { any: "Paid to watch, not to say. He wondered who else was paid to watch, and what they were paid to say." }
+
+  - id: v.cat
+    tone: comic
+    form: PP
+    days: [17, 35]
+    age: [55, 85]
+    sex: f
+    values: { household: '2' }
+    purpose: "Provision permit. Household of two: me and Mrs Bunting. Mrs Bunting is a cat. She was on the census. If she's good enough for the census, she's good enough for the depot."
+    after: { APPROVE: "I'll tell her you said so. She'll ignore me. She ignores everyone. She's very like the Ministry." }
+
+  - id: v.dentist
+    tone: comic
+    form: WP
+    days: [17, 35]
+    values: { trade: "Dentist's assistant", employer: "Mr Gall, Surgeon-Dentist, Corrow" }
+    purpose: "Dentist's assistant. I hold the patient's hand. Sometimes I hold the patient. Once, I held Mr Gall. He'd seen the bill."
+    after: { APPROVE: "If you've a tooth that's troubling you, Mr Gall's very gentle. I'm very strong." }
+
+  - id: v.typesetter
+    tone: comic
+    form: WP
+    days: [16, 35]
+    age: [16, 25]
+    outcome: AMEND
+    error: permit-birth
+    values: { trade: Apprentice typesetter, employer: The Ostrel Lamp }
+    purpose: "Apprentice typesetter, the Ostrel Lamp. I set tomorrow's front page this morning: NOTHING MUCH HAPPENED. Third time this month. The editor says it's a comfort to people."
+    after:
+      AMEND: "A misprint! On my permit! The shame. Don't tell the Lamp."
+      APPROVE: "Thank you. Read the Lamp tomorrow. Nothing much will have happened."
+
+  - id: v.milliner
+    tone: comic
+    form: RP
+    days: [18, 33]
+    outcome: REJECT
+    error: permit-expired
+    purpose: "Residence. I'm a milliner. Moving to bigger rooms; the hats need space. They've been in the bath, the hats. I've been washing in the sink, which is beneath a woman who's trimmed a duchess."
+    ask: ["Out of date? Well, so's the duchess. Don't tell her."]
+    after: { REJECT: "Out of date. Like a bonnet. I'll be back with a fresh one, and I'll be wearing it." }
+
+  - id: v.lanterns-five
+    tone: tragic
+    form: VP
+    days: [17, 21]
+    district: kessmoor
+    sex: f
+    age: [45, 75]
+    values: { visiting: Ostrel }
+    purpose: "For Remembrance, on the canal. I float a lantern for each of them. Five, this year. Last year it was four. You don't stop counting. You just count up."
+    after: { APPROVE: "Thank you. If you see five go by under Wren Bridge, together, that's mine." }
+    thought: { APPROVE: "Five lanterns. He would carry his one, and it would be for all of them, because he couldn't bear to count." }
+
+  - id: v.serum-queue
+    tone: tragic
+    form: PP
+    days: [16, 20]
+    district: varrow
+    purpose: "Provision. I've come from the serum queue in Varrow; they're saying fever again, and they're saying not to say it. My two have had the needle. I'm not sleeping. I count them in the night, like sheep."
+    after: { APPROVE: "Thank you. You count them too, don't you. I can tell. I'm sorry." }
+    note: { title: "Fever talk in Varrow", text: "A serum queue in Varrow: they're saying fever again, and saying not to say it. She counts her children in the night." }
+    learn: [event.fever]
+
+  - id: v.strike-waiter
+    tone: comic
+    form: WP
+    days: [10, 15]
+    district: kessmoor
+    sex: m
+    values: { trade: Waiter, employer: The Corrow Grand }
+    purpose: "Temporary work while the pit's out. Waiter, the Corrow Grand. I've broken eleven plates and a gentleman. Not a bone. His pride. He wanted his soup hotter and I'm a pit man; I've never seen soup that wasn't on fire."
+    after: { APPROVE: "When the strike's over I'm back down the pit. It's quieter. Nobody asks for the wine list." }
+
+  - id: v.heron-messenger
+    tone: lore
+    form: WP
+    days: [30, 35]
+    age: [16, 20]
+    values: { trade: Messenger, employer: Ministry of Provision (H.O.) }
+    purpose: "Messenger. The Ministry. H.O., it says, and nobody'll tell me what H.O. is. I carry envelopes from one end of a corridor to a door at the other end. The door has a bird painted on it, very small."
+    ask: ["A bird. Long legs. On the door, at about the height of a child."]
+    after: { APPROVE: "If you're ever in that corridor, sir, the door at the end doesn't have a handle on the outside. I'm only saying." }
+    note: { title: "The door with a bird on it", text: "A messenger for \"H.O.\", Ministry of Provision: envelopes to a door with a small heron painted on it. No handle on the outside." }
+    learn: [office.heron]
+
+  - id: v.moving-mum
+    tone: mundane
+    form: RP
+    days: [16, 35]
+    sex: f
+    age: [65, 90]
+    purpose: "I'm moving in with my daughter. She says it's to help me. It's to help her: she's three children and a husband who thinks a kettle boils itself. I'll set them straight."
+    after: { APPROVE: "Thank you, dear. Wish me luck. Wish them luck, more like." }
+
+  - id: v.borrowed-permit
+    tone: mundane
+    form: VP
+    days: [18, 35]
+    outcome: REJECT
+    error: permit-other-person
+    purpose: "Visitation. A week at my cousin's. It's my permit, honestly. Well, it's my brother's, but he's not going, so it's mine now, really, isn't it? Possession being nine points."
+    ask: ["The numbers? They're his numbers. They're very nearly mine. We're brothers."]
+    after: { REJECT: "Nine points. Not ten. Fair enough." }
+
+  - id: v.last-week
+    tone: tragic
+    form: VP
+    days: [33, 35]
+    sex: m
+    age: [60, 85]
+    values: { visiting: Hallow Junction }
+    purpose: "Visitation. I'm going to stand on the bridge at Hallow Junction where we used to wait for the 6:10. Everyone says there'll be news after the Assembly Address. I want to be standing somewhere I can see a long way."
+    after: { APPROVE: "If there's news, you'll be the first to know, I expect. You lot always are. Or the last." }
+    thought: { any: "The bridge at Hallow Junction. {spouse} and the children waved from it every Sunday when the 6:10 came in." }

@@ -11,15 +11,55 @@ export interface Extra {
   cost: number;
   /** Shown only when this condition holds (evaluated by the caller). */
   if?: string;
+  /** The evening's question, and its two answers (Round 8: asked once, as a choice). */
+  ask?: string;
+  yes?: string;
+  no?: string;
   effects: { relationship?: Record<string, number>; health?: number; flags?: Record<string, boolean | number | string> };
 }
 
 /** Optional purchases offered on the budget screen (some appear only with story conditions). */
 export const EXTRAS: Extra[] = [
-  { id: 'linctus.teo', label: "Sallow's Linctus for Teo", cost: TUNING.costs.linctus, if: 'flag:wynnAskedLinctus', effects: { relationship: { wynn: 2, teo: 1 }, flags: { helpedTeo: true } } },
-  { id: 'coal.wynn', label: 'Half a hundredweight of coal for Wynn', cost: 3, if: 'flag:metWynn', effects: { relationship: { wynn: 1 } } },
-  { id: 'choir', label: "Widowers' Choir collection", cost: TUNING.costs.choirDonation, if: 'flag:metTale', effects: { relationship: { tale: 1 } } },
-  { id: 'lantern', label: 'A Remembrance lantern', cost: 2, if: 'day>=17&day<=20', effects: { flags: { boughtLantern: true } } },
+  {
+    id: 'linctus.teo',
+    label: "Sallow's Linctus for Teo",
+    ask: "Through the wall, Teo Harrowgate's cough, the deep kind. Sallow's Linctus is five crowns at the chemist on Coalgate, and Wynn has asked once already and will not ask again.",
+    yes: 'Buy it for Teo',
+    no: 'Not tonight',
+    cost: TUNING.costs.linctus,
+    if: 'flag:wynnAskedLinctus',
+    effects: { relationship: { wynn: 2, teo: 1 }, flags: { helpedTeo: true } },
+  },
+  {
+    id: 'coal.wynn',
+    label: 'Half a hundredweight of coal for Wynn',
+    ask: "Wynn's stove has been cold three nights; he can tell by the frost on her side of the landing window. The coalman will leave half a hundredweight at her door for three crowns, and not say who paid.",
+    yes: 'Pay the coalman',
+    no: 'Leave it',
+    cost: 3,
+    if: 'flag:metWynn&day>=9',
+    effects: { relationship: { wynn: 1 } },
+  },
+  {
+    id: 'choir',
+    label: "Widowers' Choir collection",
+    ask: "Osmund Tale's choir passes a cap round the Long Hall for the Remembrance lanterns. Three crowns is what the others put in.",
+    yes: 'Put three in the cap',
+    no: 'Pass the cap on',
+    cost: TUNING.costs.choirDonation,
+    if: 'flag:metTale',
+    effects: { relationship: { tale: 1 } },
+  },
+  {
+    id: 'lantern',
+    label: 'A Remembrance lantern',
+    ask: "Paper lanterns at the corner shop for Remembrance, two crowns, with a candle stub. Fifteen years he has bought one, and fifteen years he has carried it to the canal.",
+    yes: 'Buy a lantern',
+    no: 'Not this year',
+    cost: 2,
+    if: 'day>=17&day<=20',
+    effects: { flags: { boughtLantern: true } },
+  },
 ];
 
 export interface NightReport {
@@ -49,6 +89,26 @@ export function nightCosts(state: GameState, budget: BudgetChoice): Record<strin
     if (x) c[x.id] = x.cost;
   }
   return c;
+}
+
+/**
+ * The household runs itself (Round 8: the evening is for thinking, not sums). Rent always; bread, then
+ * coal, while the purse allows; the linctus when his health is poor. The extras are the evening's own
+ * choices (a story asks; he says yes or no), passed in.
+ */
+export function householdBudget(state: GameState, extras: string[]): BudgetChoice {
+  let purse = state.meters.money - TUNING.costs.rent - extras.reduce((s, id) => s + (EXTRAS.find((e) => e.id === id)?.cost ?? 0), 0);
+  const rations = purse >= TUNING.costs.rations;
+  if (rations) purse -= TUNING.costs.rations;
+  const coal = purse >= coalPrice(state);
+  if (coal) purse -= coalPrice(state);
+  const medicine = state.meters.health < 60 && purse >= TUNING.costs.medicine;
+  return { coal, rations, medicine, extras: [...extras] };
+}
+
+/** An extra the evening can offer tonight (its story condition holds, and it hasn't been offered before). */
+export function extraOnOffer(state: GameState, test: (cond: string) => boolean): Extra | null {
+  return EXTRAS.find((x) => (!x.if || test(x.if)) && !state.flags[`offered:${x.id}`] && !state.budget.extras.includes(x.id)) ?? null;
 }
 
 export function gameOverReason(state: GameState): GameOverReason | null {

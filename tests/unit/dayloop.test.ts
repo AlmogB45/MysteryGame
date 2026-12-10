@@ -43,11 +43,10 @@ describe('day loop', () => {
 
   it('skipping coal and rations costs health; a long cold spell ends in collapse', () => {
     const g = Game.newGame(content, 'COLD', defaultFamily());
-    g.state.budget = { coal: false, rations: false, medicine: false, extras: [] };
     let reason = null;
     for (let d = 1; d <= 20 && !reason; d++) {
       playDay(g);
-      reason = g.sleep().gameOver;
+      reason = g.sleep({ coal: false, rations: false, medicine: false, extras: [] }).gameOver;
     }
     expect(reason).toBe('collapse');
   });

@@ -20,6 +20,7 @@ type Desk = {
   testSlipNow(): { field: string; value: string | null; source: string | null } | null;
   testHeld(): string | null;
   threading(): boolean;
+  testCompare(on?: boolean): boolean;
   testHandbookButton(ruleId: string): { x: number; y: number } | null;
   testHandbookTab(ch: string): { x: number; y: number } | null;
   shift: { currentThreads(): { result: string }[]; verdicts: { caseId: string; slipResult: string | null; correct: boolean }[]; current: { id: string } | null };
@@ -74,7 +75,13 @@ test('contest from a thread: click, click, CONTESTED, choose the wrong end, stam
   const d = await desk(page);
   const a = (await d.evaluate((x, id) => x.testAnchor({ kind: 'field', docId: id, field: 'name' }), req.id))!;
   const b = (await d.evaluate((x, id) => x.testAnchor({ kind: 'field', docId: id, field: 'name' }), booklet.id))!;
-  // First end: a click (no mode, no tool).
+  // With the thread put down, a click on an entry does nothing but point at the COMPARE box (Round 8).
+  await click(page, a.x, a.y);
+  expect(await d.evaluate((x) => x.threading())).toBe(false);
+  // Take up the red thread: the COMPARE box by the Handbook.
+  await click(page, 47, 340);
+  expect(await d.evaluate((x) => x.testCompare())).toBe(true);
+  // First end: a click.
   await click(page, a.x, a.y);
   expect(await d.evaluate((x) => x.threading())).toBe(true);
   const mid = await point(page, (a.x + b.x) / 2, a.y + 40);
@@ -115,6 +122,10 @@ test('letting go of a loose end, the Handbook’s CROSS-REFERENCE, and the pen f
   const { req, booklet } = await secondCase(page);
   const d = await desk(page);
   const a = (await d.evaluate((x, id) => x.testAnchor({ kind: 'field', docId: id, field: 'name' }), req.id))!;
+  // The red thread taken up from the keyboard.
+  await page.keyboard.press('Tab');
+  await page.waitForTimeout(150);
+  expect(await d.evaluate((x) => x.testCompare())).toBe(true);
   // A click on the bare desk lets go.
   await click(page, a.x, a.y);
   expect(await d.evaluate((x) => x.threading())).toBe(true);
@@ -191,11 +202,10 @@ test('the cork board: drag from a card’s pin to another card to tie them', asy
     window.__ledger!.goto('Pinboard');
   });
   await waitForScene(page, 'Pinboard');
-  await page.waitForTimeout(600);
-  const pins = await page.evaluate(() => {
-    const st = (window.__ledger!.services.session as unknown as { state: { pinboard: { pins: Record<string, { x: number; y: number }> } } }).state.pinboard.pins;
-    return { a: st['r5.a']!, b: st['r5.b']! };
-  });
+  // Today's cards are pinned up one by one (Round 8); let them land.
+  await page.waitForTimeout(1500);
+  const cardAt = (id: string) => page.evaluate((k) => (window.__ledger!.game.scene.getScene('Pinboard') as unknown as { testCardPos(id: string): { x: number; y: number } | null }).testCardPos(k), id);
+  const pins = { a: (await cardAt('r5.a'))!, b: (await cardAt('r5.b'))! };
   const from = await point(page, pins.a.x + 60, pins.a.y + 1);
   const to = await point(page, pins.b.x + 60, pins.b.y + 40);
   await page.mouse.move(from.x, from.y);
@@ -207,7 +217,6 @@ test('the cork board: drag from a card’s pin to another card to tie them', asy
   const strings = await page.evaluate(() => (window.__ledger!.services.session as unknown as { state: { pinboard: { strings: [string, string][] } } }).state.pinboard.strings);
   expect(strings).toContainEqual(['r5.a', 'r5.b']);
   // The cards did not move (the pin is not the card).
-  const after = await page.evaluate(() => (window.__ledger!.services.session as unknown as { state: { pinboard: { pins: Record<string, { x: number; y: number }> } } }).state.pinboard.pins['r5.a']);
-  expect(after).toEqual(pins.a);
+  expect(await cardAt('r5.a')).toEqual(pins.a);
   expect(pageErrors(page)).toEqual([]);
 });

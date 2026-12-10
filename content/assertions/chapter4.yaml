@@ -95,6 +95,10 @@ chapters:
           - { type: district, answer: district.upper }
           - { type: name, answer: name.spouse.heron }
         onConfirm: { flags: { certainFamily: true } }
+        reveal:
+          - "Not lost. Not taken by the fever, nor the fire. Selected."
+          - "{spouse} lives in Upper Ostrel under the name she was born with, and the children with her."
+
       - id: ch4f.child
         text: "[0] is alive there too, under the name [1]."
         slots:
@@ -104,6 +108,12 @@ chapters:
         text: "{protagonist}'s death above was certified by [0]."
         slots:
           - { type: person, answer: person.oske }
+        reveal:
+          - "Up there, he is the one who died."
+          - "Thirtieth of November, 372. Certified H. Oske, in the same small hand that signs his memos."
+          - "For fifteen years she has been mourning him up there, while he lit a lamp for her down here."
+          - "Each of them was told the other was dead. The Ledger is law. They were."
+
       - id: ch4f.liesl
         text: "The Deputy Registrar mourns [0] at Panel {@oskePanel}, Row {@oskeRow}."
         slots:

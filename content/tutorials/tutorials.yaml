@@ -1,8 +1,8 @@
 # The Clerk's Handbook. Every entry is a handbook page (Pause → The Clerk's Handbook). Entries with
 # `steps` also run as coach marks the first time the topic comes up (Settings → Tutorial hints).
 # Step `target` names a screen anchor registered by the scene; `wait` names the UI event that
-# completes the step (bell, thread-on, thread-done, match, mismatch, contest-card, circled, question,
-# stamp-picked, stamped, fold, tidy, terminal, printed, rulebook). [key:name] shows the player's key binding.
+# completes the step (bell, compare-on, thread-on, thread-done, match, mismatch, contest-card, circled,
+# question, stamp-picked, stamped, fold, tidy, terminal, printed, rulebook). [key:name] shows the player's key binding.
 tutorials:
   # ------------------------------------------------------------------ Basics
   - id: basics.story
@@ -10,8 +10,8 @@ tutorials:
     section: Basics
     order: 0
     page: |
-      You are a records clerk in Ostrel. People bring papers to your window asking the Civic Ledger to change something: a misspelt name, a new address, a death, a marriage. You check whether their papers agree with themselves, and you affirm the record or contest it.
-      The Ledger is law in Anselbury. What it says is true, even when it isn't. Your days are spent at the desk; your evenings are your own, and what you find out in them is the real story.
+      You are a records clerk in Ostrel. People come to your window with two papers — their Identity Booklet and a permit — and ask the Civic Ledger to record it: a move, a job, a visit, rations. You check whether the papers agree with each other and with the rules, and you record them or contest them.
+      The Ledger is law in Anselbury. What it says is true, even when it isn't. Your days are spent at the desk. In the evenings, what you heard and saw in the day is pinned to a cork board in your flat — and what it adds up to is the real story.
 
   - id: basics.day
     title: How a day goes
@@ -20,7 +20,7 @@ tutorials:
     page: |
       Morning: the flat. Read the post, listen to the wireless, then go to work. On the way, the Murmur kiosk on the corner shows what the town is saying.
       Day: the desk. Meet your quota before the five o'clock bell. Every right action pays 4 crowns; an exact correction 5; a clean run of five in a row earns a little more.
-      Evening: pay the bills, read, and choose what to do with the hours you have left. Then sleep, and it begins again.
+      Evening: the flat. The household pays its own way (rent, bread, coal). The day's notes go up on the cork board: piece them together. Then read, go out, or sleep, and it begins again.
       Sundays there is no shift, and the evening is longer.
 
   # ------------------------------------------------------------------ The desk
@@ -29,11 +29,11 @@ tutorials:
     section: The desk
     order: 10
     page: |
-      The booth window is at the top of the screen. The clock and the calendar are on the wall; the quota and the forms in use today are pinned to the board on the right.
-      Ring the bell on the counter (or press [key:next]) to call the next person in the queue.
+      The booth window is at the top of the screen. The clock and the calendar are on the wall; the quota and a key to the permits (their colours) are pinned to the board on the right.
+      Ring the bell on the counter (or press [key:next]) to call the next person in the queue. They say what they want, a tag on the counter says it again in one line, and their papers come under the glass one at a time.
     steps:
       - { text: "This is your window. People come up to the glass, say what they want and slide their papers under it.", target: window }
-      - { text: "The clock runs while you work. The bell goes at five. Your quota is pinned up here, and the forms in use today.", target: quota }
+      - { text: "The clock runs while you work. The bell goes at five. Your quota is pinned up here, with a key to the permits' colours.", target: quota }
       - { text: "Ring the bell on the counter, or press [key:next], to call the first person.", target: bell, wait: bell }
 
   - id: desk.powers
@@ -50,16 +50,18 @@ tutorials:
     section: The desk
     order: 12
     page: |
-      Most days, two papers come to the window: the bearer's Identity Booklet, which says who they are, and a permit — Residence (green), Work (ochre), Visitation (rose) or Provision (blue). Each permit prints its own condition along its foot.
-      The red thread is always in your hand. Click an entry, then another — on another paper, the calendar, the person at the window, a hand in your notebook — or press CROSS-REFERENCE on a page of the Handbook. The thread says MATCH, MISMATCH or CAN'T COMPARE, and nothing more. (Click the same entry again, right-click, or click the bare desk to let go of a loose end. Dragging a paper still moves it.)
-      It never says whether a mismatch matters. Where a permit disagrees with the booklet, the permit is wrong; but the Handbook's EXCEPTIONS list mismatches that are innocent (the Saltmere flood, the boundary of 380).
+      Two papers come to the window: the bearer's Identity Booklet, which says who they are, and a permit, which says what they want — Residence (green), Work (ochre), Visitation (rose) or Provision (blue). Each permit prints its own condition along its foot. The tag on the counter says the request in one line.
+      To compare two entries, take up the red thread: click the COMPARE box (the spool and pins, bottom left) or press [key:thread]. Then click an entry, then another — on another paper, the calendar, the person at the window, a hand in your notebook — or press CROSS-REFERENCE on a page of the Handbook. The thread says MATCH, MISMATCH or CAN'T COMPARE, and nothing more. Put the thread down the same way. (Right-click or click the bare desk to let go of a loose end. Dragging a paper still moves it.)
+      Hover any entry and it is read out large in a tag by the pointer.
+      The thread never says whether a mismatch matters. Where a permit disagrees with the booklet, the permit is wrong; but the Handbook's EXCEPTIONS list mismatches that are innocent (the Saltmere flood, the boundary of 380).
       Threads stay on the desk until you clear them. A thread that disagrees is the start of a contest.
     steps:
-      - { text: "Oske: \"A booklet and a permit. The booklet says who they are; the permit says what they want.\"", target: papers }
-      - { text: "Click the Name on the permit. The thread is always in your hand: a pin goes in.", target: papers, wait: thread-on }
+      - { text: "Oske: \"What they want is on the tag. The booklet says who they are; the permit says what they want. Read the two together.\"", target: ticket }
+      - { text: "To compare, take up the red thread: click the COMPARE box, or press [key:thread].", target: compare, wait: compare-on }
+      - { text: "Click the Name on the permit: a pin goes in.", target: papers, wait: thread-on }
       - { text: "Now click the Name on the booklet. The second pin, and the thread pulled tight.", target: papers, wait: thread-done }
-      - { text: "The thread only says whether they agree. Here they do: nothing to contest.", target: findings }
-      - { text: "Pick up SO RECORDED ([key:stampRecord]).", target: stamps, wait: stamp-picked }
+      - { text: "The thread only says whether they agree. Here they do. The permit's condition, printed at its foot, can be checked the same way — but this one is fine.", target: findings }
+      - { text: "Pick up SO RECORDED ([key:stampRecord]) — or drag it straight from the rack onto the permit.", target: stamps, wait: stamp-picked }
       - { text: "Click on the permit to stamp it — or press and hold to raise the stamp, and let go to bring it down hard.", target: papers, wait: stamped }
 
   - id: desk.contest
@@ -72,7 +74,7 @@ tutorials:
       Some faults no thread can show: a paper that isn't there, a figure written over, a note from the archive as your proof. For those, "Circle it myself" takes the pen ([key:pen]): click the wrong entry, then choose the TRUE value and the PROOF on the slip.
       Right entry, right value, right proof: EXACT, and the correction is pencilled onto the record. Right entry but the wrong value or proof: half-right, and Oske leaves a note. Contest a record that was fine and it counts against you.
     steps:
-      - { text: "Oske: \"This one's wrong somewhere. Click the name on the permit, then the name on the booklet.\"", target: papers, wait: mismatch }
+      - { text: "Oske: \"This one's wrong somewhere. Take up the thread ([key:thread]) and compare the names.\"", target: papers, wait: mismatch }
       - { text: "A mismatch: a slip of the pen. Pick up CONTESTED ([key:stampContest]).", target: stamps, wait: contest-card }
       - { text: "Which end is wrong? The booklet has it right. Choose the permit's name: the slip takes the true spelling from the other end of your thread.", target: contest, wait: circled }
       - { text: "The slip is clipped on. Now stamp the permit.", target: papers, wait: stamped }
@@ -82,9 +84,9 @@ tutorials:
     section: The desk
     order: 14
     page: |
-      Booklets and permits must be in date. Click a "Valid until", then the wall calendar. If it has expired, pick up CONTESTED and choose the date as the wrong end: the slip takes today's date from the calendar, and the thread proves it.
+      Booklets and permits must be in date. With the thread taken up, click a "Valid until", then the wall calendar. If it has expired, pick up CONTESTED and choose the date as the wrong end: the slip takes today's date from the calendar, and the thread proves it.
     steps:
-      - { text: "Oske: \"Papers go out of date. Click the booklet's 'Valid until', then the calendar on the wall.\"", target: calendar, wait: thread-done }
+      - { text: "Oske: \"Papers go out of date. Take up the thread and compare the booklet's 'Valid until' with the calendar on the wall.\"", target: calendar, wait: thread-done }
       - { text: "Expired. Pick up CONTESTED and choose the booklet's date: the calendar's date is what's true.", target: stamps }
 
   - id: desk.tray
@@ -92,9 +94,9 @@ tutorials:
     section: The desk
     order: 15
     page: |
-      Q files, the living recorded dead, figures written over: not yours. A booklet whose Class is Q is a Q file. Drag the permit (or the request) into Oske's tray by the door, or press [key:tray]. Don't stamp it.
+      Q files, the living recorded dead, figures written over: not yours. Most booklets carry no Class at all; one marked Class Q is a Q file. Drag the permit (or the request) into Oske's tray by the door, or press [key:tray]. Don't stamp it.
     steps:
-      - { text: "Oske: \"Look at the booklet's Class. Q comes to me — drag the permit into my tray. Don't stamp it.\"", target: tray, wait: tray }
+      - { text: "Oske: \"See that red Q on the booklet? Q comes to me — drag the permit into my tray. Don't stamp it.\"", target: tray, wait: tray }
 
   - id: desk.thread
     title: Threads and red herrings
@@ -231,13 +233,13 @@ tutorials:
     section: Evenings
     order: 40
     page: |
-      After work, the flat. The bills come first: rent is fixed; coal, food and medicine are choices. A cold flat or an empty larder costs health.
-      Then you have one or two things you can do before you're too tired: read your letters, go to the archive, the Wall, the kiosk, the cork board. Sundays give you more.
+      After work, the flat. The household book keeps itself now: rent, bread and coal come out of the tin at night, while there's money in it. Now and then the purse asks a plain question — a neighbour's medicine, a collection — and you answer yes or no.
+      The evening's work is the cork board by the window. What you heard and saw today goes up on it as notes; on the sheet, piece them together. When you've a moment left: her letters, the archive, the Wall, the kiosk. Sundays give you more.
       Fatigue builds up. Above 60 the papers blur and the clock runs fast. Sleep brings it down — less in a cold flat.
     steps:
-      - { text: "The household book. Rent is fixed; coal, food and medicine you choose. A cold flat or an empty larder costs health.", target: budget }
+      - { text: "The cork board. Every evening, what you heard and saw today is pinned up there. It's how you find out what really happened.", target: board }
       - { text: "Her letters are in the biscuit tin. Reading them teaches you her hand.", target: tin }
-      - { text: "Spend what's left of the evening — each outing tires you; Sundays give you an extra one. When you're done, go to bed.", target: sleep }
+      - { text: "When you're done, go to bed. The household pays its own way while it can.", target: sleep }
 
   - id: evening.letters
     title: The biscuit tin
@@ -274,12 +276,12 @@ tutorials:
     order: 51
     if: tool:pinboard
     page: |
-      Your cork board. Everything copied into your notebook at the desk is pinned here. Click a card to read it; drag it to move it. To tie two cards together, drag from one card's pin to the other card.
-      The assertion sheet holds sentences with blanks. Fill a blank by threading a card to it, or by choosing from what you know. When three or more of your answers are right, the board confirms them — three at a time. It never tells you which answer is wrong.
-      Confirmed chapters open new leads.
+      Your cork board. What people told you, the cases that stayed with you, the papers you threaded, posts copied at the Murmur and cards from the archive are pinned here as notes, newest first; today's have red pins. Click a card to read it all. Drag from one card's pin to another to tie them: the thread says what they share.
+      PIECE IT TOGETHER opens the sheet: sentences with blanks. Fill a blank by dragging a note onto it, or by choosing from what you know. When three of your answers are right, they become certain together — and it adds up. It never tells you which answer is wrong.
+      Some of what you prove changes what happens next.
     steps:
-      - { text: "Your Private Ledger. Everything copied into your notebook is pinned here. Drag from a card's pin to another card to tie them with thread." }
-      - { text: "Open the assertion sheet. Click a blank to choose, or drag a note onto it. When three are right, they're confirmed together. It never says which one is wrong." }
+      - { text: "Your Private Ledger. Today's notes go up with red pins. Click one to read it; drag from a card's pin to another to see what they share." }
+      - { text: "PIECE IT TOGETHER: sentences with blanks. Drag a note onto a blank, or click it to choose. Three right answers become certain together. It never says which one is wrong." }
 
   - id: archive.intro
     title: The archive

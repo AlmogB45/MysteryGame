@@ -40,6 +40,11 @@ chapters:
         slots:
           - { type: person, answer: person.spouse }
         onConfirm: { flags: { certainSpouseAlive: true } }
+        reveal:
+          - "Crossed sevens. A moth for a full stop."
+          - "Fifteen years ago he buried a light coffin with her name on it. This spring she ordered quince seed, in green ink, from a square that is on no map."
+          - "{spouse} is alive."
+
       - id: ch3.corrupt
         text: "Some were taken who were never Pure: [0]."
         slots:

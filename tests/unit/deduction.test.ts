@@ -25,6 +25,8 @@ describe('deduction', () => {
   it('confirms only in batches of three correct', () => {
     const g = game();
     const d = g.deduction;
+    // Each of the first week's blanks opens once its person has been met (Round 8).
+    g.learn(['person.penhallow', 'person.coyle', 'person.rook']);
     expect(d.fill('ch1.penhallow', 0, 'person.penhallow').confirmed).toEqual([]);
     d.fill('ch1.penhallow', 1, 'cause.transposed-number');
     d.fill('ch1.coyle', 0, 'person.coyle');
@@ -40,7 +42,8 @@ describe('deduction', () => {
     r = d.fill('ch1.rook', 2, 'cause.pension-fraud');
     expect(r.confirmed.sort()).toEqual(['ch1.coyle', 'ch1.penhallow', 'ch1.rook']);
     expect(g.state.flags.rookSolved).toBe(true);
-    expect(g.state.flags['chapter:ch1']).toBe(true);
+    // The chapter isn't done while one of its open questions (the routing slip) is still blank.
+    expect(g.state.flags['chapter:ch1']).toBeUndefined();
     // Confirmed assertions are locked.
     d.fill('ch1.rook', 2, 'cause.fever');
     expect(d.isConfirmed('ch1.rook')).toBe(true);

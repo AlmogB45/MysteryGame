@@ -486,6 +486,78 @@ export const AUDIO_GENERATORS: Record<string, AudioGen> = {
     tr.mix(filtered(noise(0.08, rng, { attack: 0.01, decay: 0.03 }), 1500, 6000), 0, 0.12);
     return tr.normalize(0.35).fadeEdges(0.001, 0.05);
   },
+  // ------- COMPARE: the spool of red thread taken out of its box, and put back
+  'sfx.spool_take': (rng) => {
+    const tr = new Track(0.42);
+    tr.mix(modes([[880, 0.02, 0.3], [1390, 0.014, 0.2], [180, 0.03, 0.25]], 0.1, rng), 0, 1); // lifted off the wood
+    // thread running off the spool: a fast purr of little ticks, slowing
+    let t = 0.03;
+    for (let k = 0; k < 16; k++) {
+      tr.mix(filtered(noise(0.004, rng, { decay: 0.0015 }), 2500, 7500), t, 0.25 + rng.next() * 0.15);
+      t += 0.012 + k * 0.0012;
+    }
+    tr.mix(pluck(330, 0.25, rng, { decay: 0.985, bright: 0.5 }), 0.06, 0.25);
+    return tr.normalize(0.6).fadeEdges(0.0005, 0.05);
+  },
+  'sfx.spool_put': (rng) => {
+    const tr = new Track(0.25);
+    tr.mix(modes([[700, 0.025, 0.3], [1180, 0.016, 0.2], [120, 0.04, 0.3]], 0.12, rng), 0, 1);
+    tr.mix(modes([[740, 0.015, 0.15], [1240, 0.01, 0.1]], 0.08, rng), 0.03, 1);
+    return tr.normalize(0.5).fadeEdges(0.0005, 0.04);
+  },
+  // ------- the window: papers pushed under the grille; a booklet laid down on the counter
+  'sfx.doc_arrive': (rng) => {
+    const tr = new Track(0.5);
+    tr.mix(filtered(noise(0.28, rng, { attack: 0.04, decay: 0.12 }), 600, 3800), 0, 0.55); // slid across the wood
+    tr.mix(modes([[190, 0.05, 0.4], [420, 0.03, 0.2], [980, 0.012, 0.1]], 0.2, rng), 0.24, 1); // squared up with a tap
+    tr.mix(filtered(noise(0.01, rng, { decay: 0.003 }), 1200, 6000), 0.24, 0.2);
+    return tr.room(0.08, 0.4).normalize(0.55).fadeEdges(0.005, 0.05);
+  },
+  'sfx.booklet_drop': (rng) => {
+    const tr = new Track(0.35);
+    tr.mix(glideThump(160, 80, 0.03, 0.04, 0.2), 0, 0.7); // card covers on the counter
+    tr.mix(modes([[260, 0.05, 0.3], [610, 0.02, 0.15]], 0.2, rng), 0, 1);
+    tr.mix(filtered(noise(0.05, rng, { attack: 0.003, decay: 0.02 }), 900, 5000), 0, 0.3); // pages fanning
+    return tr.normalize(0.55).fadeEdges(0.0005, 0.05);
+  },
+  // ------- the passing of days: a calendar leaf torn off
+  'sfx.calendar_tear': (rng) => {
+    const tr = new Track(0.6);
+    let t = 0;
+    for (let k = 0; k < 22; k++) {
+      tr.mix(filtered(noise(0.006, rng, { decay: 0.003 }), 1500 + rng.next() * 2500, 8000), t, 0.25 + rng.next() * 0.3);
+      t += 0.009 + rng.next() * 0.008;
+    }
+    tr.mix(filtered(noise(0.25, rng, { attack: 0.02, decay: 0.08 }), 900, 5000), t, 0.3); // the leaf flutters down
+    return tr.normalize(0.5).fadeEdges(0.001, 0.06);
+  },
+  // ------- the evening board: a note pinned up; two notes that belong together; a realisation
+  'sfx.note_pin': (rng) => {
+    const tr = new Track(0.2);
+    tr.mix(filtered(noise(0.05, rng, { attack: 0.005, decay: 0.02 }), 1200, 6000), 0, 0.3); // card against cork
+    tr.mix(modes([[2900, 0.01, 0.25], [4400, 0.006, 0.12]], 0.05, rng), 0.03, 1); // the pin's head
+    tr.mix(glideThump(200, 90, 0.02, 0.02, 0.07), 0.03, 0.4); // into the cork
+    return tr.normalize(0.55).fadeEdges(0.0005, 0.03);
+  },
+  'sfx.realize': (rng) => {
+    // The moment it adds up: a low swell, then a music-box phrase from the Garden motif, then a held bell.
+    const tr = new Track(3.2);
+    tr.mix(glideThump(55, 55, 0.01, 1.2, 2.4), 0, 0.35);
+    tr.mix(filtered(noise(1.2, rng, { attack: 0.9, decay: 0.2 }), 200, 1200), 0, 0.12);
+    [62, 66, 69, 74].forEach((m, i) => tr.mix(musicBoxNote(m, 2.2), 0.5 + i * 0.16, 0.45));
+    tr.mix(modes([[1175, 1.4, 0.1], [2349, 0.8, 0.04], [1762, 1, 0.05]], 2.4, rng), 1.15, 1);
+    tr.room(0.35, 1.4);
+    return tr.normalize(0.75).fadeEdges(0.01, 0.4);
+  },
+  'sfx.reveal': (rng) => {
+    // The twist: the room drops away. A sub hit, a minor cluster of strings bowed in, a bell far off.
+    const tr = new Track(5);
+    tr.mix(glideThump(70, 30, 0.4, 1.4, 3), 0, 0.9);
+    for (const [f, g] of [[146.8, 0.3], [174.6, 0.25], [220, 0.2], [233.1, 0.12]] as const) tr.mix(tone(f, 4.2, { attack: 1.2, decay: 2.2, harmonics: [[1, 1], [2, 0.35], [3, 0.15]] }), 0.2, g);
+    tr.mix(modes([[587, 2.5, 0.08], [880, 1.8, 0.05], [1318, 1.2, 0.03]], 4, rng), 1.6, 1);
+    tr.room(0.45, 1.8);
+    return saturate(tr, 1.2).normalize(0.85).fadeEdges(0.01, 0.8);
+  },
   // ------- voices: syllables of mumbled speech per bank (voice.<bank>.<n>)
   ...Object.fromEntries(
     Object.entries(VOICE_BANKS).flatMap(([bank, [f0, fs]]) =>

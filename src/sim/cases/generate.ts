@@ -6,11 +6,11 @@ import { Rng } from '../rng/rng';
 import { addDays, diffDays, formatOfficial, parseOfficial, type GameDate } from '../calendar/calendar';
 import type { Citizen, LedgerRecord, Population } from '../population/types';
 import type { Content } from '../../content/loader';
-import { analyzeCase, districtName, FORM_DOC, BOUNDARY_380, type AnalysisContext } from './analyze';
+import { analyzeCase, districtName, FORM_DOC, BOUNDARY_380, requestDoc, type AnalysisContext } from './analyze';
 import { birthCert, docId, idBooklet, portraitFor, remembranceFile, signatureOf } from './docs';
 import { farDate, misspell, nudgeDate, transposeDigits } from './compare';
-import type { Case, Doc, FormCode, Petitioner, Stamp } from './types';
-import type { Personality } from '../../content/schemas';
+import type { Case, CaseEffects, Doc, FormCode, Petitioner, Stamp } from './types';
+import type { Personality, Vignette } from '../../content/schemas';
 import { TUNING } from '../tuning';
 import { render, type TemplateContext } from '../../content/template';
 import { STAGED } from '../population/generate';
@@ -29,6 +29,11 @@ export interface GenOptions {
   petitioner?: boolean;
   /** People already at the window today: nobody comes twice with different papers. */
   avoid?: ReadonlySet<string>;
+  /** Entries forced onto a permit (a vignette's employer, host or place). */
+  values?: Record<string, string>;
+  /** Who comes: age in whole years today, and sex. */
+  age?: [number, number];
+  sex?: 'f' | 'm';
 }
 
 const FORM_WEIGHTS_BY_ACT: Record<number, [FormCode, number][]> = {
@@ -641,7 +646,9 @@ export class CaseGenerator {
       if (outcome === 'REFER' && day < 2 && !opts.outcome) outcome = 'REJECT';
       const rules = this.ctx().rules;
       const shown = (e: string) => (e === 'barred' ? rules.some((r) => r.bar?.form === form) : e === 'unknown-place' ? rules.some((r) => r.check === 'map') : e === 'permit-prefix' ? rules.some((r) => r.check === 'prefix') : true);
-      const open = (e: string) => (day >= (PERMIT_ERROR_FROM_DAY[e] ?? 0) && shown(e)) || opts.error === e;
+      // A vignette says who comes (their age, their sex): no fault that would send someone else instead.
+      const fits = (e: string) => !((e === 'underage' && opts.age && opts.age[0] >= WORK_MIN_AGE) || (e === 'barred' && (opts.age || opts.sex)) || ((e === 'res-from' || e === 'prov-district') && opts.values?.from));
+      const open = (e: string) => (day >= (PERMIT_ERROR_FROM_DAY[e] ?? 0) && shown(e) && fits(e)) || opts.error === e;
       let error: string | null = opts.error ?? null;
       if (!error && outcome !== 'APPROVE') {
         const own = outcome === 'REJECT' ? PERMIT_OWN[form].filter(open) : [];
@@ -713,8 +720,11 @@ export class CaseGenerator {
       return gap > 21 && gap < 365 - 21;
     };
     let subject: Citizen;
+    const sexOk = (c: Citizen) => !opts.sex || c.sex === opts.sex;
     if (opts.subjectId) subject = this.pop.byId.get(opts.subjectId) as Citizen;
     else if (error === 'barred') subject = this.barred(rng, form, today);
+    else if (opts.age) subject = this.ofAge(rng, opts.district, today, opts.age[0], opts.age[1], (c, r) => sexOk(c) && (form !== 'WP' || clearOfBirthday(c, r)));
+    else if (opts.sex) subject = this.adults(rng, opts.district, today, (c) => sexOk(c));
     else if (form === 'WP' && error === 'underage') subject = this.ofAge(rng, opts.district, today, 13, WORK_MIN_AGE - 1, clearOfBirthday);
     else if (form === 'WP' && rng.chance(0.3)) subject = this.ofAge(rng, opts.district, today, WORK_MIN_AGE, 17, clearOfBirthday);
     // From day 8, now and then someone from the streets the boundary moved across (an innocent mismatch).
@@ -726,7 +736,8 @@ export class CaseGenerator {
     const id = `p${day}-${rng.int(1000, 999999)}`;
     const people: Record<string, string> = { subject: subject.id };
     const idDoc = idBooklet(rec, subject, today, rng);
-    idDoc.values.class = error === 'qclass-id' ? 'Q' : 'General';
+    // Class is printed only when it isn't General (Round 8: one less entry to read on every booklet; a Q stands out).
+    if (error === 'qclass-id') idDoc.values.class = 'Q';
     const listed = this.content.districts.filter((d) => d.listed && d.id !== subject.district);
     const elsewhere = () => rng.pick(listed);
     const values: Record<string, string> = { name: `${rec.given} ${rec.surname}`, ledgerNo: rec.ledgerNo, birth: formatOfficial(rec.birth) };
@@ -768,6 +779,11 @@ export class CaseGenerator {
         values.expiry = validFor();
         break;
       }
+    }
+    // A vignette's own entries (an employer, a host, a place), and the lines that speak of them.
+    if (opts.values) {
+      Object.assign(values, opts.values);
+      vars = { ...vars, newDistrict: values.to ?? values.visiting ?? vars.newDistrict ?? '', host: values.host ?? vars.host ?? '', trade: (values.trade ?? vars.trade ?? '').toLowerCase(), employer: values.employer ?? vars.employer ?? '' };
     }
     const permit: Doc = { id: docId('pm'), type: PERMIT_DOC[form], roles: { subject: subject.id }, values, sealed: true, stamps: [] };
     const docs: Doc[] = [permit, idDoc];
@@ -827,9 +843,12 @@ export class CaseGenerator {
         permit.sealForged = true;
         break;
       case 'unknown-place': {
+        // A vignette that names its own unmapped place has put it on the permit already; one that names a
+        // real place keeps it (the fault goes on the booklet instead).
+        if ((opts.values?.to && !onMap(this.content, opts.values.to)) || (opts.values?.visiting && !onMap(this.content, opts.values.visiting))) break;
         const place = rng.pick(UNMAPPED_PLACES.filter((p) => !onMap(this.content, p)));
-        if (form === 'RP' && rng.chance(0.5)) values.to = place;
-        else if (form === 'VP' && rng.chance(0.5)) values.visiting = place;
+        if (form === 'RP' && !opts.values?.to && rng.chance(0.5)) values.to = place;
+        else if (form === 'VP' && !opts.values?.visiting && rng.chance(0.5)) values.visiting = place;
         else idDoc.values.district = place;
         break;
       }
@@ -923,6 +942,57 @@ export class CaseGenerator {
     return out;
   }
 
+  /**
+   * A vignette's person (content/dialogue/vignettes.yaml): their own words over generated papers, what
+   * he thinks once it is decided, and what it leaves on the evening board. The ruling is remembered
+   * (`vig:<id>`), and a series remembers who came (`vigwho:<series>`), so the same person comes back.
+   */
+  applyVignette(c: Case, v: Vignette, rng: Rng): void {
+    const p = c.petitioner;
+    const pv = requestDoc(c)?.values ?? {};
+    const tctx = this.templateCtx();
+    const who = this.pop.byId.get(c.subjectId);
+    const vars: Record<string, string | number> = {
+      ...tctx.vars,
+      ...pv,
+      name: p?.name ?? '',
+      given: who?.given ?? '',
+      surname: who?.surname ?? '',
+      district: who ? districtName(who.district) : '',
+      newDistrict: pv.to ?? pv.visiting ?? '',
+      trade: (pv.trade ?? '').toLowerCase(),
+    };
+    const r = (t: string) => render(t, { ...tctx, vars });
+    c.vignette = v.id;
+    if (p) {
+      if (v.greet) p.greet = r(v.greet);
+      p.purpose = r(v.purpose);
+      if (v.ask.length) p.ask = [r(rng.pick(v.ask))];
+      for (const [k, line] of Object.entries(v.after)) p.after[k as Stamp] = r(line);
+      // A story is told, not bought: no crowns under these papers.
+      p.bribe = undefined;
+      p.bribeLine = undefined;
+    }
+    c.thought = Object.fromEntries(Object.entries(v.thought).map(([k, t]) => [k, r(t)]));
+    if (v.note) c.note = { title: r(v.note.title), text: r(v.note.text) };
+    if (v.learn.length) c.learn = [...new Set([...(c.learn ?? []), ...v.learn])];
+    for (const ruling of ['APPROVE', 'AMEND', 'REJECT', 'REFER'] as const) {
+      const fx = [v.onStamp.any, v.onStamp[ruling]].filter((e): e is NonNullable<typeof e> => !!e);
+      const own: CaseEffects = { ...(c.onStamp[ruling] ?? {}) };
+      for (const e of fx) {
+        if (e.standing) own.standing = (own.standing ?? 0) + e.standing;
+        if (e.scrutiny) own.scrutiny = (own.scrutiny ?? 0) + e.scrutiny;
+        if (e.money) own.money = (own.money ?? 0) + e.money;
+        if (e.relationship) own.relationship = { ...(own.relationship ?? {}), ...e.relationship };
+        if (e.learn) own.learn = [...(own.learn ?? []), ...e.learn];
+        if (e.toast) own.toast = e.toast;
+        if (e.flags) own.flags = { ...(own.flags ?? {}), ...e.flags };
+      }
+      own.flags = { ...(own.flags ?? {}), [`vig:${v.id}`]: ruling, ...(v.series ? { [`vigwho:${v.series}`]: c.subjectId } : {}) };
+      c.onStamp[ruling] = own;
+    }
+  }
+
   personality(id: string | undefined): Personality | undefined {
     return id ? this.content.personalities.find((p) => p.id === id) : undefined;
   }
@@ -953,6 +1023,10 @@ export class CaseGenerator {
       const line = list.length ? rng.pick(list) : '';
       return render(line, { ...tctx, vars: { ...tctx.vars, ...vars, name: `${who.given} ${who.surname}`, district: districtName(who.district) } });
     };
+    const sayPurpose = (key: string) => {
+      const list = L.purpose[key]?.length ? L.purpose[key]! : (L.purpose.default ?? []);
+      return list.length ? render(rng.pick(list), { ...tctx, vars: { ...tctx.vars, ...vars, name: `${who.given} ${who.surname}`, district: districtName(who.district) } }) : '';
+    };
     const p = portraitFor(who, today);
     const pers = this.content.personalities.length ? rng.weighted(this.content.personalities, (x) => x.weight) : undefined;
     const own = (pool: string[] | undefined, fallback: string, chance: number) => (pool?.length && rng.chance(chance) ? render(rng.pick(pool), { ...tctx, vars: { ...tctx.vars, ...vars, name: `${who.given} ${who.surname}` } }) : fallback);
@@ -967,7 +1041,9 @@ export class CaseGenerator {
       greet: own(form === 'D-1' || form === 'Q-9' ? undefined : pers?.greet, pickLine(L.greet, form === 'D-1' || form === 'Q-9' ? 'somber' : who.district), 0.55),
       // A Q-9 petitioner asks for what the form asks for (he said "where is he buried" over a request for
       // the circumstances of death).
-      purpose: pickLine(L.purpose, form === 'Q-9' && vars.request && L.purpose[`Q-9 ${vars.request}`]?.length ? `Q-9 ${vars.request}` : form),
+      // What they want, always said (it used to fall back, two times in five, to a "default" pool that
+      // doesn't exist, and they said only good morning: B-114).
+      purpose: sayPurpose(form === 'Q-9' && vars.request && L.purpose[`Q-9 ${vars.request}`]?.length ? `Q-9 ${vars.request}` : form),
       ask: [pickLine(L.ask, 'default')],
       after: { APPROVE: after('APPROVE'), AMEND: after('AMEND'), REJECT: after('REJECT'), REFER: after('REFER') },
       personality: pers?.id,

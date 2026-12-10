@@ -951,6 +951,28 @@
       "status": "placeholder"
     },
     {
+      "key": "sfx.booklet_drop",
+      "kind": "audio",
+      "file": "audio/booklet_drop.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "An identity booklet laid down on the counter.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.calendar_tear",
+      "kind": "audio",
+      "file": "audio/calendar_tear.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A leaf torn off the day calendar (a new day).",
+      "status": "placeholder"
+    },
+    {
       "key": "sfx.cart",
       "kind": "audio",
       "file": "audio/cart.wav",
@@ -992,6 +1014,17 @@
         "loop": false
       },
       "notes": "Three music-box notes: assertions confirmed.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.doc_arrive",
+      "kind": "audio",
+      "file": "audio/doc_arrive.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Papers pushed under the grille and squared on the counter.",
       "status": "placeholder"
     },
     {
@@ -1094,6 +1127,17 @@
       "status": "placeholder"
     },
     {
+      "key": "sfx.note_pin",
+      "kind": "audio",
+      "file": "audio/note_pin.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A note pinned to the evening board.",
+      "status": "placeholder"
+    },
+    {
       "key": "sfx.page_turn",
       "kind": "audio",
       "file": "audio/page_turn.wav",
@@ -1168,6 +1212,50 @@
         "loop": false
       },
       "notes": "A brass pin pressed into a paper (each end of a thread).",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.realize",
+      "kind": "audio",
+      "file": "audio/realize.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "The evening board: it adds up (low swell, music-box phrase, held bell).",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.reveal",
+      "kind": "audio",
+      "file": "audio/reveal.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "The twist lands: sub hit, bowed minor cluster, a far bell.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.spool_put",
+      "kind": "audio",
+      "file": "audio/spool_put.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "COMPARE put away: the spool set back in its box.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.spool_take",
+      "kind": "audio",
+      "file": "audio/spool_take.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "COMPARE: the spool of red thread lifted from its box, thread running off it.",
       "status": "placeholder"
     },
     {

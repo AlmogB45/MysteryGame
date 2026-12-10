@@ -1,6 +1,7 @@
 /**
- * Evening in the flat: the budget, the biscuit tin, the post, (later) the Private Ledger, the archive,
- * the collection book — and sleep, which pays the night and moves to the next morning.
+ * Evening in the flat: the cork board (the day's notes, pieced together), the biscuit tin, the post, the
+ * archive, the collection book — and sleep. The household runs itself (Round 8): the purse pays rent,
+ * bread and coal at night; what money still decides is asked as a plain yes or no when the story asks.
  */
 import { RoomScene } from './RoomScene';
 import { Coach } from '../ui/Coach';
@@ -8,10 +9,8 @@ import { offerSurprise } from '../ui/SurpriseCard';
 import { services } from '../app/services';
 import { PAL } from '../ui/palette';
 import { openLetters } from '../ui/reading';
-import { EXTRAS, nightCosts, coalPrice, type NightReport } from '../sim/economy/night';
-import { TUNING } from '../sim/tuning';
+import { extraOnOffer, type NightReport } from '../sim/economy/night';
 import { formatLong } from '../sim/calendar/calendar';
-import type { BudgetChoice } from '../sim/state';
 import { toast } from '../ui/widgets';
 import { actMusic } from '../audio/audio';
 import { broadcastTonight, deliverLetter, dreamTonight, pendingMemory } from '../sim/story/innerLife';
@@ -19,8 +18,9 @@ import { openJournal, openLetterDesk, playDream, playMemory } from '../ui/innerL
 
 export class EveningScene extends RoomScene {
   private coach!: Coach;
-  private budgetSeen = false;
   private sunday = false;
+  /** Sleep pressed once with the day's notes still unread: the second press means it. */
+  private sleepAsked = false;
 
   constructor() {
     super('Evening');
@@ -31,16 +31,17 @@ export class EveningScene extends RoomScene {
     const sim = this.sim;
     this.sunday = !!data.sunday || sim.planFor().rest;
     sim.state.phase = 'evening';
-    this.budgetSeen = false;
+    this.sleepAsked = false;
     this.add.image(0, 0, 'bg.home_night').setOrigin(0, 0);
     this.setupRoomUI();
 
     this.coach = new Coach(this);
     this.coach.anchor('budget', 284, 178, 104, 22);
+    this.coach.anchor('board', 236, 38, 100, 78);
     this.coach.anchor('tin', 384, 166, 52, 28);
     this.coach.anchor('sleep', 0, 274, 142, 86);
     this.time.delayedCall(1400, () => this.coach.offer('evening.home'));
-    this.hotspot(286, 182, 100, 16, 'The household book (budget)', () => this.openBudget());
+    this.hotspot(286, 182, 100, 16, 'The household book', () => this.household());
     this.hotspot(386, 170, 48, 22, 'The biscuit tin (her letters)', () => openLetters(this, 'tin'));
     if (sim.state.collections.some((c) => c.startsWith('mail:'))) this.hotspot(566, 238, 60, 26, 'The post', () => openLetters(this, 'post'));
     this.ledgerUp = false;
@@ -93,16 +94,69 @@ export class EveningScene extends RoomScene {
     // Tonight's scenes can bring the board home (day 10): hang it once they are over.
     // "Then he began, very carefully, to plan": every evening of Act V opens on the plan (after any
     // scene and memory), so none of the few evenings there are can be slept through by accident.
+    // Otherwise the evening opens on the board: the day's notes pinned up, something to work out.
     const planNow = sim.act >= 5 && sim.day <= 35 ? () => this.time.delayedCall(600, () => this.openPlan()) : undefined;
+    const then = () => this.askExtra(() => (planNow ? planNow() : this.toBoard()));
     if (playable.length)
       this.time.delayedCall(900, () =>
         this.runDialogues(playable, () => {
           this.showLedger();
-          remember(planNow);
+          remember(then);
         }),
       );
-    else if (memory) this.time.delayedCall(2000, () => remember(planNow));
-    else if (planNow) this.time.delayedCall(1600, planNow);
+    else if (memory) this.time.delayedCall(2000, () => remember(then));
+    else this.time.delayedCall(3200, then);
+  }
+
+  /** New notes tonight and the board not yet looked at: go to it (once an evening). */
+  private toBoard(tries = 0): void {
+    const sim = this.sim;
+    if (!this.scene.isActive() || !sim.hasTool('pinboard') || sim.state.flags[`pinboard:${sim.day}`] || this.data.get('sleeping')) return;
+    // Not over a card, a lesson or a conversation: wait for it (a while), then go.
+    if (this.coach.active || this.dialogue || this.modal || this.data.get('surprise') || this.data.get('remembering')) {
+      if (tries < 40) this.time.delayedCall(700, () => this.toBoard(tries + 1));
+      return;
+    }
+    const fresh = sim.state.notebook.filter((n) => !sim.state.pinboard.pins[n.id]).length;
+    if (!fresh) return;
+    this.setCaption(fresh === 1 ? 'One thing from today to pin up.' : `${fresh} things from today to pin up.`);
+    this.time.delayedCall(1200, () => !this.dialogue && !this.modal && this.goto('Pinboard', undefined, 500));
+  }
+
+  /**
+   * What money still decides: a neighbour's medicine, a collection, a lantern. Asked once, as a plain
+   * choice, when the story first asks it (it used to be a line on the budget screen).
+   */
+  private askExtra(then: () => void): void {
+    const sim = this.sim;
+    const x = sim.day <= 35 ? extraOnOffer(sim.state, (c) => sim.test(c)) : null;
+    if (!x) return then();
+    sim.setFlag(`offered:${x.id}`);
+    const m = this.modalPanel(170, 96, 300, 150, 0xeee4cc);
+    const c = m.container;
+    c.add(this.txt(184, 106, 'THE PURSE', { face: 'label', size: 6, color: PAL.stampRed }));
+    c.add(this.txt(184, 120, sim.text(x.ask ?? x.label), { face: 'hand', size: 8, color: PAL.ink, wrap: 272, lineSpacing: 1 }));
+    c.add(this.txt(184, 196, `In the tin: ${sim.state.meters.money} cr`, { face: 'label', size: 5.5, color: PAL.inkSoft }));
+    const afford = sim.state.meters.money >= x.cost;
+    const yes = this.button(184, 214, afford ? `${sim.text(x.yes ?? 'Yes')} (${x.cost} cr)` : `Not enough (${x.cost} cr)`, () => {
+      if (!afford) return;
+      sim.state.budget.extras.push(x.id);
+      services.audio.sfx('sfx.coin', { volume: 0.6 });
+      m.close();
+      then();
+    }, { w: 134, h: 16, size: 7, bg: afford ? 0xd8e0c8 : PAL.paper, bgHover: PAL.paperLight, border: PAL.ink, disabled: !afford });
+    const no = this.button(326, 214, sim.text(x.no ?? 'No'), () => {
+      m.close();
+      then();
+    }, { w: 130, h: 16, size: 7, bg: PAL.paper, bgHover: PAL.paperLight, border: PAL.ink });
+    c.add([yes.container, no.container]);
+  }
+
+  /** The household book: it keeps itself now. */
+  private household(): void {
+    const sim = this.sim;
+    services.audio.sfx('sfx.page_turn', { volume: 0.5 });
+    this.setCaption(`The household book keeps itself: rent, bread and coal come out of the tin at night. ${sim.state.meters.money} cr in the tin.${sim.state.meters.money < 25 ? ' It is getting light.' : ''}`);
   }
 
   private ledgerUp = false;
@@ -143,67 +197,6 @@ export class EveningScene extends RoomScene {
     for (let i = 1; i < cards.length; i++) g.lineBetween(x + cards[i - 1]![0] + 10, y + cards[i - 1]![1] + 1, x + cards[i]![0] + 10, y + cards[i]![1] + 1);
   }
 
-  // ------------------------------------------------------------------ budget
-
-  /** `then`: what to do once it's settled (from Sleep: go to bed, without a second click). */
-  openBudget(then?: () => void): void {
-    const sim = this.sim;
-    const b: BudgetChoice = { ...sim.state.budget, extras: [...sim.state.budget.extras] };
-    const m = this.modalPanel(150, 40, 340, 270, 0xe8dcc0);
-    const c = m.container;
-    c.add(this.txt(166, 50, 'HOUSEHOLD BOOK', { face: 'label', size: 7, color: PAL.stampRed }));
-    c.add(this.txt(166, 62, `Purse: ${sim.state.meters.money} cr`, { face: 'hand', size: 9, color: PAL.inkBlue }));
-    const rowsLayer = this.add.container(0, 0);
-    c.add(rowsLayer);
-    const render = () => {
-      rowsLayer.removeAll(true);
-      let y = 84;
-      const row = (label: string, cost: number, on: boolean | null, toggle?: () => void, note?: string) => {
-        const t = this.txt(170, y, label, { face: 'hand', size: 8, color: PAL.ink });
-        const ct = this.txt(400, y, `${cost} cr`, { face: 'hand', size: 8, color: on === false ? PAL.inkFaded : PAL.ink, align: 'right' }).setOrigin(1, 0);
-        rowsLayer.add([t, ct]);
-        if (on !== null && toggle) {
-          const btn = this.button(412, y, on ? '✓ yes' : '— no', () => {
-            toggle();
-            render();
-          }, { w: 46, h: 13, size: 7, bg: on ? 0xd8e0c8 : PAL.paper, bgHover: PAL.paperLight, border: PAL.ink });
-          rowsLayer.add(btn.container);
-        }
-        if (note) {
-          const n = this.txt(176, y + 11, note, { face: 'ui', size: 6, color: PAL.inkFaded });
-          rowsLayer.add(n);
-          y += 8;
-        }
-        y += 18;
-      };
-      row('Rent (Mr Gorse)', TUNING.costs.rent, null);
-      row('Coal', coalPrice(sim.state), b.coal, () => (b.coal = !b.coal), b.coal ? undefined : 'A cold flat. Health suffers; sleep is poor.');
-      row('Rations', TUNING.costs.rations, b.rations, () => (b.rations = !b.rations), b.rations ? undefined : 'Bread and tea. Health suffers.');
-      row('Medicine (linctus)', TUNING.costs.medicine, b.medicine, () => (b.medicine = !b.medicine), sim.state.meters.health < 60 ? 'The cough is worse.' : undefined);
-      for (const x of EXTRAS) {
-        if (x.if && !sim.test(x.if)) continue;
-        const on = b.extras.includes(x.id);
-        row(sim.text(x.label), x.cost, on, () => {
-          if (on) b.extras = b.extras.filter((e) => e !== x.id);
-          else b.extras.push(x.id);
-        });
-      }
-      const total = Object.values(nightCosts(sim.state, b)).reduce((s, v) => s + v, 0);
-      const after = sim.state.meters.money - total;
-      const tt = this.txt(170, 266, `Tonight: ${total} cr   ·   Purse after: ${after} cr`, { face: 'hand', size: 9, color: after < 0 ? PAL.stampRed : PAL.inkBlue });
-      rowsLayer.add(tt);
-    };
-    render();
-    const ok = this.button(380, 286, 'Done', () => {
-      sim.state.budget = b;
-      this.budgetSeen = true;
-      m.close();
-      then?.();
-    }, { w: 60, h: 16, size: 8 });
-    c.add(ok.container);
-    services.audio.sfx('sfx.page_turn', { volume: 0.5 });
-  }
-
   private broadcast(): void {
     const lines = broadcastTonight(this.sim);
     services.audio.radio('music.radio_dance', { fadeMs: 400 });
@@ -221,9 +214,11 @@ export class EveningScene extends RoomScene {
   // ------------------------------------------------------------------ sleep
 
   private sleep(): void {
-    if (!this.budgetSeen) {
-      this.openBudget(() => this.sleep());
-      toast(this, 'Settle the household book first.', 'info', 30);
+    const sim = this.sim;
+    const unread = sim.hasTool('pinboard') && sim.day <= 35 && sim.state.notebook.some((n) => !sim.state.pinboard.pins[n.id]);
+    if (unread && !this.sleepAsked) {
+      this.sleepAsked = true;
+      toast(this, "Today's notes aren't on the board yet. Sleep anyway? (Click again.)", 'info', 40);
       return;
     }
     this.data.set('sleeping', true);
@@ -238,9 +233,11 @@ export class EveningScene extends RoomScene {
     const black = this.add.rectangle(0, 0, 640, 360, 0x000000, 1).setOrigin(0, 0).setAlpha(0);
     c.add(black);
     this.tweens.add({ targets: black, alpha: 1, duration: 1200 });
+    const sim = this.sim;
+    const certain = Object.values(sim.state.assertions).filter((a) => a.confirmed && a.confirmedDay === r.day && !a.assisted).length;
     const lines = [
-      ...Object.entries(r.costs).map(([k, v]) => `${k.replace(/\./g, ' ')}: ${v} cr`),
-      `— ${r.total} cr`,
+      `Rent, bread${r.warm ? ' and coal' : ''}: ${r.total} cr. ${sim.state.meters.money} cr left in the tin.`,
+      ...(certain ? [certain === 1 ? 'One more thing he is certain of.' : `${certain} more things he is certain of.`] : []),
       '',
       ...r.notes,
     ];

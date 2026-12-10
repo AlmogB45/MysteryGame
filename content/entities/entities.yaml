@@ -126,6 +126,10 @@ entities:
   - { id: trait.moth-name, type: trait, label: she called him Moth }
   - { id: motif.heron, type: motif, label: the heron at the lock }
   - { id: clue.fever-index-card, type: clue, label: "the children's F0 cards" }
+  - { id: clue.pim-not-saltmere, type: clue, label: "nobody new at the Saltmere Port Registry since Candlemas" }
+  - { id: clue.heron-gone, type: clue, label: "the Old Weir heron flew away over the Rise" }
+  - { id: clue.grey-coats, type: clue, label: "140 grey greatcoats with heron buttons" }
+  - { id: clue.q-ostrel, type: clue, label: "every Q file comes from Ostrel" }
   - { id: clue.sanatorium-rumour, type: clue, label: "talk of moving children 'up on the Rise'" }
   - { id: clue.closed-records, type: clue, label: the Office of Closed Records }
   - { id: clue.pim-postmark, type: clue, label: "Pim's postcard has a Corrow stamp" }

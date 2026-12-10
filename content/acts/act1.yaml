@@ -17,6 +17,7 @@ days:
     unlock: [stamps, crossref, rulebook, terminal, notebook]
     shiftIntro: oske.d1.intro
     shiftOutro: oske.d1.outro
+    evening: [ledger.start]
     procedural: 2
     flags: { quiet: true }
     cases:
@@ -27,9 +28,9 @@ days:
         error: null
         district: ostrel
         tutorial:
-          - "Two papers: the bearer's Identity Booklet, and a permit. This one is green: a Residence Permit."
-          - "THE THREAD: click the permit's Name, then the booklet's Name. A pin goes in at each end. Do they match?"
-          - "Its condition is printed along the foot: FROM must be the booklet's District. If everything agrees, stamp SO RECORDED (1) on the permit."
+          - "What they want is on the tag on the counter. Two papers: the Identity Booklet (who they are) and a green Residence Permit (what they want)."
+          - "COMPARE: take up the red thread (the box bottom left, or TAB). Click the permit's Name, then the booklet's Name. Do they match?"
+          - "The permit's condition is printed along its foot: FROM must be the booklet's District. If everything agrees, stamp SO RECORDED (1) on the permit."
       - id: d1.c2
         order: 2
         form: RP
@@ -37,7 +38,7 @@ days:
         error: permit-name
         district: ostrel
         tutorial:
-          - Click the Name on the permit, then the Name on the booklet.
+          - "Take up the thread (TAB) and compare the Name on the permit with the Name on the booklet."
           - "A mismatch. The booklet says who they are, so the permit is wrong. Pick up CONTESTED (2) and choose the permit's end. The slip fills itself from the booklet."
           - QUESTION (Q) asks the petitioner about a mismatch first, if you want to hear it.
       - id: d1.c3
@@ -47,7 +48,7 @@ days:
         error: expired-id
         district: kessmoor
         tutorial:
-          - Papers have to be in date. Click the booklet's "Valid until", then the calendar on the wall.
+          - Papers have to be in date. With the thread, compare the booklet's "Valid until" with the calendar on the wall.
           - An expired booklet is CONTESTED. Choose the booklet's date as the wrong end; the calendar has today's date.
       - id: d1.c4
         order: 4
@@ -55,7 +56,7 @@ days:
         outcome: REFER
         error: qclass-id
         tutorial:
-          - Look at the booklet's Class, under the address.
+          - "Most booklets have no Class. This one is marked Class Q, in red, under the address."
           - Q files are not ours. Drag the permit into Oske's tray, by the door. Don't stamp it.
         onStamp:
           REFER: { flags: { d1ReferredQ: true }, relationship: { oske: 1 } }
@@ -310,8 +311,12 @@ dialogues:
       - { who: oske, text: "You have two stamps. Two powers. SO RECORDED, in black: the papers agree, the record goes through. CONTESTED, in red: they don't, and you write a slip to say where, and what's true, and how you know." }
       - { who: oske, text: "We don't decide what's true. We decide whether the paper agrees with itself." }
       - { who: oske, text: "Anything marked Q goes in my tray, there, by the door. You'll find it quiet work." }
-      - { who: oske, text: "Each permit has its own colour and its own condition, printed along the foot. The Handbook on your left has the rest. The bell goes at five." }
+      - { who: oske, text: "Each permit has its own colour and its own condition, printed along the foot. The Handbook on your left has the rest." }
+      - { who: oske, text: "Where two entries ought to agree, take up the red thread — the spool, in the box by the Handbook — and pin the one to the other. The thread doesn't lie. People do, and paper does. The bell goes at five." }
       - { who: narrator, text: "He folded the slip once, and then again, and put it in his waistcoat pocket." }
+    effects:
+      learn: [office.provision, office.closed-records]
+      note: { title: "The routing slip", text: "I applied to Provision Records. The slip sent me to Closed Records, Tallow Quay. Oske read it for longer than it takes to read a slip. \"Well. The slip has brought you here, and here you are.\"" }
 
   - id: oske.d1.qcall
     lines:
@@ -365,6 +370,9 @@ dialogues:
       - { who: pim, text: "Can I ask you something daft. Why are we the only office that does Remembrance files?" }
       - { who: pim, text: "Every district had fever deaths. Saltmere, Varrow, Kessmoor. But the Q files all come here. Every one. Not one from Corrow." }
       - { who: pim, text: "Oske says it's because Ostrel was worst. Was Ostrel worst?" }
+    effects:
+      learn: [clue.q-ostrel]
+      note: { title: "Pim, over fish paste", text: "\"Why are we the only office that does Remembrance files? Every district had fever deaths. But the Q files all come here — every one from Ostrel. Not one from Corrow.\"" }
     choices:
       - { text: "\"Ostrel was worst.\"", effects: { relationship: { pim: 0 } } }
       - { text: "\"I've wondered that too.\"", effects: { relationship: { pim: 1 }, flags: { wonderedWithPim: true } } }

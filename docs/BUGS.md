@@ -20,6 +20,23 @@ Playtest Round 1 (= milestone M9) was complete when this round began.
 
 None.
 
+## Round 8 — stories, the evening board, readable text, 10.XII.2026
+
+Reported by the user (B-107) or found while building and playing Round 8 (screenshots of every step, the
+unit and e2e suites, the vignette report and the fairness bot). Regression tests: `tests/unit/round8.test.ts`,
+`tests/e2e/round8.spec.ts`.
+
+| ID | What the player hit | Fix |
+|---|---|---|
+| B-107 | Grabbing a stamp, it disappeared (reported). The carry spring was integrated in one step per frame: at 50 ms a frame (20 fps, or a hitch) it was unstable and flung the stamp to −10¹¹ px | Small fixed steps (≤ 8 ms); a non-finite or far-off stamp is put back in the hand |
+| B-108 | Small labels smeared ("COMPARE" read "OOMPARE", "CONTESTED" "OONTESTED"): Silkscreen drawn at sizes it can't draw | Labels in Atkinson Hyperlegible bold capitals (D-057) |
+| B-109 | In buttons and toasts "5" read as "S" and "C" as "O" (Pixelify Sans) | UI text in Atkinson Hyperlegible |
+| B-110 | Storied petitioners all came with clean papers: the desk got easier the more stories there were | Most leave the outcome to the day's draw; the generator never overwrites an entry a story forces |
+| B-111 | A storied petitioner could take the place of an event's extra person (the ration review sent no Provision Permits) | Stories take ordinary places only |
+| B-112 | The day's calendar card and the morning's dialogue (and the coach) came up together | The morning's scenes and lessons wait for the card |
+| B-114 | Two petitioners in five said only "Morning." and never what they wanted: the purpose line fell back to a "default" pool that doesn't exist | The purpose is always said (`sayPurpose()`) |
+| B-113 | A case's card on the board said its date twice ("Joss Harrow (17.III.388)" over "Tue 17.III") | The card's own foot carries the day |
+
 ## Round 7 — two papers, heavy stamps, pins, voices, 10.XII.2026
 
 Found while building and playing Round 7 with the real mouse (screenshots of every step), the e2e suite

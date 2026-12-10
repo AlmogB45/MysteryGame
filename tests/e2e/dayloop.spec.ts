@@ -16,7 +16,11 @@ test('morning → commute → evening → sleep → next morning', async ({ page
     window.__ledger!.goto('Home');
   });
   await waitForScene(page, 'Home');
-  await page.waitForTimeout(1200);
+  // A new day opens on the calendar leaf (Round 8); a click hurries it.
+  await page.waitForTimeout(1600);
+  await shot(page, '20-home-daycard');
+  await clickWorld(page, 320, 180);
+  await page.waitForTimeout(700);
   await shot(page, '20-home-morning');
   await clickWorld(page, 590, 250); // the post and the paper
   await page.waitForTimeout(400);
@@ -36,12 +40,19 @@ test('morning → commute → evening → sleep → next morning', async ({ page
     window.__ledger!.goto('Evening');
   });
   await waitForScene(page, 'Evening');
-  await page.waitForTimeout(1000);
-  await clickWorld(page, 330, 190); // household book
+  // The evening's own scene first (the first evening: the cork board bought on the way home).
+  const busy = () => page.evaluate(() => !!(window.__ledger!.game.scene.getScene('Evening') as unknown as { dialogue: unknown }).dialogue);
+  for (let i = 0; i < 40 && !(await busy()); i++) await page.waitForTimeout(150);
+  for (let i = 0; i < 30 && (await busy()); i++) await clickWorld(page, 320, 320);
+  await page.waitForTimeout(600);
+  // The household book keeps itself now: no sums before bed.
+  await clickWorld(page, 330, 190);
   await page.waitForTimeout(400);
-  await shot(page, '24-budget');
-  await clickWorld(page, 410, 294); // Done
+  await shot(page, '24-household');
+  expect(await page.evaluate(() => window.__ledger!.activeScenes())).toContain('Evening');
   await clickWorld(page, 60, 320); // sleep
+  // (Notes not yet on the board: the first press asks; the second means it.)
+  if (!(await page.evaluate(() => !!window.__ledger!.game.scene.getScene('Evening').data.get('sleeping')))) await clickWorld(page, 60, 320);
   await page.waitForTimeout(3200);
   await shot(page, '25-night');
   await clickWorld(page, 320, 309);

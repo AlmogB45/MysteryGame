@@ -10,7 +10,7 @@ import { services } from '../app/services';
 import { PAL } from '../ui/palette';
 import { addRain } from '../ui/fx';
 import { openLetters, openNewspaper } from '../ui/reading';
-import { formatLong, weekday } from '../sim/calendar/calendar';
+import { dayToDate, formatLong, MONTHS, weekday } from '../sim/calendar/calendar';
 import { toast } from '../ui/widgets';
 import type { DayPlan } from '../sim/story/director';
 import { pendingMemory } from '../sim/story/innerLife';
@@ -23,6 +23,15 @@ const WEATHER_WORDS: Record<string, string> = {
   clear: 'A clear morning, which in Ostrel means pale grey.',
   snow: 'Snow on the sill. Late snow.',
   sun: 'Sun, of all things.',
+};
+
+/** Each act opens on its own name (never one that gives away what it is about). */
+const ACT_HEADINGS: Record<number, { first: number; title: string }> = {
+  1: { first: 1, title: 'I. The records can be wrong' },
+  2: { first: 8, title: 'II. Doubt' },
+  3: { first: 16, title: 'III. Up the hill' },
+  4: { first: 24, title: 'IV. The evening before' },
+  5: { first: 32, title: 'V. Four bells' },
 };
 
 export class HomeScene extends RoomScene {
@@ -60,7 +69,9 @@ export class HomeScene extends RoomScene {
     this.coach.anchor('post', 564, 236, 64, 28);
     this.coach.anchor('radio', 524, 64, 74, 42);
     this.coach.anchor('door', 558, 116, 74, 132);
-    this.time.delayedCall(1600, () => this.coach.offer('home.morning'));
+    // (Not over the calendar leaf of a new day.)
+    const coachLater = (): void => void (this.data.get('dayCard') ? this.time.delayedCall(500, coachLater) : this.coach.offer('home.morning'));
+    this.time.delayedCall(1600, coachLater);
     // Post on the mat
     const mailCount = this.plan.mail.length;
     if (mailCount || this.plan.newspaper) {
@@ -111,10 +122,82 @@ export class HomeScene extends RoomScene {
     // An object, and a memory with it, after the morning's own beats.
     const memory = pendingMemory(sim, 'morning');
     const remember = () => memory && this.time.delayedCall(600, () => playMemory(this, memory));
-    if (beats.length) this.time.delayedCall(900, () => this.runDialogues(beats, remember));
-    else if (memory) this.time.delayedCall(1400, remember);
-    if (sim.state.daysInDebt > 0) this.time.delayedCall(1200, () => toast(this, 'Rent is owed.', 'bad', 40));
-    if (sim.day <= 35) offerSurprise(this, sim, 'morning', 2200, () => this.coach.active || !!this.dialogue || !!this.modal);
+    const morning = () => {
+      if (beats.length) this.time.delayedCall(900, () => this.runDialogues(beats, remember));
+      else if (memory) this.time.delayedCall(1400, remember);
+      if (sim.state.daysInDebt > 0) this.time.delayedCall(1200, () => toast(this, 'Rent is owed.', 'bad', 40));
+    };
+    if (sim.day <= 35) offerSurprise(this, sim, 'morning', 2200, () => this.coach.active || !!this.dialogue || !!this.modal || !!this.data.get('dayCard'));
+    // A new day opens on the calendar; the morning's own scenes wait for it.
+    if (!epilogue && sim.day <= 36 && !sim.state.flags[`dayCard:${sim.day}`]) this.dayCard(morning);
+    else morning();
+  }
+
+  /**
+   * A new day: yesterday's leaf is torn off the calendar by the door. The date, the act when one begins,
+   * and the paper's headline. (Once a morning; a click hurries it.)
+   */
+  private dayCard(then: () => void): void {
+    const sim = this.sim;
+    sim.setFlag(`dayCard:${sim.day}`);
+    this.data.set('dayCard', true);
+    const reduced = services.settings.reducedMotion;
+    const c = this.add.container(0, 0).setDepth(4000);
+    const shade = this.add.rectangle(0, 0, 640, 360, 0x0c0a08, 0.86).setOrigin(0, 0).setInteractive();
+    c.add(shade);
+    // A leaf, drawn about its own top-left corner when it is the one to be torn (it swings from there).
+    const leaf = (day: number, torn: boolean) => {
+      const d = dayToDate(day);
+      const ox = torn ? 44 : 0,
+        oy = torn ? 50 : 0;
+      const k = this.add.container(torn ? 320 - 44 : 320, torn ? 140 - 50 : 140);
+      const g = this.add.graphics();
+      g.fillStyle(0x000000, 0.35).fillRect(ox - 44 + 3, oy - 50 + 3, 88, 104);
+      g.fillStyle(0xf0e8d4, 1).fillRect(ox - 44, oy - 50, 88, 104);
+      g.fillStyle(PAL.stampRed, 1).fillRect(ox - 44, oy - 50, 88, 20);
+      for (let i = -36; i <= 36; i += 12) g.fillStyle(0x2a2018, 1).fillCircle(ox + i, oy - 53, 2);
+      const month = this.txt(ox, oy - 40, MONTHS[d.m - 1]!.toUpperCase(), { face: 'label', size: 7, color: PAL.paperLight, align: 'center' }).setOrigin(0.5);
+      const num = this.txt(ox, oy + 2, String(d.d), { face: 'stone', size: 34, color: PAL.ink, align: 'center', bold: true, fixedFace: true }).setOrigin(0.5);
+      const wd = this.txt(ox, oy + 38, weekday(d), { face: 'type', size: 7, color: PAL.inkSoft, align: 'center' }).setOrigin(0.5);
+      k.add([g, month, num, wd]);
+      return k;
+    };
+    const today = leaf(sim.day, false);
+    c.add(today);
+    const old = sim.day > 1 ? leaf(sim.day - 1, true) : null;
+    // (It lies over today's leaf and then falls off the screen, on purpose: the text audit leaves it be.)
+    if (old) c.add(old.setData('auditSkip', true));
+    const act = ACT_HEADINGS[sim.act];
+    const lines: Phaser.GameObjects.Text[] = [];
+    if (act && act.first === sim.day) lines.push(this.txt(320, 214, act.title.toUpperCase(), { face: 'stone', size: 11, color: PAL.paperShadow, align: 'center', fixedFace: true }).setOrigin(0.5, 0));
+    const paper = this.plan.newspaper;
+    if (paper?.headline) lines.push(this.txt(320, lines.length ? 236 : 218, `${paper.paper.toUpperCase()} — ${paper.headline}`, { face: 'news', size: 7.5, color: PAL.paperShadow, align: 'center', wrap: 460 }).setOrigin(0.5, 0));
+    const count = this.txt(320, 330, sim.day === 1 ? 'The first morning.' : `Day ${sim.day}.`, { face: 'hand', size: 7, color: PAL.paperShadow, align: 'center' }).setOrigin(0.5, 0);
+    lines.push(count);
+    for (const t of lines) {
+      t.setAlpha(0);
+      c.add(t);
+    }
+    c.setAlpha(0);
+    this.tweens.add({ targets: c, alpha: 1, duration: reduced ? 200 : 400 });
+    if (old && !reduced) {
+      // Torn from the top left: it swings on its last staple, lets go, and falls turning.
+      this.time.delayedCall(700, () => services.audio.sfx('sfx.calendar_tear', { volume: 0.8 }));
+      this.tweens.add({ targets: old, angle: 14, duration: 260, delay: 700, ease: 'Quad.easeIn' });
+      this.tweens.add({ targets: old, y: 420, x: 300, angle: 70, alpha: 0.6, duration: 700, delay: 960, ease: 'Quad.easeIn', onComplete: () => old.destroy() });
+    } else if (old) old.destroy();
+    lines.forEach((t, i) => this.tweens.add({ targets: t, alpha: t === count ? 0.7 : 1, duration: 600, delay: (reduced ? 200 : 1300) + i * 450 }));
+    const done = () => {
+      if (!c.active || !this.data.get('dayCard')) return;
+      this.data.set('dayCard', false);
+      this.tweens.add({ targets: c, alpha: 0, duration: 500, onComplete: () => c.destroy() });
+      then();
+    };
+    const auto = this.time.delayedCall(reduced ? 2200 : 3600 + lines.length * 300, done);
+    shade.on('pointerup', () => {
+      auto.remove();
+      done();
+    });
   }
 
   private readPost(): void {

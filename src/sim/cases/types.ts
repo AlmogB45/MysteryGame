@@ -180,6 +180,12 @@ export interface Case {
   herrings?: string[];
   /** Debug: what the generator intended. */
   intent: { outcome: Stamp; error: string | null };
+  /** A petitioner with a story of their own (content/dialogue/vignettes.yaml). */
+  vignette?: string;
+  /** His pencil in the margin once it is decided, by ruling (or `any`). */
+  thought?: Partial<Record<Stamp | 'any', string>>;
+  /** A card for the evening board, left whatever is decided. */
+  note?: { title: string; text: string };
 }
 
 export interface Finding {

@@ -469,7 +469,11 @@ export class Shift {
     this.game.bus.emit('case.closed', { caseId: c.id, stamp: ruling, correct });
     // A story case leaves a card in the notebook, whatever was done with it (a tray is no less a case):
     // the Private Ledger is built from these. Its papers that teach something go in too.
-    if (c.learn?.length) {
+    if (c.note) {
+      // A petitioner with a story of their own leaves it on the board in his words.
+      this.game.addNote({ id: `vig:${c.vignette ?? c.id}`, kind: 'note', title: c.note.title, summary: c.note.text, day: this.plan.day, entities: [...(c.learn ?? [])] });
+      if (c.learn?.length) this.game.learn(c.learn);
+    } else if (c.learn?.length) {
       const who = c.petitioner?.name ?? 'A file';
       const said = (c.petitioner?.purpose ?? '').split(/(?<=[.!?])\s/)[0] ?? '';
       this.game.addNote({ id: `case:${c.id}`, kind: 'note', title: `${who} (${formatOfficial(this.plan.date)})`, summary: said, day: this.plan.day, entities: [...c.learn] });

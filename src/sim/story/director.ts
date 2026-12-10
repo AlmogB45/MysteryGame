@@ -5,7 +5,7 @@ import { activeArcs, arcBeat } from './innerLife';
 import { TUNING } from '../tuning';
 import { Rng } from '../rng/rng';
 import type { Content } from '../../content/loader';
-import type { AuthoredCase, AuthoredDoc, DayScript, GameEvent, Headline, Poster } from '../../content/schemas';
+import type { AuthoredCase, AuthoredDoc, DayScript, GameEvent, Headline, Poster, Vignette } from '../../content/schemas';
 import { evalCondition, type ConditionEnv } from '../conditions';
 import { render, type TemplateContext } from '../../content/template';
 import { dayToDate, formatOfficial, isSunday, type GameDate } from '../calendar/calendar';
@@ -78,6 +78,37 @@ export class StoryDirector {
     return eligible.length ? rng.weighted(eligible, (e) => e.weight) : null;
   }
 
+  /**
+   * Today's storied petitioners: those whose day it is (`must`), the next part of a series whose last
+   * part has been served, then a draw by the act's mix of tones. Each comes once.
+   */
+  private pickVignettes(day: number, act: number, rng: Rng, env: ConditionEnv, n: number): Vignette[] {
+    if (n <= 0) return [];
+    const flags = env.state.flags;
+    const open = this.content.vignettes.filter(
+      (v) => day >= v.days[0] && day <= v.days[1] && !flags[`vig:${v.id}`] && (!v.follows || flags[`vig:${v.follows}`] !== undefined) && (!v.if || evalCondition(v.if, env)),
+    );
+    // One part of a series a day, and never a part whose person was at the window today already.
+    const seen = new Set<string>();
+    const pool = open.filter((v) => !v.series || (!seen.has(v.series) && seen.add(v.series)));
+    const out: Vignette[] = [];
+    const take = (v: Vignette | undefined) => {
+      if (!v || out.includes(v) || out.length >= n) return;
+      out.push(v);
+    };
+    for (const v of pool.filter((x) => x.must).sort((a, b) => a.days[0] - b.days[0])) take(v);
+    for (const v of pool.filter((x) => x.follows && !x.must)) if (rng.chance(0.75)) take(v);
+    const tones = TUNING.vignettes.tones[Math.min(5, Math.max(1, act))] ?? TUNING.vignettes.tones[1]!;
+    for (let tries = 0; tries < 12 && out.length < n; tries++) {
+      const rest = pool.filter((v) => !out.includes(v) && !v.must);
+      if (!rest.length) break;
+      const tone = rng.weighted(Object.entries(tones), ([, w]) => w)[0];
+      const of = rest.filter((v) => v.tone === tone);
+      take(rng.weighted(of.length ? of : rest, (v) => v.weight));
+    }
+    return out;
+  }
+
   plan(day: number, seed: string, act: number, env: ConditionEnv | null = null): DayPlan {
     const date = dayToDate(day);
     const script = this.script(day);
@@ -99,6 +130,22 @@ export class StoryDirector {
         return c;
       };
       for (let i = 0; i < nProc; i++) proc.push(made(this.generator.generate(rng.fork(`proc${i}`), day, act, { avoid })));
+      // Some of the day's people come with a story of their own (Round 8).
+      if (env && proc.length) {
+        const vr = rng.fork('vignettes');
+        const chosen = this.pickVignettes(day, act, vr, env, Math.min(proc.length, day === 1 ? TUNING.vignettes.perDay.first : act === 1 ? TUNING.vignettes.perDay.act1 : TUNING.vignettes.perDay.later));
+        chosen.forEach((v, k) => {
+          const back = v.series ? env.state.flags[`vigwho:${v.series}`] : undefined;
+          const subjectId = typeof back === 'string' && this.pop.byId.has(back) ? back : undefined;
+          const r2 = vr.fork(v.id);
+          const c = this.generator.generate(r2, day, act, { form: v.form, outcome: v.outcome, error: v.error, district: subjectId ? undefined : v.district, values: v.values, age: subjectId ? undefined : v.age, sex: subjectId ? undefined : v.sex, subjectId, avoid });
+          // Couldn't be built as written: an ordinary petitioner keeps the place.
+          if (c.form !== v.form || (v.outcome && c.intent.outcome !== v.outcome) || (v.error && c.intent.error !== v.error)) return;
+          this.generator.applyVignette(c, v, r2);
+          const pos = Math.min(proc.length - 1, Math.floor(((k + 0.5) * proc.length) / chosen.length));
+          proc[pos] = made(c);
+        });
+      }
       // Everyday business is a booklet and a permit (Round 7): an event that sends more of an old form
       // sends the permit that business needs now (deaths: families coming to visit).
       const permit = (f: FormCode | undefined, r: Rng) => permitForLegacy(f, r, day);
