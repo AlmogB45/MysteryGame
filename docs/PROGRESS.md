@@ -82,7 +82,12 @@ two booklets, marriage notice); story cases 1–4. Set per form in `build()` in 
 4. Give each known hand its own signature drawing (now all signatures share one font, so "Not the same hand" can only be taken on the thread's word); per-seed variety for dreams and the evening wireless; a use for Standing beyond the pay bonus.
 
 ## Work in progress
-None.
+**Round 7 (10.XII.2026)** — simpler papers, heavier stamps, the thread's pins, voices. Done so far: everyday
+business is an Identity Booklet + one colour-coded Permit (Residence green / Work ochre / Visitation rose /
+Provision blue), each with its own condition printed along its foot (`src/sim/cases/permits.ts`,
+`generatePermit()` in generate.ts, `permitChecks()` in analyze.ts, `conditionCheck()` in crossref.ts,
+`content/rules/permits.yaml`, `tests/unit/round7.test.ts`). Story cases keep their own papers. Next: stamps
+(art, carry, thump), thread pins + sounds, muttering voices, readability, docs.
 
 ## Known bugs
 See docs/BUGS.md ("Open").

@@ -4,10 +4,11 @@
  */
 import type { Content } from '../../content/loader';
 import { compareDates, formatOfficial, parseOfficial, type GameDate } from '../calendar/calendar';
-import { correctionAttrOf, docType } from './analyze';
+import { correctionAttrOf, docType, FORM_DOC } from './analyze';
 import { difference } from './compare';
 import type { Case, Doc, Finding, Issue, IssueKind } from './types';
 import { barApplies, barWho, districtOfPrefix, onMap, PLACE_ATTRS, prefixExplained, prefixOf, prefixOfDistrict, withPrefix } from './handbook';
+import { boundaryExplained, PERMIT_DOC, underAge, visitTooLong, VISIT_MAX_DAYS, WORK_MIN_AGE, type PermitForm } from './permits';
 
 export type XRef =
   | { kind: 'field'; docId: string; field: string }
@@ -54,6 +55,8 @@ function resolve(content: Content, c: Case, docs: Doc[], ref: XRef, today: GameD
     const r = content.ruleById.get(ref.ruleId);
     // A Handbook page that checks a kind of entry: the map, the prefix table, a sanction.
     if (r?.check || r?.bar) return { ref: `rule:${ref.ruleId}`, attr: r.bar ? 'bar' : `handbook-${r.check}`, person: null, value: '', label: r.title };
+    // A permit's page: it checks that permit's condition, like the line printed on the card.
+    if (r?.permit) return { ref: `rule:${ref.ruleId}`, attr: 'permit-page', person: null, value: r.permit, label: r.title, form: r.permit };
     if (!r?.cite) return { ref: `rule:${ref.ruleId}`, attr: 'rule-text', person: null, value: '', label: r?.title ?? 'Rule' };
     const value = r.cite.value === 'today' ? formatOfficial(today) : r.cite.value;
     return { ref: `rule:${ref.ruleId}`, attr: r.cite.attr === 'expiry' ? 'today' : r.cite.attr, person: null, value, label: r.title, form: r.cite.form };
@@ -65,6 +68,7 @@ function resolve(content: Content, c: Case, docs: Doc[], ref: XRef, today: GameD
   if (ref.field === '_seal') return { ref: `${d.id}._seal`, attr: 'seal', person: null, value: d.sealed === false ? 'none' : d.sealForged ? 'forged' : 'sealed', label: `${t?.title ?? ''} seal`, doc: d };
   // The photograph shows whoever it shows; if nobody tampered with it, that is the person at the window.
   if (ref.field === '_sig') return d.signature ? { ref: `${d.id}._sig`, attr: 'hand', person: null, value: d.signature.hand, label: `${t?.title ?? d.title ?? 'Paper'}: signature`, doc: d } : null;
+  if (ref.field === '_cond') return t?.condition ? { ref: `${d.id}._cond`, attr: `condition-${t.condition.check}`, person: null, value: '', label: `${t.title}: conditions`, doc: d } : null;
   if (ref.field === '_form') return { ref: `${d.id}._form`, attr: 'paper', person: null, value: d.type, label: t?.title ?? d.title ?? 'Paper', doc: d };
   if (ref.field === '_photo') return { ref: `${d.id}._photo`, attr: 'face', person: null, value: d.photoOf ?? c.petitioner?.citizenId ?? d.roles.subject ?? '', label: `${t?.title ?? ''} photograph`, doc: d };
   const f = t?.fields.find((x) => x.key === ref.field);
@@ -100,7 +104,7 @@ export function refValue(content: Content, c: Case, desk: Doc[], ref: XRef, toda
     const want = district ? prefixOfDistrict(content, district) : null;
     return o?.attr === 'ledgerNo' && want && prefixOf(o.value) !== want ? withPrefix(o.value, want) : null;
   }
-  if (['seal', 'face', 'hand', 'paper', 'rule-text'].includes(r.attr)) return null;
+  if (['seal', 'face', 'hand', 'paper', 'rule-text', 'permit-page'].includes(r.attr) || r.attr.startsWith('condition-')) return null;
   if (r.attr.startsWith('age') || r.value.startsWith('age:') || r.value.startsWith('permit:')) return null;
   if (r.attr === 'revision') return r.value ? `Rev. ${r.value}` : null;
   const v = r.value.trim();
@@ -140,6 +144,14 @@ export function crossReference(content: Content, c: Case, desk: Doc[], refs: XRe
   // A Handbook page against an entry: the map, the prefix table, a sanction.
   const page = rs.length === 2 ? rs.find((r) => r.attr === 'handbook-map' || r.attr === 'handbook-prefix' || r.attr === 'bar') : undefined;
   if (page) return handbookCheck(content, c, desk, page, rs.find((r) => r !== page) as Resolved, rs);
+
+  // A permit's condition (the line along its foot, or its Handbook page) against an entry.
+  const cond = rs.length === 2 ? rs.find((r) => r.attr.startsWith('condition-') || r.attr === 'permit-page') : undefined;
+  if (cond) return conditionCheck(content, c, desk, cond, rs.find((r) => r !== cond) as Resolved, rs, today);
+  // A visit's FROM against its UNTIL: how long is it?
+  const from = rs.length === 2 ? rs.find((r) => r.attr === 'visitFrom') : undefined;
+  const until = rs.find((r) => r.attr === 'expiry' && r !== from);
+  if (from && until && from.doc && from.doc === until.doc) return visitCheck(from.doc, rs, c);
 
   // A clause that lists the papers a form needs, against the request: is every one of them here?
   const listRule = rs.length === 2 ? rs.find((r) => r.ref.startsWith('rule:') && content.ruleById.get(r.ref.slice(5))?.requires[c.form]) : undefined;
@@ -259,6 +271,49 @@ export function crossReference(content: Content, c: Case, desk: Doc[], refs: XRe
   return finding(c, rs, diffs.join('; ') + '.', kind);
 }
 
+/** How long a visit runs, from the card's FROM to its UNTIL. */
+function visitCheck(permit: Doc, rs: Resolved[], c: Case): XResult {
+  const v = visitTooLong(permit.values.from ?? '', permit.values.expiry ?? '');
+  if (!v) return { result: 'wrong', text: '', hint: 'Those dates can’t be read.' };
+  if (v.tooLong) return finding(c, rs, `${permit.values.from} to ${permit.values.expiry}: ${v.days} days. A visit may run ${VISIT_MAX_DAYS} at most.`, 'visit-long');
+  return { result: 'consistent', text: `${permit.values.from} to ${permit.values.expiry}: ${v.days} days. Within ${VISIT_MAX_DAYS}.` };
+}
+
+/** A permit's printed condition (or its page in the Handbook) against an entry on the desk. */
+function conditionCheck(content: Content, c: Case, desk: Doc[], cond: Resolved, entry: Resolved, rs: Resolved[], today: GameDate): XResult {
+  const permit = cond.doc ?? desk.find((d) => d.type === PERMIT_DOC[cond.value as PermitForm] && !d.reference);
+  const t = permit ? docType(content, permit) : undefined;
+  if (!permit || !t?.condition) return { result: 'wrong', text: '', hint: `There is no ${cond.label} on the desk to check.` };
+  const id = desk.find((d) => d.type === 'id_booklet' && !d.reference && (!permit.roles.subject || d.roles.subject === permit.roles.subject));
+  switch (t.condition.check) {
+    case 'from-district':
+    case 'own-district': {
+      const key = t.condition.check === 'from-district' ? 'from' : 'district';
+      const label = key === 'from' ? 'FROM' : 'DISTRICT';
+      if (entry.attr !== 'district') return { result: 'wrong', text: '', hint: `This condition is about the permit's ${label} and the booklet's District. Thread one of those.` };
+      const shown = permit.values[key] ?? '';
+      // Either end: the booklet's District, or the permit's own entry (then the booklet on the desk is the other).
+      const own = entry.doc === permit ? (id?.values.district ?? null) : entry.value;
+      if (own === null) return { result: 'wrong', text: '', hint: 'No booklet on the desk to check it against.' };
+      if (difference('district', shown, own) === 'same') return { result: 'consistent', text: `${label} ${shown} is the district on the booklet.` };
+      if (boundaryExplained(shown, own, id?.values.address ?? '')) return { result: 'explained', text: `${shown} and ${own}: the booklet is from before the redraw of 380. The same street.` };
+      return finding(c, rs, `The permit's ${label} is ${shown}; the booklet says ${own}.`, 'permit');
+    }
+    case 'min-age': {
+      if (entry.attr !== 'birth') return { result: 'wrong', text: '', hint: 'This condition is about age: thread it to a date of birth.' };
+      const a = underAge(entry.value, today);
+      if (!a) return { result: 'wrong', text: '', hint: 'That date can’t be read.' };
+      if (a.under) return finding(c, rs, `Born ${entry.value}: ${a.age} years old today. Under ${WORK_MIN_AGE}.`, 'underage');
+      return { result: 'consistent', text: `Born ${entry.value}: ${a.age} years old today. Of age.` };
+    }
+    case 'visit-length': {
+      if (entry.doc !== permit || (entry.attr !== 'visitFrom' && entry.attr !== 'expiry')) return { result: 'wrong', text: '', hint: 'This condition is about how long the visit runs: thread it to the card’s FROM or UNTIL.' };
+      return visitCheck(permit, rs, c);
+    }
+  }
+  return { result: 'wrong', text: '' };
+}
+
 /** The district a paper gives for the person an entry is about (the booklet's own "District"). */
 function districtOnPaper(content: Content, r: Resolved): string | null {
   if (!r.doc) return null;
@@ -299,7 +354,7 @@ function handbookCheck(content: Content, c: Case, desk: Doc[], page: Resolved, e
   const rule = content.ruleById.get(page.ref.slice(5));
   if (!rule?.bar) return { result: 'wrong', text: '' };
   if (entry.attr !== 'birth') return { result: 'wrong', text: '', hint: 'A sanction is checked against a date of birth.' };
-  const formName = content.docTypes.find((t) => t.id === `form_${rule.bar?.form.toLowerCase().replace('-', '')}`)?.title ?? `Form ${rule.bar.form}`;
+  const formName = content.docTypeById.get(FORM_DOC[rule.bar.form] ?? '')?.title ?? `Form ${rule.bar.form}`;
   if (rule.bar.form !== c.form) return { result: 'consistent', text: `${rule.title} is about ${formName}; this request is not.` };
   const born = parseOfficial(v);
   if (!born) return { result: 'wrong', text: '', hint: 'That date can’t be read.' };

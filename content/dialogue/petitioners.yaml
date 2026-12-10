@@ -38,6 +38,24 @@ petitionerLines:
       - Morning. Ta for seeing me.
       - Morning. Raining again.
   purpose:
+    # Round 7: everyday business — a booklet and one permit.
+    RP:
+      - I'm moving to {@newDistrict}. Here's the permit; I need it recorded.
+      - We've found rooms in {@newDistrict}. The landlord wants the permit stamped first.
+      - Residence permit. {@newDistrict}. My sister's got a room going spare.
+      - My work's moved to {@newDistrict}, so I'm moving after it.
+    WP:
+      - Work permit. I've a place as a {@trade}. They start me Monday.
+      - "{@employer} have taken me on. They want this stamped before I start."
+      - It's for work. {@trade}. The foreman said bring the permit and my booklet.
+    VP:
+      - A visitation permit. I'm going to stay with {@host} in {@newDistrict}.
+      - "My {@relation} is poorly in {@newDistrict}. {@host}'s putting me up."
+      - Only a visit. {@newDistrict}. I'll be back before you know it.
+    PP:
+      - My provision permit. I can't draw rations without it.
+      - Ration permit. The depot sent me back for the stamp.
+      - It's for the bread queue. They won't serve me without this recorded.
     L-12:
       - My record's got my {@field} wrong. Has done for years.
       - I need my {@field} put right in the Ledger. It's on the form.
@@ -94,8 +112,19 @@ petitionerLines:
       - The doctor was in a hurry.
       - Seal? He just signed it.
     permit:
-      - Permit? For moving house?
+      - That's where I live. Well. Where I lived.
+      - The office must have written the wrong district.
       - I thought the permit was only for Corrow.
+    underage:
+      - I'm old enough. Near enough. I'll be sixteen soon.
+      - Mam needs the wages. Please.
+      - The foreman said nobody checks.
+    visit-long:
+      - Two weeks isn't long enough. She's very poorly.
+      - The office said it'd be fine. They wrote the dates, not me.
+    qclass:
+      - Q? What does that mean? It's always been on there.
+      - They told me that letter's nothing. Is it nothing?
     unsupported:
       - It's always been spelled that way. Ask anyone.
     herring:

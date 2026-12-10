@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { buildContent } from '../../src/content/loader';
 import { contentFiles } from '../../src/content/sources';
 import { Game } from '../../src/sim/game';
+import { requestDoc } from '../../src/sim/cases/analyze';
 import { defaultFamily } from '../../src/sim/state';
 import { Rng } from '../../src/sim/rng/rng';
 import { acceptedActions } from '../../src/sim/cases/verdict';
@@ -39,7 +40,7 @@ function caseWith(seed: string, form: Case['form'], outcome: 'APPROVE' | 'AMEND'
   const c = g.generator.generate(new Rng(`${seed}:${error}`), day, 2, { form, outcome, error });
   serve(s, c);
   const booklet = c.docs.find((d) => d.type === 'id_booklet')!;
-  return { g, s, c, req: c.docs.find((d) => d.type.startsWith('form_'))!, booklet };
+  return { g, s, c, req: requestDoc(c)!, booklet };
 }
 
 describe('the Handbook pages', () => {
@@ -70,30 +71,30 @@ describe('the Handbook pages', () => {
 
   it('a sanction bars by form, years and district', () => {
     const coal = content.ruleById.get('bar.coal')!;
-    expect(barApplies(content, coal, 'R-3', { d: 1, m: 1, y: 355 }, 'Kessmoor')).toBe(true);
-    expect(barApplies(content, coal, 'R-3', { d: 1, m: 1, y: 371 }, 'Kessmoor')).toBe(false);
-    expect(barApplies(content, coal, 'R-3', { d: 1, m: 1, y: 355 }, 'Ostrel')).toBe(false);
-    expect(barApplies(content, coal, 'L-12', { d: 1, m: 1, y: 355 }, 'Kessmoor')).toBe(false);
+    expect(barApplies(content, coal, 'RP', { d: 1, m: 1, y: 355 }, 'Kessmoor')).toBe(true);
+    expect(barApplies(content, coal, 'RP', { d: 1, m: 1, y: 371 }, 'Kessmoor')).toBe(false);
+    expect(barApplies(content, coal, 'RP', { d: 1, m: 1, y: 355 }, 'Ostrel')).toBe(false);
+    expect(barApplies(content, coal, 'WP', { d: 1, m: 1, y: 355 }, 'Kessmoor')).toBe(false);
   });
 });
 
 describe('cross-referencing a page', () => {
   it('the map against a booklet’s district: MATCH for a real district', () => {
-    const { s, booklet } = caseWith('HB1', 'R-3', 'APPROVE', undefined);
+    const { s, booklet } = caseWith('HB1', 'RP', 'APPROVE', undefined);
     const t = s.thread(rule('hb.map'), field(booklet.id, 'district'))!;
     expect(t.result).toBe('match');
     expect(t.text).toMatch(/is on the map of Anselbury/);
   });
 
   it('the map against something that is not a place: can’t compare, and says why', () => {
-    const { s, booklet } = caseWith('HB2', 'R-3', 'APPROVE', undefined);
+    const { s, booklet } = caseWith('HB2', 'RP', 'APPROVE', undefined);
     const t = s.thread(rule('hb.map'), field(booklet.id, 'name'))!;
     expect(t.result).toBe('cannot');
     expect(t.text).toMatch(/places/);
   });
 
   it('a town on no map: generated, contested, shown by the map in one thread, and by the Ledger too', () => {
-    for (const [seed, form] of [['HB3', 'R-3'], ['HB4', 'P-4'], ['HB5', 'L-12']] as const) {
+    for (const [seed, form] of [['HB3', 'RP'], ['HB4', 'PP'], ['HB5', 'VP'], ['HB5b', 'WP']] as const) {
       const { g, s, c } = caseWith(seed, form, 'REJECT', 'unknown-place');
       expect(acceptedActions(c), `${form}`).toEqual(['CONTEST']);
       const issue = contestable(c)[0]!;
@@ -110,14 +111,15 @@ describe('cross-referencing a page', () => {
   });
 
   it('a number under the wrong district’s letters: the prefix table shows it and fills the slip with the right number', () => {
-    const { g, s, c, booklet } = caseWith('HB6', 'R-3', 'AMEND', 'prefix-slip');
+    // The permit's number under the wrong letters (the booklet, the authority, has them right).
+    const { g, s, c, req } = caseWith('HB6', 'RP', 'AMEND', 'permit-prefix');
     expect(acceptedActions(c)).toEqual(['CONTEST']);
     const issue = contestable(c)[0]!;
-    expect(issue.wrong).toBe(`${booklet.id}.ledgerNo`);
+    expect(issue.wrong).toBe(`${req.id}.ledgerNo`);
     expect(issue.sources).toContain('rule:hb.prefixes');
-    const t = s.thread(rule('hb.prefixes'), field(booklet.id, 'ledgerNo'))!;
+    const t = s.thread(rule('hb.prefixes'), field(req.id, 'ledgerNo'))!;
     expect(t.result).toBe('mismatch');
-    expect(refValue(content, c, s.deskDocs(), rule('hb.prefixes'), s.plan.date, field(booklet.id, 'ledgerNo'))).toBe(issue.truth);
+    expect(refValue(content, c, s.deskDocs(), rule('hb.prefixes'), s.plan.date, field(req.id, 'ledgerNo'))).toBe(issue.truth);
     const opt = s.contestOptions().find((o) => o.slip.field === issue.wrong)!;
     expect(opt.slip.value).toBe(issue.truth);
     expect(scoreSlip(c, opt.slip, s.deskDocs(), s.currentThreads()).result).toBe('full');
@@ -125,12 +127,12 @@ describe('cross-referencing a page', () => {
   });
 
   it('a right number: the prefix table agrees', () => {
-    const { s, booklet } = caseWith('HB7', 'R-3', 'APPROVE', undefined);
+    const { s, booklet } = caseWith('HB7', 'RP', 'APPROVE', undefined);
     expect(s.thread(rule('hb.prefixes'), field(booklet.id, 'ledgerNo'))!.result).toBe('match');
   });
 
   it('the Coal Order against a Kessmoor collier’s date of birth: barred, contested in one thread', () => {
-    const { g, s, c, req, booklet } = caseWith('HB8', 'R-3', 'REJECT', 'barred', 8);
+    const { g, s, c, req, booklet } = caseWith('HB8', 'RP', 'REJECT', 'barred', 8);
     expect(acceptedActions(c)).toEqual(['CONTEST']);
     const issue = contestable(c)[0]!;
     expect(issue.kind).toBe('barred');
@@ -145,14 +147,14 @@ describe('cross-referencing a page', () => {
     expect(routesFor(g, c, issue).length).toBeGreaterThanOrEqual(2);
   });
 
-  it('the Elders’ Dole bars an old Fennick holder’s P-4', () => {
-    const { s, c, req } = caseWith('HB9', 'P-4', 'REJECT', 'barred', 12);
+  it('the Elders’ Dole bars an old Fennick holder’s Provision Permit', () => {
+    const { s, c, req } = caseWith('HB9', 'PP', 'REJECT', 'barred', 12);
     expect(contestable(c)[0]!.kind).toBe('barred');
     expect(s.thread(rule('bar.dole'), field(req.id, 'birth'))!.result).toBe('mismatch');
   });
 
   it('a sanction on another form, or on someone it does not cover, agrees', () => {
-    const { s, req } = caseWith('HB10', 'R-3', 'APPROVE', undefined, 12);
+    const { s, req } = caseWith('HB10', 'RP', 'APPROVE', undefined, 12);
     expect(s.thread(rule('bar.dole'), field(req.id, 'birth'))!.result).toBe('match');
   });
 });

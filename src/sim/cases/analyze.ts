@@ -13,6 +13,7 @@ import type { RuleParams } from '../rules/rules';
 import { difference } from './compare';
 import type { Case, Doc, FormCode, Issue, Stamp } from './types';
 import { barApplies, onMap, PLACE_ATTRS, prefixOf, prefixOfDistrict } from './handbook';
+import { boundaryExplained, underAge, visitTooLong, WORK_MIN_AGE, VISIT_MAX_DAYS } from './permits';
 
 export interface AnalysisContext {
   content: Content;
@@ -39,6 +40,10 @@ export const FORM_DOC: Record<string, string> = {
   'Q-9': 'form_q9',
   'M-7': 'form_m7',
   'RR-1': 'form_rr1',
+  RP: 'permit_residence',
+  WP: 'permit_work',
+  VP: 'permit_visit',
+  PP: 'permit_provision',
 };
 
 /** Streets moved from Ostrel to Hallow Junction in the boundary redraw of 380. */
@@ -199,7 +204,7 @@ export function analyzeCase(c: Pick<Case, 'form' | 'docs' | 'people' | 'petition
       const grace = params.grace.find((g) => (d.values.district ?? '').toLowerCase() === districtName(g.district).toLowerCase());
       if (dv && grace && compareDates(addDays(dv, grace.days), today) >= 0) continue;
       if (dv && compareDates(dv, today) < 0) {
-        issues.push({ kind: 'expired', severity: 'substantive', refs: [`${d.id}.${f.key}`, 'calendar'], text: `${t?.title ?? d.type} expired on ${v}.`, wrong: `${d.id}.${f.key}`, truth: formatOfficial(today), truthAttr: 'expiry', sources: ['calendar', ...(req && req !== d ? [req.id] : [])] });
+        issues.push({ kind: 'expired', severity: 'substantive', refs: [`${d.id}.${f.key}`, 'calendar'], text: `${t?.title ?? d.type} expired on ${v}.`, wrong: `${d.id}.${f.key}`, truth: formatOfficial(today), truthAttr: 'expiry', sources: ['calendar', ...rulesWhere(ctx, (r) => r.cite?.attr === 'expiry'), ...(req && req !== d ? [req.id] : [])] });
       }
     }
     if (t?.seal && d.sealed === false) {
@@ -268,6 +273,14 @@ export function analyzeCase(c: Pick<Case, 'form' | 'docs' | 'people' | 'petition
       break;
     }
   }
+
+  // A booklet marked Q (the everyday window's booklets print their class): Closed Records' business.
+  if (!issues.some((i) => i.kind === 'qclass'))
+    for (const d of docs) {
+      if (d.type !== 'id_booklet' || (d.values.class ?? '').trim().toUpperCase() !== 'Q') continue;
+      issues.push({ kind: 'qclass', severity: 'restricted', category: 'qclass', refs: [`${d.id}.class`], text: `${d.values.name ?? 'The bearer'}'s booklet is marked Q: a Closed Records file.` });
+      break;
+    }
 
   if (opts.handbook) handbookIssues(c, ctx, docs, req, issues);
 
@@ -403,6 +416,52 @@ function formChecks(form: FormCode, req: Doc, c: Pick<Case, 'docs' | 'people'>, 
     }
     case 'P-4':
       break;
+    case 'RP':
+    case 'PP':
+    case 'WP':
+    case 'VP':
+      permitChecks(form, req, docs, ctx, issues);
+      break;
+  }
+}
+
+/**
+ * Round 7: each permit's own condition, printed along its foot (src/sim/cases/permits.ts). The booklet is
+ * the authority on who the bearer is and where they live; a permit that disagrees with it is wrong.
+ */
+function permitChecks(form: FormCode, permit: Doc, docs: Doc[], ctx: AnalysisContext, issues: Issue[]): void {
+  const { content } = ctx;
+  const id = docs.find((d) => d.type === 'id_booklet');
+  const cond = `${permit.id}._cond`;
+  const rule = rulesWhere(ctx, (r) => r.permit === form);
+  switch (form) {
+    case 'RP':
+    case 'PP': {
+      // FROM (Residence) / DISTRICT (Provision) must be the district on the booklet. A booklet naming a
+      // town on no map is the booklet's fault, not the permit's (the map says so).
+      const key = form === 'RP' ? 'from' : 'district';
+      const shown = permit.values[key] ?? '';
+      const own = id?.values.district ?? '';
+      if (!id || !own || !onMap(content, own) || difference('district', shown, own) === 'same') break;
+      if (boundaryExplained(shown, own, id.values.address ?? '')) break;
+      const label = form === 'RP' ? 'FROM' : 'DISTRICT';
+      issues.push({ kind: 'permit', severity: 'substantive', refs: [`${permit.id}.${key}`, `${id.id}.district`, ...rule], text: `The permit's ${label} is ${shown}; the bearer's booklet says ${own}.`, wrong: `${permit.id}.${key}`, truth: own, truthAttr: 'district', sources: [id.id, cond, ...rule, ...(permit.roles.subject ? [`ledger:${permit.roles.subject}`] : [])] });
+      break;
+    }
+    case 'WP': {
+      // The bearer's age on the day, by the booklet (the authority), else by the permit.
+      const born = id?.values.birth ?? permit.values.birth ?? '';
+      const a = underAge(born, ctx.today);
+      if (!a?.under) break;
+      issues.push({ kind: 'underage', severity: 'substantive', refs: [`${permit.id}.birth`, cond, 'calendar', ...rule], text: `Born ${born}: ${a.age} years old today. A Work Permit wants ${WORK_MIN_AGE}.`, wrong: `${permit.id}.birth`, alsoWrong: [...(id ? [`${id.id}.birth`] : []), `${permit.id}._form`], truth: null, sources: [cond, 'calendar', ...rule, ...(id ? [id.id] : []), ...(permit.roles.subject ? [`ledger:${permit.roles.subject}`] : [])] });
+      break;
+    }
+    case 'VP': {
+      const v = visitTooLong(permit.values.from ?? '', permit.values.expiry ?? '');
+      if (!v?.tooLong) break;
+      issues.push({ kind: 'visit-long', severity: 'substantive', refs: [`${permit.id}.expiry`, `${permit.id}.from`, cond, ...rule], text: `The visit runs ${v.days} days, ${permit.values.from} to ${permit.values.expiry}; ${VISIT_MAX_DAYS} at most.`, wrong: `${permit.id}.expiry`, alsoWrong: [`${permit.id}.from`, `${permit.id}._form`], truth: null, sources: [cond, permit.id, ...rule] });
+      break;
+    }
   }
 }
 
@@ -446,7 +505,7 @@ function handbookIssues(c: Pick<Case, 'form' | 'docs' | 'people'>, ctx: Analysis
     const birthKey = fieldsOf(content, req).find((f) => f.attr === 'birth' && req.roles[f.role] === sid)?.key;
     if (!birthKey) continue;
     const also = docs.filter((d) => d !== req).flatMap((d) => fieldsOf(content, d).filter((f) => f.attr === 'birth' && d.roles[f.role] === sid).map((f) => `${d.id}.${f.key}`));
-    issues.push({ kind: 'barred', severity: 'substantive', refs: [`${req.id}.${birthKey}`, `rule:${r.id}`], text: `${rec.given} ${rec.surname} is barred from Form ${c.form} by ${r.title}.`, wrong: `${req.id}.${birthKey}`, alsoWrong: [...also, `${req.id}._form`], truth: null, sources: [`rule:${r.id}`, `ledger:${sid}`] });
+    issues.push({ kind: 'barred', severity: 'substantive', refs: [`${req.id}.${birthKey}`, `rule:${r.id}`], text: `${rec.given} ${rec.surname} is barred from ${content.docTypeById.get(FORM_DOC[c.form] ?? '')?.title ?? `Form ${c.form}`} by ${r.title}.`, wrong: `${req.id}.${birthKey}`, alsoWrong: [...also, `${req.id}._form`], truth: null, sources: [`rule:${r.id}`, `ledger:${sid}`] });
   }
 }
 

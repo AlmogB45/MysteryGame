@@ -16,6 +16,73 @@ docTypes:
       - { key: district, label: District, attr: district, role: subject, x: 84, y: 65, w: 72 }
       - { key: expiry, label: Valid until, attr: expiry, role: doc, x: 84, y: 81, w: 72 }
       - { key: address, label: Address, attr: address, role: subject, x: 8, y: 70, w: 70, size: 5 }
+      # Printed only on booklets that carry it (the everyday window's): a Q here is Oske's business.
+      - { key: class, label: Class, attr: recordClass, role: subject, x: 8, y: 84, w: 40, size: 6, optional: true }
+
+  # ---------------------------------------------------------------- Round 7: the four permits
+  # One card each, each its own colour, each with its own condition printed along its foot
+  # (docs/DESK_REDESIGN.md §13). A thread from CONDITIONS checks it.
+  - id: permit_residence
+    title: Residence Permit
+    stock: doc.permit_res
+    tint: '#5e8a5a'
+    header: RESIDENCE PERMIT
+    seal: { x: 176, y: 90 }
+    condition: { text: "Void unless FROM is the district on the bearer's booklet.", check: from-district, x: 10, y: 104, w: 176 }
+    fields:
+      - { key: name, label: Name, attr: name, role: subject, x: 10, y: 22, w: 172, size: 7.5 }
+      - { key: ledgerNo, label: Ledger No., attr: ledgerNo, role: subject, x: 10, y: 40, w: 86, size: 7.5 }
+      - { key: birth, label: Born, attr: birth, role: subject, x: 104, y: 40, w: 78, size: 7.5 }
+      - { key: from, label: From, attr: district, role: subject, x: 10, y: 58, w: 86, size: 7.5 }
+      - { key: to, label: To, attr: newDistrict, role: subject, x: 104, y: 58, w: 78, size: 7.5 }
+      - { key: newAddress, label: New address, attr: newAddress, role: subject, x: 10, y: 76, w: 150, size: 7 }
+      - { key: expiry, label: Valid until, attr: expiry, role: doc, x: 10, y: 94, w: 86, size: 7.5 }
+
+  - id: permit_work
+    title: Work Permit
+    stock: doc.permit_work
+    tint: '#b8862a'
+    header: WORK PERMIT
+    seal: { x: 176, y: 90 }
+    condition: { text: "Void if the bearer is under 16 on the day it is presented.", check: min-age, x: 10, y: 104, w: 176 }
+    fields:
+      - { key: name, label: Name, attr: name, role: subject, x: 10, y: 22, w: 172, size: 7.5 }
+      - { key: ledgerNo, label: Ledger No., attr: ledgerNo, role: subject, x: 10, y: 40, w: 86, size: 7.5 }
+      - { key: birth, label: Born, attr: birth, role: subject, x: 104, y: 40, w: 78, size: 7.5 }
+      - { key: trade, label: Trade, attr: trade, role: doc, x: 10, y: 58, w: 172, size: 7.5 }
+      - { key: employer, label: Employer, attr: employer, role: doc, x: 10, y: 76, w: 150, size: 7 }
+      - { key: expiry, label: Valid until, attr: expiry, role: doc, x: 10, y: 94, w: 86, size: 7.5 }
+
+  - id: permit_visit
+    title: Visitation Permit
+    stock: doc.permit_visit
+    tint: '#b05868'
+    header: VISITATION PERMIT
+    seal: { x: 176, y: 90 }
+    condition: { text: "A visit may not run longer than 14 days, FROM to UNTIL.", check: visit-length, x: 10, y: 104, w: 176 }
+    fields:
+      - { key: name, label: Name, attr: name, role: subject, x: 10, y: 22, w: 172, size: 7.5 }
+      - { key: ledgerNo, label: Ledger No., attr: ledgerNo, role: subject, x: 10, y: 40, w: 86, size: 7.5 }
+      - { key: birth, label: Born, attr: birth, role: subject, x: 104, y: 40, w: 78, size: 7.5 }
+      - { key: visiting, label: Visiting, attr: newDistrict, role: subject, x: 10, y: 58, w: 86, size: 7.5 }
+      - { key: host, label: Host, attr: host, role: doc, x: 104, y: 58, w: 78, size: 7 }
+      - { key: from, label: From, attr: visitFrom, role: doc, x: 10, y: 76, w: 86, size: 7.5 }
+      - { key: expiry, label: Until, attr: expiry, role: doc, x: 104, y: 76, w: 56, size: 7.5 }
+
+  - id: permit_provision
+    title: Provision Permit
+    stock: doc.permit_prov
+    tint: '#4a6a9a'
+    header: PROVISION PERMIT
+    seal: { x: 176, y: 90 }
+    condition: { text: "Void unless DISTRICT is the district on the bearer's booklet.", check: own-district, x: 10, y: 104, w: 176 }
+    fields:
+      - { key: name, label: Name, attr: name, role: subject, x: 10, y: 22, w: 172, size: 7.5 }
+      - { key: ledgerNo, label: Ledger No., attr: ledgerNo, role: subject, x: 10, y: 40, w: 86, size: 7.5 }
+      - { key: birth, label: Born, attr: birth, role: subject, x: 104, y: 40, w: 78, size: 7.5 }
+      - { key: district, label: District, attr: district, role: subject, x: 10, y: 58, w: 86, size: 7.5 }
+      - { key: household, label: Household, attr: household, role: doc, x: 104, y: 58, w: 78, size: 7.5 }
+      - { key: expiry, label: Valid until, attr: expiry, role: doc, x: 10, y: 76, w: 86, size: 7.5 }
 
   - id: form_l12
     title: Correction of Record

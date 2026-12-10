@@ -72,7 +72,7 @@ rules:
     from: 1
     section: Referral
     title: Closed Records (Q)
-    short: "Anything marked Q goes in Oske's tray."
+    short: "Anything marked Q goes in Oske's tray — a booklet's Class too."
     text: Any record marked Q belongs to the Office of Closed Records. It goes in the Deputy Registrar's tray. Clerks do not contest Q files.
     refer: [qclass]
 
@@ -146,6 +146,7 @@ rules:
 
   - id: age.m7
     from: 1
+    forms: [M-7]
     section: Papers
     title: Of age
     short: "Both parties to a marriage: eighteen or over."
@@ -184,6 +185,7 @@ rules:
   # ---------------------------------------------------------------- innocent mismatches (red herrings)
   - id: herring.married
     from: 1
+    forms: [L-12]
     section: Papers
     title: Married names
     short: "A birth certificate keeps a woman's maiden name. Not a fault."
@@ -191,6 +193,7 @@ rules:
 
   - id: herring.fennick
     from: 2
+    forms: [L-12]
     section: Papers
     title: Fennick births
     short: "Fennick births are by year only (\"c. 351\"). Not a fault."
@@ -200,11 +203,12 @@ rules:
     from: 1
     section: The Ledger
     title: The boundary of 380
-    short: "Sallow Street and the Towpath: Ostrel before 380, Hallow Junction since. Not a fault."
+    short: "Sallow Street and the Towpath: Ostrel before 380, Hallow Junction since. Not a fault — an old booklet may say Ostrel."
     text: In the redraw of 380 Sallow Street and the Towpath passed from Ostrel to Hallow Junction. Booklets issued before the redraw still say Ostrel. The Ledger says Hallow Junction. Both are right. Numbers issued there before the redraw keep their OS.
 
   - id: herring.p4
     from: 4
+    forms: [P-4]
     section: Papers
     title: Provision forms
     short: "Form P-4: any revision will do."
@@ -212,6 +216,7 @@ rules:
 
   - id: herring.ration
     from: 9
+    forms: [Q-9]
     section: Referral
     title: Ration-era dates
     short: "Deaths of 373–376 are dated to the quarter-day. Not a fault."

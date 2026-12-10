@@ -3,7 +3,7 @@
  * produce a target verdict, then analyzes the result and keeps it only if the analysis agrees.
  */
 import { Rng } from '../rng/rng';
-import { addDays, formatOfficial, type GameDate } from '../calendar/calendar';
+import { addDays, diffDays, formatOfficial, parseOfficial, type GameDate } from '../calendar/calendar';
 import type { Citizen, LedgerRecord, Population } from '../population/types';
 import type { Content } from '../../content/loader';
 import { analyzeCase, districtName, FORM_DOC, BOUNDARY_380, type AnalysisContext } from './analyze';
@@ -14,7 +14,8 @@ import type { Personality } from '../../content/schemas';
 import { TUNING } from '../tuning';
 import { render, type TemplateContext } from '../../content/template';
 import { STAGED } from '../population/generate';
-import { withPrefix } from './handbook';
+import { onMap, withPrefix } from './handbook';
+import { ageOn, isPermitForm, PERMIT_DOC, PERMIT_FROM_DAY, PERMIT_FORMS, WORK_MIN_AGE, VISIT_MAX_DAYS, type PermitForm } from './permits';
 
 /** Towns a forger or a careless clerk writes that are on no map of Anselbury (some of them nearly are). */
 const UNMAPPED_PLACES = ['Marrowby', 'Hollin Cross', 'Pellam', 'Stour End', 'Brackwater', 'Saltmere Reach', 'Ostrelford', 'Kessmoor Vale', 'Fennick Fen'];
@@ -75,6 +76,59 @@ const ERRORS: Record<string, Record<string, string[]>> = {
 
 /** Errors that only appear once the clerk has been told about them. */
 const ERROR_FROM_DAY: Record<string, number> = { 'photo-other': 3, 'forged-seal': 9, 'permit-expired': 5, 'prefix-slip': 2, 'unknown-place': 2 };
+
+/**
+ * Round 7 (docs/DESK_REDESIGN.md §13): everyday business is an Identity Booklet and one Permit. Faults
+ * common to every permit, and each permit's own (its printed condition). The booklet is the authority on
+ * who the bearer is, so a disagreement between the two is always the permit's fault.
+ */
+const PERMIT_WEIGHTS: [PermitForm, number][] = [['RP', 30], ['WP', 26], ['VP', 24], ['PP', 20]];
+const PERMIT_OUTCOMES: [Stamp, number][] = [['APPROVE', 36], ['AMEND', 22], ['REJECT', 34], ['REFER', 8]];
+const PERMIT_COMMON: Record<'AMEND' | 'REJECT' | 'REFER', string[]> = {
+  AMEND: ['permit-name', 'permit-ledgerNo', 'permit-birth', 'permit-prefix'],
+  REJECT: ['expired-id', 'permit-expired', 'permit-other-person', 'photo-other', 'unsealed-permit', 'forged-seal', 'unknown-place', 'missing-id'],
+  REFER: ['qclass-id'],
+};
+/** Each permit's own condition broken (picked about half the time a permit is refused, so its rule matters). */
+const PERMIT_OWN: Record<PermitForm, string[]> = { RP: ['res-from', 'barred'], WP: ['underage'], VP: ['visit-long'], PP: ['prov-district', 'barred'] };
+/** One new kind of fault at a time: none of these before its day. */
+const PERMIT_ERROR_FROM_DAY: Record<string, number> = {
+  'permit-ledgerNo': 2,
+  'permit-birth': 2,
+  'permit-prefix': 6,
+  'permit-other-person': 2,
+  'photo-other': 3,
+  'unsealed-permit': 4,
+  'missing-id': 4,
+  'forged-seal': 9,
+  'unknown-place': 7,
+  barred: 6,
+};
+const TRADES: [string, string][] = [
+  ['Pit hand', 'Kessmoor Colliery'],
+  ['Docker', 'Saltmere Docks'],
+  ['Mill hand', 'Corrow Mills'],
+  ['Porter', 'Hallow Junction Station'],
+  ['Laundress', 'Varrow Steam Laundry'],
+  ['Fish gutter', 'Saltmere Fish Market'],
+  ['Junior clerk', 'Corrow Ministry of Provision'],
+  ['Brickmaker', 'Ostrel Brickfield'],
+  ['Shop boy', 'Fennick Co-operative'],
+  ['Slate dresser', 'Kessmoor Slate Co.'],
+  ['Seamstress', 'Varrow Mantle Works'],
+  ['Lamp boy', 'Ostrel Gasworks'],
+];
+
+/**
+ * The permit a request turns into when an event or arc asks for more of a form at the window: the old
+ * forms map onto the business they stood for; a kind not yet seen (its Handbook page comes later) is a
+ * Residence Permit instead.
+ */
+export function permitForLegacy(form: FormCode | undefined, rng: Rng, day: number): PermitForm | undefined {
+  if (!form) return undefined;
+  const want: PermitForm = isPermitForm(form) ? form : form === 'R-3' ? 'RP' : form === 'P-4' ? 'PP' : form === 'M-7' || form === 'D-1' ? 'VP' : rng.pick([...PERMIT_FORMS]);
+  return day >= PERMIT_FROM_DAY[want] ? want : 'RP';
+}
 
 /** Transactional access to the Ledger's error overlay, so discarded attempts leave no trace. */
 export interface LedgerErrorSink {
@@ -139,6 +193,9 @@ export class CaseGenerator {
   }
 
   private generateInner(rng: Rng, day: number, act: number, opts: GenOptions = {}): Case {
+    // Everyday business is an Identity Booklet and one Permit (Round 7); the old request forms are the
+    // story's, built only when a story case asks for one by name.
+    if (!opts.form || isPermitForm(opts.form)) return this.generatePermit(rng, day, opts);
     for (let attempt = 0; attempt < 30; attempt++) {
       const form = opts.form ?? (rng.weighted(FORM_WEIGHTS_BY_ACT[act] ?? FORM_WEIGHTS_BY_ACT[1]!, ([, w]) => w)[0] as FormCode);
       let outcome = opts.outcome ?? (rng.weighted(OUTCOME_WEIGHTS, ([, w]) => w)[0] as Stamp);
@@ -569,6 +626,256 @@ export class CaseGenerator {
       tutorial: [],
       onStamp: {},
       ledgerKeys: Object.values(people).map((p) => `civic:${p}`),
+      intent: { outcome, error },
+      herrings,
+    };
+  }
+
+  /** A permit case: pick the kind and the fault, build it, and keep it only if the analysis agrees. */
+  private generatePermit(rng: Rng, day: number, opts: GenOptions): Case {
+    const kinds = PERMIT_WEIGHTS.filter(([f]) => day >= PERMIT_FROM_DAY[f]);
+    for (let attempt = 0; attempt < 40; attempt++) {
+      const form = (opts.form as PermitForm | undefined) ?? (rng.weighted(kinds, ([, w]) => w)[0] as PermitForm);
+      let outcome = opts.outcome ?? (rng.weighted(PERMIT_OUTCOMES, ([, w]) => w)[0] as Stamp);
+      // Day 1 is gentle: nobody is sent to the tray but the one Oske shows you.
+      if (outcome === 'REFER' && day < 2 && !opts.outcome) outcome = 'REJECT';
+      const rules = this.ctx().rules;
+      const shown = (e: string) => (e === 'barred' ? rules.some((r) => r.bar?.form === form) : e === 'unknown-place' ? rules.some((r) => r.check === 'map') : e === 'permit-prefix' ? rules.some((r) => r.check === 'prefix') : true);
+      const open = (e: string) => (day >= (PERMIT_ERROR_FROM_DAY[e] ?? 0) && shown(e)) || opts.error === e;
+      let error: string | null = opts.error ?? null;
+      if (!error && outcome !== 'APPROVE') {
+        const own = outcome === 'REJECT' ? PERMIT_OWN[form].filter(open) : [];
+        const common = (PERMIT_COMMON[outcome as 'AMEND' | 'REJECT' | 'REFER'] ?? []).filter(open);
+        const pool = own.length && (rng.chance(0.5) || !common.length) ? own : common;
+        if (!pool.length) continue;
+        error = rng.pick(pool);
+      }
+      const mark = this.sink.mark();
+      try {
+        const c = this.buildPermit(rng, day, form, outcome, error, opts);
+        if (!c) {
+          this.sink.rollback(mark);
+          continue;
+        }
+        const a = analyzeCase(c, this.ctx(), { handbook: true });
+        // A Q booklet is recorded as it stands in the weeks the memo says so (SEAL reads as RECORD).
+        const want = outcome === 'REFER' && this.ctx().params.seal.has('qclass') ? 'SEAL' : outcome;
+        if (a.expected[0] !== want) {
+          this.sink.rollback(mark);
+          continue;
+        }
+        c.expected = a.expected;
+        c.issues = a.issues;
+        c.tags = a.tags;
+        if (c.petitioner) {
+          c.petitioner.ask = [this.askLine(rng, a.issues[0]?.kind ?? 'default', c.petitioner.name)];
+          const p = this.personality(c.petitioner.personality);
+          if (p && a.expected.includes('REJECT') && !a.expected.includes('APPROVE') && rng.chance(p.bribe)) {
+            const n = rng.int(...TUNING.rewards.bribe);
+            c.petitioner.bribe = n;
+            const lines = this.content.coinLines.bribe;
+            if (lines.length) c.petitioner.bribeLine = render(rng.pick(lines), { ...this.templateCtx(), vars: { ...this.templateCtx().vars, n, name: c.petitioner.name } });
+          }
+        }
+        return c;
+      } catch {
+        this.sink.rollback(mark);
+        continue;
+      }
+    }
+    const c = this.buildPermit(rng, day, 'RP', 'APPROVE', null, {}) as Case;
+    const a = analyzeCase(c, this.ctx(), { handbook: true });
+    return { ...c, expected: a.expected, issues: a.issues, tags: a.tags };
+  }
+
+  /** Anyone alive and well of an age (in whole years today), for the permits that take the young too. */
+  private ofAge(rng: Rng, district: string | undefined, today: GameDate, min: number, max: number, pred: (c: Citizen, r: LedgerRecord) => boolean = () => true): Citizen {
+    const ctx = this.ctx();
+    for (let tries = 0; tries < 600; tries++) {
+      const c = rng.pick(this.pop.citizens);
+      if (c.story || c.truth !== 'alive' || this.avoid?.has(c.id)) continue;
+      if (district && c.district !== district) continue;
+      const r = ctx.civic(c.id);
+      if (!r || r.status !== 'alive') continue;
+      const age = ageOn(r.birth, today);
+      if (age < min || age > max || !pred(c, r)) continue;
+      return c;
+    }
+    throw new Error('No suitable citizen found');
+  }
+
+  private buildPermit(rng: Rng, day: number, form: PermitForm, outcome: Stamp, error: string | null, opts: GenOptions): Case | null {
+    const ctx = this.ctx();
+    const today = ctx.today;
+    // Not within three weeks of the birthday that would change the answer: nobody is asked to split a day.
+    const clearOfBirthday = (_c: Citizen, r: LedgerRecord) => {
+      const gap = Math.abs(diffDays({ y: today.y, m: r.birth.m, d: Math.min(r.birth.d, 28) }, today));
+      return gap > 21 && gap < 365 - 21;
+    };
+    let subject: Citizen;
+    if (opts.subjectId) subject = this.pop.byId.get(opts.subjectId) as Citizen;
+    else if (error === 'barred') subject = this.barred(rng, form, today);
+    else if (form === 'WP' && error === 'underage') subject = this.ofAge(rng, opts.district, today, 13, WORK_MIN_AGE - 1, clearOfBirthday);
+    else if (form === 'WP' && rng.chance(0.3)) subject = this.ofAge(rng, opts.district, today, WORK_MIN_AGE, 17, clearOfBirthday);
+    // From day 8, now and then someone from the streets the boundary moved across (an innocent mismatch).
+    else if ((form === 'RP' || form === 'PP') && day >= 8 && !opts.district && !['res-from', 'prov-district', 'unknown-place', 'barred'].includes(error ?? '') && rng.chance(0.15))
+      subject = this.adults(rng, 'ostrel', today, (c) => BOUNDARY_380.some((st) => c.street.includes(st)));
+    else subject = this.adults(rng, opts.district, today);
+    if (!subject) return null;
+    const rec = ctx.civic(subject.id) as LedgerRecord;
+    const id = `p${day}-${rng.int(1000, 999999)}`;
+    const people: Record<string, string> = { subject: subject.id };
+    const idDoc = idBooklet(rec, subject, today, rng);
+    idDoc.values.class = error === 'qclass-id' ? 'Q' : 'General';
+    const listed = this.content.districts.filter((d) => d.listed && d.id !== subject.district);
+    const elsewhere = () => rng.pick(listed);
+    const values: Record<string, string> = { name: `${rec.given} ${rec.surname}`, ledgerNo: rec.ledgerNo, birth: formatOfficial(rec.birth) };
+    const validFor = () => formatOfficial(addDays(today, rng.int(45, 700)));
+    let vars: Record<string, string> = {};
+    switch (form) {
+      case 'RP': {
+        const dest = elsewhere();
+        values.from = idDoc.values.district as string;
+        values.to = dest.name;
+        values.newAddress = `${rng.int(1, 120)} ${rng.pick(dest.streets ?? ['High Street'])}`;
+        values.expiry = validFor();
+        vars = { newDistrict: dest.name };
+        break;
+      }
+      case 'WP': {
+        const [trade, employer] = rng.pick(TRADES);
+        values.trade = trade;
+        values.employer = employer;
+        values.expiry = validFor();
+        vars = { trade: trade.toLowerCase(), employer };
+        break;
+      }
+      case 'VP': {
+        const dest = elsewhere();
+        const start = addDays(today, rng.int(0, 4));
+        // At most 14 days; sometimes exactly 14 (that is allowed: read the dates, don't guess).
+        const days = error === 'visit-long' ? rng.int(VISIT_MAX_DAYS + 3, VISIT_MAX_DAYS + 24) : rng.chance(0.2) ? VISIT_MAX_DAYS : rng.int(3, VISIT_MAX_DAYS - 1);
+        values.visiting = dest.name;
+        values.host = `${rng.pick(rng.chance(0.5) ? this.content.populationNames.female : this.content.populationNames.male)} ${rng.pick(this.content.populationNames.common)}`;
+        values.from = formatOfficial(start);
+        values.expiry = formatOfficial(addDays(start, days - 1));
+        vars = { newDistrict: dest.name, host: values.host, relation: rng.pick(['mother', 'sister', 'aunt', 'father', 'brother', 'daughter', 'grandmother']) };
+        break;
+      }
+      case 'PP': {
+        values.district = idDoc.values.district as string;
+        values.household = String(rng.int(1, 7));
+        values.expiry = validFor();
+        break;
+      }
+    }
+    const permit: Doc = { id: docId('pm'), type: PERMIT_DOC[form], roles: { subject: subject.id }, values, sealed: true, stamps: [] };
+    const docs: Doc[] = [permit, idDoc];
+
+    switch (error) {
+      case null:
+        break;
+      case 'permit-name':
+        values.name = misspell(rng, values.name as string);
+        break;
+      case 'permit-ledgerNo':
+        values.ledgerNo = transposeDigits(rng, values.ledgerNo as string);
+        break;
+      case 'permit-birth':
+        values.birth = formatOfficial(nudgeDate(rng, rec.birth));
+        break;
+      case 'permit-prefix': {
+        const own = this.content.districtById.get(subject.district)?.prefix;
+        const others = this.content.districts.filter((d) => d.listed && d.prefix !== own).map((d) => d.prefix);
+        values.ledgerNo = withPrefix(values.ledgerNo as string, rng.pick(others));
+        break;
+      }
+      case 'permit-other-person':
+        values.birth = formatOfficial(farDate(rng, rec.birth));
+        values.ledgerNo = `${(values.ledgerNo as string).slice(0, 3)}${rng.int(1000, 9999)}-${String(rng.int(0, 9999)).padStart(4, '0')}`;
+        break;
+      case 'expired-id': {
+        const grace = ctx.params.grace.find((g) => districtName(g.district) === idDoc.values.district)?.days ?? 0;
+        idDoc.values.expiry = formatOfficial(addDays(today, -rng.int(3 + grace, 400 + grace)));
+        break;
+      }
+      case 'permit-expired':
+        if (form === 'VP') {
+          const end = addDays(today, -rng.int(2, 40));
+          values.from = formatOfficial(addDays(end, -rng.int(2, VISIT_MAX_DAYS - 1)));
+          values.expiry = formatOfficial(end);
+        } else values.expiry = formatOfficial(addDays(today, -rng.int(2, 300)));
+        break;
+      case 'photo-other': {
+        const own = idDoc.photo;
+        for (let k = 0; k < 200; k++) {
+          const o = rng.pick(this.pop.citizens);
+          if (o.id === subject.id || o.sex !== subject.sex || Math.abs(o.birth.y - subject.birth.y) > 12) continue;
+          const p = portraitFor(o, today);
+          if (own && !clearlyDifferent(p, own)) continue;
+          idDoc.photo = { ...p, hair: p.hair, clothes: p.clothes };
+          idDoc.photoOf = o.id;
+          break;
+        }
+        if (!idDoc.photoOf) return null;
+        break;
+      }
+      case 'unsealed-permit':
+        permit.sealed = false;
+        break;
+      case 'forged-seal':
+        permit.sealForged = true;
+        break;
+      case 'unknown-place': {
+        const place = rng.pick(UNMAPPED_PLACES.filter((p) => !onMap(this.content, p)));
+        if (form === 'RP' && rng.chance(0.5)) values.to = place;
+        else if (form === 'VP' && rng.chance(0.5)) values.visiting = place;
+        else idDoc.values.district = place;
+        break;
+      }
+      case 'missing-id':
+        docs.splice(1, 1);
+        break;
+      case 'res-from':
+      case 'prov-district':
+        values[form === 'RP' ? 'from' : 'district'] = elsewhere().name;
+        break;
+      default:
+        break; // realised in the choice of subject or dates (underage, visit-long, barred, qclass-id)
+    }
+
+    const herrings: string[] = [];
+    // The redraw of 380: the booklet (from before) says Ostrel; the permit (issued since) says Hallow Junction.
+    const key = form === 'RP' ? 'from' : form === 'PP' ? 'district' : null;
+    if (key && values[key] === 'Ostrel' && BOUNDARY_380.some((st) => subject.street.includes(st)) && day >= 8 && error !== 'res-from' && error !== 'prov-district') {
+      values[key] = 'Hallow Junction';
+      herrings.push('boundary-380');
+    }
+    // Near misses that look wrong to a guess and are right to a count: sixteen is old enough, fourteen days is a visit.
+    if (form === 'WP' && error !== 'underage' && ageOn(rec.birth, today) < 18) herrings.push('work-young');
+    if (form === 'VP' && error !== 'visit-long' && error !== 'permit-expired' && values.from && values.expiry && diffDays(parseOfficial(values.expiry) as GameDate, parseOfficial(values.from) as GameDate) + 1 === VISIT_MAX_DAYS) herrings.push('visit-fourteen');
+    // The flood grace: a Saltmere booklet a few days out of date is fine while the rule stands.
+    const grace = ctx.params.grace.find((g) => districtName(g.district) === idDoc.values.district);
+    if (grace && error !== 'expired-id' && docs.includes(idDoc) && rng.chance(0.6)) {
+      idDoc.values.expiry = formatOfficial(addDays(today, -rng.int(2, Math.max(2, grace.days - 2))));
+      herrings.push('flood-grace');
+    }
+    const petitioner = opts.petitioner === false ? null : this.petitioner(rng, subject, form, vars, today);
+    return {
+      id,
+      day,
+      form,
+      subjectId: subject.id,
+      people,
+      docs,
+      petitioner,
+      expected: [],
+      issues: [],
+      tags: {},
+      authored: null,
+      tutorial: [],
+      onStamp: {},
+      ledgerKeys: [`civic:${subject.id}`],
       intent: { outcome, error },
       herrings,
     };

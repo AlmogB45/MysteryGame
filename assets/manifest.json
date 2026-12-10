@@ -479,6 +479,42 @@
       "status": "placeholder"
     },
     {
+      "key": "doc.permit_prov",
+      "kind": "image",
+      "file": "img/doc_permit_prov.png",
+      "width": 196,
+      "height": 128,
+      "notes": "Provision Permit card (blue, loaf emblem).",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.permit_res",
+      "kind": "image",
+      "file": "img/doc_permit_res.png",
+      "width": 196,
+      "height": 128,
+      "notes": "Residence Permit card (green, house emblem).",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.permit_visit",
+      "kind": "image",
+      "file": "img/doc_permit_visit.png",
+      "width": 196,
+      "height": 128,
+      "notes": "Visitation Permit card (rose, door emblem).",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.permit_work",
+      "kind": "image",
+      "file": "img/doc_permit_work.png",
+      "width": 196,
+      "height": 128,
+      "notes": "Work Permit card (ochre, hammer emblem).",
+      "status": "placeholder"
+    },
+    {
       "key": "doc.photo",
       "kind": "image",
       "file": "img/doc_photo.png",

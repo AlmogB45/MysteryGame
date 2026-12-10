@@ -7,20 +7,20 @@ events:
     minDay: 3
     title: Wedding week
     notice: The banns season. Half of Ostrel seems to be getting married, or trying to.
-    shift: { extraForm: M-7, extraCount: 2 }
+    shift: { extraForm: VP, extraCount: 2 }
     feedTags: [weddings]
   - id: removals
     weight: 3
     minDay: 2
     title: Quarter day
     notice: Leases run out on quarter day. Everyone is moving house, and the Ledger must know.
-    shift: { extraForm: R-3, extraCount: 2 }
+    shift: { extraForm: RP, extraCount: 2 }
   - id: ration-queue
     weight: 3
     minDay: 4
     title: Card trouble
-    notice: The Provision office in Fennick has cancelled a batch of cards by mistake. They all come to you.
-    shift: { extraForm: P-4, extraCount: 2 }
+    notice: The Provision office in Fennick has cancelled a batch of permits by mistake. They all come again to you.
+    shift: { extraForm: PP, extraCount: 2 }
     feedTags: [rations]
   - id: cake
     weight: 2

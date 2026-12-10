@@ -6,7 +6,8 @@ import type { PortraitSpec } from '../../ui/portraitLayout';
 export type Stamp = 'APPROVE' | 'AMEND' | 'REJECT' | 'REFER' | 'SEAL' | 'HERON';
 export const BASIC_STAMPS: Stamp[] = ['APPROVE', 'AMEND', 'REJECT', 'REFER'];
 
-export type FormCode = 'L-12' | 'R-3' | 'D-1' | 'P-4' | 'Q-9' | 'M-7' | 'RR-1' | 'STORY';
+/** Request forms (the story's papers) and, from Round 7, the four permits of everyday business. */
+export type FormCode = 'L-12' | 'R-3' | 'D-1' | 'P-4' | 'Q-9' | 'M-7' | 'RR-1' | 'STORY' | 'RP' | 'WP' | 'VP' | 'PP';
 
 export interface StampMark {
   stamp: Stamp;
@@ -94,7 +95,9 @@ export type IssueKind =
   /** A place on a paper that is on no map of Anselbury (the Handbook's map). */
   | 'unknown-place'
   /** A request a sanction in the Handbook forbids (born in the barred years, of the barred district). */
-  | 'barred';
+  | 'barred'
+  /** A Visitation Permit for longer than a visit may last. */
+  | 'visit-long';
 
 export type Severity = 'clerical' | 'substantive' | 'restricted';
 

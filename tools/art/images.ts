@@ -527,6 +527,59 @@ const docId: ImageGen = (w, h, rng) => {
   return r;
 };
 
+/**
+ * Round 7: a permit card. Each kind is its own colour of card with its own emblem in the band (so the
+ * colour is never the only way to tell them apart), a guilloche of the same colour, and a ruled strip
+ * along the foot where its condition is printed.
+ */
+type Emblem = 'house' | 'hammer' | 'door' | 'loaf';
+function permitStock(tint: number, emblem: Emblem): ImageGen {
+  return (w, h, rng) => {
+    const r = new Raster(w, h);
+    paper(r, rng, { base: mix(PAL.cream, tint, 0.2), edge: mix(PAL.paperShadow, tint, 0.3), fibre: mix(PAL.paperShadow, tint, 0.25) });
+    // guilloche: two interleaved waves across the body
+    for (let x = 6; x < w - 6; x++)
+      for (let k = 0; k < 6; k++) {
+        const y0 = 24 + k * 15;
+        r.set(x, y0 + Math.round(Math.sin(x / 7 + k) * 3), mix(tint, PAL.cream, 0.62));
+        r.set(x, y0 + Math.round(Math.cos(x / 5 + k * 2) * 2), mix(tint, PAL.cream, 0.75));
+      }
+    // the band: a light wash of the card's colour with a strong rule under it
+    r.rect(3, 3, w - 6, 15, mix(tint, PAL.cream, 0.55));
+    r.rect(3, 18, w - 6, 1, tint);
+    r.rect(3, 19, w - 6, 1, mix(tint, PAL.black, 0.3), 120);
+    // a colour stripe down the left edge, and a double border
+    r.rect(0, 0, 3, h, tint);
+    r.outline(5, 21, w - 10, h - 26, mix(tint, PAL.black, 0.15), 150);
+    // the emblem, left in the band
+    const ex = 10,
+      ey = 5,
+      ink = mix(tint, PAL.black, 0.35);
+    if (emblem === 'house') {
+      r.poly([[ex, ey + 5], [ex + 5, ey], [ex + 10, ey + 5]], ink);
+      r.rect(ex + 1, ey + 5, 8, 6, ink);
+      r.rect(ex + 4, ey + 7, 2, 4, mix(tint, PAL.cream, 0.55));
+    } else if (emblem === 'hammer') {
+      r.rect(ex + 1, ey, 8, 3, ink);
+      r.rect(ex + 4, ey + 3, 2, 8, ink);
+      r.rect(ex, ey + 1, 1, 1, ink);
+    } else if (emblem === 'door') {
+      r.rect(ex + 1, ey, 8, 11, ink);
+      r.rect(ex + 3, ey + 2, 4, 9, mix(tint, PAL.cream, 0.55));
+      r.set(ex + 6, ey + 6, ink);
+    } else {
+      r.ellipse(ex + 5, ey + 7, 5, 4, ink);
+      for (let k = 0; k < 3; k++) r.rect(ex + 2 + k * 3, ey + 4, 1, 3, mix(tint, PAL.cream, 0.55));
+    }
+    // the condition strip along the foot
+    r.rect(8, h - 26, w - 16, 1, mix(tint, PAL.black, 0.2), 200);
+    r.rect(8, h - 4, w - 16, 1, mix(tint, PAL.black, 0.2), 90);
+    // the seal ring's guide
+    r.ring(w - 20, h - 38, 13, mix(tint, PAL.cream, 0.45), 1);
+    return r;
+  };
+}
+
 const docCertificate: ImageGen = (w, h, rng) => {
   const r = new Raster(w, h);
   paper(r, rng, { base: PAL.cream, edge: PAL.paperShadow, fibre: PAL.paperShadow });
@@ -1267,6 +1320,10 @@ export const IMAGE_GENERATORS: Record<string, ImageGen> = {
   'doc.photo': docPhoto,
   'doc.newspaper': docNewspaper,
   'doc.card': docCard,
+  'doc.permit_res': permitStock(0x5e8a5a, 'house'),
+  'doc.permit_work': permitStock(0xb8862a, 'hammer'),
+  'doc.permit_visit': permitStock(0xb05868, 'door'),
+  'doc.permit_prov': permitStock(0x4a6a9a, 'loaf'),
   'doc.manifest': docManifest,
   'portrait.parts': portraitParts,
   ...Object.fromEntries(Object.keys(NAMED_PORTRAITS).map((id) => [`portrait.${id}`, namedPortrait(id)])),

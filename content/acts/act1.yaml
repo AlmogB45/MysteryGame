@@ -22,27 +22,27 @@ days:
     cases:
       - id: d1.c1
         order: 1
-        form: L-12
+        form: RP
         outcome: APPROVE
         error: null
         district: ostrel
         tutorial:
-          - A Correction of Record. Read the request first.
-          - "THE THREAD: click the \"Correct entry\", then the same entry on the Certificate of Birth. Does it match?"
-          - If the papers agree with themselves, stamp SO RECORDED (1), anywhere on the request.
+          - "Two papers: the bearer's Identity Booklet, and a permit. This one is green: a Residence Permit."
+          - "THE THREAD: click the permit's Name, then the booklet's Name. A pin goes in at each end. Do they match?"
+          - "Its condition is printed along the foot: FROM must be the booklet's District. If everything agrees, stamp SO RECORDED (1) on the permit."
       - id: d1.c2
         order: 2
-        form: R-3
+        form: RP
         outcome: AMEND
-        error: form-name
+        error: permit-name
         district: ostrel
         tutorial:
-          - Click the Name on the request, then the Name on the booklet.
-          - "A mismatch. To contest it: pick up CONTESTED (2) and choose the end of your thread that is wrong. The slip fills itself from the other end."
+          - Click the Name on the permit, then the Name on the booklet.
+          - "A mismatch. The booklet says who they are, so the permit is wrong. Pick up CONTESTED (2) and choose the permit's end. The slip fills itself from the booklet."
           - QUESTION (Q) asks the petitioner about a mismatch first, if you want to hear it.
       - id: d1.c3
         order: 3
-        form: R-3
+        form: RP
         outcome: REJECT
         error: expired-id
         district: kessmoor
@@ -51,11 +51,12 @@ days:
           - An expired booklet is CONTESTED. Choose the booklet's date as the wrong end; the calendar has today's date.
       - id: d1.c4
         order: 4
-        form: Q-9
+        form: RP
         outcome: REFER
+        error: qclass-id
         tutorial:
-          - A Remembrance Inquiry. Look at the file's Class.
-          - Q files are not ours. Drag the request into Oske's tray, by the door. Don't stamp it.
+          - Look at the booklet's Class, under the address.
+          - Q files are not ours. Drag the permit into Oske's tray, by the door. Don't stamp it.
         onStamp:
           REFER: { flags: { d1ReferredQ: true }, relationship: { oske: 1 } }
           APPROVE: { flags: { d1KeptQ: true }, relationship: { oske: -1 } }
@@ -305,19 +306,19 @@ dialogues:
       - { who: oske, text: "Provision Records, your slip says." }
       - { who: narrator, text: "Deputy Registrar Oske looked at the routing slip for longer than it took to read it." }
       - { who: oske, text: "Well. The slip has brought you here, and here you are. The Office of Closed Records." }
-      - { who: oske, text: "Corrections only. Spellings, dates, addresses. People bring papers to the window, and you read them." }
+      - { who: oske, text: "Permits, mostly. Somebody wants to move, or work, or visit, or draw rations. They bring their booklet and a permit, and you read the two together." }
       - { who: oske, text: "You have two stamps. Two powers. SO RECORDED, in black: the papers agree, the record goes through. CONTESTED, in red: they don't, and you write a slip to say where, and what's true, and how you know." }
       - { who: oske, text: "We don't decide what's true. We decide whether the paper agrees with itself." }
       - { who: oske, text: "Anything marked Q goes in my tray, there, by the door. You'll find it quiet work." }
-      - { who: oske, text: "Rulebook on your left. Terminal on your right. The bell goes at five." }
+      - { who: oske, text: "Each permit has its own colour and its own condition, printed along the foot. The Handbook on your left has the rest. The bell goes at five." }
       - { who: narrator, text: "He folded the slip once, and then again, and put it in his waistcoat pocket." }
 
   - id: oske.d1.qcall
     lines:
-      - { who: oske, text: "Oske. The Q-9 — the Remembrance file.", if: "flag:d1ReferredQ" }
+      - { who: oske, text: "Oske. The booklet marked Q.", if: "flag:d1ReferredQ" }
       - { who: oske, text: "You sent it up. That's right. That's exactly right.", if: "flag:d1ReferredQ" }
       - { who: oske, text: "We don't open those at the counter. People think they want to know things.", if: "flag:d1ReferredQ" }
-      - { who: oske, text: "Oske. You stamped a Q file at the counter.", if: "!flag:d1ReferredQ" }
+      - { who: oske, text: "Oske. You stamped a Q booklet's permit at the counter.", if: "!flag:d1ReferredQ" }
       - { who: oske, text: "First day. No harm done. But Q comes to me. Always.", if: "!flag:d1ReferredQ" }
       - { who: oske, text: "Carry on." }
 

@@ -19,6 +19,7 @@ import { acceptedActions, legacyRuling, type Action } from '../cases/verdict';
 import { contestableEnd, scoreSlip, type ContestOption, type CorrectionSlip, type SlipScore } from '../cases/slip';
 import { pullThread, refFromKey, type Thread } from '../cases/thread';
 import { refValue } from '../cases/crossref';
+import { governedKey } from '../cases/permits';
 
 export interface ActResult {
   verdict: Verdict;
@@ -235,12 +236,24 @@ export class Shift {
     const out: ContestOption[] = [];
     for (const t of [...this.currentThreads()].reverse()) {
       if (t.result !== 'mismatch' || t.explained) continue;
-      for (const [end, other] of [
+      const pairs: [string, string][] = [
         [t.a, t.b],
         [t.b, t.a],
-      ] as const) {
+      ];
+      // A thread from a permit's printed condition: the entry it governs (FROM, DISTRICT, UNTIL) is a
+      // candidate too, with the other end as its truth (the booklet's District).
+      const cond = [t.a, t.b].find((e) => e.endsWith('._cond'));
+      if (cond) {
+        const docId = cond.split('.')[0] as string;
+        const doc = desk.find((d) => d.id === docId);
+        const check = doc ? this.game.content.docTypeById.get(doc.type)?.condition?.check : undefined;
+        const key = check ? governedKey(check) : null;
+        const other = cond === t.a ? t.b : t.a;
+        if (key && `${docId}.${key}` !== other) pairs.unshift([`${docId}.${key}`, other]);
+      }
+      for (const [end, other] of pairs) {
         if (!contestableEnd(end)) continue;
-        const value = refValue(this.game.content, c, desk, refFromKey(other), this.plan.date, refFromKey(end));
+        const value = other.endsWith('._cond') ? null : refValue(this.game.content, c, desk, refFromKey(other), this.plan.date, refFromKey(end));
         out.push({ threadId: t.id, other, slip: { field: end, value, source: `thread:${t.id}` } });
       }
     }
@@ -271,7 +284,7 @@ export class Shift {
       const where: [string, RegExp][] = [
         ['married-name', /^name[AB]?$/],
         ['fennick-year', /^birth/],
-        ['boundary-380', /^(district|address)$/],
+        ['boundary-380', /^(district|address|from)$/],
         ['old-p4', /^_rev$/],
         ['flood-grace', /^expiry$/],
         ['ration-quarter-day', /^(deathDate|lostDate)$/],

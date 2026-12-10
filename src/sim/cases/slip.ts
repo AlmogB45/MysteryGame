@@ -27,9 +27,9 @@ export interface ContestOption {
   slip: CorrectionSlip;
 }
 
-/** Can this end of a thread be the wrong entry? An entry on a paper, or the face; never the calendar, a clause or a hand. */
+/** Can this end of a thread be the wrong entry? An entry on a paper, or the face; never the calendar, a clause, a permit's printed condition or a hand. */
 export function contestableEnd(ref: string): boolean {
-  return ref === 'face' || (ref.includes('.') && !ref.startsWith('rule:') && !ref.startsWith('hand:'));
+  return ref === 'face' || (ref.includes('.') && !ref.startsWith('rule:') && !ref.startsWith('hand:') && !ref.endsWith('._cond'));
 }
 
 export type SlipResult = 'full' | 'partial' | 'wrong-reason' | 'none';

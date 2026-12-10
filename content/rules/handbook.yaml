@@ -27,15 +27,15 @@ rules:
     section: Restrictions
     title: The Coal Order
     short: No one born 350–369 may move out of Kessmoor.
-    text: For the winter, a Change of Residence (R-3) out of Kessmoor is closed to anyone born between 350 and 369. The pits need every pair of hands. CONTESTED — cross-reference the date of birth with this page.
+    text: For the winter, a Residence Permit out of Kessmoor is closed to anyone born between 350 and 369. The pits need every pair of hands. CONTESTED — cross-reference the date of birth with this page.
     memo: { author: Ministry of Provision, date: 7.III.388 }
-    bar: { form: R-3, born: [350, 369], district: kessmoor }
+    bar: { form: RP, born: [350, 369], district: kessmoor }
 
   - id: bar.dole
     from: 11
     section: Restrictions
     title: The Elders' Dole
-    short: Fennick holders born before 340 draw the Dole, not a Provision Card.
-    text: Since the requisition, Fennick's elders draw the Elders' Dole at the depot. A Provision Card (P-4) is not reinstated for a Fennick holder born before 340. CONTESTED — cross-reference the date of birth with this page.
+    short: Fennick holders born before 340 draw the Dole, not a Provision Permit.
+    text: Since the requisition, Fennick's elders draw the Elders' Dole at the depot. A Provision Permit is not granted to a Fennick holder born before 340. CONTESTED — cross-reference the date of birth with this page.
     memo: { author: Ministry of Provision, date: 12.III.388 }
-    bar: { form: P-4, born: [0, 339], district: fennick }
+    bar: { form: PP, born: [0, 339], district: fennick }

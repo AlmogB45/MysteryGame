@@ -195,13 +195,14 @@ describe('round 3 play-through regressions', () => {
       for (let n = 0; n < 12; n++) {
         const c = s.next();
         if (!c) break;
-        const cert = c.docs.find((d) => d.type === 'birth_cert');
+        // Round 7: the window's innocent mismatch is the redraw of 380 (old booklet Ostrel, new permit Hallow Junction).
         const book = c.docs.find((d) => d.type === 'id_booklet');
-        if (c.herrings?.includes('married-name') && cert && book && c.petitioner) {
-          const t = s.thread({ kind: 'field', docId: book.id, field: 'name' }, { kind: 'field', docId: cert.id, field: 'name' });
+        const permit = c.docs[0];
+        if (c.herrings?.includes('boundary-380') && permit && book && c.petitioner) {
+          const t = s.thread({ kind: 'field', docId: book.id, field: 'district' }, { kind: 'field', docId: permit.id, field: c.form === 'RP' ? 'from' : 'district' });
           expect(t).not.toBeNull();
           const said = s.question(t!.id) ?? '';
-          expect(content.petitionerLines.ask['herring-married-name'], said).toContain(said);
+          expect(content.petitionerLines.ask['herring-boundary-380'], said).toContain(said);
           asked++;
         }
         const sol = solveCase(s, c);

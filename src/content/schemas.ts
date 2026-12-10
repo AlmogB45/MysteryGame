@@ -98,6 +98,8 @@ export const DocFieldSchema = z.object({
   y: z.number(),
   w: z.number(),
   size: z.number().optional(),
+  /** Not printed at all when the paper has no value for it. */
+  optional: z.boolean().default(false),
 });
 
 export const DocTypeSchema = z.object({
@@ -111,6 +113,10 @@ export const DocTypeSchema = z.object({
   photo: z.object({ x: z.number(), y: z.number(), w: z.number(), h: z.number() }).optional(),
   seal: z.object({ x: z.number(), y: z.number() }).optional(),
   body: z.object({ x: z.number(), y: z.number(), w: z.number(), face: z.string(), size: z.number() }).optional(),
+  /** A permit's own condition, printed along its foot; a thread from it checks it (src/sim/cases/permits.ts). */
+  condition: z.object({ text: z.string(), check: z.enum(['from-district', 'own-district', 'min-age', 'visit-length']), x: z.number(), y: z.number(), w: z.number() }).optional(),
+  /** Card colour of a permit (its band and the swatch on its Handbook page). */
+  tint: z.string().optional(),
   fields: z.array(DocFieldSchema),
 });
 
@@ -150,8 +156,12 @@ export const RuleSchema = z.object({
   check: z.enum(['map', 'prefix']).optional(),
   /** A sanction: requests on `form` from people born in the years `born` (and of `district`) are barred. */
   bar: z.object({ form: z.string(), born: z.tuple([z.number().int(), z.number().int()]), district: z.string().optional() }).optional(),
+  /** A Handbook page about one kind of permit (Round 7): shows its card's colour; a thread from it checks the permit's condition. */
+  permit: z.enum(['RP', 'WP', 'VP', 'PP']).optional(),
   /** The fact in one line, set large in the Handbook above the full text. */
   short: z.string().optional(),
+  /** The forms this page is about, when nothing else says so: shown only on days one comes (src/sim/cases/handbook.ts). */
+  forms: z.array(z.string()).default([]),
 });
 
 // ---------------- petitioner dialogue ----------------
@@ -230,7 +240,7 @@ export const AuthoredDocSchema = z.object({
 export const AuthoredCaseSchema = z.object({
   id: Id,
   order: z.number().optional(),
-  form: z.enum(['L-12', 'R-3', 'D-1', 'P-4', 'Q-9', 'M-7', 'RR-1', 'STORY']),
+  form: z.enum(['L-12', 'R-3', 'D-1', 'P-4', 'Q-9', 'M-7', 'RR-1', 'STORY', 'RP', 'WP', 'VP', 'PP']),
   outcome: z.enum(['APPROVE', 'AMEND', 'REJECT', 'REFER']).optional(),
   error: z.string().nullable().optional(),
   district: z.string().optional(),
@@ -373,7 +383,7 @@ export const EventSchema = z.object({
       fewerPetitioners: z.number().int().optional(),
       lateStartMinutes: z.number().int().optional(),
       quotaDelta: z.number().int().optional(),
-      extraForm: z.enum(['L-12', 'R-3', 'D-1', 'P-4', 'Q-9', 'M-7']).optional(),
+      extraForm: z.enum(['L-12', 'R-3', 'D-1', 'P-4', 'Q-9', 'M-7', 'RP', 'WP', 'VP', 'PP']).optional(),
       extraCount: z.number().int().optional(),
     })
     .default({}),
@@ -641,7 +651,7 @@ export const ArcSchema = z.object({
   radio: z.array(z.string()).default([]),
   posters: z.array(z.string()).default([]),
   street: z.array(z.string()).default([]),
-  extraCases: z.array(z.object({ form: z.enum(['L-12', 'R-3', 'D-1', 'P-4', 'Q-9', 'M-7']), count: z.number().int().default(1), district: z.string().optional() })).default([]),
+  extraCases: z.array(z.object({ form: z.enum(['L-12', 'R-3', 'D-1', 'P-4', 'Q-9', 'M-7', 'RP', 'WP', 'VP', 'PP']), count: z.number().int().default(1), district: z.string().optional() })).default([]),
   feedTags: z.array(z.string()).default([]),
   flags: z.record(z.string(), z.union([z.boolean(), z.number(), z.string()])).default({}),
   /** Flags set the morning after the arc ends (to undo what it did). */

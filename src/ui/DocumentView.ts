@@ -8,7 +8,7 @@ import Phaser from 'phaser';
 import type { BaseScene } from '../scenes/BaseScene';
 import type { DocType } from '../content/schemas';
 import type { Doc, StampMark, Stamp } from '../sim/cases/types';
-import { PAL, hex } from './palette';
+import { PAL, hex, mix as mixColor } from './palette';
 import { makePortrait } from './portrait';
 import { getZoom } from '../app/viewport';
 import { buildStyle } from './fonts';
@@ -232,10 +232,14 @@ export class DocumentView extends Phaser.GameObjects.Container {
       : headerText
         ? [[headerText, this.dw / 2, this.dw - 16]]
         : [];
+    // A permit's band is its colour: the title sits in it, dark, clear of the emblem on the left.
+    const tint = t?.tint ? parseInt(t.tint.slice(1), 16) : null;
     for (const [text, cx, room] of heads) {
-      const hdr = bs.txt(cx, t?.terminal ? 3 : spine ? 6 : 10, text.toUpperCase(), { face: 'label', size: 5, color: PAL.inkSoft, align: 'center', fixedFace: false });
+      const hdr = tint
+        ? bs.txt(cx + 6, 6, text.toUpperCase(), { face: 'label', size: 6.5, color: mixColor(tint, 0x000000, 0.45), align: 'center', fixedFace: false })
+        : bs.txt(cx, t?.terminal ? 3 : spine ? 6 : 10, text.toUpperCase(), { face: 'label', size: 5, color: PAL.inkSoft, align: 'center', fixedFace: false });
       hdr.setOrigin(0.5, 0);
-      fit(hdr, room, 8);
+      fit(hdr, tint ? room - 24 : room, tint ? 10 : 8);
       this.addBody(hdr);
     }
     // The paper as a whole (circle it when the fault is the paper itself: a carbon, a missing enclosure).
@@ -250,16 +254,19 @@ export class DocumentView extends Phaser.GameObjects.Container {
     }
     // Fields
     for (const f of t?.fields ?? []) {
+      if (f.optional && d.values[f.key] === undefined) continue;
       // Printed labels are small and stay small (a larger text setting must not push them into the entry).
       const room = Math.max(20, Math.min(f.w + 20, this.dw - f.x - 4));
-      const label = bs.txt(f.x, f.y, f.label, { face: 'label', size: 4.5, color: PAL.inkFaded });
+      const label = bs.txt(f.x, f.y, f.label, { face: 'label', size: tint ? 5 : 4.5, color: tint ? mixColor(tint, PAL.ink, 0.6) : PAL.inkFaded });
       fit(label, room, 7);
       this.addBody(label);
       const value = d.values[f.key] ?? '';
       const isSig = f.attr === 'signature';
       const face = isSig || this.hand() ? 'hand' : typeFace;
       const size = f.size ?? (face === 'hand' ? 7 : face === 'terminal' ? 8 : 6.5);
-      const vt = bs.txt(f.x, f.y + 5, value, { face, size, color: face === 'terminal' ? PAL.ink : inkColor });
+      // A Q in a booklet's Class is stamped in red: it is the one thing on the booklet that is not the clerk's.
+      const isQ = f.attr === 'recordClass' && value.trim().toUpperCase() === 'Q';
+      const vt = bs.txt(f.x, f.y + 5, value, { face, size, color: isQ ? PAL.stampRed : face === 'terminal' ? PAL.ink : inkColor, bold: isQ });
       // The entry fits its box and the paper (the right page of a booklet used to cut "Hallow Junction").
       fit(vt, Math.min(f.w, this.dw - f.x - 3), 13);
       vt.setAlpha(fade);
@@ -273,6 +280,17 @@ export class DocumentView extends Phaser.GameObjects.Container {
         this.addBody(ghost);
         this.hiddenLayers.push(ghost);
       }
+    }
+    // A permit's own condition, printed along its foot under CONDITIONS. A thread from it checks it.
+    if (t?.condition) {
+      const c = t.condition;
+      const head = bs.txt(c.x, c.y, 'CONDITIONS', { face: 'label', size: 4.5, color: tint ? mixColor(tint, PAL.ink, 0.5) : PAL.inkFaded });
+      fit(head, c.w, 6);
+      this.addBody(head);
+      const ct = bs.txt(c.x, c.y + 6, c.text, { face: 'type', size: 6, color: PAL.ink, wrap: c.w, lineSpacing: 0 });
+      fit(ct, c.w, this.dh - c.y - 8);
+      this.addBody(ct);
+      this.fieldZone('_cond', new Phaser.Geom.Rectangle(c.x - 1, c.y - 1, c.w + 2, this.dh - c.y - 1));
     }
     // Free-text body
     if (t?.body && d.body) {

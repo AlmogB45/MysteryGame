@@ -68,3 +68,17 @@ export function barWho(content: Content, rule: Rule): string {
   const years = b.born[0] === b.born[1] ? `born in ${b.born[0]}` : b.born[0] <= 0 ? `born before ${b.born[1] + 1}` : `born ${b.born[0]}–${b.born[1]}`;
   return b.district ? `${years}, of ${content.districtById.get(b.district)?.name ?? b.district}` : years;
 }
+
+/**
+ * Round 7: the Handbook shows a page about a request form only on a day that form comes to the window
+ * (everyday business is a booklet and a permit; L-12, R-3, P-4, Q-9 are the story's papers, and their
+ * pages on every other day were clutter). Pages about no form in particular are always shown.
+ */
+export function handbookShows(rule: Rule, formsToday: ReadonlySet<string>): boolean {
+  const forms = new Set<string>([...rule.forms, ...Object.keys(rule.requires), ...Object.keys(rule.revision), ...rule.allow.map((a) => a.form ?? '').filter(Boolean)]);
+  if (rule.cite?.form) forms.add(rule.cite.form);
+  if (rule.bar) forms.add(rule.bar.form);
+  if (rule.permit) forms.add(rule.permit);
+  if (!forms.size) return true;
+  return [...forms].some((f) => formsToday.has(f) || f === 'RP' || f === 'WP' || f === 'VP' || f === 'PP');
+}

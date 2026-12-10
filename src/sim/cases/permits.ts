@@ -1,0 +1,79 @@
+/**
+ * Round 7: the window's everyday business is two papers — the bearer's Identity Booklet and one Permit.
+ * Four kinds of permit, each on its own colour of card, each carrying its own condition printed along
+ * its foot (docs/DESK_REDESIGN.md §13). The conditions as functions, shared by the thread (what a thread
+ * from a permit's CONDITIONS says) and the analyzer (what is really wrong), so the two always agree.
+ */
+import { compareDates, diffDays, parseOfficial, type GameDate } from '../calendar/calendar';
+
+export const PERMIT_FORMS = ['RP', 'WP', 'VP', 'PP'] as const;
+export type PermitForm = (typeof PERMIT_FORMS)[number];
+
+export function isPermitForm(form: string): form is PermitForm {
+  return (PERMIT_FORMS as readonly string[]).includes(form);
+}
+
+/** The doc type of each permit. */
+export const PERMIT_DOC: Record<PermitForm, string> = {
+  RP: 'permit_residence',
+  WP: 'permit_work',
+  VP: 'permit_visit',
+  PP: 'permit_provision',
+};
+
+/** The day each kind first comes to the window (one new paper at a time). */
+export const PERMIT_FROM_DAY: Record<PermitForm, number> = { RP: 1, WP: 2, VP: 3, PP: 4 };
+
+/** Work: the bearer must be this old on the day of issue. */
+export const WORK_MIN_AGE = 16;
+/** Visitation: a visit may last this many days at most (from the first day to the last, inclusive). */
+export const VISIT_MAX_DAYS = 14;
+
+/** What a permit's printed condition checks. */
+export type ConditionCheck = 'from-district' | 'own-district' | 'min-age' | 'visit-length';
+
+/** The permit entry a condition governs: the one a contest from a thread to CONDITIONS is about. */
+export function governedKey(check: ConditionCheck): string | null {
+  return check === 'from-district' ? 'from' : check === 'own-district' ? 'district' : check === 'visit-length' ? 'expiry' : null;
+}
+
+/** Whole years of age on a day. */
+export function ageOn(birth: GameDate, on: GameDate): number {
+  let age = on.y - birth.y;
+  if (on.m < birth.m || (on.m === birth.m && on.d < birth.d)) age--;
+  return age;
+}
+
+/** Days from one date to another, counting both (1.III to 14.III is 14 days). */
+export function visitDays(from: GameDate, until: GameDate): number {
+  return diffDays(until, from) + 1;
+}
+
+/** Is a visit too long? Null when either date can't be read. */
+export function visitTooLong(fromText: string, untilText: string): { days: number; tooLong: boolean } | null {
+  const a = parseOfficial(fromText);
+  const b = parseOfficial(untilText);
+  if (!a || !b) return null;
+  const days = compareDates(b, a) < 0 ? 0 : visitDays(a, b);
+  return { days, tooLong: days > VISIT_MAX_DAYS };
+}
+
+/** Streets moved from Ostrel to Hallow Junction in the redraw of 380 (a booklet from before says Ostrel). */
+const BOUNDARY_STREETS = ['Sallow Street', 'Towpath'];
+
+/**
+ * The redraw of 380: a booklet issued before it says Ostrel for Sallow Street and the Towpath; a permit
+ * issued since says Hallow Junction. The same place (the Handbook's Exceptions say so).
+ */
+export function boundaryExplained(a: string, b: string, address: string): boolean {
+  const pair = [a.trim().toLowerCase(), b.trim().toLowerCase()].sort().join('|');
+  return pair === 'hallow junction|ostrel' && BOUNDARY_STREETS.some((s) => address.includes(s));
+}
+
+/** Is the bearer under age? Null when the date can't be read. */
+export function underAge(birthText: string, today: GameDate): { age: number; under: boolean } | null {
+  const b = parseOfficial(birthText);
+  if (!b) return null;
+  const age = ageOn(b, today);
+  return { age, under: age < WORK_MIN_AGE };
+}

@@ -118,8 +118,9 @@ describe('a living world', () => {
     const plain = newGame('arc-1', 2);
     const g = newGame('arc-1', 4);
     expect(activeArcs(content, 4).map((a) => a.id)).toContain('arc.ration');
-    const p4 = g.planFor().cases.filter((c) => c.form === 'P-4').length;
-    expect(p4).toBeGreaterThanOrEqual(1);
+    // The ration review sends people with Provision Permits (Round 7: the window's business is permits).
+    const pp = g.planFor().cases.filter((c) => c.form === 'PP').length;
+    expect(pp).toBeGreaterThanOrEqual(1);
     expect(plain.planFor().cases.length).toBeGreaterThan(0);
   });
 

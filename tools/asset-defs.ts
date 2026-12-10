@@ -92,6 +92,10 @@ export const ASSET_DEFS: Def[] = [
   img('doc.photo', 'doc_photo', 150, 120, 'Photograph print border.'),
   img('doc.newspaper', 'doc_newspaper', 300, 220, 'Newsprint (headline at runtime).'),
   img('doc.card', 'doc_card', 150, 92, 'Archive catalogue index card.'),
+  img('doc.permit_res', 'doc_permit_res', 196, 128, 'Residence Permit card (green, house emblem).'),
+  img('doc.permit_work', 'doc_permit_work', 196, 128, 'Work Permit card (ochre, hammer emblem).'),
+  img('doc.permit_visit', 'doc_permit_visit', 196, 128, 'Visitation Permit card (rose, door emblem).'),
+  img('doc.permit_prov', 'doc_permit_prov', 196, 128, 'Provision Permit card (blue, loaf emblem).'),
   img('doc.manifest', 'doc_manifest', 190, 216, 'Ruled ledger/manifest sheet with columns.'),
   // Portraits
   sheet('portrait.parts', 'portrait_parts', PORTRAIT_SHEET_SIZE.w, PORTRAIT_SHEET_SIZE.h, PORTRAIT_W, PORTRAIT_H, 'Petitioner face parts (grayscale hair/clothes, tinted at runtime). Layout: src/ui/portraitLayout.ts.'),

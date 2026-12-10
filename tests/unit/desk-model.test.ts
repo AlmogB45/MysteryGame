@@ -167,12 +167,15 @@ describe('red herrings', () => {
       for (const h of c.herrings) kinds.add(h);
       // The herring never decides the case: the generator's intended outcome still stands.
       expect(c.expected[0]).toBe(c.intent.outcome === 'SEAL' ? 'SEAL' : c.expected[0]);
-      if (c.herrings.includes('married-name') && c.expected[0] === 'APPROVE') {
+      // The redraw of 380: the old booklet says Ostrel, the new permit Hallow Junction. A mismatch, not a fault.
+      if (c.herrings.includes('boundary-380') && c.expected[0] === 'APPROVE') {
         serve(s, c);
-        const cert = c.docs.find((d) => d.type === 'birth_cert')!;
+        const permit = c.docs[0]!;
+        const key = c.form === 'RP' ? 'from' : 'district';
         const id = c.docs.find((d) => d.type === 'id_booklet')!;
-        expect(s.thread({ kind: 'field', docId: cert.id, field: 'name' }, { kind: 'field', docId: id.id, field: 'name' })?.result).toBe('mismatch');
-        s.setSlip({ field: `${cert.id}.name`, value: id.values.name ?? null, source: id.id });
+        expect(s.thread({ kind: 'field', docId: permit.id, field: key }, { kind: 'field', docId: id.id, field: 'district' })?.result).toBe('mismatch');
+        expect(s.thread({ kind: 'field', docId: permit.id, field: '_cond' }, { kind: 'field', docId: id.id, field: 'district' })?.explained).toBe(true);
+        s.setSlip({ field: `${permit.id}.${key}`, value: id.values.district ?? null, source: id.id });
         expect(s.act('CONTEST')!.verdict.correct).toBe(false);
         herringContests++;
       }

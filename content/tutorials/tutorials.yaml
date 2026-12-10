@@ -42,39 +42,40 @@ tutorials:
     order: 11
     page: |
       "We don't decide what's true. We decide whether the paper agrees with itself." — H. Oske
-      A clerk has two powers over a record. SO RECORDED (black, [key:stampRecord]): the papers agree; the request goes to the Ledger as written. CONTESTED (red, [key:stampContest]): the papers do not agree; you say which entry is wrong, and a correction slip carries what is true and what proves it.
-      Matters that are not yours — Q files, the living recorded dead, anything written over — go in Oske's tray, by the door: drag the request into it, or press [key:tray]. The tray is always safe, but it costs time, and Oske notices who sends him work that was theirs.
+      A clerk has two powers over a record. SO RECORDED (black, [key:stampRecord]): the papers agree; the permit goes to the Ledger as written. CONTESTED (red, [key:stampContest]): the papers do not agree; you say which entry is wrong, and a correction slip carries what is true and what proves it.
+      Matters that are not yours — Q files, the living recorded dead, anything written over — go in Oske's tray, by the door: drag the permit (or the request) into it, or press [key:tray]. The tray is always safe, but it costs time, and Oske notices who sends him work that was theirs.
 
   - id: desk.first-case
     title: The thread
     section: The desk
     order: 12
     page: |
+      Most days, two papers come to the window: the bearer's Identity Booklet, which says who they are, and a permit — Residence (green), Work (ochre), Visitation (rose) or Provision (blue). Each permit prints its own condition along its foot.
       The red thread is always in your hand. Click an entry, then another — on another paper, the calendar, the person at the window, a hand in your notebook — or press CROSS-REFERENCE on a page of the Handbook. The thread says MATCH, MISMATCH or CAN'T COMPARE, and nothing more. (Click the same entry again, right-click, or click the bare desk to let go of a loose end. Dragging a paper still moves it.)
-      It never says whether a mismatch matters. A married woman's birth certificate keeps her maiden name; the boundary moved in 380; Fennick writes "c. 351". The Handbook's EXCEPTIONS say which mismatches are innocent.
+      It never says whether a mismatch matters. Where a permit disagrees with the booklet, the permit is wrong; but the Handbook's EXCEPTIONS list mismatches that are innocent (the Saltmere flood, the boundary of 380).
       Threads stay on the desk until you clear them. A thread that disagrees is the start of a contest.
     steps:
-      - { text: "Oske: \"Read the request first. Then the papers that are meant to agree with it.\"", target: papers }
-      - { text: "Click the \"Correct entry\" on the request. The thread is always in your hand.", target: papers, wait: thread-on }
-      - { text: "Now click the same entry on the Certificate of Birth (the name, or the date of birth).", target: papers, wait: thread-done }
+      - { text: "Oske: \"A booklet and a permit. The booklet says who they are; the permit says what they want.\"", target: papers }
+      - { text: "Click the Name on the permit. The thread is always in your hand: a pin goes in.", target: papers, wait: thread-on }
+      - { text: "Now click the Name on the booklet. The second pin, and the thread pulled tight.", target: papers, wait: thread-done }
       - { text: "The thread only says whether they agree. Here they do: nothing to contest.", target: findings }
       - { text: "Pick up SO RECORDED ([key:stampRecord]).", target: stamps, wait: stamp-picked }
-      - { text: "Click on the request to stamp it — or press and hold to raise the stamp, and let go to bring it down hard.", target: papers, wait: stamped }
+      - { text: "Click on the permit to stamp it — or press and hold to raise the stamp, and let go to bring it down hard.", target: papers, wait: stamped }
 
   - id: desk.contest
     title: Contesting
     section: The desk
     order: 13
     page: |
-      To contest, pick up CONTESTED ([key:stampContest]). Oske's card asks one question: which entry is wrong? It offers both ends of every thread of yours that disagrees. Click the wrong end: the correction slip fills itself — the other end of the thread is what is true, and the thread is the proof. Then stamp the request.
-      Choosing the end is the whole of it. The higher authority is usually right — the Ledger over a booklet, a sealed certificate over a letter — but not always, and not every mismatch is a fault.
+      To contest, pick up CONTESTED ([key:stampContest]). Oske's card asks one question: which entry is wrong? It offers both ends of every thread of yours that disagrees. Click the wrong end: the correction slip fills itself — the other end of the thread is what is true, and the thread is the proof. Then stamp the permit.
+      Choosing the end is the whole of it. Between a permit and a booklet, the booklet is right. Elsewhere the higher authority is usually right — the Ledger over a booklet, a sealed certificate over a letter — but not always, and not every mismatch is a fault.
       Some faults no thread can show: a paper that isn't there, a figure written over, a note from the archive as your proof. For those, "Circle it myself" takes the pen ([key:pen]): click the wrong entry, then choose the TRUE value and the PROOF on the slip.
       Right entry, right value, right proof: EXACT, and the correction is pencilled onto the record. Right entry but the wrong value or proof: half-right, and Oske leaves a note. Contest a record that was fine and it counts against you.
     steps:
-      - { text: "Oske: \"This one's wrong somewhere. Click the name on the request, then the name on the booklet.\"", target: papers, wait: mismatch }
+      - { text: "Oske: \"This one's wrong somewhere. Click the name on the permit, then the name on the booklet.\"", target: papers, wait: mismatch }
       - { text: "A mismatch: a slip of the pen. Pick up CONTESTED ([key:stampContest]).", target: stamps, wait: contest-card }
-      - { text: "Which end is wrong? The booklet has it right. Choose the request's name: the slip takes the true spelling from the other end of your thread.", target: contest, wait: circled }
-      - { text: "The slip is clipped on. Now stamp the request.", target: papers, wait: stamped }
+      - { text: "Which end is wrong? The booklet has it right. Choose the permit's name: the slip takes the true spelling from the other end of your thread.", target: contest, wait: circled }
+      - { text: "The slip is clipped on. Now stamp the permit.", target: papers, wait: stamped }
 
   - id: desk.calendar
     title: Out of date
@@ -91,9 +92,9 @@ tutorials:
     section: The desk
     order: 15
     page: |
-      Q files, the living recorded dead, figures written over: not yours. Drag the request into Oske's tray by the door, or press [key:tray]. Don't stamp it.
+      Q files, the living recorded dead, figures written over: not yours. A booklet whose Class is Q is a Q file. Drag the permit (or the request) into Oske's tray by the door, or press [key:tray]. Don't stamp it.
     steps:
-      - { text: "Oske: \"A Remembrance file. Look at the Class. Q comes to me — drag the request into my tray. Don't stamp it.\"", target: tray, wait: tray }
+      - { text: "Oske: \"Look at the booklet's Class. Q comes to me — drag the permit into my tray. Don't stamp it.\"", target: tray, wait: tray }
 
   - id: desk.thread
     title: Threads and red herrings

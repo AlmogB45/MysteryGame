@@ -20,7 +20,7 @@ arcs:
       - "Two women at the baker's: \"An ounce. They could have said an ounce.\" \"They did say an ounce.\" \"They said adjusted.\""
       - "A boy with a loaf under his arm, measuring it against the other boy's loaf."
       - "The baker has chalked BREAD AS USUAL on his board, and someone has added a question mark."
-    extraCases: [{ form: P-4, count: 1 }]
+    extraCases: [{ form: PP, count: 1 }]
     flags: { rationCut: true }
     endFlags: { rationCut: false }
 
@@ -42,7 +42,7 @@ arcs:
       - "A Kessmoor man selling the union paper outside the station, very politely, to nobody."
       - "Coalgate yard: a queue round the corner, and the price chalked up and rubbed out and chalked up again."
       - "Someone has written SOLIDARITY on the canal bridge, and someone else has corrected the spelling."
-    extraCases: [{ form: L-12, count: 1, district: kessmoor }]
+    extraCases: [{ form: WP, count: 1, district: kessmoor }]
     flags: { coalPrice: 8, coalStrike: true }
     endFlags: { coalPrice: 5, coalStrike: false }
 
@@ -78,7 +78,7 @@ arcs:
     street:
       - "Everyone on the tram coughing into their sleeves, and looking round to see who heard."
       - "A queue outside the clinic for serum. Mothers, mostly. Nobody talks."
-    extraCases: [{ form: D-1, count: 1, district: varrow }]
+    extraCases: [{ form: VP, count: 1, district: varrow }]
     flags: { feverScare: true }
     endFlags: { feverScare: false }
 
@@ -97,7 +97,7 @@ arcs:
     street:
       - "A census officer with a clipboard on Cinder Lane, knocking on number twelve twice. Nobody has lived at twelve since 372."
       - "Two men arguing on the corner about whether a lodger counts as a household."
-    extraCases: [{ form: R-3, count: 1 }]
+    extraCases: [{ form: RP, count: 1 }]
     flags: { censusDrive: true }
     endFlags: { censusDrive: false }
 
@@ -117,7 +117,7 @@ arcs:
     street:
       - "A Saltmere woman on the Ostrel tram with her booklet pressed flat between two dinner plates, to dry it."
       - "A collection tin for Saltmere outside the Customs House. It rattles with buttons as much as pennies."
-    extraCases: [{ form: L-12, count: 1, district: saltmere }]
+    extraCases: [{ form: RP, count: 1, district: saltmere }]
     flags: { saltmereFlood: true }
     endFlags: { saltmereFlood: false }
 
@@ -138,7 +138,7 @@ arcs:
       - "A loudspeaker van on the Coalgate: VOTE CONTINUITY. A boy running behind it shouting OPEN THE ROAD."
       - "Mrs Askew herself, handing out leaflets at the canal bridge, in a hat too good for the weather."
       - "Someone has pasted an ASKEW sticker over the RESERVOIR LANDS sign on the Rise Road gate."
-    extraCases: [{ form: R-3, count: 1 }]
+    extraCases: [{ form: RP, count: 1 }]
     flags: { election: true }
     endFlags: { election: false }
 

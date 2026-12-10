@@ -1,0 +1,63 @@
+# Round 7 (docs/DESK_REDESIGN.md §13): everyday business at the window is two papers — the bearer's
+# Identity Booklet and one Permit. Four kinds, each its own colour of card, each with its own condition
+# printed along its foot (a thread from CONDITIONS, or from the page here, checks it).
+rules:
+  - id: core.booklet
+    from: 1
+    section: Verdicts
+    title: The booklet says who they are
+    short: "Where a permit disagrees with the booklet, the permit is wrong."
+    text: |
+      The Identity Booklet is the bearer's own. Where a permit's name, number, date of birth or district differs from the booklet, the permit is wrong: CONTEST the permit's entry, and the booklet gives the truth.
+      The booklet itself can be wrong only in ways that show without the permit: out of date, someone else's photograph, a place on no map.
+
+  - id: req.permits
+    from: 1
+    section: Papers
+    title: Every permit comes with a booklet
+    short: "No permit is recorded without the bearer's Identity Booklet."
+    text: Every permit is presented with the bearer's Identity Booklet. Without it, CONTESTED — thread this page to the permit.
+    requires: { RP: [id_booklet], WP: [id_booklet], VP: [id_booklet], PP: [id_booklet] }
+
+  - id: permit.res
+    from: 1
+    section: Papers
+    title: Residence Permit (green)
+    permit: RP
+    short: "FROM must be the district on the booklet."
+    text: |
+      A move from one district to another. Green card, a house in the band.
+      FROM is where the bearer lives now: it must be the district on their Identity Booklet. TO must be a district on the map.
+
+  - id: permit.work
+    from: 2
+    section: Papers
+    title: Work Permit (ochre)
+    permit: WP
+    short: "The bearer must be 16 or over today."
+    text: |
+      Leave to take a place of work. Ochre card, a hammer in the band.
+      Void if the bearer is under sixteen on the day it is presented. Count the years from the date of birth to today's date on the calendar; a birthday not yet reached this year does not count.
+    memo: { author: H. Oske, date: 3.III.388 }
+
+  - id: permit.visit
+    from: 3
+    section: Papers
+    title: Visitation Permit (rose)
+    permit: VP
+    short: "A visit runs 14 days at most, FROM to UNTIL."
+    text: |
+      Leave to stay with a host in another district. Rose card, a door in the band.
+      A visit may run fourteen days at most, counting the first day and the last (3.III to 16.III is fourteen days). UNTIL is also the day it expires.
+    memo: { author: H. Oske, date: 4.III.388 }
+
+  - id: permit.prov
+    from: 4
+    section: Papers
+    title: Provision Permit (blue)
+    permit: PP
+    short: "DISTRICT must be the district on the booklet."
+    text: |
+      Leave to draw rations. Blue card, a loaf in the band.
+      Rations are drawn only in the bearer's own district: the permit's DISTRICT must be the district on their Identity Booklet.
+    memo: { author: H. Oske, date: 5.III.388 }

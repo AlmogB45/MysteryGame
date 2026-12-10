@@ -11,9 +11,9 @@ import { render, type TemplateContext } from '../../content/template';
 import { dayToDate, formatOfficial, isSunday, type GameDate } from '../calendar/calendar';
 import type { Population } from '../population/types';
 import { analyzeCase, recordValue, type AnalysisContext } from '../cases/analyze';
-import { CaseGenerator } from '../cases/generate';
+import { CaseGenerator, permitForLegacy } from '../cases/generate';
 import { docId, portraitFor } from '../cases/docs';
-import type { Case, Doc, Petitioner, Stamp } from '../cases/types';
+import type { Case, Doc, FormCode, Petitioner, Stamp } from '../cases/types';
 import type { LedgerView } from '../ledger/ledger';
 
 export interface DayPlan {
@@ -99,12 +99,15 @@ export class StoryDirector {
         return c;
       };
       for (let i = 0; i < nProc; i++) proc.push(made(this.generator.generate(rng.fork(`proc${i}`), day, act, { avoid })));
-      for (let i = 0; i < (mods.extraDeaths ?? 0); i++) proc.splice(1 + i * 2, 0, made(this.generator.generate(rng.fork(`death${i}`), day, act, { form: 'D-1', avoid })));
-      if (mods.extraForm) for (let i = 0; i < (mods.extraCount ?? 1); i++) proc.splice(2 + i * 2, 0, made(this.generator.generate(rng.fork(`extra${i}`), day, act, { form: mods.extraForm, avoid })));
+      // Everyday business is a booklet and a permit (Round 7): an event that sends more of an old form
+      // sends the permit that business needs now (deaths: families coming to visit).
+      const permit = (f: FormCode | undefined, r: Rng) => permitForLegacy(f, r, day);
+      for (let i = 0; i < (mods.extraDeaths ?? 0); i++) proc.splice(1 + i * 2, 0, made(this.generator.generate(rng.fork(`death${i}`), day, act, { form: permit('D-1', rng.fork(`deathf${i}`)), avoid })));
+      if (mods.extraForm) for (let i = 0; i < (mods.extraCount ?? 1); i++) proc.splice(2 + i * 2, 0, made(this.generator.generate(rng.fork(`extra${i}`), day, act, { form: permit(mods.extraForm, rng.fork(`extraf${i}`)), avoid })));
       // Ongoing world events send their own people to the window (a flood, a strike, an election).
       for (const arc of activeArcs(this.content, day))
         arc.extraCases.forEach((x, k) => {
-          for (let i = 0; i < x.count; i++) proc.splice(1 + ((k + i) % Math.max(1, proc.length)), 0, made(this.generator.generate(rng.fork(`arc:${arc.id}:${k}:${i}`), day, act, { form: x.form, district: x.district, avoid })));
+          for (let i = 0; i < x.count; i++) proc.splice(1 + ((k + i) % Math.max(1, proc.length)), 0, made(this.generator.generate(rng.fork(`arc:${arc.id}:${k}:${i}`), day, act, { form: permit(x.form, rng.fork(`arcf:${arc.id}:${k}:${i}`)), district: x.district, avoid })));
         });
       // Interleave: authored cases keep their `order` position; procedural fill the rest.
       const slots: (Case | null)[] = Array(authored.length + proc.length).fill(null);

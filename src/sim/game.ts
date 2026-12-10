@@ -16,7 +16,7 @@ import { CaseGenerator } from './cases/generate';
 import { StoryDirector, type DayPlan } from './story/director';
 import { activeRules, mergeParams } from './rules/rules';
 import type { AnalysisContext } from './cases/analyze';
-import { correctionAttrOf, districtIdByName } from './cases/analyze';
+import { correctionAttrOf, districtIdByName, requestDoc } from './cases/analyze';
 import { Shift } from './shift/shift';
 import type { Case, CaseEffects, Stamp } from './cases/types';
 import type { CorrectionSlip } from './cases/slip';
@@ -415,9 +415,18 @@ export class Game {
    */
   applyCaseOutcome(c: Case, stamp: Stamp, correct: boolean, _slip: CorrectionSlip | null = null): void {
     if (!correct || (stamp !== 'APPROVE' && stamp !== 'AMEND')) return;
-    const req = c.docs.find((d) => d.type.startsWith('form_'));
+    const req = requestDoc(c) ?? c.docs.find((d) => d.type.startsWith('form_'));
     if (!req) return;
     switch (c.form) {
+      case 'RP': {
+        // A Residence Permit recorded: the bearer lives at the new address now.
+        const id = c.people.subject;
+        if (!id) break;
+        this.amendLedger(id, 'address', req.values.newAddress ?? '', 'player');
+        const d = districtIdByName(req.values.to ?? '');
+        if (d) this.amendLedger(id, 'district', d, 'player');
+        break;
+      }
       case 'L-12': {
         const attr = correctionAttrOf(req.values.field ?? '');
         const id = c.people.subject;

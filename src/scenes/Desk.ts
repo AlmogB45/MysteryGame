@@ -34,7 +34,9 @@ import { isTouchDevice } from '../app/viewport';
 import { PAL } from '../ui/palette';
 import { TUNING } from '../sim/tuning';
 import { MONTHS, WEEKDAYS, weekdayIndex, formatClock, formatOfficial } from '../sim/calendar/calendar';
-import { docType } from '../sim/cases/analyze';
+import { docType, requestDoc } from '../sim/cases/analyze';
+import { handbookShows } from '../sim/cases/handbook';
+import { isPermitForm } from '../sim/cases/permits';
 import { DeskTools, type DeskHost } from '../ui/DeskTools';
 import { Coach } from '../ui/Coach';
 import { pickValues, pickSources, labelOfRef } from '../ui/slipChoices';
@@ -573,7 +575,13 @@ export class DeskScene extends BaseScene implements DeskHost {
     services.audio.sfx('sfx.paper_slide', { volume: 0.8 });
     const req = c.docs.find((d) => d.type.startsWith('form_')) ?? c.docs[0];
     const rest = c.docs.filter((d) => d !== req).sort((a, b) => this.area(b) - this.area(a));
-    if (req) this.placeDoc(req, 150, 148, true);
+    // A permit and its booklet (Round 7): the permit low on the left, the booklet high on the right, neither
+    // hiding a word of the other.
+    if (req && isPermitForm(c.form) && rest.length <= 1) {
+      this.placeDoc(req, 150, 226, true);
+      if (rest[0]) this.placeDoc(rest[0], 330, 148, true);
+      rest.length = 0;
+    } else if (req) this.placeDoc(req, 150, 148, true);
     // The other papers fan down the right of the request, spread over the whole height of the desk (they
     // used to stack 40 px apart, the second hiding most of the first — a certificate's date of birth under
     // the booklet on the very first case).
@@ -670,7 +678,7 @@ export class DeskScene extends BaseScene implements DeskHost {
 
   private requestView(): DocumentView | undefined {
     const c = this.shift.current;
-    const form = c?.docs.find((d) => d.type.startsWith('form_')) ?? c?.docs[0];
+    const form = c ? (requestDoc(c) ?? c.docs.find((d) => d.type.startsWith('form_')) ?? c.docs[0]) : undefined;
     return form ? this.docViews.get(form.id) : undefined;
   }
 
@@ -736,7 +744,7 @@ export class DeskScene extends BaseScene implements DeskHost {
 
   private isRequest(v: DocumentView): boolean {
     const c = this.shift.current;
-    return !!c && (c.docs.find((d) => d.type.startsWith('form_')) ?? c.docs[0])?.id === v.doc.id;
+    return !!c && (requestDoc(c) ?? c.docs.find((d) => d.type.startsWith('form_')) ?? c.docs[0])?.id === v.doc.id;
   }
 
   private toggleFold(v: DocumentView): void {
@@ -1791,7 +1799,9 @@ export class DeskScene extends BaseScene implements DeskHost {
     // Every fact has a CROSS-REFERENCE button: the page is one end of a thread, an entry the other.
     const start = this.threadStart;
     const holding = start && start.kind !== 'rule' ? labelOfRef(this.sim, this.shift, refKey(start)) : null;
-    const panel = new HandbookPanel(this, this.sim.rules(), this.sim.day, {
+    // Pages about a story form only on the days one comes to the window (Round 7).
+    const formsToday = new Set(this.shift.plan.cases.map((c) => c.form as string));
+    const panel = new HandbookPanel(this, this.sim.rules().filter((r) => handbookShows(r, formsToday)), this.sim.day, {
       canCrossRef: this.sim.hasTool('crossref') && this.deskState === 'serving',
       holding,
       onCrossRef: (id) => {

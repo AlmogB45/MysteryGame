@@ -5,100 +5,94 @@
 > the wall calendar, a rulebook clause in force, the face at the window, the forms notice, or a note from the
 > archive or the Murmur. Every correction must have at least two.
 
-## Seed AUDIT — 91 corrections required
+## Seed AUDIT — 97 corrections required
 
 | Fault | Cases | Fewest routes |
 |---|---|---|
 | barred | 2 | 2 |
-| clerical | 39 | 2 |
-| double-death | 1 | 3 |
-| expired | 6 | 2 |
-| forged-seal | 1 | 2 |
-| identity | 15 | 2 |
-| missing-doc | 5 | 2 |
-| permit | 1 | 2 |
-| photo | 5 | 2 |
-| revision | 7 | 2 |
-| unknown-place | 2 | 2 |
-| unsealed | 6 | 2 |
-| unsupported | 1 | 2 |
+| clerical | 36 | 2 |
+| expired | 12 | 2 |
+| forged-seal | 3 | 2 |
+| identity | 7 | 2 |
+| missing-doc | 6 | 2 |
+| permit | 8 | 3 |
+| photo | 4 | 2 |
+| underage | 8 | 4 |
+| unknown-place | 3 | 2 |
+| unsealed | 3 | 2 |
+| visit-long | 5 | 2 |
 
 ### Story cases
 
 | Day | Case | Fault | Circle | Routes |
 |---|---|---|---|---|
-| 1 | d1.c2 | clerical | `f7.name` | ledger, paper:id_booklet, paper:permit |
-| 1 | d1.c3 | expired | `id11.expiry` | calendar, paper:form_r3 |
+| 1 | d1.c2 | clerical | `pm6.name` | ledger, paper:id_booklet |
+| 1 | d1.c3 | expired | `id7.expiry` | calendar, rulebook, paper:permit_residence |
 | 9 | d9.carbon | identity | `d9-carbon-doc._form` | rulebook, paper:carbon |
 | 10 | d10.forged | identity | `d10-permit._sig` | paper:memo, rulebook |
 | 11 | d11.coyle | clerical | `d11-card.name` | paper:id_booklet, paper:form_p4 |
 | 17 | d17.heronwalk | identity | `d17-form.newAddress` | paper:sheet, notebook:clue.postal-gap, notebook:clue.map-blank |
 | 23 | d23.merrin | identity | `d23-card.office` | paper:pension_slip, notebook:clue.postal-gap |
-| 37 | epi.c3 | identity | `hx555.given` | paper:form_rr1, ledger |
+| 37 | epi.c3 | identity | `hx356.given` | paper:form_rr1, ledger |
 
-## Seed ROUTES-2 — 73 corrections required
-
-| Fault | Cases | Fewest routes |
-|---|---|---|
-| address | 1 | 2 |
-| barred | 1 | 2 |
-| clerical | 31 | 2 |
-| double-death | 1 | 3 |
-| expired | 6 | 2 |
-| forged-seal | 1 | 2 |
-| identity | 11 | 2 |
-| missing-doc | 4 | 2 |
-| permit | 1 | 2 |
-| photo | 1 | 2 |
-| revision | 4 | 2 |
-| underage | 2 | 2 |
-| unknown-place | 4 | 2 |
-| unsealed | 5 | 2 |
-
-### Story cases
-
-| Day | Case | Fault | Circle | Routes |
-|---|---|---|---|---|
-| 1 | d1.c2 | clerical | `f568.name` | ledger, paper:id_booklet |
-| 1 | d1.c3 | expired | `id571.expiry` | calendar, paper:form_r3 |
-| 9 | d9.carbon | identity | `d9-carbon-doc._form` | rulebook, paper:carbon |
-| 10 | d10.forged | identity | `d10-permit._sig` | paper:memo, rulebook |
-| 11 | d11.coyle | clerical | `d11-card.name` | paper:id_booklet, paper:form_p4 |
-| 17 | d17.heronwalk | identity | `d17-form.newAddress` | paper:sheet, notebook:clue.postal-gap, notebook:clue.map-blank |
-| 23 | d23.merrin | identity | `d23-card.office` | paper:pension_slip, notebook:clue.postal-gap |
-| 37 | epi.c3 | identity | `hx1105.given` | paper:form_rr1, ledger |
-
-## Seed ROUTES-3 — 85 corrections required
+## Seed ROUTES-2 — 75 corrections required
 
 | Fault | Cases | Fewest routes |
 |---|---|---|
-| address | 1 | 2 |
-| barred | 1 | 2 |
-| clerical | 33 | 2 |
-| double-death | 2 | 3 |
-| expired | 9 | 2 |
-| identity | 12 | 2 |
+| barred | 5 | 2 |
+| clerical | 27 | 2 |
+| expired | 7 | 2 |
+| forged-seal | 2 | 2 |
+| identity | 8 | 2 |
 | missing-doc | 4 | 2 |
-| permit | 3 | 2 |
+| permit | 6 | 3 |
 | photo | 3 | 2 |
-| revision | 6 | 2 |
-| underage | 1 | 2 |
-| unknown-place | 5 | 2 |
-| unsealed | 4 | 2 |
-| unsupported | 1 | 2 |
+| underage | 2 | 4 |
+| unknown-place | 1 | 2 |
+| visit-long | 10 | 2 |
 
 ### Story cases
 
 | Day | Case | Fault | Circle | Routes |
 |---|---|---|---|---|
-| 1 | d1.c2 | clerical | `f1116.name` | ledger, paper:id_booklet, paper:permit |
-| 1 | d1.c3 | expired | `id1120.expiry` | calendar, paper:form_r3 |
+| 1 | d1.c2 | clerical | `pm366.name` | ledger, paper:id_booklet |
+| 1 | d1.c3 | expired | `id367.expiry` | calendar, rulebook, paper:permit_residence |
 | 9 | d9.carbon | identity | `d9-carbon-doc._form` | rulebook, paper:carbon |
 | 10 | d10.forged | identity | `d10-permit._sig` | paper:memo, rulebook |
 | 11 | d11.coyle | clerical | `d11-card.name` | paper:id_booklet, paper:form_p4 |
 | 17 | d17.heronwalk | identity | `d17-form.newAddress` | paper:sheet, notebook:clue.postal-gap, notebook:clue.map-blank |
 | 23 | d23.merrin | identity | `d23-card.office` | paper:pension_slip, notebook:clue.postal-gap |
-| 37 | epi.c3 | identity | `hx1667.given` | paper:form_rr1, ledger |
+| 37 | epi.c3 | identity | `hx712.given` | paper:form_rr1, ledger |
+
+## Seed ROUTES-3 — 84 corrections required
+
+| Fault | Cases | Fewest routes |
+|---|---|---|
+| barred | 5 | 2 |
+| clerical | 29 | 2 |
+| expired | 8 | 2 |
+| forged-seal | 3 | 2 |
+| identity | 8 | 2 |
+| missing-doc | 4 | 2 |
+| permit | 9 | 3 |
+| photo | 1 | 2 |
+| underage | 9 | 4 |
+| unknown-place | 2 | 2 |
+| unsealed | 3 | 2 |
+| visit-long | 3 | 2 |
+
+### Story cases
+
+| Day | Case | Fault | Circle | Routes |
+|---|---|---|---|---|
+| 1 | d1.c2 | clerical | `pm722.name` | ledger, paper:id_booklet |
+| 1 | d1.c3 | expired | `id723.expiry` | calendar, rulebook, paper:permit_residence |
+| 9 | d9.carbon | identity | `d9-carbon-doc._form` | rulebook, paper:carbon |
+| 10 | d10.forged | identity | `d10-permit._sig` | paper:memo, rulebook |
+| 11 | d11.coyle | clerical | `d11-card.name` | paper:id_booklet, paper:form_p4 |
+| 17 | d17.heronwalk | identity | `d17-form.newAddress` | paper:sheet, notebook:clue.postal-gap, notebook:clue.map-blank |
+| 23 | d23.merrin | identity | `d23-card.office` | paper:pension_slip, notebook:clue.postal-gap |
+| 37 | epi.c3 | identity | `hx1068.given` | paper:form_rr1, ledger |
 
 ## Deduction rules that depend on knowledge from elsewhere
 
