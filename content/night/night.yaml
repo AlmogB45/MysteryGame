@@ -453,6 +453,16 @@ night:
     lastTram: ["The bell for the last tram. Time to go, while the going is quiet."]
     stamp: ["The Heron stamp, in his coat. Nobody saw."]
 
+dialogues:
+  # The pocket day (33): the first misrouted blank from above, and what Mr Fell does with misrouted things.
+  - id: pocket.d33
+    lines:
+      - { who: narrator, text: "Misrouted, down the D/IX line: a blank Form H-2, Revision 4. The very form the plan needs, with nothing on it but the heron in the paper." }
+      - { who: narrator, text: "Mr Fell collects misrouted capsules at the bell, and sends them back up with a note. Unless they aren't on the desk." }
+      - { who: narrator, text: "His coat is over the back of the chair, at the left of the desk. Mr Fell's hatch opens for a few minutes every half hour; the latch rattles first." }
+      - { who: narrator, text: "(Drag the paper to his coat while the hatch is shut.)" }
+    effects: { note: false }
+
 tubeItems:
   - id: tube.night-blossom
     ref: D/IX/RETURN
@@ -467,3 +477,30 @@ tubeItems:
       noteTitle: "Back down the D/IX line: a pressed quince blossom"
       entities: [place.depot9, clue.heron-paper, motif.no-frost]
       body: "Received at sorting. This line is not in use below.\nReturn to sender.\n\n— Sorting, G.16\n\n(His own slip, «Who is there?», folded inside. And pressed between them, a quince blossom, still pink.)"
+
+  # The pocket day (33): misrouted down the D/IX line, and Mr Fell collects misrouted capsules at the bell.
+  - id: tube.d33-h2
+    ref: D/IX/H2
+    title: Misrouted from above
+    doc:
+      type: heron_form
+      title: "FORM H-2 · RECLASSIFICATION · REV. 4 (BLANK)"
+      ink: verdigris
+      watermark: heron
+      pocket: h2
+      beat: pocket.d33
+      beatOn: arrive
+      noteTitle: "A blank Form H-2, Rev. 4, misrouted down the D/IX line"
+      entities: [clue.heron-paper]
+      body: "HERON OFFICE · FORM H-2 · REVISION 4\nRECLASSIFICATION OF A PERSON BELOW\n\nName ............................\nLedger No. (below) ............\nHeron No. ......................\nReason ..........................\n\nDated ............ G.__\nWarden ......................\n\n(Mr Fell collects misrouted capsules at the bell. Unless it isn't on the desk.)"
+  - id: tube.d33-bond
+    ref: D/IX/BOND
+    title: Misrouted from above
+    doc:
+      type: heron_form
+      title: HERONMARK BOND · 5 SHEETS
+      watermark: heron
+      pocket: bond
+      noteTitle: "Five sheets of Heronmark bond, misrouted down the D/IX line"
+      entities: [clue.heron-paper]
+      body: "Five sheets of thick cream paper. Held to the light: a heron, standing on one leg, in every sheet.\n\n(Mr Fell collects misrouted capsules at the bell.)"

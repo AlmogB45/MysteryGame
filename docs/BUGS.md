@@ -20,6 +20,25 @@ Playtest Round 1 (= milestone M9) was complete when this round began.
 
 None.
 
+## Round 9 — the office's lore, a mechanic every day, after hours, 12.XII.2026
+
+Found by touring the desk at ten days at 2× (`tools/desk-tour.ts`), the night scene room by room, the unit
+suite and the bots. Regression tests: `tests/unit/round9.test.ts`.
+
+| ID | What the player hit | Fix |
+|---|---|---|
+| B-115 | The index-card paper's red rule ran through its printed header (the Census Return and Carter's Licence read as crossed out) | Rule moved under the header (`docCard`) |
+| B-116 | The quota board's blue pin sat on the first line of the permit key, and the forms line hung off the card onto the cork | The key is its own card, pinned at its head, sized to what is on it; the forms line on the card (`Desk.buildBooth`) |
+| B-117 | The stamp rack's names (4 px), the tray's label and the slip pad's last line were under the 5 px floor (D-057) | 5 px, fitted |
+| B-118 | Day 1's lesson note covered the booklet's head and the terminal | Pinned on the wall above the desk, its foot on the dado rail |
+| B-119 | With COMPARE up and the pointer off the canvas, the thread ran to the top-left corner of the screen | The hand (and its thread) is drawn only while the pointer is over the canvas |
+| B-120 | A fourteen-year-old pit hand said "Good morning, young man. I've brought my reading glasses this time" | Personalities take an age range; "elderly" is 60 and over; its lines don't assume a sex |
+| B-121 | The clock's time sat on the clock case's shadow | A brass plate under the clock, the time lettered on it |
+| B-122 | Permits came to Closed Records with no reason given, and nobody said why their papers were wrong | The Closing Act (D-063); motive lines by fault (QUESTION / ASK) |
+| B-123 | (night) A hover label appeared at the top-left corner until the mouse moved | Positioned at the pointer when shown (`RoomScene.hotspot`) |
+| B-124 | (night) The clerk and the porter could pass through each other in a doorway unseen | Meeting in a doorway is being caught (`NightRun.tick`) |
+| B-125 | Archive drawer labels were 3.5 px | 5 px, fitted |
+
 ## Round 8 — stories, the evening board, readable text, 10.XII.2026
 
 Reported by the user (B-107) or found while building and playing Round 8 (screenshots of every step, the

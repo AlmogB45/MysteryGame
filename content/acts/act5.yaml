@@ -2,6 +2,7 @@
 days:
   - day: 32
     title: The plan
+    mechanics: [stopwatch]
     weather: rain
     quota: 6
     newspaper:
@@ -16,6 +17,7 @@ days:
 
   - day: 33
     title: Friday
+    mechanics: [stopwatch, pocket]
     weather: drizzle
     quota: 6
     newspaper:
@@ -23,9 +25,14 @@ days:
       headline: CANAL HIGH AT OLD WEIR
       sub: Lock-keepers "watching closely"
     procedural: 5
+    # Round 9: things to pocket while Mr Fell's hatch is shut (docs/ROUND9.md §2).
+    tube:
+      - { item: tube.d33-h2, atMinute: 570 }
+      - { item: tube.d33-bond, atMinute: 640 }
 
   - day: 34
     title: Saturday
+    mechanics: [stopwatch]
     weather: fog
     quota: 6
     newspaper:

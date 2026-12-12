@@ -230,6 +230,10 @@ petitionerLines:
     prov-district:
       - Corrow's ration is two ounces heavier. Everyone knows. I've three children and two ounces is two ounces.
       - The depot in my own district shuts at noon. I work till six. What am I meant to do?
+    census-count:
+      - My sister came after the census man did. Where's she to eat, the street?
+      - The census man couldn't find our door. He counted next door's and went home.
+      - Two more mouths is two more rations. You'd have done the same, sir.
   afterFault:
     closed-number REFER:
       - "Upstairs. Right. (A look at the door, then at the queue, and gone before the bell.)"

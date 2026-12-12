@@ -128,8 +128,9 @@ export function forgeryAvailable(g: Game): { paper: boolean; vale: boolean; verd
   const f = g.state.flags;
   return {
     // Pim's capsule held a real blank H-2: its revision is printed on it, so it is not a guess.
-    blankH2: f.heronStampFrom === 'pim' || g.state.allies.includes('pim'),
-    paper: !!f.heronPaper || !!f.seedReqArrived,
+    // Or one he put in his coat at the desk on the Friday (Round 9).
+    blankH2: f.heronStampFrom === 'pim' || g.state.allies.includes('pim') || !!f['pocketed:h2'],
+    paper: !!f.heronPaper || !!f.seedReqArrived || !!f['pocketed:bond'],
     vale: g.state.archive.fichesViewed.includes('h.specimen-h2'),
     verdigris: g.state.act5.heronStamp,
     carrow: !!f.knowsCarrowHand || g.state.archive.fichesViewed.includes('h.specimen-transfer') || g.state.archive.fichesViewed.includes('h.specimen-h2'),

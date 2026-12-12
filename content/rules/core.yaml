@@ -87,6 +87,40 @@ rules:
     refer: [closedNumber]
     memo: { author: H. Oske, date: 6.III.388 }
 
+  - id: power.cut
+    from: 11
+    until: 11
+    section: The Ledger
+    lore: true
+    title: "The strike: no current till noon"
+    short: "The terminal is dark till noon. Check numbers against the printed Closed List."
+    text: |
+      The coal strike has reached the Customs House: the generator is started at noon and not before. Until then the desk is lit by its own lamp and the terminal is dark.
+      The Closing Act is not suspended for want of a light. The printed Closed List is on the desk: a bearer's number on that list is a closed number, and goes in the tray.
+    memo: { author: H. Oske, date: 12.III.388 }
+
+  - id: census.return
+    from: 22
+    until: 27
+    section: Papers
+    forms: [PP]
+    title: The census drive (Provision Permits)
+    short: "HOUSEHOLD must be the persons the census counted at the address."
+    text: |
+      While the census is taken, a Provision Permit comes with the enumerator's Census Return for the bearer's address. Rations are drawn for the household the census counted: HOUSEHOLD on the permit must be the Persons counted on the return.
+      A permit for more (or fewer) is CONTESTED, with the return's figure. Thread HOUSEHOLD to Persons counted.
+    memo: { author: Ministry of Provision, date: 23.III.388 }
+
+  - id: fell.par
+    from: 27
+    section: The Ledger
+    lore: true
+    title: Time and motion (Mr Fell)
+    short: "Each case is timed against a par. Mr Fell keeps the book."
+    text: |
+      From Corrow, with the Ministry's compliments: every case at the window is timed from the bell to the stamp against a par (shown on Mr Fell's watch on the wall). Ticks under par, crosses over it. Three crosses in a day go in a note to Corrow; a clean book is mentioned favourably.
+      A right answer slowly is still a right answer. A wrong one quickly is not.
+
   - id: duty.closing
     from: 1
     section: The Ledger

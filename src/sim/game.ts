@@ -542,6 +542,8 @@ export class Game {
       this.setFlag(`event:${plan.event.id}`, this.state.day);
       if (plan.event.shift.terminalDown) this.setFlag('powerCut', this.state.day);
     }
+    // The strike reaches the Customs House (Round 9): no current till noon.
+    if (plan.script?.mechanics.includes('power-cut')) this.setFlag('powerCut', this.state.day);
     for (const m of plan.mail) if (!this.state.collections.includes(`mail:${m}`)) this.state.collections.push(`mail:${m}`);
     // Scheduled (unrequested) capsules: misrouted papers, things sent down from above.
     for (const t of plan.script?.tube ?? []) {

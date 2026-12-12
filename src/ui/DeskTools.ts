@@ -335,6 +335,7 @@ export class DeskTools {
           imageOverlay: it.doc.imageOverlay?.map((o) => ({ ...o, text: h.sim.text(o.text) })),
           beat: it.doc.beat,
           beatOn: it.doc.beatOn,
+          pocket: it.doc.pocket,
           reference: true,
         };
         if (doc.signature) doc.signature = { ...doc.signature, name: h.sim.text(doc.signature.name) };

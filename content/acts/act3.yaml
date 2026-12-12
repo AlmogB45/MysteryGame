@@ -191,14 +191,24 @@ days:
   # ------------------------------------------------------------------ Day 22
   - day: 22
     title: The cart
+    mechanics: [census]
     weather: fog
     quota: 8
     newspaper:
       paper: The Corrow Standard
       headline: PROVISION MINISTRY "MEETING ALL DEMAND"
       sub: Depot returns "never better"
-    procedural: 7
+    procedural: 6
     cases:
+      - id: d22.census
+        order: 2
+        form: PP
+        outcome: REJECT
+        error: census-count
+        tutorial:
+          - "The census drive: a Provision Permit now comes with the enumerator's Census Return for the bearer's address (the Handbook, Papers)."
+          - "Thread the permit's HOUSEHOLD to the return's Persons counted. Rations are drawn for the household the census counted."
+          - "More (or fewer) on the permit: CONTESTED, the permit's HOUSEHOLD the wrong end. The slip takes the census figure."
       - id: d22.fisk
         order: 3
         form: STORY
@@ -235,6 +245,7 @@ days:
   # ------------------------------------------------------------------ Day 23
   - day: 23
     title: Removed for public calm
+    mechanics: [census]
     weather: rain
     quota: 8
     newspaper:

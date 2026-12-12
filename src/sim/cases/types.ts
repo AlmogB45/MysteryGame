@@ -26,6 +26,8 @@ export interface StampMark {
 
 /** A document instance on the desk. Field values are display strings (possibly erroneous). */
 export interface Doc {
+  /** Something he might put in his coat (the pocket day): the flag it sets (`pocketed:<key>`). */
+  pocket?: string;
   id: string;
   type: string;
   title?: string;
@@ -99,7 +101,9 @@ export type IssueKind =
   /** A Visitation Permit for longer than a visit may last. */
   | 'visit-long'
   /** The Closing Act (day 5): the booklet carries a number the Ledger closed in the Quieting (a dead person's). */
-  | 'closed-number';
+  | 'closed-number'
+  /** The census drive (days 22–27): a Provision Permit for more people than the census counted. */
+  | 'census';
 
 export type Severity = 'clerical' | 'substantive' | 'restricted';
 

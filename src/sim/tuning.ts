@@ -97,6 +97,23 @@ export const TUNING = {
     cartBribe: 20,
   },
 
+  /** Round 9's day mechanics (docs/ROUND9.md §2). */
+  round9: {
+    /** The generator starts (power cut); Oske goes back in (watched). */
+    noon: 12 * 60,
+    /** Mr Fell's par: a two-paper case, more per extra paper, more for a story's set piece. */
+    parBase: 13,
+    parPerPaper: 3,
+    parStory: 8,
+    fellCrosses: 3,
+    fellScrutiny: 3,
+    fellCleanStanding: 2,
+    /** Mr Fell's hatch on the pocket day: open this many minutes in every so many. */
+    hatchEvery: 30,
+    hatchOpen: 7,
+    pocketCaught: 8,
+  },
+
   /** The Customs House after hours (Round 9, docs/ROUND9.md §3). */
   night: {
     fatigue: 8,

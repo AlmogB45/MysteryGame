@@ -1,6 +1,18 @@
 # UI string table (English). Keys are dotted; values may use name tokens and {@vars}.
 strings:
   game.title: THE LEDGER OF OSTREL
+  # Round 9: the day's own way of working (src/ui/DeskMechanics.ts).
+  mech.lights: A bang from the basement, a flicker, and the lights. The terminal hums awake.
+  mech.watch.right.0: Oske, at his door, nods once.
+  mech.watch.right.1: "From the door: a small sound that might be approval."
+  mech.watch.right.2: Oske turns a page of his little book and writes nothing.
+  mech.watch.wrong.0: Oske, at his door, writes something in a small book.
+  mech.watch.wrong.1: "\"Hm,\" says the door."
+  mech.watch.wrong.2: Oske takes his spectacles off, and puts them back on.
+  mech.fell: "Mr Fell: {@mark} {@minutes} min (par {@par})."
+  mech.pocket.caught: The hatch is open. Mr Fell watches him put it in his coat, holds out his hand for it, and writes it down.
+  mech.pocket.ok: Into the inside pocket of his coat. The hatch stays shut.
+  mech.coat: HIS COAT
   menu.new: New Game
   menu.continue: Continue
   menu.load: Load

@@ -463,6 +463,12 @@ function permitChecks(form: FormCode, permit: Doc, docs: Doc[], ctx: AnalysisCon
   const id = docs.find((d) => d.type === 'id_booklet');
   const cond = `${permit.id}._cond`;
   const rule = rulesWhere(ctx, (r) => r.permit === form);
+  // The census drive (Round 9): rations for the household the enumerator counted, no more and no fewer.
+  const census = form === 'PP' ? docs.find((d) => d.type === 'census_return') : undefined;
+  if (census && (census.values.persons ?? '').trim() && (permit.values.household ?? '').trim() !== (census.values.persons ?? '').trim()) {
+    const page = rulesWhere(ctx, (r) => r.id === 'census.return');
+    issues.push({ kind: 'census', severity: 'substantive', refs: [`${permit.id}.household`, `${census.id}.persons`, ...page], text: `The permit is for a household of ${permit.values.household}; the census counted ${census.values.persons} at the address.`, wrong: `${permit.id}.household`, truth: census.values.persons, truthAttr: 'household', sources: [census.id, ...page] });
+  }
   switch (form) {
     case 'RP':
     case 'PP': {

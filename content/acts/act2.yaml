@@ -165,14 +165,20 @@ days:
   # ------------------------------------------------------------------ Day 11
   - day: 11
     title: Sixty-one
+    mechanics: [power-cut]
     weather: fog
     quota: 7
     newspaper:
       paper: The Corrow Standard
       headline: LEDGER DAY PREPARATIONS BEGIN EARLY
       sub: Long Hall to open to schoolchildren
-    procedural: 7
+    procedural: 6
     cases:
+      - id: d11.closed
+        order: 5
+        form: PP
+        outcome: REFER
+        error: closed-number
       - id: d11.coyle
         order: 3
         form: P-4
@@ -303,6 +309,7 @@ days:
   # ------------------------------------------------------------------ Day 15
   - day: 15
     title: A warning
+    mechanics: [watched]
     weather: rain
     quota: 8
     newspaper:
@@ -403,6 +410,8 @@ dialogues:
       - { who: oske, text: "And I'll say this once, because I liked Mr Aldercott, and I like you." }
       - { who: oske, text: "Some files are closed because opening them hurts people who've only just stopped bleeding. Fifteen years is not very long. Not for that." }
       - { who: oske, text: "Leave the Q files to me. Please." }
+      - { who: oske, text: "I'll stand at my door this morning, if you don't mind. I like to see the window work. Carry on as if I weren't there." }
+      - { who: narrator, text: "Nobody in the history of offices has ever carried on as if someone weren't there." }
     effects: { money: 10, standing: 3, flags: { raised: true } }
 
   - id: assist.act2

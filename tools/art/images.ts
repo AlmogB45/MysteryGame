@@ -675,7 +675,8 @@ const docNewspaper: ImageGen = (w, h, rng) => {
 const docCard: ImageGen = (w, h, rng) => {
   const r = new Raster(w, h);
   paper(r, rng, { base: 0xf0e8d4, edge: PAL.paperShadow, fibre: PAL.paperShadow }, { ruled: 11, ruleColor: 0x8aa0c0 });
-  r.rect(4, 14, w - 8, 1, PAL.stampRed);
+  // Under the printed header, not through it (it struck the title out: B-115).
+  r.rect(4, 18, w - 8, 1, PAL.stampRed);
   r.circle(w / 2, h - 7, 3, PAL.sootDark);
   return r;
 };

@@ -43,6 +43,7 @@ import { isPermitForm, PERMIT_DOC, PERMIT_FORMS, PERMIT_FROM_DAY, requestLine } 
 /** The permits' short names on the wall notice. */
 const PERMIT_SHORT = { RP: 'RESID.', WP: 'WORK', VP: 'VISIT', PP: 'PROV.' } as const;
 import { DeskTools, type DeskHost } from '../ui/DeskTools';
+import { DeskMechanics } from '../ui/DeskMechanics';
 import { Coach } from '../ui/Coach';
 import { pickValues, pickSources, labelOfRef } from '../ui/slipChoices';
 
@@ -115,6 +116,8 @@ export class DeskScene extends BaseScene implements DeskHost {
   private threadStart: XRef | null = null;
   /** The red thread taken up (COMPARE): entries take pins only then. */
   private comparing = false;
+  /** The day's own way of working (Round 9). */
+  private mech: DeskMechanics | null = null;
   /** Is the pointer over the canvas (the hand that holds the loose thread is drawn only then)? */
   private pointerIn = false;
   private compareNudges = 0;
@@ -221,6 +224,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.picker = null;
     this.focused = null;
     this.rackStamps.clear();
+    this.mech = null;
     this.modeButtons.clear();
     this.hintsShown.clear();
     this.bounceCount = 0;
@@ -239,6 +243,9 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.buildInput();
     this.tools = new DeskTools(this);
     this.tools.build();
+    // The day's own way of working (Round 9): the power cut, Oske at his door, Mr Fell's watch and hatch.
+    this.mech = new DeskMechanics(this, this.shift);
+    this.mech.build();
     this.hintG = this.add.graphics().setDepth(1240);
     this.circleG = this.add.graphics().setDepth(1250);
     // Threads, circles and hints lie on the desk: above the papers and rack, under panels (3000).
@@ -927,6 +934,7 @@ export class DeskScene extends BaseScene implements DeskHost {
       if (this.held || this.pressing || this.pen) return;
       services.audio.sfx('sfx.paper', { volume: 0.5, rate: 0.9 + Math.random() * 0.2 });
       v.setLifted(true);
+      this.mech?.dragging(v.doc, true);
     });
     v.on('drag', (p: Phaser.Input.Pointer, dx: number, dy: number) => {
       if (this.held || this.pressing || this.pen) return;
@@ -938,7 +946,14 @@ export class DeskScene extends BaseScene implements DeskHost {
     v.on('dragend', (p: Phaser.Input.Pointer) => {
       v.setLifted(false);
       this.trayG.setAlpha(1);
+      this.mech?.dragging(v.doc, false);
       if (!this.dragMoved) return;
+      // Into his coat (the pocket day): the paper leaves the desk.
+      if (this.mech?.dropped(v.doc, p.worldX, p.worldY)) {
+        this.docViews.delete(v.doc.id);
+        v.destroy();
+        return;
+      }
       services.audio.sfx('sfx.paper_slide', { volume: 0.25 });
       // The request dropped in Oske's tray: not mine to decide.
       if (this.isRequest(v) && TRAY.contains(p.worldX, p.worldY) && this.deskState === 'serving') this.toTray();
@@ -2138,6 +2153,7 @@ export class DeskScene extends BaseScene implements DeskHost {
       this.updateClock();
     }
     if (res.tip) this.time.delayedCall(900, () => this.coinOnCounter(res.tip));
+    this.mech?.afterVerdict(res);
     // A petitioner with a story of their own stays with him a moment after they go.
     const thought = c.thought?.[res.verdict.stamp] ?? c.thought?.any;
     if (thought) this.time.delayedCall(1900, () => this.margin({ id: `vig:${c.vignette ?? c.id}`, text: thought, linger: null }));
@@ -2341,7 +2357,8 @@ export class DeskScene extends BaseScene implements DeskHost {
 
   private openTerminal(prefill?: { name?: string; ledgerNo?: string }): void {
     if (this.overlay || !this.sim.hasTool('terminal')) return;
-    const powerCut = this.sim.state.flags.powerCut === this.sim.day;
+    // A random power cut lasts all day; the strike's (Round 9) until the generator at noon.
+    const powerCut = this.sim.state.flags.powerCut === this.sim.day && (!this.shift.mechanic('power-cut') || this.shift.dark());
     const panel = new TerminalPanel(this, this.shift, {
       prefill,
       suggestions: this.paperNames(),
@@ -2449,6 +2466,7 @@ export class DeskScene extends BaseScene implements DeskHost {
 
   override update(_t: number, dt: number): void {
     if (!this.shift) return;
+    this.mech?.frame();
     this.endShiftBtn?.container.setVisible(services.settings.timer === 'off' && this.deskState === 'idle');
     this.updateStampCursor(dt);
     // The thread goes back in its box when the petitioner does.
@@ -2603,6 +2621,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     g.lineStyle(1, PAL.ink, 1).lineBetween(cx, cy, cx + Math.cos(ma) * 15, cy + Math.sin(ma) * 15);
     g.fillStyle(PAL.stampRed, 1).fillCircle(cx, cy, 1.5);
     this.timeText.setText(formatClock(m));
+    this.mech?.tick(m);
   }
 
   private refreshTally(): void {

@@ -3,6 +3,7 @@ days:
   # ------------------------------------------------------------------ Day 24 — St. Ide's
   - day: 24
     title: Ward C
+    mechanics: [census]
     weather: rain
     quota: 8
     newspaper:
@@ -38,6 +39,7 @@ days:
   # ------------------------------------------------------------------ Day 25 — Wren Bridge
   - day: 25
     title: The seal
+    mechanics: [census]
     weather: drizzle
     quota: 8
     newspaper:
@@ -88,6 +90,7 @@ days:
   # ------------------------------------------------------------------ Day 26 — The Lottery
   - day: 26
     title: Sand
+    mechanics: [census]
     weather: fog
     quota: 8
     newspaper:
@@ -172,6 +175,7 @@ days:
   # ------------------------------------------------------------------ Day 27 — The 6:10
   - day: 27
     title: The yard book
+    mechanics: [census, stopwatch]
     weather: rain
     quota: 8
     mail: [brannock.crimson]
@@ -221,6 +225,7 @@ days:
   # ------------------------------------------------------------------ Day 29 — The family file
   - day: 29
     title: Bell Lane
+    mechanics: [stopwatch]
     weather: drizzle
     quota: 8
     newspaper:
@@ -281,6 +286,7 @@ days:
   # ------------------------------------------------------------------ Day 30 — The mirror
   - day: 30
     title: For Papa
+    mechanics: [stopwatch]
     weather: clear
     quota: 8
     newspaper:
@@ -295,6 +301,7 @@ days:
   # ------------------------------------------------------------------ Day 31 — Oske
   - day: 31
     title: The panel
+    mechanics: [stopwatch]
     weather: rain
     quota: 8
     newspaper:

@@ -10,7 +10,7 @@ import { defaultFamily } from '../../src/sim/state';
 import { Rng } from '../../src/sim/rng/rng';
 import { acceptedActions } from '../../src/sim/cases/verdict';
 import { analyzeCase, closedHolder, requestDoc } from '../../src/sim/cases/analyze';
-import type { Case } from '../../src/sim/cases/types';
+import type { Case, Doc } from '../../src/sim/cases/types';
 import type { Shift } from '../../src/sim/shift/shift';
 import { TUNING } from '../../src/sim/tuning';
 
@@ -286,5 +286,108 @@ describe('the Customs House after hours', () => {
     const gives = new Set(n.hotspots.map((h) => h.take).filter(Boolean));
     for (const h of n.hotspots) for (const i of h.needs) expect(gives.has(i), `${h.id} needs ${i}`).toBe(true);
     for (const r of n.rooms) if (r.locked?.item) expect(gives.has(r.locked.item), r.id).toBe(true);
+  });
+});
+
+// ---------------------------------------------------------------------------- a mechanic every day
+
+import { forgeryAvailable } from '../../src/sim/act5/act5';
+import { scoreSlip } from '../../src/sim/cases/slip';
+
+function shiftOn(seed: string, day: number) {
+  const g = Game.newGame(content, seed, defaultFamily());
+  g.debugJumpToDay(day, 'Desk');
+  g.beginDay();
+  return { g, s: g.startShift() };
+}
+
+describe('a mechanic for every working day', () => {
+  it('every working day names its mechanic in the design (docs/ROUND9.md §2), and the new ones are in content', () => {
+    const want: Record<number, string> = { 11: 'power-cut', 15: 'watched', 22: 'census', 27: 'stopwatch', 33: 'pocket' };
+    for (const [d, m] of Object.entries(want)) expect(content.days.get(Number(d))?.mechanics, `day ${d}`).toContain(m);
+  });
+
+  it('the power cut: dark and no terminal till noon; the printed Closed List carries the day’s closed number', () => {
+    const { g, s } = shiftOn('R9PC', 11);
+    expect(s.dark()).toBe(true);
+    expect(g.state.flags.powerCut).toBe(11);
+    const list = s.plan.deskDocs.find((d) => d.id === 'closed-list');
+    expect(list).toBeDefined();
+    const closed = s.plan.cases.find((c) => c.intent.error === 'closed-number');
+    expect(closed).toBeDefined();
+    expect(closed!.expected).toEqual(['REFER']);
+    expect(list!.body).toContain(closed!.docs.find((d) => d.type === 'id_booklet')!.values.ledgerNo);
+    s.tick(TUNING.round9.noon - s.clock);
+    expect(s.dark()).toBe(false);
+  });
+
+  it('under Oske’s eye: a wrong stamp costs more, and no envelope is taken', () => {
+    const wrongOn = (day: number) => {
+      const { g, s } = shiftOn('R9W', day);
+      const c = g.generator.generate(new Rng('R9W:c'), day, 2, { form: 'RP', outcome: 'REJECT', error: 'res-from' });
+      serve(s, c);
+      const before = g.state.meters.standing;
+      s.act('RECORD');
+      return before - g.state.meters.standing;
+    };
+    expect(wrongOn(15)).toBeGreaterThan(wrongOn(16));
+    const { s } = shiftOn('R9W2', 15);
+    expect(s.watched()).toBe(true);
+    s.queue = [{ ...s.queue[0]!, petitioner: { ...s.queue[0]!.petitioner!, bribe: 5 } }];
+    s.index = -1;
+    s.next();
+    expect(s.pocketBribe()).toBe(0);
+  });
+
+  it('the census drive: a Provision Permit for more than the census counted is contested with the return’s figure', () => {
+    const { g, s } = shiftOn('R9CEN', 23);
+    const c = g.generator.generate(new Rng('R9CEN:c'), 23, 3, { form: 'PP', outcome: 'REJECT', error: 'census-count' });
+    serve(s, c);
+    const census = c.docs.find((d) => d.type === 'census_return')!;
+    const permit = requestDoc(c)!;
+    expect(census).toBeDefined();
+    expect(permit.values.household).not.toBe(census.values.persons);
+    expect(c.issues.map((i) => i.kind)).toContain('census');
+    const t = s.thread({ kind: 'field', docId: permit.id, field: 'household' }, { kind: 'field', docId: census.id, field: 'persons' })!;
+    expect(t.result).toBe('mismatch');
+    const opt = s.contestOptions().find((o) => o.slip.field === `${permit.id}.household`)!;
+    expect(opt).toBeDefined();
+    expect(scoreSlip(c, opt.slip, s.deskDocs(), s.currentThreads()).result).toBe('full');
+    // …and outside the census weeks there is no return, and no such fault.
+    const later = g.generator.generate(new Rng('R9CEN:l'), 30, 4, { form: 'PP' });
+    expect(later.docs.some((d) => d.type === 'census_return')).toBe(false);
+  });
+
+  it('Mr Fell’s stopwatch: each case timed against its par; a slow day goes in a note to Corrow', () => {
+    const { g, s } = shiftOn('R9FELL', 27);
+    const before = g.state.meters.scrutiny;
+    for (let i = 0; i < 3; i++) {
+      const c = g.generator.generate(new Rng(`R9FELL:${i}`), 27, 4, { form: 'RP', outcome: 'APPROVE' });
+      serve(s, c);
+      s.tick(s.par(c) + 5);
+      const r = s.act('RECORD')!;
+      expect(r.fell?.tick).toBe(false);
+    }
+    const report = s.finish();
+    expect(report.notes.some((n) => n.includes('Mr Fell'))).toBe(true);
+    expect(g.state.meters.scrutiny).toBeGreaterThan(before);
+  });
+
+  it('two ledgers: a misrouted blank pocketed while the hatch is shut feeds the forgery; caught when it is open', () => {
+    const { g, s } = shiftOn('R9POCK', 33);
+    const blank: Doc = { id: 'h2', type: 'heron_form', roles: {}, values: {}, stamps: [], pocket: 'h2', reference: true };
+    s.receive({ ...blank });
+    // Find a minute the hatch is shut, and one it is open.
+    while (s.fellAtHatch() !== 'shut') s.tick(1);
+    expect(s.pocket('h2')).toBe('pocketed');
+    expect(forgeryAvailable(g).blankH2).toBe(true);
+    s.receive({ ...blank, id: 'bond', pocket: 'bond' });
+    while (s.fellAtHatch() !== 'open') s.tick(1);
+    const sc = g.state.meters.scrutiny;
+    expect(s.pocket('bond')).toBe('caught');
+    expect(g.state.meters.scrutiny).toBeGreaterThan(sc);
+    expect(g.state.flags['pocketed:bond']).toBeFalsy();
+    // The day's capsules bring both.
+    expect(content.days.get(33)!.tube.map((t) => t.item)).toEqual(['tube.d33-h2', 'tube.d33-bond']);
   });
 });

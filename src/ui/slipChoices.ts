@@ -13,7 +13,7 @@ export interface Choice {
   value: string | null;
 }
 
-type Family = 'name' | 'date' | 'ledgerNo' | 'address' | 'district' | 'revision' | 'office' | 'record' | 'none' | 'other';
+type Family = 'name' | 'date' | 'ledgerNo' | 'address' | 'district' | 'revision' | 'office' | 'record' | 'count' | 'none' | 'other';
 
 function familyOf(attr: string): Family {
   // "Recorded as" / "Correct entry" hold whatever is being corrected: a name, a date, a number.
@@ -25,6 +25,8 @@ function familyOf(attr: string): Family {
   if (attr === 'address' || attr === 'newAddress') return 'address';
   if (['district', 'newDistrict', 'permitDistrict', 'birthDistrict'].includes(attr)) return 'district';
   if (attr === 'revision') return 'revision';
+  // A household's size (the census drive): one count against another.
+  if (attr === 'household') return 'count';
   return 'other';
 }
 

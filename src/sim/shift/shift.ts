@@ -38,7 +38,21 @@ export interface ActResult {
   streak: number;
   /** A line for the clerk when something he did was noticed upstairs. */
   noted?: string;
+  /** Oske was watching from his door (the watched morning): how it looked to him. */
+  watched?: 'right' | 'wrong';
+  /** Mr Fell's stopwatch: this case's minutes against its par. */
+  fell?: FellEntry;
 }
+
+/** One line of Mr Fell's book. */
+export interface FellEntry {
+  caseId: string;
+  minutes: number;
+  par: number;
+  tick: boolean;
+}
+
+export type DayMechanic = 'power-cut' | 'watched' | 'census' | 'stopwatch' | 'pocket';
 
 export class Shift {
   clock = TUNING.shift.startMinute;
@@ -52,6 +66,53 @@ export class Shift {
   /** Reference documents printed/received during the shift, per case ('' = whole shift). */
   references = new Map<string, Doc[]>();
   warnings = 0;
+  /** When the current case came to the window (Mr Fell times from the bell). */
+  caseStarted = TUNING.shift.startMinute;
+  /** Mr Fell's book for the day. */
+  fellBook: FellEntry[] = [];
+
+  /** The day's own way of working (Round 9, docs/ROUND9.md §2). */
+  mechanic(m: DayMechanic): boolean {
+    return !!this.plan.script?.mechanics.includes(m);
+  }
+
+  /** The power cut: the lights (and the terminal) are out until the generator at noon. */
+  dark(): boolean {
+    return this.mechanic('power-cut') && this.clock < TUNING.round9.noon;
+  }
+
+  /** Oske at his door, the morning after the warning, until noon. */
+  watched(): boolean {
+    return this.mechanic('watched') && this.clock < TUNING.round9.noon;
+  }
+
+  /** Mr Fell at the hatch (the pocket day): open a few minutes in every half hour, the latch heard first. */
+  fellAtHatch(at = this.clock): 'open' | 'soon' | 'shut' {
+    if (!this.mechanic('pocket')) return 'shut';
+    const t = (at - TUNING.shift.startMinute) % TUNING.round9.hatchEvery;
+    const open = TUNING.round9.hatchEvery - TUNING.round9.hatchOpen;
+    return t >= open ? 'open' : t >= open - 2 ? 'soon' : 'shut';
+  }
+
+  /** The par Mr Fell allows a case: more papers, more minutes. */
+  par(c: Case): number {
+    return TUNING.round9.parBase + TUNING.round9.parPerPaper * Math.max(0, c.docs.filter((d) => !d.reference).length - 2) + (c.authored ? TUNING.round9.parStory : 0);
+  }
+
+  /** Pocket a paper (the pocket day): into his coat while the hatch is shut, or caught at it. */
+  pocket(docId: string): 'pocketed' | 'caught' | null {
+    const list = this.references.get('') ?? [];
+    const d = list.find((x) => x.id === docId && x.pocket);
+    if (!d) return null;
+    this.references.set('', list.filter((x) => x !== d));
+    if (this.fellAtHatch() === 'open') {
+      this.game.adjust('scrutiny', TUNING.round9.pocketCaught, 'seen pocketing office paper');
+      this.game.setFlag('pocketCaught', true);
+      return 'caught';
+    }
+    this.game.setFlag(`pocketed:${d.pocket}`, true);
+    return 'pocketed';
+  }
 
   /** Wrong verdicts that cost only a warning today (one more while the permits are new). */
   get freeWarnings(): number {
@@ -158,6 +219,7 @@ export class Shift {
     }
     const c = this.current;
     if (c) {
+      this.caseStarted = this.clock;
       this.game.learn(c.learn ?? []);
       this.game.bus.emit('case.opened', { caseId: c.id });
     }
@@ -319,7 +381,8 @@ export class Shift {
   pocketBribe(): number {
     const c = this.current;
     const n = c?.petitioner?.bribe ?? 0;
-    if (!c || !n || this.pocketed.has(c.id)) return 0;
+    // Not with the Deputy Registrar standing at his door.
+    if (!c || !n || this.pocketed.has(c.id) || this.watched()) return 0;
     this.pocketed.add(c.id);
     this.bribes += n;
     this.game.adjust('money', n, 'bribe');
@@ -344,7 +407,7 @@ export class Shift {
     if (restricted) this.game.adjust('scrutiny', TUNING.scrutiny.restrictedQuery, 'restricted query');
     // The Closing Act's check — the bearer's own number, from the papers in front of him — is allowed,
     // whatever it turns up (Oske's memo of day 9 is about looking into the closed, not about this).
-    if (qclass && this.game.state.flags.qQueriesForbidden && !this.closingCheck(q)) this.game.adjust('scrutiny', TUNING.scrutiny.qclassQuery, 'Q-class query');
+    if (qclass && this.game.state.flags.qQueriesForbidden && !this.closingCheck(q)) this.game.adjust('scrutiny', TUNING.scrutiny.qclassQuery * (this.watched() ? 2 : 1), this.watched() ? 'Q-class query, with Oske watching' : 'Q-class query');
     return res;
   }
 
@@ -449,6 +512,12 @@ export class Shift {
         this.game.adjust('standing', TUNING.standing.wrong, 'wrong verdict');
         this.standingDelta += TUNING.standing.wrong;
       }
+      // With Oske at his door, a mistake is never only a warning, and it costs twice.
+      if (this.watched()) {
+        const n = TUNING.standing.wrong * (this.warnings > this.freeWarnings ? 1 : 2);
+        this.game.adjust('standing', n, 'wrong verdict, with Oske watching');
+        this.standingDelta += n;
+      }
       // The citation spells out what was wrong, so the clerk knows it now: what the right action would
       // have taught (Penhallow's swapped digits) is learned anyway, and the Private Ledger is never left
       // with a blank nobody can fill.
@@ -493,7 +562,16 @@ export class Shift {
     }
     for (const d of c.docs) if (d.entities?.length) this.game.noteDoc(d);
     const response = c.petitioner?.after[ruling] ?? '';
-    return { verdict, score, bounced: false, passedTheBuck, response, calls: [...this.dueCalls], tip, streakBonus, streak: this.streak, noted };
+    // Mr Fell's stopwatch: from the bell to the stamp, against the par.
+    let fell: FellEntry | undefined;
+    if (this.mechanic('stopwatch')) {
+      const minutes = Math.max(1, Math.round(this.clock - this.caseStarted));
+      const par = this.par(c);
+      fell = { caseId: c.id, minutes, par, tick: minutes <= par };
+      this.fellBook.push(fell);
+    }
+    const watched = this.watched() ? (correct && !passedTheBuck ? 'right' : 'wrong') : undefined;
+    return { verdict, score, bounced: false, passedTheBuck, response, calls: [...this.dueCalls], tip, streakBonus, streak: this.streak, noted, watched, fell };
   }
 
   /** End the shift (bell or player). Produces the day report and pays wages. */
@@ -524,6 +602,19 @@ export class Shift {
     const penalties = Math.max(0, this.warnings - this.freeWarnings) * TUNING.pay.wrongPenalty;
     this.game.adjust('money', pay - penalties, 'wages');
     if (this.bounces) notes.push(`${this.bounces} contest${this.bounces > 1 ? 's' : ''} sent back without a slip.`);
+    // Mr Fell's book: a note to Corrow for a slow day, a word upstairs for a clean one.
+    if (this.fellBook.length) {
+      const crosses = this.fellBook.filter((f) => !f.tick).length;
+      const ticks = this.fellBook.length - crosses;
+      if (crosses >= TUNING.round9.fellCrosses) {
+        this.game.adjust('scrutiny', TUNING.round9.fellScrutiny, "Mr Fell's book");
+        notes.push(`Mr Fell's book: ${ticks} tick${ticks === 1 ? '' : 's'}, ${crosses} crosses. A note goes to Corrow.`);
+      } else if (!crosses && ticks >= 3) {
+        this.game.adjust('standing', TUNING.round9.fellCleanStanding, "Mr Fell's book");
+        standing += TUNING.round9.fellCleanStanding;
+        notes.push(`Mr Fell's book: ${ticks} ticks, a clean page. He says so upstairs.`);
+      } else notes.push(`Mr Fell's book: ${ticks} tick${ticks === 1 ? '' : 's'}, ${crosses} cross${crosses === 1 ? '' : 'es'}.`);
+    }
     const cases: CaseRecord[] = this.verdicts.map((v) => ({
       caseId: v.caseId,
       stamp: v.action,

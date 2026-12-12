@@ -224,6 +224,8 @@ export const DialogueSchema = z.object({
 // ---------------- authored cases & days ----------------
 export const AuthoredDocSchema = z.object({
   id: z.string().optional(),
+  /** Something to put in his coat (Round 9, the pocket day): sets `pocketed:<key>`. */
+  pocket: z.string().optional(),
   type: z.string(),
   title: z.string().optional(),
   roles: z.record(z.string(), z.string()).default({}),
@@ -342,6 +344,12 @@ export const DaySchema = z.object({
   feed: z.array(z.string()).default([]),
   events: z.array(z.string()).default([]),
   flags: z.record(z.string(), z.union([z.boolean(), z.number(), z.string()])).default({}),
+  /**
+   * The day's own way of working (Round 9, docs/ROUND9.md §2): the power cut (the desk by lamplight, the
+   * terminal dark till noon), Oske watching from his door, the census return beside a Provision Permit,
+   * Mr Fell's stopwatch, things to pocket while his hatch is shut.
+   */
+  mechanics: z.array(z.enum(['power-cut', 'watched', 'census', 'stopwatch', 'pocket'])).default([]),
 });
 
 // ---------------- speakers ----------------

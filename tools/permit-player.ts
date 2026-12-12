@@ -73,6 +73,9 @@ for (let s = 0; s < seeds; s++) {
           for (const k of ['name', 'ledgerNo', 'birth']) pairs.push([F(permit.id, k), F(book.id, k)]);
           if (permit.values.from && c.form === 'RP') pairs.push([F(permit.id, 'from'), F(book.id, 'district')]);
           if (c.form === 'PP') pairs.push([F(permit.id, 'district'), F(book.id, 'district')]);
+          // The census drive (Round 9): HOUSEHOLD against the enumerator's return.
+          const census = c.docs.find((d) => d.type === 'census_return');
+          if (census) pairs.push([F(permit.id, 'household'), F(census.id, 'persons')]);
           pairs.push([F(book.id, 'expiry'), { kind: 'calendar' }], [F(book.id, '_photo'), { kind: 'face' }]);
           if (t.condition?.check === 'min-age') pairs.push([F(permit.id, '_cond'), F(book.id, 'birth')]);
           if (t.condition?.check === 'from-district' || t.condition?.check === 'own-district') pairs.push([F(permit.id, '_cond'), F(book.id, 'district')]);

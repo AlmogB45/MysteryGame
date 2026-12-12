@@ -95,7 +95,7 @@ const PERMIT_COMMON: Record<'AMEND' | 'REJECT' | 'REFER', string[]> = {
   REFER: ['qclass-id', 'closed-number'],
 };
 /** Each permit's own condition broken (picked about half the time a permit is refused, so its rule matters). */
-const PERMIT_OWN: Record<PermitForm, string[]> = { RP: ['res-from', 'barred'], WP: ['underage'], VP: ['visit-long'], PP: ['prov-district', 'barred'] };
+const PERMIT_OWN: Record<PermitForm, string[]> = { RP: ['res-from', 'barred'], WP: ['underage'], VP: ['visit-long'], PP: ['prov-district', 'barred', 'census-count'] };
 /** One new kind of fault at a time: none of these before its day. */
 const PERMIT_ERROR_FROM_DAY: Record<string, number> = {
   'permit-ledgerNo': 2,
@@ -209,7 +209,7 @@ export class CaseGenerator {
       if (form === 'Q-9') outcome = this.ctx().params.seal.has('qclass') ? 'SEAL' : this.ctx().params.refer.has('qclass') ? 'REFER' : outcome;
       const rules = this.ctx().rules;
       // The Handbook's faults only once the Handbook has the page that shows them.
-      const shown = (e: string) => (e === 'barred' ? rules.some((r) => r.bar?.form === form) : e === 'unknown-place' ? rules.some((r) => r.check === 'map') : e === 'prefix-slip' ? rules.some((r) => r.check === 'prefix') : true);
+      const shown = (e: string) => (e === 'census-count' ? this.censusDay(day) : e === 'barred' ? rules.some((r) => r.bar?.form === form) : e === 'unknown-place' ? rules.some((r) => r.check === 'map') : e === 'prefix-slip' ? rules.some((r) => r.check === 'prefix') : true);
       const errs = (outcome === 'APPROVE' ? [] : (ERRORS[outcome]?.[form] ?? [])).filter((e) => (day >= (ERROR_FROM_DAY[e] ?? 0) && shown(e)) || opts.error === e);
       if (outcome !== 'APPROVE' && !errs.length) continue;
       const error = opts.error ?? (errs.length ? rng.pick(errs) : null);
@@ -707,6 +707,11 @@ export class CaseGenerator {
     return { ...c, expected: a.expected, issues: a.issues, tags: a.tags };
   }
 
+  /** The census drive's days (Round 9): a Provision Permit comes with the enumerator's return. */
+  censusDay(day: number): boolean {
+    return !!this.content.days.get(day)?.mechanics.includes('census');
+  }
+
   /** Anyone alive and well of an age (in whole years today), for the permits that take the young too. */
   private ofAge(rng: Rng, district: string | undefined, today: GameDate, min: number, max: number, pred: (c: Citizen, r: LedgerRecord) => boolean = () => true): Citizen {
     const ctx = this.ctx();
@@ -802,6 +807,14 @@ export class CaseGenerator {
     }
     const permit: Doc = { id: docId('pm'), type: PERMIT_DOC[form], roles: { subject: subject.id }, values, sealed: true, stamps: [] };
     const docs: Doc[] = [permit, idDoc];
+    // The census drive: the enumerator's return for the address, the household he counted there.
+    if (form === 'PP' && this.censusDay(day)) {
+      const n = Number(values.household ?? '1');
+      const counted = error === 'census-count' ? String(Math.max(1, n - rng.int(1, Math.min(3, Math.max(1, n - 1))))) : String(n);
+      if (error === 'census-count' && counted === String(n)) values.household = String(n + rng.int(1, 3));
+      const enumerators = ['A. Pryor', 'D. Mabey', 'H. Lusk', 'R. Coates', 'J. Winn'];
+      docs.push({ id: docId('cn'), type: 'census_return', roles: { subject: subject.id }, values: { name: values.name as string, address: rec.address, persons: counted, enumerator: rng.pick(enumerators), date: formatOfficial(addDays(today, -rng.int(1, Math.max(1, day - 20)))) }, stamps: [] });
+    }
 
     switch (error) {
       case null:

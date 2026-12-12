@@ -308,6 +308,19 @@ docTypes:
       - { key: burial, label: Burial, attr: burial, role: lost, x: 28, y: 112, w: 130 }
       - { key: class, label: Class, attr: recordClass, role: lost, x: 28, y: 130, w: 64 }
 
+  # Round 9: the census drive (days 22–27). The enumerator's return for the bearer's address, given with a
+  # Provision Permit: HOUSEHOLD on the permit must be the persons the census counted.
+  - id: census_return
+    title: Census Return
+    stock: doc.card
+    header: CENSUS OF 388 · HOUSEHOLD RETURN
+    fields:
+      - { key: name, label: Head of household, attr: name, role: subject, x: 8, y: 20, w: 134 }
+      - { key: address, label: Address, attr: address, role: subject, x: 8, y: 36, w: 134, size: 6 }
+      - { key: persons, label: Persons counted, attr: household, role: doc, x: 8, y: 52, w: 64 }
+      - { key: enumerator, label: Enumerator, attr: enumerator, role: doc, x: 78, y: 52, w: 64, size: 6 }
+      - { key: date, label: Counted, attr: issued, role: doc, x: 8, y: 68, w: 70 }
+
   - id: cart_licence
     title: Carter's Licence
     stock: doc.card
