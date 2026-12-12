@@ -115,7 +115,10 @@ export class TerminalPanel {
       const y = 108 + i * 22;
       const line = `${r.surname.toUpperCase()}, ${r.given}`.padEnd(26).slice(0, 26) + ` ${r.ledgerNo}  b.${formatOfficial(r.birth)}`;
       // The same district the printed extract will show (the Ledger files 380-boundary streets under Hallow Junction).
-      const line2 = `   ${recordValue(r, 'district') ?? districtName(r.district)} · ${r.status === 'alive' ? 'LIVING' : 'DECEASED'}${r.qclass ? ' · CLASS Q' : ''}`;
+      // A death of the Quieting reads as what the Closing Act calls it: a closed number.
+      const closed = r.status === 'dead' && r.qclass;
+      const died = r.deathDate ? ` ${formatOfficial(r.deathDate)}` : '';
+      const line2 = `   ${recordValue(r, 'district') ?? districtName(r.district)} · ${closed ? `CLOSED${died} · CLASS Q` : `${r.status === 'alive' ? 'LIVING' : 'DECEASED'}${r.qclass ? ' · CLASS Q' : ''}`}`;
       const t1 = s.txt(118, y, line, { face: 'terminal', size: 9, color: PAL.terminalGreen });
       const t2 = s.txt(118, y + 9, line2, { face: 'terminal', size: 8, color: r.qclass ? PAL.lamp : 0x6a9a5a });
       const zone = s.add.zone(114, y - 1, 412, 20).setOrigin(0, 0).setInteractive({ useHandCursor: true });

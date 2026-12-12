@@ -308,6 +308,10 @@ export class Shift {
     const herring = herringFor(t.a) ?? herringFor(t.b);
     const kind = issue ?? (herring ? `herring-${herring}` : c.herrings?.length ? 'herring' : 'default');
     const rng = new Rng(`${this.game.state.seed}:${c.id}:${t.id}`);
+    // Asked about the fault itself, a generated bearer says why it is so, in their own words (Round 9):
+    // a tired clerk, a hungry family, the Coalgate market. A vignette keeps its own voice.
+    const why = issue && !c.vignette && c.intent.error ? this.game.content.petitionerLines.motive[c.intent.error] : undefined;
+    if (why?.length && !c.authored) return this.game.text(rng.pick(why));
     return this.game.generator.answer(rng, c.petitioner, kind);
   }
 
@@ -338,8 +342,17 @@ export class Shift {
       qclass,
     });
     if (restricted) this.game.adjust('scrutiny', TUNING.scrutiny.restrictedQuery, 'restricted query');
-    if (qclass && this.game.state.flags.qQueriesForbidden) this.game.adjust('scrutiny', TUNING.scrutiny.qclassQuery, 'Q-class query');
+    // The Closing Act's check — the bearer's own number, from the papers in front of him — is allowed,
+    // whatever it turns up (Oske's memo of day 9 is about looking into the closed, not about this).
+    if (qclass && this.game.state.flags.qQueriesForbidden && !this.closingCheck(q)) this.game.adjust('scrutiny', TUNING.scrutiny.qclassQuery, 'Q-class query');
     return res;
+  }
+
+  /** Is this query the Closing Act's check: a Ledger number, and only that, printed on the current case's papers? */
+  closingCheck(q: LedgerQuery): boolean {
+    const no = q.ledgerNo?.replace(/s+/g, '').toUpperCase();
+    if (!no || q.name) return false;
+    return (this.current?.docs ?? []).some((d) => Object.values(d.values).some((v) => typeof v === 'string' && v.replace(/s+/g, '').toUpperCase() === no));
   }
 
   /** Print a Ledger extract for a record onto the desk. */

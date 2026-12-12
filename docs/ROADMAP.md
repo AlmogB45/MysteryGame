@@ -192,3 +192,12 @@ Round 1 = M9 (finished, tagged `m9-done`). Rationale: docs/DESK_REDESIGN.md. **D
 - [x] Tests: `tests/unit/round8.test.ts`, `tests/e2e/round8.spec.ts`; `tools/vignette-report.ts`, `tools/make-save.ts`; bugs B-107…B-114
 - [ ] More story-bearing vignettes for days 26–31 (story-heavy days leave few ordinary places)
 
+
+## P9 — Round 9 (the window in the office's lore, a mechanic every day, the Customs House after hours)
+Design: docs/ROUND9.md.
+- [x] Office polish: the booth, desk top and archive repainted (`tools/art/office.ts`); the quota card's key no longer under its pin; the stamp rack's names, the tray, the slip pad at 5 px; the tutorial note pinned on the wall, not over the papers; the thread no longer runs to the corner when the pointer leaves; the "elderly" voice only for the old
+- [x] The Closing Act: why permits come to Closed Records (Oske, day 1; three Duties pages); why papers come wrong, in the bearer's words (QUESTION / ASK); what they say going
+- [x] Day 5: closed numbers (the terminal look-up; Oske's tray); the fairness bot makes the check (553/553)
+- [ ] Day mechanics: the power cut (11), under Oske's eye (15), the census return (22), Mr Fell's stopwatch (27), two ledgers (33)
+- [ ] After Hours: the Customs House at night, the porter's round, hiding and the lamp; five escape-room puzzles
+- [ ] Tests, sweep, audits, screenshots

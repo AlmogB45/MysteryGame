@@ -20,7 +20,7 @@ import { bricks, planks, smoke, vignette } from './paint';
 // ---------------------------------------------------------------------------
 
 /** A soft radial pool of light (or shadow): alpha falls off with the square of the distance. */
-function glow(r: Raster, cx: number, cy: number, rx: number, ry: number, c: number, maxA: number, x0 = 0, y0 = 0, x1 = r.w, y1 = r.h): void {
+export function glow(r: Raster, cx: number, cy: number, rx: number, ry: number, c: number, maxA: number, x0 = 0, y0 = 0, x1 = r.w, y1 = r.h): void {
   const xa = Math.max(x0, Math.floor(cx - rx)),
     xb = Math.min(x1, Math.ceil(cx + rx));
   const ya = Math.max(y0, Math.floor(cy - ry)),
@@ -33,7 +33,7 @@ function glow(r: Raster, cx: number, cy: number, rx: number, ry: number, c: numb
 }
 
 /** A shaft of light: a polygon washed in a colour that fades along its length (t from the first edge). */
-function shaft(r: Raster, pts: [number, number][], c: number, maxA: number, fadeFromY: number, fadeToY: number): void {
+export function shaft(r: Raster, pts: [number, number][], c: number, maxA: number, fadeFromY: number, fadeToY: number): void {
   const ys = pts.map((p) => p[1]);
   const minY = Math.max(0, Math.floor(Math.min(...ys)));
   const maxY = Math.min(r.h - 1, Math.ceil(Math.max(...ys)));
@@ -53,13 +53,13 @@ function shaft(r: Raster, pts: [number, number][], c: number, maxA: number, fade
 }
 
 /** A drop shadow under an object resting on a surface. */
-function contactShadow(r: Raster, x: number, y: number, w: number, a = 90): void {
+export function contactShadow(r: Raster, x: number, y: number, w: number, a = 90): void {
   r.rect(x, y, w, 1, PAL.black, a);
   r.rect(x + 1, y + 1, w - 2, 1, PAL.black, Math.floor(a * 0.5));
 }
 
 /** Highlight and shadow lines on a box (light from the upper left). */
-function bevelEdges(r: Raster, x: number, y: number, w: number, h: number, light: number, dark: number, la = 255, da = 255): void {
+export function bevelEdges(r: Raster, x: number, y: number, w: number, h: number, light: number, dark: number, la = 255, da = 255): void {
   r.rect(x, y, w, 1, light, la);
   r.rect(x, y, 1, h, light, la);
   r.rect(x, y + h - 1, w, 1, dark, da);

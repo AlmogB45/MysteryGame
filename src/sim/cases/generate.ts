@@ -92,7 +92,7 @@ const PERMIT_OUTCOMES: [Stamp, number][] = [['APPROVE', 36], ['AMEND', 22], ['RE
 const PERMIT_COMMON: Record<'AMEND' | 'REJECT' | 'REFER', string[]> = {
   AMEND: ['permit-name', 'permit-ledgerNo', 'permit-birth', 'permit-prefix'],
   REJECT: ['expired-id', 'permit-expired', 'permit-other-person', 'photo-other', 'unsealed-permit', 'forged-seal', 'unknown-place', 'missing-id'],
-  REFER: ['qclass-id'],
+  REFER: ['qclass-id', 'closed-number'],
 };
 /** Each permit's own condition broken (picked about half the time a permit is refused, so its rule matters). */
 const PERMIT_OWN: Record<PermitForm, string[]> = { RP: ['res-from', 'barred'], WP: ['underage'], VP: ['visit-long'], PP: ['prov-district', 'barred'] };
@@ -108,6 +108,8 @@ const PERMIT_ERROR_FROM_DAY: Record<string, number> = {
   'forged-seal': 9,
   'unknown-place': 7,
   barred: 6,
+  // The Closing Act's check at the terminal (docs/ROUND9.md §1): from the day Oske's memo says so.
+  'closed-number': 5,
 };
 const TRADES: [string, string][] = [
   ['Pit hand', 'Kessmoor Colliery'],
@@ -666,7 +668,8 @@ export class CaseGenerator {
         }
         const a = analyzeCase(c, this.ctx(), { handbook: true });
         // A Q booklet is recorded as it stands in the weeks the memo says so (SEAL reads as RECORD).
-        const want = outcome === 'REFER' && this.ctx().params.seal.has('qclass') ? 'SEAL' : outcome;
+        // (A closed number is not a Q file: it stays the tray's while Q files are sealed.)
+        const want = outcome === 'REFER' && error !== 'closed-number' && this.ctx().params.seal.has('qclass') ? 'SEAL' : outcome;
         if (a.expected[0] !== want) {
           this.sink.rollback(mark);
           continue;
@@ -675,7 +678,16 @@ export class CaseGenerator {
         c.issues = a.issues;
         c.tags = a.tags;
         if (c.petitioner) {
-          c.petitioner.ask = [this.askLine(rng, a.issues[0]?.kind ?? 'default', c.petitioner.name)];
+          // ASK hears why the papers are as they are, in the bearer's words, when there is a fault with a
+          // reason to it (a closed number shows no mismatch to QUESTION: this is where its story is told).
+          const why = error ? this.content.petitionerLines.motive[error] : undefined;
+          c.petitioner.ask = [why?.length ? render(rng.pick(why), this.templateCtx()) : this.askLine(rng, a.issues[0]?.kind ?? 'default', c.petitioner.name)];
+          // What they say going away, for a fault with a story to it (a closed number, a boy too young).
+          if (error)
+            for (const s of ['APPROVE', 'AMEND', 'REJECT', 'REFER'] as Stamp[]) {
+              const lines = this.content.petitionerLines.afterFault[`${error} ${s}`];
+              if (lines?.length) c.petitioner.after[s] = render(rng.pick(lines), this.templateCtx());
+            }
           const p = this.personality(c.petitioner.personality);
           if (p && a.expected.includes('REJECT') && !a.expected.includes('APPROVE') && rng.chance(p.bribe)) {
             const n = rng.int(...TUNING.rewards.bribe);
@@ -723,6 +735,9 @@ export class CaseGenerator {
     const sexOk = (c: Citizen) => !opts.sex || c.sex === opts.sex;
     if (opts.subjectId) subject = this.pop.byId.get(opts.subjectId) as Citizen;
     else if (error === 'barred') subject = this.barred(rng, form, today);
+    // A closed number is always Ostrel's (it was Ostrel that was closed): the bearer is of Ostrel too, so the
+    // letters agree and only the Ledger shows it.
+    else if (error === 'closed-number') subject = this.adults(rng, 'ostrel', today, (c) => !BOUNDARY_380.some((st) => c.street.includes(st)));
     else if (opts.age) subject = this.ofAge(rng, opts.district, today, opts.age[0], opts.age[1], (c, r) => sexOk(c) && (form !== 'WP' || clearOfBirthday(c, r)));
     else if (opts.sex) subject = this.adults(rng, opts.district, today, (c) => sexOk(c));
     else if (form === 'WP' && error === 'underage') subject = this.ofAge(rng, opts.district, today, 13, WORK_MIN_AGE - 1, clearOfBirthday);
@@ -855,6 +870,17 @@ export class CaseGenerator {
       case 'missing-id':
         docs.splice(1, 1);
         break;
+      case 'closed-number': {
+        // A dead person's number in a living bearer's booklet: bought at the Coalgate market, kept from a
+        // brother who went up in 372, or reissued by an office that ran short of numbers. The permit was
+        // issued on the booklet, so it carries the same number; the names are the bearer's own.
+        const closed = this.pop.records.filter((r) => r.register === 'civic' && r.status === 'dead' && r.qclass && r.ledgerNo.startsWith('OS ') && r.citizenId !== subject.id && !this.pop.byId.get(r.citizenId)?.story);
+        if (!closed.length) return null;
+        const dead = rng.pick(closed);
+        idDoc.values.ledgerNo = dead.ledgerNo;
+        values.ledgerNo = dead.ledgerNo;
+        break;
+      }
       case 'res-from':
       case 'prov-district':
         values[form === 'RP' ? 'from' : 'district'] = elsewhere().name;
@@ -1028,7 +1054,10 @@ export class CaseGenerator {
       return list.length ? render(rng.pick(list), { ...tctx, vars: { ...tctx.vars, ...vars, name: `${who.given} ${who.surname}`, district: districtName(who.district) } }) : '';
     };
     const p = portraitFor(who, today);
-    const pers = this.content.personalities.length ? rng.weighted(this.content.personalities, (x) => x.weight) : undefined;
+    // A voice that suits the bearer's years (an "elderly and polite" fourteen-year-old jarred).
+    const years = ageOn(who.birth, today);
+    const fits = this.content.personalities.filter((x) => !x.age || (years >= x.age[0] && years <= x.age[1]));
+    const pers = fits.length ? rng.weighted(fits, (x) => x.weight) : undefined;
     const own = (pool: string[] | undefined, fallback: string, chance: number) => (pool?.length && rng.chance(chance) ? render(rng.pick(pool), { ...tctx, vars: { ...tctx.vars, ...vars, name: `${who.given} ${who.surname}` } }) : fallback);
     const after = (s: Stamp) => own(pers?.after[s], pickLine(L.after, s), 0.6);
     return {

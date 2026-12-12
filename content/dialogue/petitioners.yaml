@@ -164,3 +164,83 @@ petitionerLines:
     REFER:
       - Who's the Deputy Registrar? Will he see me?
       - Referred. What does that mean?
+  # Round 9 (docs/ROUND9.md §1): why the papers are wrong, in their own words, by the fault. Said when the
+  # clerk QUESTIONs the mismatch that shows it. Tired clerks, hungry people, the Coalgate market.
+  motive:
+    permit-name:
+      - The office wrote it. There were forty of us in the queue and one girl with a pen.
+      - That's how the man at the district office spelled it. I didn't like to correct him; he'd been there since six.
+      - They took it down while I spelled it out. I suppose they weren't listening.
+    permit-ledgerNo:
+      - Two numbers the wrong way round? The clerk was copying from my booklet upside down across the counter.
+      - The office copied it off my booklet. Their pen was going and they were going faster.
+    permit-birth:
+      - That's never my birthday. They must have been thinking of somebody else's.
+      - The district office wrote the date. I didn't check it. Who checks their own birthday?
+    permit-prefix:
+      - Different letters? I was born here. Fennick did that permit; maybe they put their own letters on everything.
+      - The office that issued it was a long way from here. Perhaps they used their own letters out of habit.
+    expired-id:
+      - The renewals office has been shut since the strike. I went twice. There's a notice on the door.
+      - Out of date? It never told me. It just sat in the drawer getting older, same as me.
+      - I couldn't afford the day off to renew it. A day off is a day's pay.
+    permit-expired:
+      - It took them so long to issue it, it ran out in my coat pocket waiting for this queue.
+      - I've had it since the autumn. I didn't think a permit could go off, like milk.
+    permit-other-person:
+      - It's my cousin's permit. His came through and mine didn't, and the foreman doesn't read.
+      - We've the same name, near enough. Same work. He said I could use his while mine comes.
+    photo-other:
+      - It's my sister's booklet. Mine went in the fire at Rook Yard. We look alike, everyone says.
+      - A man in the market put my name in it. He said the photograph didn't matter; nobody looks.
+      - That was me. Before. I've changed. Haven't I changed?
+    unsealed-permit:
+      - They said they'd run out of wax at the office. The man said it would do.
+      - No seal? He just signed it and pushed it back. I said thank you.
+    forged-seal:
+      - It cost a crown at the Coalgate market. The man said it was as good as the Registry's.
+      - My brother-in-law got it done. I didn't ask where. I didn't want to know where.
+    unknown-place:
+      - That's where it was done. The man at the market wrote it. I've never been, I'll be honest.
+      - It's a real place. It's near somewhere. My aunt's from there, or near there.
+    missing-id:
+      - My booklet's with the landlord. He keeps them till the rent's paid.
+      - I didn't know I needed it. The permit's the important thing, isn't it?
+    qclass-id:
+      - That Q's been on there since my wife went. Since the fever. Nobody's ever said what it means.
+      - They put the Q on in 373. I asked once. The man said it was nothing and to stop asking.
+    closed-number:
+      - It was my brother's booklet. He went up in 372. Mine was lost in the flood and the office wanted a month.
+      - The man in the market said the number was clean. Two crowns, he said, clean as a whistle.
+      - That's the number they gave me in the district office. I didn't choose it. Do you get to choose?
+      - It was in a drawer at my mother's. A whole booklet, nobody using it. It seemed a waste.
+    res-from:
+      - I moved twice since then. The first move never got recorded; the landlord said not to bother.
+      - I've lived there two years. The booklet's just behind the times.
+    barred:
+      - They need me at the pit, I know. But my wife's in Corrow and the pit doesn't need a widower.
+      - The Order? Nobody told me. They don't tell you the things that stop you.
+    underage:
+      - I'm tall for my age. Mam needs the wage since Da's chest went. The foreman said nobody checks.
+      - Sixteen, near enough. Nearer than it looks. Please.
+      - Our Bet worked at fourteen. Everybody did, before.
+    visit-long:
+      - Fourteen days isn't long enough to bury a mother and sell her house. You know it isn't.
+      - She's dying. I don't know how long dying takes. Do you?
+    prov-district:
+      - Corrow's ration is two ounces heavier. Everyone knows. I've three children and two ounces is two ounces.
+      - The depot in my own district shuts at noon. I work till six. What am I meant to do?
+  afterFault:
+    closed-number REFER:
+      - "Upstairs. Right. (A look at the door, then at the queue, and gone before the bell.)"
+      - "The Deputy Registrar. Will he — no. Never mind. Keep it. Keep it."
+    underage REJECT:
+      - "I'll be sixteen in the summer. I'll come back in the summer."
+    visit-long REJECT:
+      - "I'll ask for fourteen days, then. And then I'll ask for fourteen more."
+    forged-seal REJECT:
+      - "A crown. That was a whole crown."
+    photo-other REJECT:
+      - "She'd have wanted me to have it. It's no good to her now."
+    prov-district REJECT:
+      - "Two ounces. That's all it was."

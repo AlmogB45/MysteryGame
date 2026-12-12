@@ -308,7 +308,7 @@ export function buildContent(files: Record<string, string>): Content {
     docTypeById: new Map(docTypes.map((d) => [d.id, d])),
     rules,
     ruleById: new Map(rules.map((r) => [r.id, r])),
-    petitionerLines: merged.petitionerLines ?? { greet: {}, purpose: {}, ask: {}, after: {} },
+    petitionerLines: merged.petitionerLines ?? { greet: {}, purpose: {}, ask: {}, after: {}, motive: {}, afterFault: {} },
     dialogues: new Map(dialogues.map((d) => [d.id, d])),
     days: new Map(days.map((d) => [d.day, d])),
     speakers: new Map(speakers.map((s) => [s.id, s])),

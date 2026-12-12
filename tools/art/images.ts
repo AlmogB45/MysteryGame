@@ -6,6 +6,7 @@ import { Raster, tintTo } from './raster';
 import { Rng } from '../../src/sim/rng/rng';
 import { PAL, mix } from '../../src/ui/palette';
 import { paintFlat, paintKioskScreen, paintStreet } from './rooms';
+import { paintArchive, paintBooth, paintDeskSurface } from './office';
 import { bricks, planks, terraces, smoke, person, tree, headstoneShape, paper, heron, vignette } from './paint';
 import {
   PORTRAIT_W,
@@ -234,90 +235,6 @@ const figMourner: ImageGen = (w, h) => {
 
 const bgHomeMorning: ImageGen = (w, h, rng) => paintFlat(w, h, rng, false);
 const bgHomeNight: ImageGen = (w, h, rng) => paintFlat(w, h, rng, true);
-
-const deskBooth: ImageGen = (w, h, rng) => {
-  const r = new Raster(w, h);
-  // office wall
-  r.rect(0, 0, w, h, mix(PAL.green, PAL.paperShadow, 0.25));
-  r.rect(0, 96, w, h - 96, PAL.green);
-  r.rect(0, 94, w, 3, PAL.woodDark);
-  // the public hall seen through the window (x 12..332, y 6..122)
-  const wx = 12,
-    wy = 6,
-    ww = 320,
-    wh = 116;
-  r.vgrad(wx, wy, ww, wh, mix(PAL.paperShadow, PAL.cold, 0.4), mix(PAL.soot, PAL.cold, 0.4), 6);
-  for (let k = 0; k < 4; k++) {
-    // tall arched windows in the hall
-    const ax = wx + 30 + k * 76;
-    r.rect(ax, wy + 14, 26, 50, mix(PAL.coldLight, PAL.paperLight, 0.4));
-    r.ellipse(ax + 13, wy + 14, 13, 10, mix(PAL.coldLight, PAL.paperLight, 0.4));
-    r.rect(ax + 12, wy + 6, 2, 58, PAL.soot);
-  }
-  r.rect(wx, wy + 80, ww, wh - 80, mix(PAL.soot, PAL.stoneDark, 0.5)); // hall floor
-  for (let i = 0; i < 3; i++) r.rect(wx + 20 + i * 100, wy + 74, 60, 6, PAL.woodDark); // benches
-  // distant queue silhouettes
-  for (let i = 0; i < 5; i++) person(r, wx + 230 + i * 16, wy + 100, 30 + rng.int(-3, 3), mix(PAL.soot, PAL.cold, 0.2), { hat: rng.chance(0.4) });
-  // window frame, bars and glass glare
-  r.outline(wx - 3, wy - 3, ww + 6, wh + 6, PAL.woodDark);
-  r.outline(wx - 2, wy - 2, ww + 4, wh + 4, PAL.wood);
-  for (let x = wx + 40; x < wx + ww; x += 80) r.rect(x, wy, 2, 40, PAL.steelDark);
-  for (let i = 0; i < 6; i++) r.line(wx + 20 + i * 50, wy + wh - 4, wx + 60 + i * 50, wy + 4, PAL.white, 22);
-  // speaking grille
-  r.rect(wx + ww / 2 - 18, wy + 4, 36, 10, PAL.steel);
-  for (let x = wx + ww / 2 - 16; x < wx + ww / 2 + 16; x += 3) r.rect(x, wy + 6, 1, 6, PAL.steelDark);
-  // counter ledge
-  r.rect(0, 122, 340, 22, PAL.wood);
-  r.rect(0, 122, 340, 2, PAL.woodLight);
-  r.rect(wx + 100, 124, 120, 4, PAL.woodDark); // document slot
-  // right wall: clock face (hands drawn at runtime)
-  r.circle(392, 42, 24, PAL.woodDark);
-  r.circle(392, 42, 21, PAL.cream);
-  for (let k = 0; k < 12; k++) {
-    const a = (k / 12) * Math.PI * 2;
-    r.set(392 + Math.cos(a) * 18, 42 + Math.sin(a) * 18, PAL.ink);
-    r.set(392 + Math.cos(a) * 17, 42 + Math.sin(a) * 17, PAL.ink);
-  }
-  // calendar (date drawn at runtime)
-  r.rect(434, 14, 52, 64, PAL.paperLight);
-  r.rect(434, 14, 52, 14, PAL.stampRed);
-  r.rect(440, 10, 3, 6, PAL.steel);
-  r.rect(477, 10, 3, 6, PAL.steel);
-  // notice board
-  r.rect(500, 10, 92, 70, PAL.woodDark);
-  r.rect(503, 13, 86, 64, PAL.cork);
-  r.speckle(503, 13, 86, 64, PAL.corkDark, 0.15, rng);
-  r.rect(510, 20, 30, 36, PAL.paperLight);
-  r.rect(548, 26, 34, 24, PAL.paper);
-  r.circle(525, 22, 2, PAL.stampRed);
-  r.circle(565, 28, 2, PAL.stampBlue);
-  // pneumatic tube: pipe from ceiling into an outlet with a wire basket
-  r.rect(612, 0, 10, 92, PAL.brass);
-  r.rect(611, 0, 1, 92, mix(PAL.brass, PAL.white, 0.3));
-  r.rect(604, 88, 26, 10, mix(PAL.brass, PAL.woodDark, 0.3));
-  r.outline(596, 100, 40, 24, PAL.steelDark);
-  for (let x = 600; x < 636; x += 4) r.rect(x, 100, 1, 24, PAL.steelDark);
-  // Oske's door (frosted glass)
-  r.rect(346, 76, 40, 68, PAL.woodDark);
-  r.rect(350, 80, 32, 30, mix(PAL.paperLight, PAL.cold, 0.4));
-  return r;
-};
-
-const deskSurface: ImageGen = (w, h, rng) => {
-  const r = new Raster(w, h);
-  planks(r, 0, 0, w, h, rng, { base: PAL.wood, dark: PAL.woodDark, light: PAL.woodLight }, 26);
-  // desk front edge highlight
-  r.rect(0, 0, w, 3, PAL.woodLight);
-  r.rect(0, 3, w, 2, PAL.woodDark);
-  // green leather blotter
-  r.rect(150, 14, 330, 192, mix(PAL.greenDark, PAL.soot, 0.2));
-  r.outline(150, 14, 330, 192, PAL.brass);
-  r.outline(152, 16, 326, 188, mix(PAL.greenDark, PAL.black, 0.3));
-  r.speckle(154, 18, 322, 184, mix(PAL.greenDark, PAL.green, 0.5), 0.05, rng);
-  // old ink stains
-  for (let i = 0; i < 3; i++) r.ellipse(rng.int(170, 460), rng.int(30, 190), rng.int(3, 7), rng.int(2, 4), PAL.inkBlue, 70);
-  return r;
-};
 
 const deskTerminal: ImageGen = (w, h, rng) => {
   const r = new Raster(w, h);
@@ -956,37 +873,6 @@ const bgPinboard: ImageGen = (w, h, rng) => {
   return r;
 };
 
-const bgArchive: ImageGen = (w, h, rng) => {
-  const r = new Raster(w, h);
-  r.fill(mix(PAL.soot, PAL.sootDark, 0.5));
-  bricks(r, 0, 0, w, 60, rng, { base: mix(PAL.brickDark, PAL.soot, 0.5), dark: PAL.sootDark, light: PAL.brickDark, mortar: PAL.sootDark });
-  // card catalogue cabinets: 4 sections x drawers
-  const sections = [PAL.paperShadow, PAL.gold, PAL.stampRed, PAL.verdigris];
-  for (let s = 0; s < 4; s++) {
-    const x0 = 20 + s * 150;
-    r.bevel(x0, 70, 140, 220, PAL.wood, PAL.woodLight, PAL.woodDark);
-    r.rect(x0 + 4, 74, 132, 10, sections[s] as number);
-    for (let row = 0; row < 6; row++)
-      for (let col = 0; col < 4; col++) {
-        const dx = x0 + 8 + col * 32,
-          dy = 90 + row * 32;
-        r.bevel(dx, dy, 28, 28, PAL.woodLight, mix(PAL.woodLight, PAL.white, 0.2), PAL.woodDark);
-        r.rect(dx + 8, dy + 6, 12, 7, PAL.paperLight);
-        r.rect(dx + 11, dy + 18, 6, 3, PAL.brass);
-      }
-  }
-  r.rect(0, 290, w, 70, PAL.woodDark);
-  // hanging bulb
-  r.rect(w / 2, 0, 1, 40, PAL.sootDark);
-  r.circle(w / 2, 44, 5, PAL.lamp);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const d = Math.hypot(x - w / 2, y - 44) / 420;
-    if (d < 1) r.set(x, y, PAL.lamp, Math.floor((1 - d) * (1 - d) * 50));
-  }
-  vignette(r, 160);
-  return r;
-};
-
 const bgFicheReader: ImageGen = (w, h) => {
   const r = new Raster(w, h);
   r.fill(PAL.sootDark);
@@ -1397,8 +1283,8 @@ export const IMAGE_GENERATORS: Record<string, ImageGen> = {
   'bg.home_night': bgHomeNight,
   'bg.street': (w, h, rng) => paintStreet(w, h, rng),
   'bg.kiosk': (w, h, rng) => paintKioskScreen(w, h, rng),
-  'desk.booth': deskBooth,
-  'desk.surface': deskSurface,
+  'desk.booth': paintBooth,
+  'desk.surface': paintDeskSurface,
   'desk.terminal': deskTerminal,
   'desk.binder_closed': deskBinderClosed,
   'desk.binder_open': deskBinderOpen,
@@ -1429,7 +1315,7 @@ export const IMAGE_GENERATORS: Record<string, ImageGen> = {
   'portrait.parts': portraitParts,
   ...Object.fromEntries(Object.keys(NAMED_PORTRAITS).map((id) => [`portrait.${id}`, namedPortrait(id)])),
   'bg.pinboard': bgPinboard,
-  'bg.archive': bgArchive,
+  'bg.archive': paintArchive,
   'bg.fiche_reader': bgFicheReader,
   'bg.wall_night': bgWallNight,
   'img.wall_panel': imgWallPanel,

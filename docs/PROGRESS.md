@@ -120,7 +120,7 @@ report (all 72 come over two saves, 2.2 a working day), and a replayed seed iden
 4. Give each known hand its own signature drawing (now all signatures share one font, so "Not the same hand" can only be taken on the thread's word); per-seed variety for dreams and the evening wireless; a use for Standing beyond the pay bonus.
 
 ## Work in progress
-None.
+Round 9 (docs/ROUND9.md, ROADMAP P9): office polish and the Closing Act done; day mechanics and After Hours next.
 
 ## Known bugs
 See docs/BUGS.md ("Open").

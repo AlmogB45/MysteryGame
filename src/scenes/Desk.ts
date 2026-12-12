@@ -115,6 +115,8 @@ export class DeskScene extends BaseScene implements DeskHost {
   private threadStart: XRef | null = null;
   /** The red thread taken up (COMPARE): entries take pins only then. */
   private comparing = false;
+  /** Is the pointer over the canvas (the hand that holds the loose thread is drawn only then)? */
+  private pointerIn = false;
   private compareNudges = 0;
   private spool: { c: Phaser.GameObjects.Container; spool: Phaser.GameObjects.Graphics; label: Phaser.GameObjects.Text } | null = null;
   /** The card that asks which entry a contest is about. */
@@ -275,7 +277,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.coach.anchor('calendar', 434, 14, 52, 64);
     // Clock
     this.clockG = this.add.graphics();
-    this.timeText = this.txt(392, 68, '', { face: 'label', size: 5, color: PAL.ink, align: 'center' }).setOrigin(0.5, 0);
+    this.timeText = this.txt(391, 69, '', { face: 'label', size: 5, color: PAL.ink, align: 'center' }).setOrigin(0.5, 0);
     // With the shift timer off (Settings) the clock barely moves, so the clerk ends the day himself.
     this.endShiftBtn = this.button(412, 82, 'END SHIFT', () => this.endShiftByHand(), { w: 48, h: 11, size: 5, face: 'label', bg: PAL.paper, bgHover: PAL.paperLight, border: PAL.ink });
     this.endShiftBtn.container.setVisible(false);
@@ -284,17 +286,26 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.tallyText = this.txt(512, 21, '', { face: 'hand', size: 7, color: PAL.ink });
     this.tallyG = this.add.graphics();
     // The notice: a key to the permits in force (their colours), and a story form's revision on its day.
-    const permits = PERMIT_FORMS.filter((f) => this.sim.day >= PERMIT_FROM_DAY[f]);
+    // (No permits on a day with no everyday business: the Reunion Registry.)
+    const permits = this.shift.plan.script?.flags?.epilogue ? [] : PERMIT_FORMS.filter((f) => this.sim.day >= PERMIT_FROM_DAY[f]);
     const ng = this.add.graphics();
+    // The notice card itself, pinned at its head (the pin used to sit on the first line of the key).
+    const revs = this.formsNotice();
+    const revLines = revs ? revs.split('\n').length : 0;
+    const cardH = Math.max(14, 7 + permits.length * 7 + revLines * 6);
+    ng.fillStyle(0x000000, 0.22).fillRect(548, 20, 42, cardH);
+    ng.fillStyle(PAL.paperLight, 1).fillRect(546, 18, 42, cardH);
+    ng.lineStyle(1, PAL.paperShadow, 1).strokeRect(546.5, 18.5, 41, cardH - 1);
+    ng.fillStyle(PAL.stampBlue, 1).fillCircle(567, 18, 1.8);
     permits.forEach((f, i) => {
       const tint = parseInt(services.content.docTypeById.get(PERMIT_DOC[f])?.tint?.slice(1) ?? 'b8a888', 16);
-      ng.fillStyle(tint, 1).fillRect(551, 25 + i * 7, 5, 5);
-      ng.lineStyle(1, PAL.ink, 0.5).strokeRect(551.5, 25.5 + i * 7, 4, 4);
-      this.txt(558, 24.5 + i * 7, PERMIT_SHORT[f], { face: 'label', size: 4, color: PAL.ink });
+      ng.fillStyle(tint, 1).fillRect(549, 23 + i * 7, 5, 5);
+      ng.lineStyle(1, PAL.ink, 0.5).strokeRect(549.5, 23.5 + i * 7, 4, 4);
+      fitLabel(this.txt(556, 22.5 + i * 7, PERMIT_SHORT[f], { face: 'label', size: 5, color: PAL.ink }), 30, 7);
     });
-    const revs = this.formsNotice();
-    if (revs) this.txt(551, 26 + permits.length * 7, revs, { face: 'type', size: 3.6, color: PAL.ink, wrap: 32, lineSpacing: 0 });
-    const nz = this.add.zone(546, 20, 40, 38).setOrigin(0, 0).setInteractive({ useHandCursor: true });
+    if (revs) fitLabel(this.txt(549, 23 + permits.length * 7, revs, { face: 'type', size: 5, color: PAL.ink, lineSpacing: 0 }), 37, revLines * 6 + 1);
+    if (!permits.length && !revs) this.txt(567, 22, '—', { face: 'label', size: 5, color: PAL.inkFaded, align: 'center' }).setOrigin(0.5, 0);
+    const nz = this.add.zone(546, 18, 42, cardH).setOrigin(0, 0).setInteractive({ useHandCursor: true });
     nz.on('pointerup', () => toast(this, `Permits in force: ${permits.map((f) => services.content.docTypeById.get(PERMIT_DOC[f])?.title).join(', ')}.${revs ? ` Forms today: ${revs.replace(/\n/g, ' · ')}.` : ''}`, 'info', 150));
     this.coach.anchor('quota', 504, 14, 86, 50);
     // Speech
@@ -362,7 +373,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     tray.lineStyle(1, PAL.steel, 1);
     for (let x = TRAY.x; x <= TRAY.right; x += 6) tray.lineBetween(x, TRAY.y + 8, x + 2, TRAY.bottom);
     tray.lineStyle(1.5, PAL.steelDark, 1).strokeRect(TRAY.x + 0.5, TRAY.y + 8.5, TRAY.width - 1, TRAY.height - 9);
-    this.txt(TRAY.centerX, TRAY.y, "OSKE'S TRAY", { face: 'label', size: 4.5, color: PAL.paperLight, align: 'center' }).setOrigin(0.5, 0);
+    this.txt(TRAY.centerX, TRAY.y, "OSKE'S TRAY", { face: 'label', size: 5, color: PAL.paperLight, align: 'center' }).setOrigin(0.5, 0);
     this.trayG = tray;
     this.coach.anchor('tray', TRAY.x - 2, TRAY.y - 2, TRAY.width + 4, TRAY.height + 4);
     // Phone
@@ -406,7 +417,7 @@ export class DeskScene extends BaseScene implements DeskHost {
       const key = this.txt(x + 17, RACK_Y + 30.5, shownKey(keyFor[s]), { face: 'label', size: 5, color: PAL.ink, align: 'center' }).setOrigin(0.5).setDepth(RACK_DEPTH + 1);
       fitLabel(key, 16, 6);
       this.rackKeys.set(s, key);
-      const name = this.txt(x + 17, 354, names[s], { face: 'label', size: 4, color: PAL.paperShadow, align: 'center' }).setOrigin(0.5).setDepth(RACK_DEPTH + 1);
+      const name = this.txt(x + 17, 354, names[s], { face: 'label', size: 5, color: PAL.paperLight, align: 'center' }).setOrigin(0.5).setDepth(RACK_DEPTH + 1);
       fitLabel(name, 34, 6);
       img.on('pointerdown', (p: Phaser.Input.Pointer) => {
         p.event.stopPropagation();
@@ -516,7 +527,14 @@ export class DeskScene extends BaseScene implements DeskHost {
       else if (this.threadStart && !over.length && !this.held && !p.rightButtonReleased()) this.letGo();
       this.pressedEnd = null;
     });
-    this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.hoverFields(p.worldX, p.worldY));
+    this.pointerIn = false;
+    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+      this.pointerIn = true;
+      this.hoverFields(p.worldX, p.worldY);
+    });
+    this.input.on('pointerdown', () => (this.pointerIn = true));
+    this.input.on(Phaser.Input.Events.GAME_OUT, () => (this.pointerIn = false));
+    this.input.on(Phaser.Input.Events.GAME_OVER, () => (this.pointerIn = true));
     this.input.mouse?.disableContextMenu();
   }
 
@@ -1495,8 +1513,9 @@ export class DeskScene extends BaseScene implements DeskHost {
         // the other pin, in the hand
         drawPin(g, p.worldX + 5, p.worldY - 6, PAL.brass, 0.75);
       }
-    } else if (this.comparing && !this.hasOverlay()) {
+    } else if (this.comparing && !this.hasOverlay() && this.pointerIn) {
       // The thread taken up: it runs from the spool to the hand, a pin ready between the fingers.
+      // (Not while the pointer is off the canvas: it ran to the corner of the screen.)
       const p = this.input.activePointer;
       const sx = SPOOL.x + 18,
         sy = SPOOL.y - 1;
@@ -1699,7 +1718,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     }
     if (open && !this.shift.currentSlip() && this.shift.contestOptions().length) {
       const K = services.settings.keys;
-      L.add(this.txt(SLIP.x + 4, SLIP.y + SLIP.h - 15, `To contest: pick up CONTESTED (${shownKey(K.stampContest)}).`, { face: 'label', size: 4, color: PAL.inkSoft }));
+      L.add(this.txt(SLIP.x + 4, SLIP.y + SLIP.h - 15, `To contest: pick up CONTESTED (${shownKey(K.stampContest)}).`, { face: 'label', size: 5, color: PAL.inkSoft }));
     }
     if (threads.length) {
       const clr = this.txt(SLIP.x + SLIP.w - 30, SLIP.y + 2, 'clear', { face: 'label', size: 4.5, color: PAL.inkFaded }).setInteractive({ useHandCursor: true });
@@ -2362,6 +2381,9 @@ export class DeskScene extends BaseScene implements DeskHost {
     const c = this.add.container(338, 82).setDepth(1500);
     const text = this.txt(8, 6, lines.map((l) => `• ${l}`).join('\n'), { face: 'hand', size: 6.5, color: PAL.inkBlue, wrap: 268, lineSpacing: 1 });
     const h = Math.min(160, text.height + 14);
+    // Pinned on the wall above the desk, its foot on the dado rail: over the clock and the board, never
+    // over the papers it is talking about (it used to hide the booklet's head and the terminal).
+    c.setY(Math.max(4, 140 - h));
     const bg = this.add.rectangle(0, 0, 296, h, 0xf2e6a0, 0.97).setOrigin(0, 0).setStrokeStyle(1, PAL.paperDark);
     const close = this.txt(288, 2, '✕', { size: 7, color: PAL.inkSoft }).setInteractive({ useHandCursor: true });
     close.on('pointerup', () => c.destroy());

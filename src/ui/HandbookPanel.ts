@@ -220,7 +220,8 @@ export class HandbookPanel {
     const s = this.scene;
     const texts = this.factTexts(r, x + 4, y + 3, w - 8, body);
     const textBottom = texts.reduce((m, o) => Math.max(m, o.y + o.height), y) + extraH;
-    const h = textBottom - y + 19;
+    // A lore page is read, not cross-referenced: no button, so no room kept for one.
+    const h = textBottom - y + (r.lore ? (r.memo ? 16 : 6) : 19);
     const bg = s.add.graphics();
     bg.fillStyle(0xffffff, 0.35).fillRect(x, y, w, h);
     bg.lineStyle(1, PAL.paperShadow, 1).strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
@@ -241,10 +242,11 @@ export class HandbookPanel {
     this.layer.add(bg);
     this.layer.add(texts);
     if (r.memo) {
-      const m = s.txt(x + 4, y + h - 13, `${r.memo.author} · ${r.memo.date}`, { face: 'label', size: 4.2, color: PAL.stampRed });
+      const m = s.txt(x + 4, y + h - 13, `${r.memo.author} · ${r.memo.date}`, { face: 'label', size: 5, color: PAL.stampRed });
       m.setAlpha(0.85);
       this.layer.add(m);
     }
+    if (r.lore) return h;
     const label = this.opts.holding ? '⇄ CROSS-REFERENCE IT' : '⇄ CROSS-REFERENCE';
     const btn = s.button(x + w - 90, y + h - 15, label, () => this.crossRef(r.id), {
       w: 86,

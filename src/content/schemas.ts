@@ -162,6 +162,8 @@ export const RuleSchema = z.object({
   short: z.string().optional(),
   /** The forms this page is about, when nothing else says so: shown only on days one comes (src/sim/cases/handbook.ts). */
   forms: z.array(z.string()).default([]),
+  /** A page of the office's own lore (why the permits come here, what a stamp does): read, not cross-referenced. */
+  lore: z.boolean().default(false),
 });
 
 // ---------------- petitioner dialogue ----------------
@@ -171,6 +173,13 @@ export const PetitionerLinesSchema = z.object({
   purpose: LinePool,
   ask: LinePool,
   after: LinePool,
+  /**
+   * Why the papers are wrong, in the bearer's own words, by the generated fault (permit-name, underage,
+   * closed-number…): said when the clerk QUESTIONs the mismatch that shows it (docs/ROUND9.md §1).
+   */
+  motive: LinePool.default({}),
+  /** What they say as they go, by fault and ruling (`closed-number REFER`), before the generic after-lines. */
+  afterFault: LinePool.default({}),
 });
 
 // ---------------- effects (shared by cases, dialogues, events) ----------------
@@ -548,6 +557,8 @@ export const PersonalitySchema = z.object({
   tip: z.number().min(0).max(1).default(0),
   /** Chance of offering a bribe when the papers are bad. */
   bribe: z.number().min(0).max(1).default(0),
+  /** Who can have it: age in whole years today, inclusive (an "elderly" voice from a boy of fourteen jarred). */
+  age: z.tuple([z.number().int().min(0), z.number().int().min(0)]).optional(),
   greet: z.array(z.string()).default([]),
   /** Answers when questioned about a Finding, by Finding kind (+ default). */
   question: LinePool.default({}),

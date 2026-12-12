@@ -104,6 +104,7 @@ personalities:
     weight: 3
     tip: 0.2
     bribe: 0.0
+    age: [60, 120]
     greet:
       - Good morning, young man. I've brought my reading glasses this time.
       - Good morning. I do hope I'm not too early.
@@ -126,7 +127,7 @@ personalities:
     after:
       APPROVE: [Bless you. I'll mention you in my prayers., "Thank you, dear. You've a kind way about you."]
       REJECT: ["Ah well. I'll come back on Thursday, then. I like the bus."]
-      AMEND: [There. You've made an old woman very happy.]
+      AMEND: [There. You've made an old body very happy.]
       REFER: [The Deputy Registrar? Oh, I knew his father.]
 
   - id: weary

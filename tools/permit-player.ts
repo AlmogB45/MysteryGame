@@ -2,7 +2,8 @@
  * Round 7 fairness check: a "deductive player" who plays every procedural permit case using only what
  * a player can see and the rules the Handbook states — no Ledger, no peeking at the answer:
  *
- *   1. a booklet whose Class is Q goes in the tray;
+ *   1. a booklet whose Class is Q goes in the tray; so does one whose number the terminal shows CLOSED
+ *      (the Closing Act's look-up, from the day its memo is in force: one query of the number on the papers);
  *   2. every entry the permit shares with the booklet is threaded to it (name, number, born; FROM or
  *      DISTRICT to the booklet's District);
  *   3. the permit's CONDITIONS are threaded to what they govern (the booklet's date of birth, the
@@ -62,7 +63,10 @@ for (let s = 0; s < seeds; s++) {
       const book = c.docs.find((d) => d.type === 'id_booklet');
       const t = docType(content, permit)!;
       let action: 'RECORD' | 'CONTEST' | 'TRAY' = 'RECORD';
-      if ((book?.values.class ?? '').toUpperCase() === 'Q') action = 'TRAY';
+      const closingAct = rules.some((r) => r.refer.includes('closedNumber'));
+      const looked = closingAct && book?.values.ledgerNo ? shift.query({ ledgerNo: book.values.ledgerNo }) : null;
+      const closed = !!looked?.records.some((r) => r.status === 'dead' && r.qclass && `${r.given} ${r.surname}` !== book?.values.name);
+      if ((book?.values.class ?? '').toUpperCase() === 'Q' || closed) action = 'TRAY';
       else {
         const pairs: [XRef, XRef][] = [];
         if (book) {

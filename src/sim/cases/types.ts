@@ -97,7 +97,9 @@ export type IssueKind =
   /** A request a sanction in the Handbook forbids (born in the barred years, of the barred district). */
   | 'barred'
   /** A Visitation Permit for longer than a visit may last. */
-  | 'visit-long';
+  | 'visit-long'
+  /** The Closing Act (day 5): the booklet carries a number the Ledger closed in the Quieting (a dead person's). */
+  | 'closed-number';
 
 export type Severity = 'clerical' | 'substantive' | 'restricted';
 
