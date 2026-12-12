@@ -26,6 +26,7 @@ Anselbury is not a ruin. Trains run late but they run. People queue for coal and
 | 18.I.373 | **The Burial Lottery** — mass graves allotted by lottery "to prevent crowding at the cemeteries". |
 | 6.II.373 | **The 6:10 from Hallow Junction** — "derailed at Garrow Cutting", 94 listed dead. It never ran. |
 | 21.III.373 | **The Quiet Morning.** Fever declared ended. Now **Remembrance Day**. |
+| 374 A.L. | **The Closing Act.** The booklets of the closed fed a black market (a dead child's ration, a dead man's residence); from now no permit takes effect in Ostrel until the Office of Closed Records has entered it. |
 | 377 A.L. | Map Revision 9 ("the Clean Edition") — the plateau is shown as "Reservoir Lands (restricted)". |
 | 381 A.L. | Map Revision 11 — the plateau is simply blank. |
 | 2.III.388 | **Day 1** of the game. |
@@ -74,7 +75,7 @@ The plateau above the Rise. Formerly *Ostrel Heights*: reservoir, sanatorium, vi
 | **The Civic Ledger** | The national register of persons. Birth, residence, marriage, death. | *If the Ledger says you are dead, you are dead.* Testimony cannot overrule it; only a Ledger amendment can. |
 | **Central Registry** (Corrow) | Keeps the master Ledger. | "The Long Hall." |
 | **District Ledger Offices** | Local registration, corrections. | Form revisions change often. |
-| **Office of Closed Records** (Ostrel) | Remembrance files: deaths of the Quieting, sealed archives. | The only department that handles Q-class records. Deputy Registrar: Halvard Oske. |
+| **Office of Closed Records** (Ostrel) | Remembrance files: deaths of the Quieting, sealed archives. Under the Closing Act (374) it also enters every permit to live, work, visit or draw bread in Ostrel: the one office that knows who is closed. | The only department that handles Q-class records. Deputy Registrar: Halvard Oske. Window two is the protagonist's. A closed number goes in Oske's tray. |
 | **Board of Health** | Fever Index classification, sanatoria. | F0 = resistant ("Pure"), F4 = critical. |
 | **Ministry of Provision** | Rations, Provision Cards, depots. | Depot numbering skips 9 in public lists. |
 | **Bureau of Public Order** | Police, "grey coats". | Inspector Corwin Ashe watches Ostrel. |

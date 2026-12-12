@@ -175,7 +175,8 @@ export class DeskMechanics {
 
   private buildCoat(): void {
     const s = this.scene;
-    const c = s.add.container(-COAT.width - 10, COAT.y).setDepth(1280);
+    // Under the papers (the one being carried shows above it), over the desk and its buttons.
+    const c = s.add.container(-COAT.width - 10, COAT.y).setDepth(5);
     const g = s.add.graphics();
     g.fillStyle(0x000000, 0.3).fillRect(4, 4, COAT.width, COAT.height);
     g.fillStyle(0x3a3f4a, 1).fillRect(0, 0, COAT.width, COAT.height);
@@ -184,13 +185,17 @@ export class DeskMechanics {
     g.fillStyle(0x23262d, 1).fillRect(17, 31, 24, 6);
     c.add(g);
     c.add(s.txt(COAT.width / 2, COAT.height - 14, t('mech.coat'), { face: 'label', size: 5, color: PAL.paperLight, align: 'center' }).setOrigin(0.5, 0));
+    c.setVisible(false);
     this.coat = c;
   }
 
   /** A paper picked up or let go: the coat comes to hand for something that can go in it. */
   dragging(doc: Doc, on: boolean): void {
     if (!this.coat || !doc.pocket) return;
-    this.scene.tweens.add({ targets: this.coat, x: on ? 0 : -COAT.width - 10, duration: on ? 180 : 260, ease: on ? 'Back.easeOut' : 'Quad.easeIn' });
+    const coat = this.coat;
+    this.scene.tweens.killTweensOf(coat);
+    if (on) coat.setVisible(true);
+    this.scene.tweens.add({ targets: coat, x: on ? 0 : -COAT.width - 10, duration: on ? 180 : 260, ease: on ? 'Back.easeOut' : 'Quad.easeIn', onComplete: () => !on && coat.setVisible(false) });
   }
 
   /** Let go over the coat: into the pocket (or seen doing it). Returns true if the paper has gone. */

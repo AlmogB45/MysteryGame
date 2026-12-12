@@ -107,6 +107,7 @@ export class AfterHoursScene extends RoomScene {
     this.clearHotspots();
     if (v === 'plan') this.drawPlan();
     else this.drawRoom();
+    this.setCaption(this.caption.text);
     this.refresh();
   }
 
@@ -226,12 +227,16 @@ export class AfterHoursScene extends RoomScene {
     this.caption.setDepth(906);
   }
 
-  /** Captions sit above the HUD strip, not over it. */
+  /**
+   * Captions sit above the HUD strip in a room; on the plan, under its title at the top (at the foot they
+   * hid the basement, where the figures stand).
+   */
   protected override setCaption(text: string): void {
     super.setCaption(text);
     const h = Math.max(20, this.caption.height + 8);
-    this.captionBg.setPosition(0, HUD_Y - h).setSize(640, h);
-    this.caption.setY(HUD_Y - h / 2);
+    const y = this.view === 'plan' ? 16 : HUD_Y - h;
+    this.captionBg.setPosition(0, y).setSize(640, h);
+    this.caption.setY(y + h / 2);
   }
 
   private refresh(): void {

@@ -267,6 +267,43 @@ const STEPS: Step[] = [
     },
   },
   { name: 'evening-d3', run: (p) => session(p, 'AUDIT1', 3, 'Evening') },
+  // Round 9: the Customs House after hours — the plan, each room, a lock, and the day mechanics at the desk.
+  { name: 'night-plan', run: (p) => session(p, 'AUDIT1', 16, 'AfterHours') },
+  ...['clerks', 'tube', 'lodge', 'landing', 'maps', 'cellar'].map((room) => ({
+    name: `night-${room}`,
+    run: async (p: Page) => {
+      await session(p, 'AUDIT1', 33, 'AfterHours');
+      await p.evaluate((r) => {
+        const sc = window.__ledger!.game.scene.getScene('AfterHours') as unknown as { testRun(): { porter: { room: string; left: number } }; testWalk(r: string): void; testShow(v: string): void };
+        const run = sc.testRun();
+        run.porter.room = 'archive';
+        run.porter.left = 999;
+        sc.testWalk(r);
+        sc.testShow('room');
+      }, room);
+      await p.waitForTimeout(500);
+    },
+  })),
+  {
+    name: 'night-lock',
+    run: async (p) => {
+      await session(p, 'AUDIT1', 16, 'AfterHours');
+      await p.evaluate(() => {
+        const sc = window.__ledger!.game.scene.getScene('AfterHours') as unknown as { testRun(): { porter: { room: string; left: number }; toggleLamp(): void }; testWalk(r: string): void; testShow(v: string): void; testUse(id: string): void };
+        const run = sc.testRun();
+        run.porter.room = 'archive';
+        run.porter.left = 999;
+        sc.testWalk('clerks');
+        sc.testShow('room');
+        run.toggleLamp();
+        sc.testUse('clerks.pim-drawer');
+      });
+      await p.waitForTimeout(500);
+    },
+  },
+  { name: 'desk-d11-powercut', run: async (p) => void (await session(p, 'AUDIT1', 11, 'Desk'), await serve(p)) },
+  { name: 'desk-d22-census', run: async (p) => void (await session(p, 'AUDIT1', 22, 'Desk'), await serve(p, 1)) },
+  { name: 'desk-d33-fell', run: async (p) => void (await session(p, 'AUDIT1', 33, 'Desk'), await serve(p)) },
   {
     name: 'evening-d19-journal',
     run: async (p) => {

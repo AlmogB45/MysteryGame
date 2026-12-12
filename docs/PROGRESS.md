@@ -3,7 +3,7 @@
 > A fresh session should be able to continue from here with no memory of earlier conversations.
 
 ## Current milestone
-**M0–M9 done and tagged; P2 — Playtest Round 2 done and tagged `p2-done`; Playtest Rounds 3 and 4 (full hand play-throughs) done; Rounds 5 and 6 (simpler mechanics, the Handbook, finished rooms) done; Round 7 (booklet + permit, stamps, pins, voices) and Round 8 (stories at the window, the evening board, readable text) done.** The game is complete and playable start to finish.
+**M0–M9 done and tagged; P2 — Playtest Round 2 done and tagged `p2-done`; Playtest Rounds 3 and 4 (full hand play-throughs) done; Rounds 5 and 6 (simpler mechanics, the Handbook, finished rooms) done; Round 7 (booklet + permit, stamps, pins, voices), Round 8 (stories at the window, the evening board, readable text) and Round 9 (the Closing Act, a mechanic every day, the Customs House after hours) done.** The game is complete and playable start to finish.
 
 ## Last completed step
 P2 (docs/DESK_REDESIGN.md, ROADMAP "P2"):
@@ -113,14 +113,33 @@ progression audit (every correction ≥2 routes), the UI audit clean (0 flags) a
 and desktop smoke, the fairness bot 422/422 right and EXACT (storied petitioners included), the vignette
 report (all 72 come over two saves, 2.2 a working day), and a replayed seed identical.
 
+**Round 9 — the window in the office's own lore, a mechanic every day, the Customs House after hours (12.XII.2026)**
+(docs/ROUND9.md, D-063…D-066): the booth, desk top and archive repainted to the flat's finish
+(`tools/art/office.ts`) and the desk's text unclipped (B-115…B-125). **The Closing Act** (374): why permits come
+to Closed Records at all (no permit takes effect in Ostrel until the office that keeps the closed names has
+entered it), what each stamp does in the world, and why papers come wrong — said by Oske, in three Duties pages,
+and by the bearers themselves when QUESTIONed or ASKed (`petitionerLines.motive`, `afterFault`). **Closed
+numbers** (day 5): a dead person's number in a living booklet, found by the terminal look-up (allowed under the
+Q memo), to Oske's tray. **A mechanic for every working day** (§2): the power cut (11: the desk by lamplight, the
+printed Closed List), Oske at his door (15), the census return (22–27: a new paper and check), Mr Fell's
+stopwatch (27–34), two ledgers (33: pocket misrouted blanks while Fell's hatch is shut; they feed the forgery);
+shown by `src/ui/DeskMechanics.ts`, ruled by `Shift`. **After Hours** (§3): from day 12, "Go back to the
+Customs House" opens the building at night (`src/scenes/AfterHours.ts`, `src/sim/night/night.ts`,
+`content/night/night.yaml`, art `tools/art/night.ts`): a cutaway plan and nine rooms by moonlight or lamp;
+time passes by action; Arno's round (later the grey coat's); hiding; light under doors and noise; five
+escape-room puzzles (Pim's drawer, Oske's office, the Map Room's Revision 7, the D/IX diverter, the strongroom
+and the Heron stamp), codes per save. Tests: `tests/unit/round9.test.ts` (a careful bot proves every puzzle
+can be done unseen in one night), `tests/e2e/round9.spec.ts`; `tools/desk-tour.ts` screenshots the desk.
+Verified: 217 unit, 52/52 e2e (+ the Round 9 specs re-run after the last fixes), the all-days sweep (26.9 min, now also every night room from day 12 to 35; no errors, every paper on screen), the UI audit clean (0 flags) at text scale 1 and 1.3 with the night and the day mechanics added, the progression audit (census corrections 2 routes), the fairness bot 553/553 right and EXACT (closed numbers and the census included), a replayed seed identical, build and desktop smoke.
+
 ## Exact next step (optional — nothing is broken)
-1. Bring the desk booth, the archive and the Wall up to the finish of the rooms (`tools/art/rooms.ts` is the model).
+1. Bring the Wall up to the finish of the rooms (the booth and archive were done in Round 9; `tools/art/office.ts`).
 2. Replace placeholder art/audio (`npm run assets:swap`, docs/ART_AUDIO.md §3); the margin scrap, journal and dream would benefit most.
 3. Writing pass: more margin thoughts for generated cases, more district voices in petitioner lines.
 4. Give each known hand its own signature drawing (now all signatures share one font, so "Not the same hand" can only be taken on the thread's word); per-seed variety for dreams and the evening wireless; a use for Standing beyond the pay bonus.
 
 ## Work in progress
-Round 9 (docs/ROUND9.md, ROADMAP P9): office polish and the Closing Act done; day mechanics and After Hours next.
+None.
 
 ## Known bugs
 See docs/BUGS.md ("Open").

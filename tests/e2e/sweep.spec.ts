@@ -63,6 +63,22 @@ test('every day, every scene, every case: no errors, every paper on screen @swee
     }
     await visit(page, day, 'Evening');
     await visit(page, day, 'Pinboard');
+    // Round 9: the Customs House after hours, from the night Pim is tubed — the plan, and every room in turn.
+    if (day >= 12 && day <= 35) {
+      await visit(page, day, 'AfterHours');
+      await page.evaluate(() => {
+        const sc = window.__ledger!.game.scene.getScene('AfterHours') as unknown as { testRun(): { porter: { room: string; left: number }; allRooms(): { id: string; scene?: string }[] }; testWalk(r: string): void; testShow(v: string): void };
+        const run = sc.testRun();
+        run.porter.room = 'archive';
+        run.porter.left = 9999;
+        for (const r of run.allRooms()) if (!r.scene) {
+          sc.testWalk(r.id);
+          sc.testShow('room');
+          sc.testShow('plan');
+        }
+      });
+      await page.waitForTimeout(300);
+    }
     expect(pageErrors(page), `errors by day ${day}`).toEqual([]);
   }
   expect([...offscreen]).toEqual([]);

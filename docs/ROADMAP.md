@@ -198,6 +198,6 @@ Design: docs/ROUND9.md.
 - [x] Office polish: the booth, desk top and archive repainted (`tools/art/office.ts`); the quota card's key no longer under its pin; the stamp rack's names, the tray, the slip pad at 5 px; the tutorial note pinned on the wall, not over the papers; the thread no longer runs to the corner when the pointer leaves; the "elderly" voice only for the old
 - [x] The Closing Act: why permits come to Closed Records (Oske, day 1; three Duties pages); why papers come wrong, in the bearer's words (QUESTION / ASK); what they say going
 - [x] Day 5: closed numbers (the terminal look-up; Oske's tray); the fairness bot makes the check (553/553)
-- [ ] Day mechanics: the power cut (11), under Oske's eye (15), the census return (22), Mr Fell's stopwatch (27), two ledgers (33)
-- [ ] After Hours: the Customs House at night, the porter's round, hiding and the lamp; five escape-room puzzles
-- [ ] Tests, sweep, audits, screenshots
+- [x] Day mechanics: the power cut (11), under Oske's eye (15), the census return (22–27), Mr Fell's stopwatch (27–34), two ledgers (33); every working day named with its mechanic (docs/ROUND9.md §2)
+- [x] After Hours: the Customs House at night (`AfterHours`, `src/sim/night/`, `content/night/night.yaml`): the porter's round, hiding, the lamp, five escape-room puzzles; a bot proves each solvable unseen in one night
+- [x] Tests: `tests/unit/round9.test.ts`, `tests/e2e/round9.spec.ts`; the fairness bot (census, closed numbers); UI audit steps for the night and the day mechanics; bugs B-115…B-125

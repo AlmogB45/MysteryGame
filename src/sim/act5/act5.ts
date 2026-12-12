@@ -61,7 +61,8 @@ export function recruit(g: Game, id: AllyId): boolean {
 
 export function heronStampOptions(g: Game): { id: string; label: string; cost: number; scrutiny: number; available: boolean }[] {
   return [
-    { id: 'drawer', label: "Take it from Oske's drawer", cost: 0, scrutiny: 12, available: g.state.knowledge.includes('office.heron') },
+    // By day, with the keys from his drawer, while he is at the window (Round 9: by night, the strongroom, is quieter).
+    { id: 'drawer', label: "Lift it by day, with the keys from Oske's drawer", cost: 0, scrutiny: 12, available: g.state.knowledge.includes('office.heron') },
     { id: 'fisk', label: 'Buy one through Fisk', cost: TUNING.costs.heronStampFromFisk, scrutiny: 3, available: g.state.allies.includes('fisk') },
   ];
 }

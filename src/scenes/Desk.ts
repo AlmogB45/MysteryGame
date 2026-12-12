@@ -425,7 +425,8 @@ export class DeskScene extends BaseScene implements DeskHost {
       fitLabel(key, 16, 6);
       this.rackKeys.set(s, key);
       const name = this.txt(x + 17, 354, names[s], { face: 'label', size: 5, color: PAL.paperLight, align: 'center' }).setOrigin(0.5).setDepth(RACK_DEPTH + 1);
-      fitLabel(name, 34, 6);
+      // "SO RECORDED" may use the width its shorter neighbour leaves free (it squashed at text scale 1.3).
+      fitLabel(name, s === 'RECORD' ? 40 : 34, 6);
       img.on('pointerdown', (p: Phaser.Input.Pointer) => {
         p.event.stopPropagation();
         if (this.held === s) this.dropStamp();
@@ -2940,6 +2941,10 @@ export class DeskScene extends BaseScene implements DeskHost {
   /** The current case's papers: id, type and the request's id. */
   testDocs(): { id: string; type: string; values: Record<string, string> }[] {
     return (this.shift.current?.docs ?? []).map((d) => ({ id: d.id, type: d.type, values: d.values }));
+  }
+  /** Every paper lying on the desk now (the case's, the day's, what came up the tube). */
+  testDeskDocs(): { id: string; type: string; body?: string }[] {
+    return [...this.docViews.values()].map((v) => ({ id: v.doc.id, type: v.doc.type, body: v.doc.body }));
   }
   testSlipNow(): CorrectionSlip | null {
     return this.shift.currentSlip();
