@@ -731,6 +731,94 @@ export const BroadcastSchema = z.object({ day: z.number().int().optional(), if: 
 
 export const StringsSchema = z.record(z.string(), z.string());
 
+// ---------------- the Customs House after hours (Round 9, docs/ROUND9.md §3) ----------------
+const Rect = z.tuple([z.number(), z.number(), z.number(), z.number()]);
+export const NightRoomSchema = z.object({
+  id: Id,
+  name: z.string(),
+  floor: z.enum(['upper', 'ground', 'basement']),
+  /** Where the room is drawn on the cutaway (640×360). */
+  map: Rect,
+  /** Rooms a door leads to, and where the door is in this room's own picture. */
+  doors: z.record(z.string(), Rect).default({}),
+  /** The room's picture (an interior at night); none for a room that opens its own scene. */
+  image: z.string().optional(),
+  /** A room that is its own scene (the archive). */
+  scene: z.string().optional(),
+  /** Too dark to read without the lamp. */
+  dark: z.boolean().default(true),
+  /** What he sees on going in. */
+  enter: z.string().default(''),
+  /** Somewhere to hide, in the room's picture. */
+  hide: z.object({ at: Rect, label: z.string() }).optional(),
+  /** Minutes to walk in from a neighbour (the stairs take longer). */
+  walk: z.number().int().min(1).default(1),
+  /** What it takes to go in. */
+  locked: z.object({ item: z.string().optional(), flag: z.string().optional(), text: z.string() }).optional(),
+  /** Shown (and open) only when this holds. */
+  if: z.string().optional(),
+});
+export const NightLockSchema = z.object({
+  label: z.string(),
+  /** The wheels and what is lettered on each (or `digits` / `letters` for that many plain wheels). */
+  wheels: z.array(z.array(z.string()).min(2)).optional(),
+  digits: z.number().int().min(1).max(6).optional(),
+  letters: z.number().int().min(1).max(8).optional(),
+  /** The setting that opens it (templated: per-save codes are {@vars}). */
+  answer: z.string(),
+  style: z.enum(['brass', 'letters', 'bells', 'dials', 'hooks']).default('brass'),
+  /** Said when a wrong setting is tried. */
+  wrong: z.string().default('Nothing gives.'),
+});
+export const NightHotspotSchema = z.object({
+  id: Id,
+  room: Id,
+  /** Where it is in the room's picture. */
+  at: Rect,
+  label: z.string(),
+  if: z.string().optional(),
+  /** Needs the lamp to read (in a dark room). */
+  dark: z.boolean().default(false),
+  minutes: z.number().int().min(0).default(1),
+  /** How far away the porter hears it (rooms). */
+  noise: z.number().int().min(0).default(0),
+  /** What he sees, or what happens when it opens. */
+  text: z.string(),
+  /** An item it takes (the steel rule, a key), and what is said without it. */
+  needs: z.array(z.string()).default([]),
+  without: z.string().optional(),
+  lock: NightLockSchema.optional(),
+  /** An item it gives. */
+  take: z.string().optional(),
+  /** Done once; then `after` is what he sees. */
+  once: z.boolean().default(false),
+  after: z.string().optional(),
+  effects: EffectsSchema.optional(),
+  /** A card for the evening board. */
+  note: z.object({ title: z.string(), text: z.string() }).optional(),
+  /** A capsule that comes to the desk the next morning (a tube item). */
+  tube: z.string().optional(),
+  /** Something only the game can do. */
+  act: z.enum(['heron-stamp']).optional(),
+});
+export const NightItemSchema = z.object({ id: Id, name: z.string(), text: z.string() });
+export const NightSchema = z.object({
+  /** The first evening the Customs House can be gone back to. */
+  from: z.number().int().min(1),
+  /** Minutes of the day: when he gets in, when the last tram goes. */
+  start: z.number().int(),
+  end: z.number().int(),
+  /** Where he comes in (and leaves by). */
+  arrive: Id,
+  rooms: z.array(NightRoomSchema),
+  /** The porter's round: each stop and how long he stays. */
+  round: z.array(z.object({ room: Id, minutes: z.number().int().min(1) })).min(2),
+  items: z.array(NightItemSchema).default([]),
+  hotspots: z.array(NightHotspotSchema),
+  /** Lines by occasion (caught, passes, warn, ashe…), templated. */
+  lines: z.record(z.string(), z.array(z.string())).default({}),
+});
+
 // The full set of collections. Later milestones extend this object.
 export const ContentFileSchema = z
   .object({
@@ -774,6 +862,7 @@ export const ContentFileSchema = z
     arcs: z.array(ArcSchema).optional(),
     streetLines: z.array(StreetLineSchema).optional(),
     broadcasts: z.array(BroadcastSchema).optional(),
+    night: NightSchema.optional(),
   })
   .strict();
 
@@ -788,6 +877,10 @@ export type DocFieldDef = z.infer<typeof DocFieldSchema>;
 export type Rule = z.infer<typeof RuleSchema>;
 export type PetitionerLines = z.infer<typeof PetitionerLinesSchema>;
 export type Personality = z.infer<typeof PersonalitySchema>;
+export type NightContent = z.infer<typeof NightSchema>;
+export type NightRoom = z.infer<typeof NightRoomSchema>;
+export type NightHotspot = z.infer<typeof NightHotspotSchema>;
+export type NightLock = z.infer<typeof NightLockSchema>;
 export type Vignette = z.infer<typeof VignetteSchema>;
 export type CoinLines = z.infer<typeof CoinLinesSchema>;
 export type Surprise = z.infer<typeof SurpriseSchema>;

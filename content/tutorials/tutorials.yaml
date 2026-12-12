@@ -294,6 +294,20 @@ tutorials:
     steps:
       - { text: "The archive. Grey is open; the coloured sections need four-figure codes. Nobody will give you one — the clues are out there, in what people write and say." }
 
+  - id: night.intro
+    title: After hours
+    section: Investigation
+    order: 53
+    if: day>=12
+    page: |
+      The Customs House by night. The PLAN shows the building cut open: where you are, and Arno's lantern on his round (tea in the Lodge, then every floor; his round is pinned up in the Hall). Click a room to walk there; LOOK to go into the room you are in.
+      Time passes only when you do something: a minute to cross a room, two for the stairs, a minute to read or try a lock. One room before he arrives you will hear him. Hide (H) somewhere in the room, or go another way. In the same room, unhidden, you are caught.
+      Rooms are dark. The LAMP (L) reads what is too dark to read, but light under a door brings him to see, and so do loud things. The last tram is at ten.
+      Some rooms keep a puzzle: a lock, and somewhere in the building the thing that opens it.
+    steps:
+      - { text: "The building cut open, by night. You are the small light figure; Arno's lantern walks his round. Click a room to go there; LOOK (ENTER) to go into the room you're in.", anchor: plan }
+      - { text: "Time passes only as you act. You'll hear him one room before he comes in: hide (H) or leave. The lamp (L) reads in the dark, but he sees light under a door. The last tram goes at ten.", anchor: hud }
+
   - id: plan.intro
     title: The plan
     section: Act V

@@ -17,6 +17,7 @@ import { EveningScene } from './scenes/Evening';
 import { MurmurScene } from './scenes/Murmur';
 import { PinboardScene } from './scenes/Pinboard';
 import { ArchiveScene } from './scenes/Archive';
+import { AfterHoursScene } from './scenes/AfterHours';
 import { WallScene } from './scenes/Wall';
 import { CollectionScene } from './scenes/Collection';
 import { PlanScene, PlanDialogueScene } from './scenes/Plan';
@@ -62,6 +63,7 @@ const scenes: Phaser.Types.Scenes.SceneType[] = [
   MurmurScene,
   PinboardScene,
   ArchiveScene,
+  AfterHoursScene,
   WallScene,
   CollectionScene,
   PlanScene,

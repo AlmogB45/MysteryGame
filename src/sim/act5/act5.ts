@@ -77,6 +77,15 @@ export function takeHeronStamp(g: Game, how: 'drawer' | 'fisk'): boolean {
   return true;
 }
 
+/** Lifted from the strongroom by night (Round 9): no one saw, so it costs little. */
+export function takeHeronStampQuietly(g: Game): boolean {
+  if (g.state.act5.heronStamp) return false;
+  g.adjust('scrutiny', TUNING.night.heronStampScrutiny, 'the Heron stamp');
+  g.state.act5.heronStamp = true;
+  g.setFlag('heronStampFrom', 'strongroom');
+  return true;
+}
+
 // ------------------------------------------------------------------ the forgery
 
 export interface ForgeryChoice {

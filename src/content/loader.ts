@@ -3,7 +3,7 @@
  * Pure: the browser (import.meta.glob), Vitest and Node tools all call `buildContent(files)`.
  */
 import { parse as parseYaml } from 'yaml';
-import { ContentFileSchema, type CitizenDef, type ContentFile, type DocType, type Rule, type PetitionerLines, type Personality, type Vignette, type CoinLines, type Surprise, type Tutorial, type Thought, type JournalDay, type JournalNote, type Memory, type Dream, type LetterParts, type Arc, type StreetLine, type Broadcast, type Dialogue, type DayScript, type Speaker, type Letter, type Poster, type Headline, type GameEvent, type FeedGrammar, type AuthoredPost, type Entity, type Chapter, type ArchiveSection, type Card, type TubeItem, type MapEdition, type Hand, type Song, type District, type FamilyNames, type PopulationNames } from './schemas';
+import { ContentFileSchema, type CitizenDef, type ContentFile, type DocType, type Rule, type PetitionerLines, type Personality, type Vignette, type NightContent, type CoinLines, type Surprise, type Tutorial, type Thought, type JournalDay, type JournalNote, type Memory, type Dream, type LetterParts, type Arc, type StreetLine, type Broadcast, type Dialogue, type DayScript, type Speaker, type Letter, type Poster, type Headline, type GameEvent, type FeedGrammar, type AuthoredPost, type Entity, type Chapter, type ArchiveSection, type Card, type TubeItem, type MapEdition, type Hand, type Song, type District, type FamilyNames, type PopulationNames } from './schemas';
 import { validateTemplate } from './template';
 
 export interface Content {
@@ -41,6 +41,8 @@ export interface Content {
   songs: Map<string, Song>;
   personalities: Personality[];
   vignettes: Vignette[];
+  /** The Customs House after hours (null: none authored). */
+  night: NightContent | null;
   coinLines: CoinLines;
   surprises: Surprise[];
   tutorials: Map<string, Tutorial>;
@@ -295,6 +297,8 @@ export function buildContent(files: Record<string, string>): Content {
   for (const t of merged.thoughts ?? []) if (t.when === 'case' && t.case && !caseIds.includes(t.case)) problems.push(`thought ${t.id}: unknown case ${t.case}`);
   for (const k of ['thoughts', 'journal', 'journalNotes', 'dreams', 'letterParts', 'arcs', 'streetLines', 'broadcasts'] as const) collectTemplateProblems(merged[k], k, problems);
 
+  if (merged.night) checkNight(merged.night, entityIds, new Set((merged.tubeItems ?? []).map((t) => t.id)), problems);
+
   if (problems.length) throw new ContentError(problems);
   return {
     familyNames: merged.familyNames as FamilyNames,
@@ -331,6 +335,7 @@ export function buildContent(files: Record<string, string>): Content {
     songs: new Map(songs.map((x) => [x.id, x])),
     personalities,
     vignettes,
+    night: merged.night ?? null,
     coinLines: merged.coinLines ?? { tip: [], bribe: [] },
     surprises,
     tutorials: new Map(tutorials.map((x) => [x.id, x])),
@@ -344,4 +349,39 @@ export function buildContent(files: Record<string, string>): Content {
     streetLines: merged.streetLines ?? [],
     broadcasts: merged.broadcasts ?? [],
   };
+}
+
+/** The Customs House after hours: rooms that join, hotspots in rooms that exist, items given before they are needed. */
+function checkNight(n: NightContent, entityIds: Set<string>, tubeIds: Set<string>, problems: string[]): void {
+  const rooms = new Map(n.rooms.map((r) => [r.id, r]));
+  checkUnique(n.rooms, (r) => r.id, 'night room', problems);
+  checkUnique(n.hotspots, (h) => h.id, 'night hotspot', problems);
+  if (!rooms.has(n.arrive)) problems.push(`night: arrives in unknown room ${n.arrive}`);
+  for (const r of n.rooms)
+    for (const to of Object.keys(r.doors)) {
+      const other = rooms.get(to);
+      if (!other) problems.push(`night room ${r.id}: door to unknown room ${to}`);
+      else if (!other.doors[r.id]) problems.push(`night room ${r.id}: door to ${to} has no door back`);
+    }
+  for (let i = 0; i < n.round.length; i++) {
+    const a = n.round[i]!.room,
+      b = n.round[(i + 1) % n.round.length]!.room;
+    if (!rooms.has(a)) problems.push(`night round: unknown room ${a}`);
+    else if (a !== b && !rooms.get(a)!.doors[b]) problems.push(`night round: no door from ${a} to ${b}`);
+  }
+  const items = new Set(n.items.map((i) => i.id));
+  const given = new Set(n.hotspots.map((h) => h.take).filter(Boolean));
+  for (const h of n.hotspots) {
+    if (!rooms.has(h.room)) problems.push(`night hotspot ${h.id}: unknown room ${h.room}`);
+    for (const it of h.needs) if (!given.has(it)) problems.push(`night hotspot ${h.id}: needs ${it}, which nothing gives`);
+    if (h.take && !items.has(h.take)) problems.push(`night hotspot ${h.id}: takes unknown item ${h.take}`);
+    for (const e of h.effects?.learn ?? []) if (!entityIds.has(e)) problems.push(`night hotspot ${h.id}: learns unknown entity ${e}`);
+    if (h.tube && !tubeIds.has(h.tube)) problems.push(`night hotspot ${h.id}: unknown tube item ${h.tube}`);
+    if (h.lock && !h.lock.wheels && !h.lock.digits && !h.lock.letters) problems.push(`night hotspot ${h.id}: a lock needs wheels, digits or letters`);
+    collectTemplateProblems(h, `night hotspot ${h.id}`, problems);
+  }
+  for (const r of n.rooms) {
+    if (r.locked?.item && !given.has(r.locked.item)) problems.push(`night room ${r.id}: locked by ${r.locked.item}, which nothing gives`);
+    if (!r.image && !r.scene) problems.push(`night room ${r.id}: needs an image or a scene`);
+  }
 }

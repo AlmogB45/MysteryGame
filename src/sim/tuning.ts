@@ -97,6 +97,21 @@ export const TUNING = {
     cartBribe: 20,
   },
 
+  /** The Customs House after hours (Round 9, docs/ROUND9.md §3). */
+  night: {
+    fatigue: 8,
+    /** Found by Arno (the first time; again), and by the grey coat. */
+    caught: 5,
+    caughtAgain: 9,
+    caughtAshe: 16,
+    /** From day 24, the grey coat may walk the round himself above this much Scrutiny. */
+    asheScrutiny: 40,
+    /** Lifting the Heron stamp from the strongroom by night instead of from Oske's drawer by day. */
+    heronStampScrutiny: 3,
+    /** Minutes with Brannock in the archive. */
+    archiveMinutes: 12,
+  },
+
   scrutiny: {
     dailyDecay: 3,
     restrictedQuery: 3,

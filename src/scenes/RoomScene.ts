@@ -78,6 +78,8 @@ export abstract class RoomScene extends BaseScene {
     zone.on('pointerover', () => {
       if (!enabled || this.modal || this.dialogue) return;
       this.hoverLabel.setText(label).setVisible(true);
+      const p = this.input.activePointer;
+      this.hoverLabel.setPosition(Math.min(p.worldX + 8, 560), Math.max(4, p.worldY - 14));
       g.clear();
       if (opts.outline !== false) g.lineStyle(1, PAL.highlight, 0.6).strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
     });

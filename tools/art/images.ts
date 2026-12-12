@@ -7,6 +7,7 @@ import { Rng } from '../../src/sim/rng/rng';
 import { PAL, mix } from '../../src/ui/palette';
 import { paintFlat, paintKioskScreen, paintStreet } from './rooms';
 import { paintArchive, paintBooth, paintDeskSurface } from './office';
+import { paintCutaway, paintNightCellar, paintNightClerks, paintNightHall, paintNightLanding, paintNightLodge, paintNightMaps, paintNightOske, paintNightStrong, paintNightTube } from './night';
 import { bricks, planks, terraces, smoke, person, tree, headstoneShape, paper, heron, vignette } from './paint';
 import {
   PORTRAIT_W,
@@ -1316,6 +1317,16 @@ export const IMAGE_GENERATORS: Record<string, ImageGen> = {
   ...Object.fromEntries(Object.keys(NAMED_PORTRAITS).map((id) => [`portrait.${id}`, namedPortrait(id)])),
   'bg.pinboard': bgPinboard,
   'bg.archive': paintArchive,
+  'night.cutaway': paintCutaway,
+  'night.hall': paintNightHall,
+  'night.lodge': paintNightLodge,
+  'night.clerks': paintNightClerks,
+  'night.tube': paintNightTube,
+  'night.landing': paintNightLanding,
+  'night.oske': paintNightOske,
+  'night.maps': paintNightMaps,
+  'night.cellar': paintNightCellar,
+  'night.strong': paintNightStrong,
   'bg.fiche_reader': bgFicheReader,
   'bg.wall_night': bgWallNight,
   'img.wall_panel': imgWallPanel,

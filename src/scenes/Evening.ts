@@ -15,6 +15,7 @@ import { toast } from '../ui/widgets';
 import { actMusic } from '../audio/audio';
 import { broadcastTonight, deliverLetter, dreamTonight, pendingMemory } from '../sim/story/innerLife';
 import { openJournal, openLetterDesk, playDream, playMemory } from '../ui/innerLife';
+import { nightAvailable } from '../sim/night/night';
 
 export class EveningScene extends RoomScene {
   private coach!: Coach;
@@ -46,7 +47,10 @@ export class EveningScene extends RoomScene {
     if (sim.state.collections.some((c) => c.startsWith('mail:'))) this.hotspot(566, 238, 60, 26, 'The post', () => openLetters(this, 'post'));
     this.ledgerUp = false;
     this.showLedger();
-    if (sim.hasTool('archive')) this.hotspot(560, 118, 70, 128, 'Go back to the Customs House (the archive)', () => this.goto('Archive', undefined, 600));
+    // From the night Pim is tubed, the Customs House after hours (Round 9): the building, the porter, the
+    // rooms and their locks. Once a night; after that (or before), the archive as it always was.
+    if (sim.hasTool('archive') || nightAvailable(sim))
+      this.hotspot(560, 118, 70, 128, nightAvailable(sim) ? 'Go back to the Customs House (after hours)' : 'Go back to the Customs House (the archive)', () => (nightAvailable(sim) ? this.goto('AfterHours', undefined, 700) : this.goto('Archive', undefined, 600)));
     if (sim.hasTool('collection'))
       this.hotspot(520, 100, 90, 10, 'The collection book', () => {
         this.scene.launch('Collection', { from: 'Evening' });

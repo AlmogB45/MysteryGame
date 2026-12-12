@@ -39,6 +39,10 @@ export interface WorldVars {
   oskeRow: number;
   familyPanel: number;
   crimsonCode: string;
+  /** After hours (Round 9): the number of Pim's last capsule (his drawer's three wheels). */
+  pimCapsule: string;
+  /** The number on the Deputy Registrar's door (and on the hook his key hangs from in the Lodge). */
+  oskeRoom: string;
 }
 
 const cache = new Map<string, WorldVars>();
@@ -52,7 +56,11 @@ export function worldVars(seed: string): WorldVars {
   const oskePanel = rng.int(5, 12);
   const oskeRow = rng.int(11, 48);
   const familyPanel = rng.int(19, 26);
-  const v: WorldVars = { amberRule, oskePanel, oskeRow, familyPanel, crimsonCode: `${String(oskePanel).padStart(2, '0')}${String(oskeRow).padStart(2, '0')}` };
+  // A fork of their own, so the codes above stay what they were for saves begun before Round 9.
+  const night = new Rng(seed).fork('night-details');
+  const pimCapsule = String(night.int(203, 896));
+  const oskeRoom = String(night.int(11, 38));
+  const v: WorldVars = { amberRule, oskePanel, oskeRow, familyPanel, crimsonCode: `${String(oskePanel).padStart(2, '0')}${String(oskeRow).padStart(2, '0')}`, pimCapsule, oskeRoom };
   cache.set(seed, v);
   return v;
 }
@@ -75,6 +83,9 @@ export function worldTemplateVars(seed: string): Record<string, string | number>
     crimsonSpoken: capitalise(w.crimsonCode.split('').map((d) => DIGIT_WORDS[Number(d)]).join(', ')),
     oskePanelWordCap: capitalise(numberWord(w.oskePanel)),
     familyPanel: w.familyPanel,
+    pimCapsule: w.pimCapsule,
+    pimCapsuleSpaced: w.pimCapsule.split('').join(' · '),
+    oskeRoom: w.oskeRoom,
   };
 }
 

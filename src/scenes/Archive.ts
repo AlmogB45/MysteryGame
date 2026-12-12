@@ -4,6 +4,7 @@
  */
 import Phaser from 'phaser';
 import { RoomScene } from './RoomScene';
+import { fitLabel } from './BaseScene';
 import { Coach } from '../ui/Coach';
 import { services } from '../app/services';
 import { PAL } from '../ui/palette';
@@ -24,11 +25,15 @@ export class ArchiveScene extends RoomScene {
     super('Archive');
   }
 
-  create(data: { open?: { sid: SectionId; drawerId: string } } = {}): void {
+  /** Came down from the Customs House after hours (Round 9): back upstairs, not home. */
+  private fromNight = false;
+
+  create(data: { open?: { sid: SectionId; drawerId: string }; from?: string } = {}): void {
     this.setupRoom();
     this.reader = null;
     this.closeReader = null;
     const sim = this.sim;
+    this.fromNight = data.from === 'AfterHours' || (this.fromNight && !!sim.night && !sim.night.over);
     this.add.image(0, 0, 'bg.archive').setOrigin(0, 0);
     this.setupRoomUI();
     if (!sim.state.flags[`archive:${sim.day}`]) {
@@ -45,11 +50,11 @@ export class ArchiveScene extends RoomScene {
       sec?.drawers.forEach((d, i) => {
         const dx = x0 + 8 + (i % 4) * 32,
           dy = 90 + Math.floor(i / 4) * 32;
-        this.txt(dx + 14, dy + 7, d.label.split('·')[0]!.trim(), { face: 'label', size: 3.5, color: PAL.ink, align: 'center' }).setOrigin(0.5, 0);
+        fitLabel(this.txt(dx + 14, dy + 6, d.label.split('·')[0]!.trim(), { face: 'label', size: 5, color: PAL.ink, align: 'center' }).setOrigin(0.5, 0), 15, 7);
         this.hotspot(dx, dy, 28, 28, d.label, () => this.openDrawer(sid, d.id));
       });
     });
-    const back = this.button(560, 314, 'Go home ›', () => this.goto('Evening', undefined, 600), { w: 70, h: 16, size: 8, bg: PAL.sootDark, bgHover: PAL.soot, border: PAL.paperDark, textColor: PAL.paperLight });
+    const back = this.button(560, 314, this.fromNight ? 'Back out ›' : 'Go home ›', () => (this.fromNight && this.sim.night && !this.sim.night.over ? this.goto('AfterHours', { resume: true }, 500) : this.goto('Evening', undefined, 600)), { w: 70, h: 16, size: 8, bg: PAL.sootDark, bgHover: PAL.soot, border: PAL.paperDark, textColor: PAL.paperLight });
     back.container.setDepth(950);
     if (sim.state.archive.canFalsifyLog || sim.state.flags.brannockTaughtLog) {
       const f = this.button(440, 314, 'Retype the access log', () => {

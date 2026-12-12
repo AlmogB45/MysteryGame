@@ -749,6 +749,96 @@
       "status": "placeholder"
     },
     {
+      "key": "night.cellar",
+      "kind": "image",
+      "file": "img/night_cellar.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The cellar passage: the Archive door, the coal recess, the stairs, the strongroom door with four bell dials.",
+      "status": "placeholder"
+    },
+    {
+      "key": "night.clerks",
+      "kind": "image",
+      "file": "img/night_clerks.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The clerks' room at night: his desk and pen tray, Pim's desk with its blotter and drawer lock, the hatch.",
+      "status": "placeholder"
+    },
+    {
+      "key": "night.cutaway",
+      "kind": "image",
+      "file": "img/night_cutaway.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The Customs House in cutaway by night: three floors, rooms at the rects night.yaml gives.",
+      "status": "placeholder"
+    },
+    {
+      "key": "night.hall",
+      "kind": "image",
+      "file": "img/night_hall.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The Public Hall at night: tall window, porter's notice, window two from behind, the quay door, cellar door, stairs up.",
+      "status": "placeholder"
+    },
+    {
+      "key": "night.landing",
+      "kind": "image",
+      "file": "img/night_landing.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The upper landing: Oske's door with its plate, the Map Room door, the stairwell, a gas jet turned low.",
+      "status": "placeholder"
+    },
+    {
+      "key": "night.lodge",
+      "kind": "image",
+      "file": "img/night_lodge.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The Porter's Lodge: the key board, a photograph of Dilys, the tea table and caddy.",
+      "status": "placeholder"
+    },
+    {
+      "key": "night.maps",
+      "kind": "image",
+      "file": "img/night_maps.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The Map Room: Revision 11 framed, the plan chest (drawer 7 stuck), the light table.",
+      "status": "placeholder"
+    },
+    {
+      "key": "night.oske",
+      "kind": "image",
+      "file": "img/night_oske.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The Deputy Registrar's office at night: bookcase, desk with photograph and calendar, a lettered drawer lock, the curtain.",
+      "status": "placeholder"
+    },
+    {
+      "key": "night.strong",
+      "kind": "image",
+      "file": "img/night_strong.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The Strongroom: seal presses under dust sheets, shelves of dies, the case on the table.",
+      "status": "placeholder"
+    },
+    {
+      "key": "night.tube",
+      "kind": "image",
+      "file": "img/night_tube.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The Tube Room: brass manifold, the diverter dials, the routing chart, Mrs Wendle's desk and book, the sorting rack.",
+      "status": "placeholder"
+    },
+    {
       "key": "photo.plaque",
       "kind": "image",
       "file": "img/photo_plaque.png",

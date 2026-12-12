@@ -26,6 +26,7 @@ import { applyNight, gameOverReason, householdBudget, type GameOverReason, type 
 import { Murmur } from './feed/feed';
 import { Deduction, GATE_THRESHOLD } from './deduction/deduction';
 import { Archive } from './archives/archive';
+import type { NightRun } from './night/night';
 import { compareHands, type HandComparison } from './deduction/hands';
 import type { Doc } from './cases/types';
 import type { BudgetChoice, NotebookItem } from './state';
@@ -70,6 +71,8 @@ export class Game {
   /** Day currently being planned (tags Ledger slips introduced by generation). */
   private planning: number | null = null;
   shift: Shift | null = null;
+  /** Tonight at the Customs House, while he is there (not saved: a night is one sitting). */
+  night: NightRun | null = null;
   private _murmur: Murmur | null = null;
   private _deduction: Deduction | null = null;
   private _archive: Archive | null = null;

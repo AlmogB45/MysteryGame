@@ -112,3 +112,179 @@ describe('the Closing Act: why permits come to Closed Records', () => {
     }
   });
 });
+
+// ---------------------------------------------------------------------------- after hours
+
+import { NightRun, hasItem, nightAvailable } from '../../src/sim/night/night';
+import { worldVars } from '../../src/sim/world/worldvars';
+
+function nightAt(seed: string, day: number, flags: Record<string, boolean> = {}): { g: Game; run: NightRun } {
+  const g = Game.newGame(content, seed, defaultFamily());
+  g.debugJumpToDay(day, 'Evening');
+  for (const [k, v] of Object.entries(flags)) g.setFlag(k, v);
+  const run = new NightRun(g);
+  g.night = run;
+  return { g, run };
+}
+
+/**
+ * A careful clerk: goes to a room and does a thing only when the porter's round (projected) keeps him at
+ * least `margin` rooms away from every room on the way for the whole time it takes; otherwise hides (or
+ * keeps still where he is safe) a minute at a time.
+ */
+function careful(run: NightRun, room: string, minutes: number, act: () => void, margin = 1): boolean {
+  for (let guard = 0; guard < 400 && !run.over; guard++) {
+    const path = run.pathTo(run.room, room) ?? [];
+    // Where he will be, minute by minute: walking the path, then at the thing, then a minute after.
+    const plan: string[] = [];
+    for (const r of path) for (let k = 0; k < (run.roomDef(r)?.walk ?? 1); k++) plan.push(r);
+    for (let k = 0; k <= minutes; k++) plan.push(room);
+    const ahead = run.project(plan.length);
+    // A noise carries further than a lamp: the wider margin only while he is at the thing.
+    const walk = plan.length - minutes - 1;
+    // (and never through a door he is coming through the other way)
+    const before = (i: number) => (i === 0 ? run.porter.room : (ahead[i - 1] as string));
+    const from = (i: number) => (i === 0 ? run.room : (plan[i - 1] as string));
+    const clear = plan.every((x, i) => run.distance(ahead[i] as string, x) > (i >= walk - 1 ? margin : 0) && !(before(i) === x && ahead[i] === from(i)));
+    if (clear) {
+      run.walkTo(room);
+      if (run.over) return false;
+      if (run.room !== room) continue;
+      act();
+      return !run.over;
+    }
+    const danger = run.project(3).some((p) => run.distance(p, run.room) <= 1);
+    if (danger && !run.hidden) {
+      if (run.here().hide) run.hide();
+      else {
+        // Step somewhere he won't be.
+        const away = run.neighbours(run.room).find((n) => !run.lockedText(n) && run.project(4).every((p) => run.distance(p, n) > 1));
+        if (away) run.walkTo(away);
+      }
+    }
+    run.waitMinutes(1);
+  }
+  return false;
+}
+
+function lit(run: NightRun, f: () => void): void {
+  run.toggleLamp();
+  f();
+  run.toggleLamp();
+}
+
+describe('the Customs House after hours', () => {
+  it('opens from the night Pim is tubed, once an evening', () => {
+    const g = Game.newGame(content, 'R9N0', defaultFamily());
+    g.debugJumpToDay(11, 'Evening');
+    expect(nightAvailable(g)).toBe(false);
+    g.debugJumpToDay(12, 'Evening');
+    expect(nightAvailable(g)).toBe(true);
+    const fatigue = g.state.meters.fatigue;
+    new NightRun(g);
+    expect(nightAvailable(g)).toBe(false);
+    expect(g.state.meters.fatigue).toBeGreaterThan(fatigue);
+  });
+
+  it('every room can be reached from the quay door, and the porter starts somewhere else', () => {
+    for (const seed of ['R9NA', 'R9NB', 'R9NC', 'R9ND']) {
+      const { run } = nightAt(seed, 33);
+      for (const r of run.allRooms()) expect(run.pathTo(run.def.arrive, r.id, true), r.id).not.toBeNull();
+      expect(run.porter.room).not.toBe(run.def.arrive);
+    }
+  });
+
+  it('caught in the same room; hidden in the dark he passes by; a lit lamp next door brings him', () => {
+    const { g, run } = nightAt('R9NCATCH', 14);
+    // Wait in the hall, in the open, until he comes through: caught, Scrutiny, the night over.
+    const before = g.state.meters.scrutiny;
+    for (let i = 0; i < 60 && !run.over; i++) run.waitMinutes(1);
+    expect(run.caught).toBe('arno');
+    expect(g.state.meters.scrutiny).toBeGreaterThan(before);
+    expect(run.over).toBe(true);
+
+    const b = nightAt('R9NHIDE', 15);
+    b.run.hide();
+    const events = [];
+    for (let i = 0; i < 50 && !b.run.over; i++) events.push(...b.run.waitMinutes(1));
+    expect(b.run.caught).toBeNull();
+    expect(events.some((e) => e.kind === 'pass')).toBe(true);
+
+    // Lamp lit, hidden, when he comes in: a lamp under a bench is not hiding.
+    const c = nightAt('R9NLAMP', 15);
+    c.run.hide();
+    c.run.toggleLamp();
+    for (let i = 0; i < 50 && !c.run.over; i++) c.run.waitMinutes(1);
+    expect(c.run.caught).toBe('arno');
+  });
+
+  it('a dark room reads only by the lamp; locks open to the right setting and no other', () => {
+    const { g, run } = nightAt('R9NLOCK', 13);
+    const code = worldVars(g.state.seed).pimCapsule;
+    run.porter.room = 'maps'; // out of the way for this test
+    run.porter.left = 999;
+    run.walkTo('clerks');
+    expect(run.use('clerks.pim-blotter')[0]!.kind).toBe('dark');
+    run.toggleLamp();
+    expect(run.use('clerks.pim-blotter')[0]!.text).toContain('my last capsule');
+    const wrong = String((Number(code) + 1) % 1000).padStart(3, '0');
+    run.tryLock('clerks.pim-drawer', wrong.split(''));
+    expect(g.state.flags.nightPimDrawer).toBeFalsy();
+    run.tryLock('clerks.pim-drawer', code.split(''));
+    expect(g.state.flags.nightPimDrawer).toBe(true);
+    expect(g.state.notebook.some((n) => n.id === 'night:clerks.pim-drawer')).toBe(true);
+    // Per-save codes differ between saves.
+    const codes = new Set(['A', 'B', 'C', 'D', 'E', 'F'].map((s) => worldVars(`CODE${s}`).pimCapsule));
+    expect(codes.size).toBeGreaterThan(3);
+  });
+
+  it('a careful clerk solves every puzzle unseen, within one night each, on any save', () => {
+    for (const seed of ['R9BOT1', 'R9BOT2', 'R9BOT3']) {
+      // Pim's drawer (day 12).
+      let { g, run } = nightAt(seed, 12);
+      const v = worldVars(g.state.seed);
+      expect(careful(run, 'tube', 3, () => lit(run, () => run.use('tube.book')))).toBe(true);
+      expect(careful(run, 'clerks', 4, () => lit(run, () => (run.use('clerks.pim-blotter'), run.tryLock('clerks.pim-drawer', v.pimCapsule.split('')))))).toBe(true);
+      expect(g.state.flags.nightPimDrawer, seed).toBe(true);
+      expect(run.caught).toBeNull();
+
+      // Oske's office (day 16): the key from the Lodge while Arno is out, then the drawer.
+      ({ g, run } = nightAt(seed, 16));
+      expect(careful(run, 'lodge', 2, () => run.tryLock('lodge.board', v.oskeRoom.split('')))).toBe(true);
+      expect(hasItem(g, 'key.oske')).toBe(true);
+      expect(careful(run, 'oske', 4, () => lit(run, () => (run.use('oske.photo'), run.tryLock('oske.drawer', 'LIESL'.split('')))))).toBe(true);
+      expect(hasItem(g, 'key.s'), seed).toBe(true);
+      expect(run.caught).toBeNull();
+
+      // The Map Room (day 17): the rule from his own desk, then drawer 7.
+      ({ g, run } = nightAt(seed, 17));
+      expect(careful(run, 'clerks', 2, () => lit(run, () => run.use('clerks.rule')))).toBe(true);
+      expect(careful(run, 'maps', 3, () => lit(run, () => run.use('maps.drawer7')), 2)).toBe(true);
+      expect(g.state.flags.nightRev7, seed).toBe(true);
+      expect(run.caught).toBeNull();
+
+      // The diverter (after the misrouted capsule): D / IX, and a capsule goes up; one comes down tomorrow.
+      ({ g, run } = nightAt(seed, 20, { seedReqArrived: true }));
+      expect(careful(run, 'tube', 3, () => (run.tryLock('tube.diverter', ['D', 'IX']), run.use('tube.send')), 2)).toBe(true);
+      expect(g.state.archive.tube.some((t) => t.itemId === 'tube.night-blossom' && t.arrivesAt > (g.day + 1) * 1440)).toBe(true);
+      expect(run.caught).toBeNull();
+
+      // The strongroom (Act V): the four bells, then the case with the S key.
+      ({ g, run } = nightAt(seed, 33, { 'item:key.s': true }));
+      const scrutiny = g.state.meters.scrutiny;
+      expect(careful(run, 'cellar', 2, () => lit(run, () => run.tryLock('cellar.bells', ['4', '9', '1', '0'])), 1)).toBe(true);
+      expect(careful(run, 'strong', 3, () => run.use('strong.case'), 2)).toBe(true);
+      expect(g.state.act5.heronStamp, seed).toBe(true);
+      expect(g.state.flags.heronStampFrom).toBe('strongroom');
+      expect(g.state.meters.scrutiny - scrutiny).toBeLessThan(12); // lifting it from Oske's drawer by day costs 12
+      expect(run.caught).toBeNull();
+    }
+  });
+
+  it('no puzzle needs an item nothing in the building gives, and every lock’s answer is reachable', () => {
+    const n = content.night!;
+    const gives = new Set(n.hotspots.map((h) => h.take).filter(Boolean));
+    for (const h of n.hotspots) for (const i of h.needs) expect(gives.has(i), `${h.id} needs ${i}`).toBe(true);
+    for (const r of n.rooms) if (r.locked?.item) expect(gives.has(r.locked.item), r.id).toBe(true);
+  });
+});

@@ -1,0 +1,469 @@
+# The Customs House after hours (Round 9, docs/ROUND9.md §3). From the evening Pim is tubed (day 12),
+# "Go back to the Customs House" brings him in by the quay door Mother Brannock leaves on the latch.
+# Rooms on three floors (`map` is where each is drawn on the cutaway; `doors` where its doors are in its own
+# picture); the porter's round; and the hotspots of each room. Per-save codes are {@vars}
+# (src/sim/world/worldvars.ts). Pictures: tools/art/night.ts.
+night:
+  from: 12
+  start: 1170 # 19:30
+  end: 1320 # 22:00, the last tram
+  arrive: hall
+
+  rooms:
+    # ---------------------------------------------------------------- upper floor
+    - id: oske
+      name: The Deputy Registrar's office
+      floor: upper
+      map: [40, 44, 190, 84]
+      image: night.oske
+      doors: { landing: [0, 120, 46, 200] }
+      walk: 1
+      enter: "His office smells of pipe ash and cold tea. The streetlamp makes a window of light on the carpet."
+      hide: { at: [500, 60, 92, 200], label: "Behind the long curtain, the cold of the glass at his back." }
+      locked: { item: key.oske, text: "Locked. The key will be on its hook in the Lodge, with the others." }
+    - id: landing
+      name: The upper landing
+      floor: upper
+      map: [234, 44, 150, 84]
+      image: night.landing
+      dark: false
+      doors: { oske: [96, 116, 98, 204], maps: [446, 116, 98, 204], hall: [266, 150, 108, 180] }
+      walk: 2
+      enter: "The upper landing. A gas jet turned down to a bead of blue."
+    - id: maps
+      name: The Map Room
+      floor: upper
+      map: [388, 44, 212, 84]
+      image: night.maps
+      doors: { landing: [0, 120, 46, 200] }
+      walk: 1
+      enter: "The Map Room. Paper breathing in the dark: every Revision of Anselbury, flat in its drawer."
+      hide: { at: [520, 150, 104, 150], label: "Down behind the light table, among the rolled maps." }
+
+    # ---------------------------------------------------------------- ground floor
+    - id: lodge
+      name: The Porter's Lodge
+      floor: ground
+      map: [16, 136, 110, 84]
+      image: night.lodge
+      dark: false
+      doors: { hall: [594, 120, 46, 200] }
+      walk: 1
+      enter: "Arno's lodge. His lamp left burning, the kettle still warm, a crossword half done in pencil."
+    - id: hall
+      name: The Public Hall
+      floor: ground
+      map: [130, 136, 254, 84]
+      image: night.hall
+      dark: false
+      doors: { lodge: [0, 120, 46, 200], clerks: [594, 120, 46, 200], landing: [462, 96, 92, 224], cellar: [378, 168, 68, 152] }
+      walk: 1
+      enter: "The Public Hall by night. The benches empty, the queue's shape still worn into the tiles."
+      hide: { at: [56, 246, 96, 36], label: "Flat behind the end of the long bench, cheek to the cold tiles." }
+    - id: clerks
+      name: The Clerks' Room
+      floor: ground
+      map: [388, 136, 120, 84]
+      image: night.clerks
+      doors: { hall: [0, 120, 46, 200], tube: [594, 120, 46, 200] }
+      walk: 1
+      enter: "The clerks' room. His own desk, the chair that wobbles. Pim's desk opposite, cleared but for the blotter."
+      hide: { at: [170, 238, 130, 40], label: "Under his own desk, knees to his chin, like a boy." }
+    - id: tube
+      name: The Tube Room
+      floor: ground
+      map: [512, 136, 112, 84]
+      image: night.tube
+      doors: { clerks: [0, 120, 46, 200] }
+      walk: 1
+      enter: "Mrs Wendle's room. The brass pipes tick as they cool. Every capsule in Ostrel comes through here."
+      hide: { at: [556, 150, 74, 150], label: "Behind the sorting rack, between the pigeonholes and the wall." }
+
+    # ---------------------------------------------------------------- basement
+    - id: archive
+      name: The Archive
+      floor: basement
+      map: [40, 228, 190, 84]
+      scene: Archive
+      doors: { cellar: [0, 0, 1, 1] }
+      walk: 1
+    - id: cellar
+      name: The cellar passage
+      floor: basement
+      map: [234, 228, 150, 84]
+      image: night.cellar
+      doors: { archive: [58, 126, 104, 194], strong: [436, 126, 126, 194], hall: [274, 116, 92, 204] }
+      walk: 2
+      enter: "The cellar passage. Brick, damp, and Brannock's light under the Archive door."
+      hide: { at: [176, 196, 80, 120], label: "In the coal recess under the stairs." }
+    - id: strong
+      name: The Strongroom
+      floor: basement
+      map: [388, 228, 212, 84]
+      image: night.strong
+      doors: { cellar: [0, 120, 46, 200] }
+      walk: 1
+      enter: "The Strongroom: the Office's seals, its presses, its spare dies, each in its numbered place."
+      locked: { flag: nightStrongOpen, text: "The strongroom door: steel, and four brass bells on dials where a handle should be." }
+
+  # Arno's round, three-quarters of an hour: tea in the Lodge, the ground floor, upstairs, the cellars.
+  round:
+    - { room: lodge, minutes: 14 }
+    - { room: hall, minutes: 2 }
+    - { room: clerks, minutes: 3 }
+    - { room: tube, minutes: 3 }
+    - { room: clerks, minutes: 1 }
+    - { room: hall, minutes: 1 }
+    - { room: landing, minutes: 1 }
+    - { room: maps, minutes: 3 }
+    - { room: landing, minutes: 1 }
+    - { room: oske, minutes: 3 }
+    - { room: landing, minutes: 1 }
+    - { room: hall, minutes: 1 }
+    - { room: cellar, minutes: 1 }
+    - { room: strong, minutes: 2 }
+    - { room: cellar, minutes: 1 }
+    - { room: archive, minutes: 2 }
+    - { room: cellar, minutes: 1 }
+    - { room: hall, minutes: 2 }
+
+  items:
+    - { id: rule, name: "his steel rule", text: "Eighteen inches, Corrow Ministry issue. Thin enough to go where fingers can't." }
+    - { id: key.oske, name: "the Deputy Registrar's key", text: "Brass, on a tag stamped {@oskeRoom}." }
+    - { id: key.s, name: "a heavy key stamped S", text: "Iron, with a heron's head for a bow. It was under Liesl's certificate." }
+    - { id: key.spare, name: "Arno's spare strongroom key", text: "On a loop of string, in the tea caddy, where every porter keeps the spare." }
+
+  hotspots:
+    # ---------------------------------------------------------------- the hall
+    - id: hall.round
+      room: hall
+      at: [128, 98, 64, 54]
+      label: The porter's notice
+      minutes: 1
+      text: "PORTER'S ROUND (A. Tibb). Lodge — the Hall — the Clerks' Room — the Tube Room — upstairs: the Map Room, the Deputy Registrar's — the cellars — back to the Lodge. Every three-quarters of an hour. Tea in the Lodge between."
+    - id: hall.windows
+      room: hall
+      at: [48, 52, 64, 112]
+      label: The tall windows
+      minutes: 1
+      text: "The canal, black. Beyond it the Rise, and on the Rise, where the Board says there are reservoir lamps, a row of lights."
+    - id: hall.window2
+      room: hall
+      at: [206, 108, 74, 60]
+      label: Window two, from the public side
+      minutes: 1
+      text: "His own window, from where they stand. The glass is smeared at the height of a face. He had never thought about how many faces."
+
+    # ---------------------------------------------------------------- the clerks' room: Pim's drawer
+    - id: clerks.own-desk
+      room: clerks
+      at: [156, 196, 128, 22]
+      label: His own desk
+      minutes: 1
+      text: "His desk at night looks like someone else's. The blotter keeps the day's stamps backwards, like a mirror of the window."
+    - id: clerks.hatch
+      room: clerks
+      at: [248, 88, 84, 54]
+      label: The hatch to the hall
+      minutes: 1
+      text: "The hatch Pim used to put his head through. \"You're the new one.\" There is still a smear where his elbow went."
+    - id: clerks.rule
+      room: clerks
+      at: [288, 188, 44, 14]
+      label: The pen tray
+      dark: true
+      minutes: 1
+      once: true
+      take: rule
+      text: "Pens, a stub of red pencil, and his steel rule. He takes the rule."
+      after: "Pens and a stub of red pencil."
+    - id: clerks.pim-blotter
+      room: clerks
+      at: [418, 184, 94, 18]
+      label: Pim's blotter
+      dark: true
+      minutes: 1
+      text: "Tucked under the blotter's corner, a note in Pim's left-handed scrawl: «Drawer: my last capsule. They always come back. — P.»"
+      note: { title: "Pim's note under his blotter", text: "\"Drawer: my last capsule. They always come back.\" His desk drawer has a brass lock with three wheels." }
+    - id: clerks.pim-drawer
+      room: clerks
+      at: [438, 216, 68, 28]
+      label: Pim's desk drawer
+      dark: true
+      minutes: 2
+      once: true
+      lock: { label: "A small brass lock, three wheels of numbers.", digits: 3, answer: "{@pimCapsule}", style: brass, wrong: "The wheels click round. The drawer stays shut." }
+      text: "Under a bag of humbugs: a carbon of his letter to Lantern Row School asking for the spring register of 373, and a page torn from his notebook — «61 under twelve. All Ward C. Ward C had no beds that week. Why only Ostrel?» And a transfer stub: SALTMERE PORT REGISTRY, the line for the receiving officer's signature left blank."
+      after: "The humbugs. He leaves them for Pim."
+      effects: { learn: [person.pim, clue.school-registers, clue.pim-not-saltmere], flags: { nightPimDrawer: true } }
+      note: { title: "Pim's drawer", text: "His letter to Lantern Row School for the 373 register; \"61 under twelve. All Ward C. Ward C had no beds that week. Why only Ostrel?\"; a Saltmere transfer stub that nobody at Saltmere signed." }
+
+    # ---------------------------------------------------------------- the tube room: the capsule book; the diverter
+    - id: tube.book
+      room: tube
+      at: [128, 186, 80, 22]
+      label: Mrs Wendle's capsule book
+      dark: true
+      minutes: 2
+      text: "Every capsule in her round hand. The last line in Pim's name: «11.III — P. Aldercott → Lantern Row School (Records). Capsule {@pimCapsule}. RETURNED — by order, H.O.»"
+      note: { title: "Pim's last capsule", text: "Mrs Wendle's book: 11.III, P. Aldercott to Lantern Row School (Records), capsule {@pimCapsule}. \"RETURNED — by order, H.O.\" Oske stopped it." }
+      effects: { learn: [person.pim, clue.pim-taken] }
+    - id: tube.tin
+      room: tube
+      at: [218, 190, 32, 16]
+      label: A shortbread tin
+      if: "day<27"
+      minutes: 1
+      text: "Mrs Wendle's shortbread tin. Two pieces left, and a note: «For the new one, if he's still here late. — E.W.» He takes one. It would be rude not to."
+    - id: tube.tin-fell
+      room: tube
+      at: [218, 190, 32, 16]
+      label: Where the tin was
+      if: "day>=27"
+      minutes: 1
+      text: "The shortbread tin has gone with Mrs Wendle. In its place, Mr Fell's stopwatch on a square of green baize, set to nought."
+    - id: tube.chart
+      room: tube
+      at: [448, 54, 114, 96]
+      label: The routing chart
+      dark: true
+      minutes: 1
+      if: "day>=12"
+      text: "The routing chart, framed: OSTREL DEPOT 1 — D/I · DEPOT 2 — D/II · DEPOT 3 — D/III · … DEPOT 8 — D/VIII. PORT — P/I. JUNCTION — H/I. Below DEPOT 8, a line scraped off the glass with a blade, where a ninth was."
+      effects: { learn: [place.depot9] }
+    - id: tube.diverter
+      room: tube
+      at: [318, 102, 114, 72]
+      label: The diverter dials
+      if: "flag:seedReqArrived"
+      minutes: 1
+      once: true
+      noise: 1
+      lock: { label: "Two brass dials on the manifold: a letter, and a number in Roman figures. Where to send a capsule.", wheels: [[D, H, P], [I, II, III, IV, V, VI, VII, VIII, IX, X]], answer: "D IX", style: dials, wrong: "The valve thumps. The dials go back where they were: no such line." }
+      text: "The dials clunk round to D and IX, and stay. Somewhere in the walls a valve changes its mind."
+      after: "D / IX. The line that is on no chart."
+    - id: tube.send
+      room: tube
+      at: [330, 184, 84, 42]
+      label: Send a capsule up the D/IX line
+      if: "flag:night:open:tube.diverter"
+      minutes: 1
+      once: true
+      noise: 2
+      tube: tube.night-blossom
+      text: "He writes on a request slip, «Who is there?», and nothing else, and posts it. The hiss goes up through the building like a breath."
+      after: "The line is quiet. Whatever comes back will come to his desk."
+
+    # ---------------------------------------------------------------- the lodge: keys
+    - id: lodge.board
+      room: lodge
+      at: [96, 66, 208, 118]
+      label: The key board
+      minutes: 1
+      once: true
+      noise: 1
+      lock: { label: "Forty hooks, forty brass tags, each with a room's number. Which hook?", digits: 2, answer: "{@oskeRoom}", style: hooks, wrong: "That one's the boiler room. The keys clink. He puts it back." }
+      take: key.oske
+      text: "The tag says {@oskeRoom}. He takes the key off its hook, and the hook looks very empty."
+      after: "His hook is empty. He'd better hang the key back before morning."
+    - id: lodge.photo
+      room: lodge
+      at: [338, 86, 44, 54]
+      label: A photograph
+      if: "day<17"
+      minutes: 1
+      text: "Dilys from the canteen, in a frame made of matchsticks, glued very carefully. A ring box beside it, empty, waiting."
+    - id: lodge.photo-engaged
+      room: lodge
+      at: [338, 86, 44, 54]
+      label: A photograph
+      if: "day>=17"
+      minutes: 1
+      text: "Dilys from the canteen, in a frame made of matchsticks, glued very carefully. Under it, in Arno's capitals: FRIDAY 3rd APRIL — THE REGISTRY — DINNER HOUR."
+    - id: lodge.caddy
+      room: lodge
+      at: [466, 184, 44, 22]
+      label: The tea caddy
+      if: "day>=32"
+      minutes: 1
+      once: true
+      take: key.spare
+      text: "Under the tea, on a loop of string, the spare strongroom key, where every porter in Anselbury keeps the spare."
+      after: "Tea. Only tea now."
+
+    # ---------------------------------------------------------------- upstairs: Oske's office
+    - id: landing.plate
+      room: landing
+      at: [122, 146, 46, 16]
+      label: The plate on the door
+      minutes: 1
+      text: "A brass plate: ROOM {@oskeRoom} · DEPUTY REGISTRAR · H. OSKE."
+    - id: oske.photo
+      room: oske
+      at: [376, 164, 40, 34]
+      label: A photograph on the desk
+      dark: true
+      minutes: 1
+      text: "In a silver frame: a girl of six or seven on the lock gate at Old Weir, squinting into the sun, a heron at the edge of the picture. He turns it over. In pencil: «Liesl. Old Weir, summer 371.»"
+      effects: { learn: [person.liesl] }
+    - id: oske.calendar
+      room: oske
+      at: [232, 182, 46, 20]
+      label: The desk calendar
+      dark: true
+      minutes: 1
+      text: "A desk calendar that has not been turned since December 372. The third is circled, and then the pencil went through the paper."
+      effects: { learn: [date.stides] }
+    - id: oske.shelf
+      room: oske
+      at: [48, 58, 86, 206]
+      label: The bookcase
+      dark: true
+      minutes: 1
+      text: "Ledger law, bound in green. The Board of Health's Fever Index, 372. A railway timetable for the winter of 373, with the 6:10 from Hallow Junction underlined, twice, and a question mark."
+    - id: oske.drawer
+      room: oske
+      at: [286, 218, 78, 26]
+      label: His desk drawer
+      dark: true
+      minutes: 2
+      once: true
+      lock: { label: "A letter lock, five brass rings of letters. A word, then.", letters: 5, answer: LIESL, style: letters, wrong: "The rings turn and turn. Not that word." }
+      take: key.s
+      text: "A certificate of Remembrance, filled in, signed, sealed, never sent: «Liesl Marit Oske, aged seven, lost 3.XII.372.» Under it, a heavy iron key with a heron's head for a bow, stamped S."
+      after: "The certificate. He leaves it as it was."
+      effects: { learn: [person.liesl, person.oske, clue.oske-liesl], flags: { nightOskeDrawer: true } }
+      note: { title: "Oske's drawer", text: "A Remembrance certificate for Liesl Marit Oske, aged seven, lost 3.XII.372: signed and sealed, never sent. And a heavy key stamped S, with a heron's head." }
+
+    # ---------------------------------------------------------------- the map room
+    - id: maps.wall
+      room: maps
+      at: [176, 36, 248, 112]
+      label: Revision 11, framed
+      minutes: 1
+      text: "Anselbury, Revision 11, framed under glass. Above the Rise the paper is simply white, and the Rise Road and the goods spur walk up to the white and stop."
+    - id: maps.chest
+      room: maps
+      at: [164, 198, 252, 36]
+      label: The plan chest
+      dark: true
+      minutes: 1
+      text: "Twelve shallow drawers, one for each Revision. Revision 7 won't open: it gives an inch and sticks, as if something has slipped down behind it."
+    - id: maps.drawer7
+      room: maps
+      at: [246, 236, 88, 14]
+      label: Drawer 7, stuck
+      dark: true
+      minutes: 2
+      noise: 1
+      once: true
+      needs: [rule]
+      without: "Something is caught behind it. His fingers won't go in far enough."
+      text: "He slides the steel rule in over the drawer and works it along. Something gives, and a roll of paper drops into the drawer below: Revision 7, from before the Clean Edition."
+      after: "Revision 7, rolled again, behind the drawer where it was."
+      effects: { learn: [clue.ostrel-heights, clue.reservoir-lands, place.rise], flags: { nightRev7: true } }
+      note: { title: "Map Revision 7 (before the Clean Edition)", text: "Above the Rise: OSTREL HEIGHTS — the reservoir, the sanatorium, villas, the hamlet of Wendel's Rise and St. Wendel's church, and the Rise Road running up to all of it. Revision 9 calls it Reservoir Lands (restricted). Revision 11 calls it nothing." }
+    - id: maps.table
+      room: maps
+      at: [478, 168, 124, 62]
+      label: The light table
+      minutes: 1
+      text: "A glass table with a lamp under it, for laying one map over another. Somebody has left two pins in it, a hand apart, both on the Rise."
+
+    # ---------------------------------------------------------------- the cellars: the strongroom (Act V)
+    - id: cellar.archive
+      room: cellar
+      at: [76, 140, 64, 16]
+      label: The Archive door
+      minutes: 1
+      text: "ARCHIVE, in white paint. Brannock's light under the door, and her radio, very low."
+    - id: cellar.bells
+      room: cellar
+      at: [462, 164, 72, 28]
+      label: Four bells on the strongroom door
+      if: "day>=32"
+      dark: true
+      minutes: 1
+      once: true
+      noise: 1
+      lock: { label: "Four little brass bells, each on a dial numbered nought to nine. Four bells for bread…", digits: 4, answer: "4910", style: bells, wrong: "The bells chime, flat, and the bolts don't move." }
+      text: "Four. Nine. One. None. The bells ring once each, flat as the one on the far side of the hill, and the bolts draw back with a sound like a cart on setts."
+      after: "The door stands as he left it, on the latch."
+      effects: { flags: { nightStrongOpen: true }, learn: [code.heron] }
+    - id: strong.presses
+      room: strong
+      at: [60, 70, 180, 150]
+      label: The seal presses
+      minutes: 1
+      text: "The Office's presses, numbered, under dust sheets. One dust sheet is new. Under it, a press whose die is a heron."
+    - id: strong.case
+      room: strong
+      at: [266, 196, 108, 36]
+      label: A case on the table
+      if: "!flag:heronStampFrom & flag:item:key.s"
+      minutes: 2
+      once: true
+      needs: [key.s]
+      act: heron-stamp
+      text: "The S key turns. On green velvet, a stamp with a verdigris die and a heron on its knob. He puts it in his inside pocket, where the routing slip used to be."
+    - id: strong.case-spare
+      room: strong
+      at: [266, 196, 108, 36]
+      label: A case on the table
+      if: "!flag:heronStampFrom & !flag:item:key.s & flag:item:key.spare"
+      minutes: 2
+      once: true
+      needs: [key.spare]
+      act: heron-stamp
+      text: "Arno's spare fits the case as well as the door. On green velvet, a stamp with a verdigris die and a heron on its knob. Into his inside pocket."
+    - id: strong.case-shut
+      room: strong
+      at: [266, 196, 108, 36]
+      label: A case on the table
+      if: "!flag:heronStampFrom & !flag:item:key.s & !flag:item:key.spare"
+      minutes: 1
+      text: "A velvet-lined case with a heavy lock, an S engraved over the keyhole. Nothing of his opens it. (A porter keeps a spare somewhere; a Deputy Registrar keeps the real one.)"
+    - id: strong.case-empty
+      room: strong
+      at: [266, 196, 108, 36]
+      label: The case
+      if: "flag:heronStampFrom"
+      minutes: 1
+      text: "The case. Whatever was in it is in the plan now."
+
+  lines:
+    caught.arno: ["Arno's lantern finds him. «Mr {surname}? Forgot your umbrella, sir? I'll see you out.» He does, all the way to the quay, talking about Dilys."]
+    caught.arno.again: ["«Again, Mr {surname}?» Arno doesn't smile this time. «I'll have to put it in the book, sir. I'm sorry.»"]
+    caught.ashe: ["A torch in his face, and behind it a grey coat. «Closed Records works late,» says Inspector Ashe, and writes something down, and lets him go, which is worse."]
+    pass.arno: ["Arno comes in, swings his lantern round once, hums two bars of the Lantern Carol. «Only the pipes.» He goes.", "The lantern goes round the room and back. Arno yawns. The door closes."]
+    pass.ashe: ["The grey coat stands in the doorway for a long time, not moving his torch. Then the door closes."]
+    coming.arno: ["Footsteps, and keys. Arno is coming in here.", "Humming outside the door. Arno is coming in."]
+    coming.ashe: ["Footsteps, not Arno's: they don't hum. Someone is coming in here."]
+    near.arno: ["Arno's keys, in {@room}.", "Arno humming, in {@room}."]
+    near.ashe: ["Someone in {@room}. Not Arno: he doesn't hum."]
+    light.arno: ["«Hello? Somebody there?» Arno has seen the light under the door."]
+    light.ashe: ["The footsteps stop. Then they turn this way."]
+    noise.arno: ["The noise carries. Arno's humming stops."]
+    noise.ashe: ["The noise carries. Somewhere a torch clicks on."]
+    tooDark: ["Too dark to read. (Light the lamp: L.)"]
+    cannot: ["It won't."]
+    nowhere: ["There's nowhere in here to hide."]
+    noWay: ["No way through from here tonight."]
+    leave: ["Out by the quay door, the way Brannock leaves it on the latch. The canal smells of rain."]
+    lastTram: ["The bell for the last tram. Time to go, while the going is quiet."]
+    stamp: ["The Heron stamp, in his coat. Nobody saw."]
+
+tubeItems:
+  - id: tube.night-blossom
+    ref: D/IX/RETURN
+    title: A capsule, back down the D/IX line
+    learn: [place.depot9, clue.heron-paper]
+    effects: { flags: { nightBlossom: true } }
+    doc:
+      type: heron_form
+      title: MISROUTED · RETURN TO SENDER
+      ink: verdigris
+      watermark: heron
+      noteTitle: "Back down the D/IX line: a pressed quince blossom"
+      entities: [place.depot9, clue.heron-paper, motif.no-frost]
+      body: "Received at sorting. This line is not in use below.\nReturn to sender.\n\n— Sorting, G.16\n\n(His own slip, «Who is there?», folded inside. And pressed between them, a quince blossom, still pink.)"
