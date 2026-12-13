@@ -93,6 +93,14 @@ for (let s = 0; s < seeds; s++) {
         for (const r of rules.filter((r) => r.check === 'prefix')) pairs.push([{ kind: 'rule', ruleId: r.id }, F(permit.id, 'ledgerNo')]);
         for (const r of rules.filter((r) => r.id === 'core.seals')) pairs.push([{ kind: 'rule', ruleId: r.id }, F(permit.id, '_seal')]);
         if (book) pairs.push([F(permit.id, '_seal'), F(book.id, '_seal')]);
+        // Round 14: every permit under the lamp and the violet bulb, then tied to the pages about what they show;
+        // its VALID UNTIL to the page on outlasting the booklet; where it goes to any notice that closes a district.
+        if (g.hasTool('magnifier')) shift.light(permit.id, 'lamp');
+        if (g.hasTool('uv')) shift.light(permit.id, 'uv');
+        for (const r of rules.filter((r) => r.check === 'altered')) for (const k of Object.keys(permit.values)) pairs.push([{ kind: 'rule', ruleId: r.id }, F(permit.id, k)]);
+        for (const r of rules.filter((r) => r.check === 'void')) pairs.push([{ kind: 'rule', ruleId: r.id }, F(permit.id, '_form')]);
+        for (const r of rules.filter((r) => r.check === 'outlast')) pairs.push([{ kind: 'rule', ruleId: r.id }, F(permit.id, 'expiry')]);
+        for (const r of rules.filter((r) => r.check === 'closed')) for (const k of ['to', 'visiting']) if (permit.values[k]) pairs.push([{ kind: 'rule', ruleId: r.id }, F(permit.id, k)]);
         for (const [a, b] of pairs) shift.thread(a, b);
         // The Handbook's Exceptions, as a reader of it knows them: the redraw of 380 (an old booklet says
         // Ostrel for Sallow Street and the Towpath) and the flood grace (a Saltmere booklet a little out of date).

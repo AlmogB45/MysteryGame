@@ -15,6 +15,7 @@ import type { NotebookItem } from '../sim/state';
 import type { Assertion, Chapter } from '../content/schemas';
 import { TUNING } from '../sim/tuning';
 import { dayToDate, formatLong, formatOfficial, weekdayIndex, WEEKDAYS } from '../sim/calendar/calendar';
+import { addHelpButton } from '../ui/help';
 
 const CARD_W = 120,
   CARD_H = 72;
@@ -85,6 +86,8 @@ export class PinboardScene extends BaseScene {
     const sheetBtn = this.button(18, 324, 'PIECE IT TOGETHER', () => this.openSheet(), { w: 104, h: 18, size: 7, face: 'label', bg: PAL.lamp, bgHover: PAL.highlight, border: PAL.ink });
     // Something on the sheet can be answered from what he knows: the button says so.
     if (this.answerable() > 0 && !services.settings.reducedMotion) this.tweens.add({ targets: sheetBtn.container, alpha: 0.72, duration: 620, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    // Round 14: a vague hint when the story has stood still, or after a while at the board with nothing new.
+    addHelpButton(this, this.sim, 130, 326);
     const prev = this.button(300, 326, '◂ newer', () => this.turnPage(-1), { w: 46, h: 14, size: 6, face: 'label', bg: PAL.paper, bgHover: PAL.paperLight, border: PAL.ink });
     const next = this.button(394, 326, 'older ▸', () => this.turnPage(1), { w: 46, h: 14, size: 6, face: 'label', bg: PAL.paper, bgHover: PAL.paperLight, border: PAL.ink });
     this.pageText = this.txt(370, 330, '', { face: 'label', size: 5, color: PAL.paperLight, align: 'center' }).setOrigin(0.5, 0);

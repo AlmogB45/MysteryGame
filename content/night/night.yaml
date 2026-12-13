@@ -431,6 +431,47 @@ night:
       minutes: 1
       text: "The case. Whatever was in it is in the plan now."
 
+  # Round 14 (docs/ROUND14.md): TONIGHT, in the HUD and as a mark on the plan. What he has come back for, as
+  # far as he knows it; each goes when it is done.
+  leads:
+    - id: clerks.pim-drawer
+      room: clerks
+      done: "flag:night:open:clerks.pim-drawer"
+      text: "Pim's desk, in the Clerks' Room. Pim never locked anything. He locked one drawer."
+    - id: lodge.board
+      room: lodge
+      done: "flag:item:key.oske"
+      text: "Oske's office upstairs is locked. Every key in the building hangs in the Porter's Lodge."
+    - id: oske.drawer
+      room: oske
+      if: "flag:item:key.oske"
+      done: "flag:night:open:oske.drawer"
+      text: "A drawer in Oske's office, shut with a word. A word he would never forget."
+    - id: maps.drawer7
+      room: maps
+      if: "day>=17"
+      done: "flag:night:done:maps.drawer7"
+      text: "The Map Room keeps the editions before the Clean Edition. Drawer 7 sticks; something thin and stiff would reach behind it."
+    - id: tube.diverter
+      room: tube
+      if: "flag:seedReqArrived"
+      done: "flag:night:open:tube.diverter"
+      text: "The seed requisition came down a tube. Tubes go back the way they came, if you know the line's name."
+    - id: tube.send
+      room: tube
+      if: "flag:night:open:tube.diverter"
+      done: "flag:night:done:tube.send"
+      text: "The line upstairs is open. Something could go up it."
+    - id: cellar.bells
+      room: cellar
+      if: "day>=32"
+      done: "flag:night:open:cellar.bells"
+      text: "Below the cellars, the strongroom. Four bells for bread, the rhyme goes."
+    - id: strong.case
+      room: strong
+      if: "day>=32 & flag:night:open:cellar.bells & !flag:heronStampFrom"
+      done: "flag:heronStampFrom"
+      text: "The Heron stamp, in the strongroom's case. Its key is somewhere in this building."
   lines:
     caught.arno: ["Arno's lantern finds him. «Mr {surname}? Forgot your umbrella, sir? I'll see you out.» He does, all the way to the quay, talking about Dilys."]
     caught.arno.again: ["«Again, Mr {surname}?» Arno doesn't smile this time. «I'll have to put it in the book, sir. I'm sorry.»"]

@@ -30,7 +30,10 @@ test('after hours: walk the plan, go in, light the lamp, open Pim’s drawer by 
   await waitForScene(page, 'Title');
   await page.evaluate(() => {
     window.__ledger!.newDebugSession('ROUND9N');
-    (window.__ledger!.services.session! as unknown as { debugJumpToDay(d: number, sc: string): void }).debugJumpToDay(12, 'Evening');
+    const s = window.__ledger!.services.session! as unknown as { debugJumpToDay(d: number, sc: string): void; state: { flags: Record<string, unknown> } };
+    s.debugJumpToDay(12, 'Evening');
+    // The first night's words (Round 14) are their own beat; this test walks the plan.
+    s.state.flags.nightFirst = true;
     window.__ledger!.goto('Evening');
   });
   await waitForScene(page, 'Evening');

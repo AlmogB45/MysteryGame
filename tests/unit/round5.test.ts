@@ -148,6 +148,8 @@ describe('coverage', () => {
         shift.index = shift.queue.indexOf(c);
         for (const who of new Set(Object.values(c.people))) shift.print(`civic:${who}`);
         const desk = shift.deskDocs();
+        // Every paper held under the lamp and the violet bulb, as a careful clerk would (Round 14).
+        for (const d of desk) d.lit = ['lamp', 'uv'];
         const refs: XRef[] = [{ kind: 'calendar' }, { kind: 'face' }];
         for (const r of g.rules()) if (r.cite || r.check || r.bar || Object.keys(r.requires).length || /seal/i.test(r.text)) refs.push({ kind: 'rule', ruleId: r.id });
         for (const d of desk) {

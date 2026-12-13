@@ -234,3 +234,14 @@ Design: docs/ROUND13.md.
 - [x] Eight new personalities with tone leanings (15 in all)
 - [x] A new tray fault from day 16: a Visitation Permit's host closed in the Ledger (`host-dead`, rule `core.host`), proved by the fairness bot
 - [x] The sweep's remaining text faults fixed, and the permit bot's redraw exception (B-144…B-150); tests `round13.test.ts`
+
+## P14 — Round 14 (more to catch, the lamp, days with meaning, the night made clearer, Help)
+Design: docs/ROUND14.md.
+- [x] Four new faults: void if altered (lamp), outlasting the booklet, VOID in violet ink (UV), the Varrow quarantine; bot 824/824 EXACT
+- [x] The needle: pins at the entry's margin; the pen: a pencilled preview, proof then true value asked in turn
+- [x] Shorter days (16:30, four at most); a circular on every working day without a memo
+- [x] The Archive and the night explained in the story; cabinets labelled; TONIGHT, plan marks, glints; night rooms repainted lighter
+- [x] Help button with vague hints for every board assertion
+- [x] Prologue dialogue rewritten where it made no sense
+- [x] Screenshot tour of every part (`tools/segment-tour.ts`); tests `round14.test.ts`; bugs B-151…B-157
+

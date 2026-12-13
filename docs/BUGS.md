@@ -20,6 +20,18 @@ Playtest Round 1 (= milestone M9) was complete when this round began.
 
 None.
 
+## Round 14 — more to catch, the lamp, days with meaning, the night, Help, 14.XII.2026
+
+| ID | What the player hit | Fix |
+|---|---|---|
+| B-151 | The thread's pins sat on the middle of each entry, and threads crossed the very words being compared | Pins go in at the entry's left margin, level with its label; settled matches fade |
+| B-152 | Circling by hand left the player to find the TRUE and PROOF rows on the slip, from a list of fifty pages in Handbook order | Circling asks for the proof, then the true value, in turn; proofs that check something come first |
+| B-153 | The prologue called the baby a would-be lock-keeper, had him a clerk in Ostrel who worked away in Hallow, told the official "Thursdays", and sent the fever "down the Varrow" | Rewritten (docs/ROUND14.md §6) |
+| B-154 | At night, nothing said what he had come for or where; objects in dark rooms were hard to find | TONIGHT at the foot, ◆ on the plan, glints on what has not been looked at |
+| B-155 | (Found by the iPhone audit) new Handbook pages with a `check` were filed under Anselbury, whose spread has no pages, and ran off the bottom | Only the map and the prefix table are Anselbury's; the rest are filed by kind |
+| B-156 | (Found by the tour) the Help button never appeared on entering a room: it waited for the scene to be "running", which it is not while being created | Checked only for the idle case |
+| B-157 | The UV VOID mark was small, pale, and under the reading tag | A large angled VOID in glowing ink with a dark edge across the permit's middle |
+
 ## Round 13 — reactions, more people, a visit to the closed, 14.XII.2026
 
 Found by the all-days sweep at A++ (the round 12 changes' re-run) and while adding the new check.

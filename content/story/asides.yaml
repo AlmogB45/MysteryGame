@@ -245,7 +245,7 @@ asides:
     where: evening
     minDay: 12
     maxDay: 12
-    text: "He came home and washed his hands twice before he noticed what he was doing."
+    text: "He came home and washed his hands twice before he noticed what he was doing. Then he remembered Pim on the stairs, last week, not quite joking: \"If they ever move me, go down to the basement after six. Mother Brannock. She stays till ten, and she remembers everything she has ever filed.\""
   - id: a.e.memos
     where: evening
     minDay: 13

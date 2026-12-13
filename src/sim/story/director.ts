@@ -206,8 +206,13 @@ export class StoryDirector {
             .map(([id]) => (id as string).trim())
         : this.randomMail(day, rng.fork('mail'), env),
       shiftStart: 8 * 60 + (mods.lateStartMinutes ?? 0),
-      shiftEnd: script?.shiftEnd ?? 17 * 60,
-      deskDocs: [...(script?.deskDocs ?? []).map((d) => ({ ...this.buildDoc(d, date), reference: true, persistent: true })), ...(script?.mechanics.includes('power-cut') ? [this.closedList(cases, rng.fork('closed-list'), date)] : [])],
+      shiftEnd: script?.shiftEnd ?? TUNING.shift.endMinute,
+      deskDocs: [
+        ...(script?.deskDocs ?? []).map((d) => ({ ...this.buildDoc(d, date), reference: true, persistent: true })),
+        ...(script?.mechanics.includes('power-cut') ? [this.closedList(cases, rng.fork('closed-list'), date)] : []),
+        // The day's circular (Round 14), where the day has no memo of its own.
+        ...(!script?.deskDocs?.length && this.content.circulars.get(day) ? [this.circular(day, date)] : []),
+      ],
     };
   }
 
@@ -261,6 +266,12 @@ export class StoryDirector {
       return r ? (recordValue(r, attr) ?? '') : '';
     });
     return out.includes('{') ? render(out, this.templateCtx()) : out;
+  }
+
+  /** The day's circular, a slip of the Office's business on the desk (Round 14). */
+  private circular(day: number, today: GameDate): Doc {
+    const c = this.content.circulars.get(day)!;
+    return { id: `circ-${day}`, type: 'circular', title: this.resolveValue(c.title, today), roles: {}, values: {}, body: this.resolveValue(c.body, today), stamps: [], reference: true, persistent: true };
   }
 
   private buildDoc(d: AuthoredDoc, today: GameDate): Doc {

@@ -13,6 +13,7 @@ import { renderFiche } from '../ui/FicheView';
 import { TUNING } from '../sim/tuning';
 import type { Card } from '../content/schemas';
 import type { SectionId } from '../sim/archives/archive';
+import { t } from '../i18n/i18n';
 
 const SECTIONS: SectionId[] = ['grey', 'amber', 'crimson', 'heron'];
 
@@ -46,10 +47,15 @@ export class ArchiveScene extends RoomScene {
       const open = sim.archive.isOpen(sid);
       // Readable on its own bar: dark ink on the grey and amber bars, paper-white on crimson and heron green.
       const onDark = sid === 'crimson' || sid === 'heron';
-      this.txt(x0 + 70, 76, `${sid.toUpperCase()}${open ? '' : ' · LOCKED'}`, { face: 'label', size: 5, color: onDark ? PAL.paperLight : PAL.ink, align: 'center' }).setOrigin(0.5, 0);
+      // What each cabinet holds, on its bar (Round 14: the colours alone explained nothing).
+      fitLabel(this.txt(x0 + 70, 76, `${sid.toUpperCase()} · ${t(`archive.plate.${sid}`)}${open ? '' : ' · LOCKED'}`, { face: 'label', size: 5, color: onDark ? PAL.paperLight : PAL.ink, align: 'center' }).setOrigin(0.5, 0), 128, 8);
+      const rims = this.add.graphics();
       sec?.drawers.forEach((d, i) => {
         const dx = x0 + 8 + (i % 4) * 32,
           dy = 90 + Math.floor(i / 4) * 32;
+        // A drawer with cards in it: a brass rim and a lit label, so the real ones stand out from the rows.
+        rims.lineStyle(1, open ? PAL.brass : PAL.paperDark, open ? 0.9 : 0.5).strokeRect(dx + 0.5, dy + 0.5, 27, 27);
+        if (open) rims.fillStyle(PAL.lamp, 0.12).fillRect(dx + 1, dy + 1, 26, 26);
         fitLabel(this.txt(dx + 14, dy + 6, d.label.split('·')[0]!.trim(), { face: 'label', size: 5, color: PAL.ink, align: 'center' }).setOrigin(0.5, 0), 15, 7);
         this.hotspot(dx, dy, 28, 28, d.label, () => this.openDrawer(sid, d.id));
       });

@@ -34,6 +34,8 @@ export interface DeskHost extends BaseScene {
   threadEnd(ref: XRef): void;
   threading(): boolean;
   coach: Coach;
+  /** The paper under the lamp or the UV bulb (Round 14). */
+  lightDoc(docId: string, mode: 'lamp' | 'uv'): void;
 }
 
 export class DeskTools {
@@ -103,10 +105,16 @@ export class DeskTools {
     const h = this.host;
     if (!this.light) return;
     this.light.setPosition(p.worldX, p.worldY);
+    if (this.mode === 'uv') {
+      const under = h.topDocAt(p.worldX, p.worldY);
+      if (under) h.lightDoc(under.doc.id, 'uv');
+      return;
+    }
     if (this.mode !== 'lamp') return;
     // Raking light: figures written over show on the paper under the lamp; a blotter gives up its impression.
     const top = h.topDocAt(p.worldX, p.worldY);
     for (const v of h.docViewsList()) v.showLayer('magnifier', v === top);
+    if (top) h.lightDoc(top.doc.id, 'lamp');
     if (top?.doc.carbon) {
       const prog = Math.min(1, (this.carbonProgress.get(top.doc.id) ?? 0) + 0.015);
       this.carbonProgress.set(top.doc.id, prog);

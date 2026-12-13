@@ -259,7 +259,9 @@ export class DeskScene extends BaseScene implements DeskHost {
     // Papers left on the desk for today.
     this.shift.plan.deskDocs.forEach((d, i) => {
       if (!this.shift.references.get('')?.some((r) => r.id === d.id)) this.shift.receive(d, true);
-      this.placeDoc({ ...d, reference: true, persistent: true }, 156 + i * 150, 150 + i * 12, false);
+      // The day's circular comes folded, on the mat at the right, out of the way of the day's papers (Round 14).
+      if (d.type === 'circular') this.placeDoc({ ...d, reference: true, persistent: true }, 404, 316, false).fold(true, false);
+      else this.placeDoc({ ...d, reference: true, persistent: true }, 156 + i * 150, 150 + i * 12, false);
     });
 
     services.audio.stop('music', 1500);
@@ -316,6 +318,21 @@ export class DeskScene extends BaseScene implements DeskHost {
     });
     if (revs) fitLabel(this.txt(549, 23 + permits.length * 7, revs, { face: 'type', size: 5, color: PAL.ink, lineSpacing: 0 }), 37, revLines * 6 + 1);
     if (!permits.length && !revs) this.txt(567, 22, '—', { face: 'label', size: 5, color: PAL.inkFaded, align: 'center' }).setOrigin(0.5, 0);
+    // A notice that closes a district (Round 14: the Board of Health's, over Varrow), pinned under the card in red.
+    for (const [i, r] of this.sim.rules().filter((x) => x.check === 'closed').entries()) {
+      const y = 22 + cardH + i * 20;
+      ng.fillStyle(0x000000, 0.22).fillRect(550, y + 2, 38, 18);
+      ng.fillStyle(0xf2e6d0, 1).fillRect(548, y, 38, 18);
+      ng.lineStyle(1, PAL.stampRed, 1).strokeRect(548.5, y + 0.5, 37, 17);
+      ng.fillStyle(PAL.stampRed, 1).fillCircle(567, y, 1.8);
+      const names = (r.closedTo ?? []).map((id) => services.content.districtById.get(id)?.name ?? id).join(', ').toUpperCase();
+      const nt = this.txt(550, y + 2, `${names}
+CLOSED`, { face: 'label', size: 5, color: PAL.stampRed, lineSpacing: 0 });
+      fitLabel(nt, 34, 14);
+      nt.setData('box', { x: 549, y: y + 1, w: 36, h: 16 });
+      const z = this.add.zone(548, y, 38, 18).setOrigin(0, 0).setInteractive({ useHandCursor: true });
+      z.on('pointerup', () => toast(this, `${r.title}: ${r.short ?? ''}`, 'info', 150));
+    }
     const nz = this.add.zone(546, 18, 42, cardH).setOrigin(0, 0).setInteractive({ useHandCursor: true });
     nz.on('pointerup', () => toast(this, `Permits in force: ${permits.map((f) => services.content.docTypeById.get(PERMIT_DOC[f])?.title).join(', ')}.${revs ? ` Forms today: ${revs.replace(/\n/g, ' · ')}.` : ''}`, 'info', 150));
     this.coach.anchor('quota', 504, 14, 86, 50);
@@ -1218,7 +1235,7 @@ export class DeskScene extends BaseScene implements DeskHost {
   private letGo(tied = false): void {
     if (!this.threadStart) return;
     if (!tied) {
-      const at = this.anchorOf(this.threadStart);
+      const at = this.pinOf(this.threadStart);
       if (at) this.pulledPin = { ...at, at: this.time.now };
       services.audio.sfx('sfx.thread_slack', { volume: 0.5, rate: 0.95 + Math.random() * 0.1 });
     }
@@ -1345,7 +1362,11 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.setPen(false);
     // Everything the slip needs is there: the red stamp comes to hand.
     if (slip.source && thenStamp) this.pickStamp('CONTEST');
-    else if (!slip.source) toast(this, 'On the slip: choose what is TRUE and the PROOF. Then stamp CONTESTED.', 'info', 170);
+    else if (!slip.source) {
+      // No thread of his to fill it: ask how he knows, then what is true, then the red stamp comes to hand.
+      this.pickerChain = true;
+      this.time.delayedCall(140, () => this.shift.currentSlip()?.field === field && this.openPicker('source'));
+    }
   }
 
   /** When each thread was tied (for its twang). */
@@ -1501,6 +1522,16 @@ export class DeskScene extends BaseScene implements DeskHost {
   }
 
   /** Where something sits on screen (for thread ends and circles). */
+  /** Where a pin goes for an end: the margin of an entry (fieldPinLocal), elsewhere its anchor. */
+  private pinOf(r: XRef): { x: number; y: number } | null {
+    if (r.kind !== 'field') return this.anchorOf(r);
+    const v = this.docViews.get(r.docId);
+    const c = v?.fieldPinLocal(r.field);
+    if (!v || !c) return null;
+    const m = v.getWorldTransformMatrix();
+    return { x: m.getX(c.x, c.y), y: m.getY(c.x, c.y) };
+  }
+
   private anchorOf(r: XRef): { x: number; y: number } | null {
     if (r.kind === 'calendar') return { x: 460, y: 46 };
     if (r.kind === 'face') return { x: 172, y: 78 };
@@ -1529,8 +1560,8 @@ export class DeskScene extends BaseScene implements DeskHost {
     }
     const pins: { x: number; y: number; head: number; at: number }[] = [];
     for (const t of this.shift.current ? this.shift.currentThreads() : []) {
-      const a = this.anchorOf(refFromKey(t.a)),
-        b = this.anchorOf(refFromKey(t.b));
+      const a = this.pinOf(refFromKey(t.a)),
+        b = this.pinOf(refFromKey(t.b));
       if (!a || !b) continue;
       const tied = this.tiedAt.get(t.id) ?? -1e6;
       // Until it is taut the thread is red string; then it takes the colour of what it found.
@@ -1549,13 +1580,13 @@ export class DeskScene extends BaseScene implements DeskHost {
         g.lineStyle(5, PAL.bad, 0.35 * hot);
         drawPart(g, curve, k);
       }
-      g.lineStyle(t.result === 'mismatch' && !t.explained ? 1.5 : 1, hot > 0 ? Phaser.Display.Color.GetColor(255, Math.round(90 + 120 * hot), Math.round(80 + 120 * hot)) : col, 0.92);
+      g.lineStyle(t.result === 'mismatch' && !t.explained ? 1.5 : 1, hot > 0 ? Phaser.Display.Color.GetColor(255, Math.round(90 + 120 * hot), Math.round(80 + 120 * hot)) : col, settled && (t.result === 'match' || t.explained) && hot === 0 ? 0.55 : 0.92);
       drawPart(g, curve, k);
       const head = !settled ? PAL.brass : t.result === 'mismatch' && !t.explained ? PAL.stampRed : t.result === 'match' || t.explained ? PAL.good : PAL.steel;
       pins.push({ ...a, head, at: this.pinAt.get(`${t.id}:a`) ?? 0 }, { ...b, head, at: this.pinAt.get(`${t.id}:b`) ?? 0 });
     }
     if (this.threadStart) {
-      const a = this.anchorOf(this.threadStart);
+      const a = this.pinOf(this.threadStart);
       const p = this.input.activePointer;
       if (a) {
         // The loose end hangs from its pin to the hand, sagging with its length.
@@ -1597,6 +1628,15 @@ export class DeskScene extends BaseScene implements DeskHost {
     // The pen's circle.
     const cg = this.circleG;
     cg.clear();
+    if (this.pen && this.penHover?.kind === 'field') {
+      const at = this.anchorOf(this.penHover);
+      const size = this.docViews.get(this.penHover.docId)?.fieldSize(this.penHover.field);
+      if (at && size) {
+        // Where the circle will go, pencilled faintly, with a slow wobble like a hand about to draw.
+        const wob = Math.sin(now / 160) * 0.8;
+        cg.lineStyle(1, 0xa8302a, 0.45).strokeEllipse(at.x, at.y, size.w + 10 + wob, size.h + 8 - wob);
+      }
+    }
     const open = this.caseOpen();
     const slip = open ? this.shift.currentSlip() : null;
     if (slip) {
@@ -1627,8 +1667,14 @@ export class DeskScene extends BaseScene implements DeskHost {
   }
 
   /** The entry under the pointer lights up: it can be clicked (a thread end, or the pen's circle). */
+  /** The entry the pen is over (Round 14): a pencilled ellipse shows where the circle will go. */
+  private penHover: XRef | null = null;
+  /** Circled by hand with no thread to fill the slip: the proof, then the true value, are asked in turn. */
+  private pickerChain = false;
+
   private hoverFields(x: number, y: number): void {
     const patterns = services.settings.colorblindPatterns;
+    this.penHover = null;
     const live = this.deskState === 'serving' && !this.held && !this.hasOverlay() && this.sim.hasTool('crossref') && !this.input.activePointer.isDown;
     const top = live ? this.topDocAt(x, y) : null;
     let over: string | null = null;
@@ -1640,6 +1686,7 @@ export class DeskScene extends BaseScene implements DeskHost {
       const l = this.local(v, x, y);
       over = v.isFoldTab(l.x, l.y) ? null : v.fieldAt(l.x, l.y);
       v.hover(over, patterns);
+      if (this.pen && over) this.penHover = { kind: 'field', docId: v.doc.id, field: over };
     }
     if (!this.held) this.input.setDefaultCursor(this.pen || this.comparing ? 'crosshair' : 'default');
     this.showReadTag(top, over, x, y);
@@ -1667,7 +1714,7 @@ export class DeskScene extends BaseScene implements DeskHost {
       const special: Record<string, string> = { _seal: v.doc.sealed === false ? 'no seal' : 'the seal', _photo: 'the photograph', _cond: v.docType?.condition?.text ?? '', _form: 'the whole paper', _rev: `Rev. ${v.doc.revision ?? 1}`, _sig: 'the signature' };
       const value = field.startsWith('_') ? (special[field] ?? '') : (v.doc.values[field] ?? '');
       const start = this.threadStart;
-      const action = keyed(this.pen ? 'click: circle it' : !this.comparing ? '[key:thread]: compare it with another' : !start ? 'click: pin the thread here' : refKey(start) === key ? 'click: pull the pin out' : 'click: tie the thread here — do they agree?');
+      const action = keyed(this.pen ? 'click: circle it as the wrong entry' : !this.comparing ? '[key:thread]: compare it with another' : !start ? 'click: pin the thread here' : refKey(start) === key ? 'click: pull the pin out' : 'click: tie the thread here — do they agree?');
       const c = this.add.container(0, 0).setDepth(7800);
       const t1 = this.txt(5, 3, (v.docType?.title ? `${v.docType.title} · ${label}` : label).toUpperCase(), { face: 'label', size: 4.5, color: PAL.inkSoft });
       const t2 = this.txt(5, 10, value || '—', { face: field === '_cond' ? 'ui' : 'type', size: field === '_cond' ? 7 : 9, color: PAL.ink, wrap: 200 });
@@ -1820,7 +1867,10 @@ export class DeskScene extends BaseScene implements DeskHost {
     const options = which === 'value' ? pickValues(this.sim, this.shift, slip.field) : pickSources(this.sim, this.shift);
     const c = this.add.container(0, 0).setDepth(7800);
     const shade = this.add.rectangle(0, 0, 640, 360, 0x000000, 0.25).setOrigin(0, 0).setInteractive();
-    shade.on('pointerup', () => this.closePicker());
+    shade.on('pointerup', () => {
+      this.pickerChain = false;
+      this.closePicker();
+    });
     // Every option is offered: a long list (threads, papers, notes and the whole rulebook can pass 40)
     // flows into further columns rather than being cut off — the right proof is often near the end.
     const PER_COL = 24;
@@ -1835,7 +1885,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     g.fillStyle(0x000000, 0.3).fillRect(x0 + 3, y0 + 3, w, h);
     g.fillStyle(0xf6eedc, 1).fillRect(x0, y0, w, h);
     g.lineStyle(1, PAL.ink, 1).strokeRect(x0 + 0.5, y0 + 0.5, w - 1, h - 1);
-    c.add([shade, g, this.txt(x0 + 6, y0 + 4, which === 'value' ? 'WHAT IS TRUE — values you have seen' : 'HOW YOU KNOW — what proves it', { face: 'label', size: 5, color: PAL.stampRed })]);
+    c.add([shade, g, this.txt(x0 + 6, y0 + 4, which === 'value' ? `${this.pickerChain ? '2 of 2 · ' : ''}WHAT IS TRUE — values you have seen` : `${this.pickerChain ? '1 of 2 · ' : ''}HOW YOU KNOW — what proves it`, { face: 'label', size: 5, color: PAL.stampRed })]);
     options.forEach((o, i) => {
       const col = Math.floor(i / PER_COL),
         row = i % PER_COL;
@@ -1854,6 +1904,13 @@ export class DeskScene extends BaseScene implements DeskHost {
         this.closePicker();
         this.refreshPad();
         this.coach.event(which === 'value' ? 'slip-value' : 'slip-source');
+        if (this.pickerChain) {
+          if (which === 'source') this.time.delayedCall(120, () => this.openPicker('value'));
+          else {
+            this.pickerChain = false;
+            this.pickStamp('CONTEST');
+          }
+        }
       });
       c.add(t);
     });
@@ -2875,6 +2932,17 @@ export class DeskScene extends BaseScene implements DeskHost {
   }
 
   // ------------------------------------------------------------------ DeskHost
+
+  lightDoc(docId: string, mode: 'lamp' | 'uv'): void {
+    if (!this.caseOpen()) return;
+    const d = this.shift.deskDocs().find((x) => x.id === docId);
+    const seen = !!d?.lit?.includes(mode);
+    this.shift.light(docId, mode);
+    if (!d || seen) return;
+    // What the light shows, said once (Round 14).
+    if (mode === 'lamp' && d.overwritten && Object.keys(d.overwritten).length) toast(this, 'Under the lamp: one figure written over another.', 'info', 170);
+    if (mode === 'uv' && d.voided) toast(this, 'Under the violet light, across the permit: VOID.', 'info', 170);
+  }
 
   docViewsList(): DocumentView[] {
     return [...this.docViews.values()];

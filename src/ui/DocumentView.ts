@@ -279,8 +279,12 @@ export class DocumentView extends Phaser.GameObjects.Container {
       this.addBody(vt);
       this.valueTexts.set(f.key, vt);
       this.fieldZone(f.key, new Phaser.Geom.Rectangle(f.x - 1, f.y - 1, f.w + 2, 15 + (f.lines - 1) * 8));
-      // Overwritten figures: a faint second impression visible on close inspection.
+      // Overwritten figures: the ink sits heavier (a second pass, a hair off), and under the lamp the figure
+      // beneath shows through (Round 14: the heavier ink is the plain-sight sign to reach for the lamp).
       if (d.overwritten?.[f.key]) {
+        const heavy = bs.txt(vt.x + 0.6, vt.y + 0.3, value, { face, size, color: inkColor });
+        heavy.setScale(vt.scaleX, vt.scaleY).setAlpha(0.6 * fade);
+        this.addBody(heavy);
         const ghost = bs.txt(f.x + 0.5, vt.y + 0.5, d.overwritten[f.key] as string, { face, size, color: inkColor });
         ghost.setAlpha(0).setData('layer', 'magnifier');
         this.addBody(ghost);
@@ -371,7 +375,10 @@ export class DocumentView extends Phaser.GameObjects.Container {
     }
     // UV-only marks
     for (const u of d.uv ?? []) {
-      const ut = bs.txt(u.x, u.y, u.text, { face: 'hand', size: 7, color: 0xd8c8ff });
+      const ut = bs.txt(u.x, u.y, u.text, { face: u.size && u.size > 10 ? 'stone' : 'hand', size: u.size ?? 7, color: 0xd8c8ff, bold: !!u.size && u.size > 10 });
+      if (u.angle) ut.setAngle(u.angle);
+      // A stamp in fluorescent ink: it glows, edged darker, so it reads under the violet light.
+      if (u.size && u.size > 10) ut.setColor('#f0e4ff').setStroke('#5a2aa0', 3);
       ut.setAlpha(0).setData('layer', 'uv');
       this.addBody(ut);
       this.hiddenLayers.push(ut);
@@ -533,6 +540,17 @@ export class DocumentView extends Phaser.GameObjects.Container {
     if (!z) return null;
     if (this.folded) return { x: FOLD_W / 2, y: FOLD_H / 2 };
     return { x: z.rect.centerX, y: z.rect.centerY };
+  }
+
+  /**
+   * Where a thread's pin goes into an entry: in the margin at its left, level with its label, so the pin and
+   * the thread leave the words being compared readable (Round 14: they sat on the middle of the value).
+   */
+  fieldPinLocal(field: string): { x: number; y: number } | null {
+    const z = this.fieldZones.find((f) => f.field === field);
+    if (!z) return null;
+    if (this.folded) return { x: FOLD_W / 2, y: FOLD_H / 2 };
+    return { x: Math.max(3, z.rect.x - 3), y: z.rect.y + Math.min(5, z.rect.height / 2) };
   }
 
   fieldSize(field: string): { w: number; h: number } | null {

@@ -1,0 +1,123 @@
+# Round 14 (docs/ROUND14.md): the Help button's hints. Offered only when the story has stood still for two
+# days (nothing learned, nothing made on the board). `hint` points without telling; `more`, if asked, points
+# closer. Keyed by the board assertion they lead to (src/sim/story/help.ts picks the first open one not made).
+help:
+  - id: start
+    hint: "Not everything on the desk is business. The papers that make you pause are worth a second look, and the evening is long."
+    more: "The cork board comes when there is enough to pin. Until then, read what comes to the window as if it were meant for you."
+
+  # Chapter 1 — Paper is not truth
+  - id: ch1.slip
+    hint: "You applied to one office and were sent to another. Something small decided that."
+    more: "Your appointment letter and the routing slip on your first day name two different offices."
+  - id: ch1.penhallow
+    hint: "A man in two districts. What made him two?"
+    more: "Lay his two numbers side by side, figure by figure."
+  - id: ch1.coyle
+    hint: "Ruth Coyle was standing at your window. Where does the Ledger say she died?"
+    more: "A sanatorium keeps many women in one ward. One of them could be taken for another."
+  - id: ch1.rook
+    hint: "A five that was once a three. Who gains if a ferryman dies early on paper?"
+    more: "Pension stamps are paid from the date of death. The ferry log came up the tube."
+  - id: ch1.qfiles
+    hint: "Q is not a district's letter. Whose dead are marked Q?"
+    more: "Look at the numbers on the Q files you are told to send upstairs. They begin the same way."
+
+  # Chapter 2 — The Remembrance File
+  - id: ch2.pella
+    hint: "A child's school keeps a register. Registers say how a child left."
+    more: "The basement holds more than its labels admit. The Grey cabinet opens to anyone Mother Brannock lets down the stairs."
+  - id: ch2.child
+    hint: "If one child left Lantern Row that way, read the rest of the same page."
+    more: "Look for a name you know better than any other."
+  - id: ch2.register
+    hint: "Two dates: the day the register says the children left, and the day of the fire. Which came first?"
+    more: "The register is in the Grey cabinet; the fire is on every Remembrance file of that winter."
+  - id: ch2.pim
+    hint: "Pim asked a question in public. Then Pim was somewhere else."
+    more: "What did he post on the Murmur, and how soon after was his desk cleared?"
+  - id: ch2.qfiles
+    hint: "Every district had fever deaths. Only one office keeps them."
+    more: "A circular on your desk said so plainly. So did Pim."
+  - id: ch2.wren
+    hint: "A bridge was closed against a fever. When, exactly?"
+    more: "The Grey cabinet keeps the closure notice. Its date may open more than a drawer."
+
+  # Chapter 3 — The Garden
+  - id: ch3.where
+    hint: "Every edition of the map agrees about everything except one place."
+    more: "Lay the old editions in the drawer over the new. Which roads stop at nothing?"
+  - id: ch3.depot
+    hint: "Tonnage goes somewhere. Coal and seed do not vanish."
+    more: "One depot number is on the carts and in no list of depots."
+  - id: ch3.fountain
+    hint: "Osmund Tale gave you a song. Songs remember what maps forget."
+    more: "A heron, a cracked bell, orchards. What stands in the square it sings of?"
+  - id: ch3.taken
+    hint: "Somebody chose who went up the hill. A choice leaves a pattern."
+    more: "The Amber cabinet's Fever Index: set the children who went beside those who stayed."
+  - id: ch3.with
+    hint: "Children were not sent alone."
+    more: "In the Fever Index, who is listed with each child who went?"
+  - id: ch3.trades
+    hint: "A place has to be fed and taught and mended."
+    more: "Which trades go up with the children, in the Index, again and again?"
+  - id: ch3.left
+    hint: "Count who went. Then count who was left at the railings."
+    more: "Who is never on the list of those who went?"
+  - id: ch3.spouse
+    hint: "Crossed sevens. A small moth for a full stop."
+    more: "Compare the requisition's hand with the letters you kept. Your notebook keeps known hands."
+  - id: ch3.corrupt
+    hint: "Not every child who went was the kind the rule chose."
+    more: "Whose children are on the list without the mark the others have?"
+
+  # Chapter 4 — Your family
+  - id: ch4a.when
+    hint: "The fire was at two in the morning. Where were the children at ten the evening before?"
+    more: "Hester Vane's statement says it in her own words."
+  - id: ch4a.who
+    hint: "Someone was on duty that night and saw the ward empty."
+    more: "The nurse who wrote the statement."
+  - id: ch4a.staged
+    hint: "An empty ward cannot burn its children."
+    more: "What does that make of the fire of St. Ide's?"
+  - id: ch4b.paid
+    hint: "A bridge closed the day before the fever reached it."
+    more: "The bridgekeeper's own papers say who paid him."
+  - id: ch4b.order
+    hint: "Whose order closed the bridge, and on what date?"
+    more: "The same date as the Grey cabinet's notice. The same office as the removal notice on your door."
+  - id: ch4b.annis
+    hint: "The bridgekeeper's family is on a Remembrance File of its own."
+    more: "Read the Remembrance File that came with Mabry Toll."
+  - id: ch4c.sand
+    hint: "The Lottery coffins were light. What made up the weight?"
+    more: "Lorne Babb dug them. Ask what he found."
+  - id: ch4c.digger
+    hint: "Who dug the Lottery graves?"
+    more: "The gravedigger who came to the window on the day of the Lottery's case."
+  - id: ch4c.drawn
+    hint: "A lottery is fair only if the lots are."
+    more: "Whose lists match the Lottery's winners, name for name?"
+  - id: ch4d.never
+    hint: "Everyone remembers waiting for the 6:10. Nobody remembers it arriving."
+    more: "Abel Garrity's yard book lists every train. Look for the 6:10."
+  - id: ch4d.spur
+    hint: "Trains that are not in the book still run somewhere."
+    more: "Goods only, night work, on a line that goes up the hill."
+  - id: ch4d.box
+    hint: "A signalman kept the book."
+    more: "The man from the signal box who came about the yard book."
+  - id: ch4f.spouse
+    hint: "A register nobody admits to, behind the last code."
+    more: "The Heron cabinet. Your wife's name, under the name she was born with."
+  - id: ch4f.child
+    hint: "If she is there, so are they."
+    more: "The same register, the same page. Look for your eldest under the Heron name."
+  - id: ch4f.signed
+    hint: "Every page of the rosters is signed. Whose hand?"
+    more: "Compare the signature with the memo on your desk from day ten."
+  - id: ch4f.liesl
+    hint: "He touched one name on the Wall, Panel 7."
+    more: "Look for that name in the Heron Register."

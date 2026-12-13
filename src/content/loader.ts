@@ -3,7 +3,7 @@
  * Pure: the browser (import.meta.glob), Vitest and Node tools all call `buildContent(files)`.
  */
 import { parse as parseYaml } from 'yaml';
-import { ContentFileSchema, type CitizenDef, type ContentFile, type DocType, type Rule, type PetitionerLines, type Personality, type Vignette, type NightContent, type CoinLines, type Surprise, type Tutorial, type Thought, type JournalDay, type JournalNote, type Memory, type Dream, type LetterParts, type Arc, type StreetLine, type Broadcast, type Aside, type KioskLine, type HomeObject, type Reactions, REACTION_OUTCOMES, TONES, type Dialogue, type DayScript, type Speaker, type Letter, type Poster, type Headline, type GameEvent, type FeedGrammar, type AuthoredPost, type Entity, type Chapter, type ArchiveSection, type Card, type TubeItem, type MapEdition, type Hand, type Song, type District, type FamilyNames, type PopulationNames } from './schemas';
+import { ContentFileSchema, type CitizenDef, type ContentFile, type DocType, type Rule, type PetitionerLines, type Personality, type Vignette, type NightContent, type CoinLines, type Surprise, type Tutorial, type Thought, type JournalDay, type JournalNote, type Memory, type Dream, type LetterParts, type Arc, type StreetLine, type Broadcast, type Aside, type KioskLine, type HomeObject, type Circular, type HelpHint, type Reactions, REACTION_OUTCOMES, TONES, type Dialogue, type DayScript, type Speaker, type Letter, type Poster, type Headline, type GameEvent, type FeedGrammar, type AuthoredPost, type Entity, type Chapter, type ArchiveSection, type Card, type TubeItem, type MapEdition, type Hand, type Song, type District, type FamilyNames, type PopulationNames } from './schemas';
 import { validateTemplate } from './template';
 
 export interface Content {
@@ -59,6 +59,10 @@ export interface Content {
   asides: Aside[];
   kiosk: KioskLine[];
   homeObjects: Map<string, HomeObject>;
+  /** Round 14: the day's circular on the desk, by day. */
+  circulars: Map<number, Circular>;
+  /** Round 14: the Help button's hints, by assertion id (or `start`). */
+  help: Map<string, HelpHint>;
   /** Round 13: how people take the verdict. */
   reactions: Reactions;
 }
@@ -301,7 +305,7 @@ export function buildContent(files: Record<string, string>): Content {
   for (const m of merged.memories ?? []) if (!dialogues.some((d) => d.id === m.dialogue)) problems.push(`memory ${m.id}: unknown dialogue ${m.dialogue}`);
   for (const t of merged.thoughts ?? []) if (t.when === 'case' && !t.case) problems.push(`thought ${t.id}: when: case needs a case id`);
   for (const t of merged.thoughts ?? []) if (t.when === 'case' && t.case && !caseIds.includes(t.case)) problems.push(`thought ${t.id}: unknown case ${t.case}`);
-  for (const k of ['thoughts', 'journal', 'journalNotes', 'dreams', 'letterParts', 'arcs', 'streetLines', 'broadcasts', 'asides', 'kiosk', 'homeObjects'] as const) collectTemplateProblems(merged[k], k, problems);
+  for (const k of ['thoughts', 'journal', 'journalNotes', 'dreams', 'letterParts', 'arcs', 'streetLines', 'broadcasts', 'asides', 'kiosk', 'homeObjects', 'circulars', 'help'] as const) collectTemplateProblems(merged[k], k, problems);
   // Every outcome has something to say in every tone (a tone left empty would fall silent at the window).
   if (merged.reactions) {
     for (const o of REACTION_OUTCOMES) for (const t of TONES) if ((merged.reactions.byOutcome[o]?.[t]?.length ?? 0) < 2) problems.push(`reactions: ${o}.${t} needs two lines or more`);
@@ -309,6 +313,12 @@ export function buildContent(files: Record<string, string>): Content {
   }
   checkUnique(merged.asides ?? [], (a) => a.id, 'aside', problems);
   checkUnique(merged.homeObjects ?? [], (a) => a.id, 'home object', problems);
+  checkUnique(merged.circulars ?? [], (a) => String(a.day), 'circular (day)', problems);
+  checkUnique(merged.help ?? [], (a) => a.id, 'help hint', problems);
+  {
+    const ids = new Set((merged.chapters ?? []).flatMap((c) => c.assertions.map((x) => x.id)));
+    for (const h of merged.help ?? []) if (h.id !== 'start' && !ids.has(h.id)) problems.push(`help: no assertion "${h.id}"`);
+  }
   checkUnique(merged.kiosk ?? [], (k) => `${k.day}:${k.if ?? ''}`, 'kiosk line', problems);
   // The new content's conditions may only name things that exist (a misspelt clue would never fire).
   const condRefs = (where: string, cond: string | undefined) => {
@@ -376,6 +386,8 @@ export function buildContent(files: Record<string, string>): Content {
     asides: merged.asides ?? [],
     kiosk: merged.kiosk ?? [],
     homeObjects: new Map((merged.homeObjects ?? []).map((o) => [o.id, o])),
+    circulars: new Map((merged.circulars ?? []).map((o) => [o.day, o])),
+    help: new Map((merged.help ?? []).map((o) => [o.id, o])),
     reactions: merged.reactions ?? { byOutcome: {}, byFault: {} },
   };
 }
@@ -386,6 +398,7 @@ function checkNight(n: NightContent, entityIds: Set<string>, tubeIds: Set<string
   checkUnique(n.rooms, (r) => r.id, 'night room', problems);
   checkUnique(n.hotspots, (h) => h.id, 'night hotspot', problems);
   if (!rooms.has(n.arrive)) problems.push(`night: arrives in unknown room ${n.arrive}`);
+  for (const l of n.leads) if (!rooms.has(l.room)) problems.push(`night lead ${l.id}: unknown room ${l.room}`);
   for (const r of n.rooms)
     for (const to of Object.keys(r.doors)) {
       const other = rooms.get(to);

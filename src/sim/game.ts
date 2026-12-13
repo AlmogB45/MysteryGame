@@ -214,7 +214,10 @@ export class Game {
         () => this.conditionEnv(),
         () => this.templateContext(),
         (e) => this.applyEffects(e),
-        (ids) => this.bus.emit('assertion.confirmed', { ids }),
+        (ids) => {
+          this.state.flags['progress:day'] = this.state.day;
+          this.bus.emit('assertion.confirmed', { ids });
+        },
       );
     }
     return this._deduction;
@@ -410,6 +413,8 @@ export class Game {
     const fresh = entities.filter((e) => !this.state.knowledge.includes(e));
     if (!fresh.length) return;
     this.state.knowledge.push(...fresh);
+    // The story moved (Round 14): the Help button waits on this.
+    this.state.flags['progress:day'] = this.state.day;
     this.bus.emit('knowledge.learned', { entityIds: fresh });
   }
 

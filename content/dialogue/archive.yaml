@@ -2,7 +2,17 @@ dialogues:
   - id: brannock.first
     lines:
       - { who: narrator, text: "A small woman in two cardigans sits by the bulb with a magnifying glass on a ribbon. She does not look up." }
-      - { who: brannock, text: "You'll be the new one. The one who reads." }
-      - { who: brannock, text: "Grey is open to anyone with a key to the building. The other cabinets have numbers. I don't give numbers, child. I file things." }
+      - { who: brannock, text: "You'll be the new one. The one who reads. Pim said you might come down." }
+      - { who: narrator, text: "The Customs House basement: everything the Ledger Office filed before the Closing Act, and everything Closed Records has filed since, in four cabinets the colours of old ribbons." }
+      - { who: brannock, text: "By old custom a clerk may read here in his own time, after six. Nobody does. You're welcome to the chair." }
+      - { who: brannock, text: "Grey is the public record of the bad years: notices, registers, the Board's orders. Open to anyone with a key to the building. Amber is the Board of Health's. Crimson is this office's own. The other cabinets have numbers. I don't give numbers, child. I file things." }
       - { who: brannock, text: "Every drawer you open goes in the log. Mind that. The log goes upstairs on Fridays." }
       - { who: brannock, text: "Amber was set by a young man who liked bridges. Crimson changes when the Deputy grieves. Heron — well. You won't need Heron." }
+      - { who: brannock, text: "I leave the quay door on the latch till ten, for my own reasons. The porter walks his round on the three-quarter hour. What's upstairs after dark is not my business. I'd rather it weren't yours." }
+
+  # Round 14: the first night in the Customs House, why he is there at all.
+  - id: night.first
+    lines:
+      - { who: narrator, text: "He had meant only to read in the basement. But the building after hours is a different building: the offices that are shut to him by day stand open to the dark, and nobody is watching but the porter." }
+      - { who: narrator, text: "Pim's desk. Oske's office. The Map Room. The tube that brought him a letter in her hand. Whatever this office does to people, it does it in these rooms." }
+      - { who: narrator, text: "The plan shows the building. A mark by a room means something he has come for; TONIGHT at the foot says what. The porter walks his round on the three-quarter hour. The last tram is at ten." }

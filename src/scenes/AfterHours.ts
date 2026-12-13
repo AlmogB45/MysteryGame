@@ -18,7 +18,7 @@ import { isTouchDevice } from '../app/viewport';
 import { NightRun, hasItem, type NightEvent } from '../sim/night/night';
 import type { NightHotspot, NightLock } from '../content/schemas';
 import { TUNING } from '../sim/tuning';
-import { fitLabel, type UIButton } from './BaseScene';
+import { fitWrapped, fitLabel, type UIButton } from './BaseScene';
 
 type View = 'plan' | 'room';
 
@@ -38,8 +38,11 @@ export class AfterHoursScene extends RoomScene {
   private actors!: Phaser.GameObjects.Graphics;
   private dark!: Phaser.GameObjects.RenderTexture;
   private underDoor!: Phaser.GameObjects.Graphics;
+  private glints!: Phaser.GameObjects.Graphics;
   private hud!: Phaser.GameObjects.Text;
   private bag!: Phaser.GameObjects.Text;
+  /** Round 14: what he has come for tonight, as far as he knows. */
+  private tonight!: Phaser.GameObjects.Text;
   private btn: Record<'look' | 'lamp' | 'hide' | 'wait' | 'leave', UIButton> = {} as Record<'look' | 'lamp' | 'hide' | 'wait' | 'leave', UIButton>;
   private lockPanel: Phaser.GameObjects.Container | null = null;
   private ending = false;
@@ -68,6 +71,7 @@ export class AfterHoursScene extends RoomScene {
     this.layer = this.add.container(0, 0);
     this.actors = this.add.graphics().setDepth(600);
     this.underDoor = this.add.graphics().setDepth(650);
+    this.glints = this.add.graphics().setDepth(720);
     this.dark = this.add.renderTexture(0, 0, 640, HUD_Y).setOrigin(0, 0).setDepth(700);
     this.makeLight();
     this.setupRoomUI();
@@ -86,7 +90,11 @@ export class AfterHoursScene extends RoomScene {
     this.show(data.resume ? 'room' : 'plan');
     if (!data.resume) {
       this.setCaption(`${clock(this.run.minute)} In by the quay door, on the latch where Brannock leaves it. ${this.run.porter.who === 'ashe' ? 'Not Arno’s humming tonight. Someone else is walking the round.' : 'Somewhere, Arno is humming.'}`);
-      this.time.delayedCall(900, () => this.coach.offer('night.intro'));
+      // The first night: why he is here at all (Round 14), then the lesson.
+      if (!sim.state.flags.nightFirst && services.content.dialogues.has('night.first')) {
+        sim.setFlag('nightFirst');
+        this.time.delayedCall(700, () => this.runDialogue('night.first', () => this.coach.offer('night.intro')));
+      } else this.time.delayedCall(900, () => this.coach.offer('night.intro'));
       // His own thought on the way in, low on the plan (the caption and title are at the top here).
       offerThought(this, 'night', () => this.coach.active || !!this.dialogue || !!this.lockPanel || this.ending, 2400, HUD_Y - 42);
     }
@@ -127,7 +135,14 @@ export class AfterHoursScene extends RoomScene {
       fitLabel(name, w - 8, 8);
       this.layer.add(name);
       if (locked) this.layer.add(this.txt(x + w - 4, y + 3, 'LOCKED', { face: 'label', size: 5, color: PAL.stampRed, align: 'right' }).setOrigin(1, 0));
-      this.hotspot(x, y, w, h, r.id === this.run.room ? `${r.name} (here): look round` : `${r.name}${locked ? ' (locked)' : ''}: go there`, () => (r.id === this.run.room ? this.show('room') : this.walk(r.id)));
+      // A room with something he has come for: a small lamp-yellow mark by its name (Round 14).
+      const lead = this.run.leads().find((l) => l.room === r.id);
+      if (lead) {
+        const mark = this.txt(x + w - (locked ? 44 : 6), y + 3, '◆', { face: 'label', size: 6, color: PAL.lamp }).setOrigin(1, 0);
+        this.layer.add(mark);
+        this.tweens.add({ targets: mark, alpha: 0.45, duration: 900, yoyo: true, repeat: -1 });
+      }
+      this.hotspot(x, y, w, h, r.id === this.run.room ? `${r.name} (here): look round${lead ? ` · ${lead.text}` : ''}` : `${r.name}${locked ? ' (locked)' : ''}: go there${lead ? ' · something to find' : ''}`, () => (r.id === this.run.room ? this.show('room') : this.walk(r.id)));
     }
   }
 
@@ -164,6 +179,7 @@ export class AfterHoursScene extends RoomScene {
     const g = this.actors;
     g.clear();
     this.underDoor.clear();
+    this.glints.clear();
     const t = this.time.now;
     if (this.view === 'plan') {
       this.dark.clear();
@@ -210,6 +226,23 @@ export class AfterHoursScene extends RoomScene {
       this.underDoor.fillStyle(ashe ? 0xe8eeff : PAL.lamp, a).fillRect(x + 2, Math.min(y + h - 3, HUD_Y - 3), w - 4, 3);
       this.underDoor.fillStyle(ashe ? 0xe8eeff : PAL.lamp, a * 0.35).fillRect(x - 6, Math.min(y + h, HUD_Y) - 1, w + 12, 4);
     }
+    // Something not yet looked at catches the light (Round 14): a faint glint, brighter for what he came for;
+    // in a dark room only within the lamp's pool.
+    if (!this.lockPanel && !this.ending) {
+      const leadIds = new Set(this.run.leads().map((l) => l.id));
+      const p = this.input.activePointer;
+      for (const h of this.run.hotspots()) {
+        if (this.run.seen(h) && !leadIds.has(h.id)) continue;
+        const [x, y, w, hh] = h.at;
+        const cx = x + w / 2,
+          cy = y + hh / 2;
+        if (room.dark && (!this.run.lamp || Math.hypot(cx - (p.worldX || 320), cy - (p.worldY || 200)) > LIGHT_R * 0.9)) continue;
+        const lead = leadIds.has(h.id);
+        const a = (lead ? 0.55 : 0.3) + Math.sin(t / 260 + cx) * (lead ? 0.3 : 0.15);
+        this.glints.fillStyle(lead ? PAL.lamp : PAL.paperLight, a).fillCircle(cx, cy, lead ? 2.2 : 1.5);
+        this.glints.lineStyle(1, lead ? PAL.lamp : PAL.paperLight, a * 0.6).lineBetween(cx - 5, cy, cx + 5, cy).lineBetween(cx, cy - 5, cx, cy + 5);
+      }
+    }
     if (this.warnFlash > t) this.underDoor.lineStyle(3, PAL.stampRed, ((this.warnFlash - t) / 900) * 0.6).strokeRect(1.5, 1.5, 637, HUD_Y - 3);
   }
 
@@ -219,8 +252,9 @@ export class AfterHoursScene extends RoomScene {
     const g = this.add.graphics().setDepth(900);
     g.fillStyle(0x07080e, 0.94).fillRect(0, HUD_Y, 640, 360 - HUD_Y);
     g.lineStyle(1, PAL.paperDark, 0.6).lineBetween(0, HUD_Y + 0.5, 640, HUD_Y + 0.5);
-    this.hud = this.txt(8, HUD_Y + 4, '', { face: 'label', size: 6, color: PAL.paperLight }).setDepth(901);
-    this.bag = this.txt(8, HUD_Y + 15, '', { face: 'ui', size: 6, color: PAL.paperShadow, wrap: 300 }).setDepth(901);
+    this.hud = this.txt(8, HUD_Y + 3, '', { face: 'label', size: 6, color: PAL.paperLight }).setDepth(901);
+    this.tonight = this.txt(8, HUD_Y + 12, '', { face: 'ui', size: 6, color: PAL.lamp, wrap: 304, lineSpacing: 0 }).setDepth(901);
+    this.bag = this.txt(8, HUD_Y + 32, '', { face: 'ui', size: 5.5, color: PAL.paperShadow }).setDepth(901);
     const o = { w: 62, h: 15, size: 6, face: 'label' as const, bg: PAL.sootDark, bgHover: PAL.soot, border: PAL.paperDark, textColor: PAL.paperLight };
     this.btn.look = this.button(318, HUD_Y + 4, `LOOK${keyHint('ENTER')}`, () => this.show(this.view === 'plan' ? 'room' : 'plan'), o);
     this.btn.lamp = this.button(382, HUD_Y + 4, `LAMP${keyHint('L')}`, () => this.lamp(), o);
@@ -251,7 +285,12 @@ export class AfterHoursScene extends RoomScene {
     this.hud.setText(`${clock(r.minute)} · ${here.name} · ${r.lamp ? 'LAMP LIT' : 'lamp out'}${r.hidden ? ' · HIDDEN' : ''} · last tram 10.00`);
     const items = r.def.items.filter((i) => hasItem(this.sim, i.id)).map((i) => this.sim.text(i.name));
     this.bag.setText(items.length ? `In his pockets: ${items.join('; ')}.` : 'In his pockets: the lamp, a pencil, his notebook.');
-    fitLabel(this.bag, 300, 22);
+    fitLabel(this.bag, 300, 10);
+    // TONIGHT: the first lead he knows of, and where; the rest are marked on the plan.
+    const leads = r.leads();
+    const first = leads[0];
+    this.tonight.setText(first ? `TONIGHT: ${first.text}${leads.length > 1 ? ` (◆ ${leads.length - 1} more on the plan)` : ''}` : 'TONIGHT: nothing he knows of. He can look round, or go home.');
+    fitWrapped(this.tonight, this.tonight.text, { x: 8, y: HUD_Y + 12, w: 304, h: 19 }, 0.8);
     this.btn.look.setLabel(this.view === 'plan' ? `LOOK${keyHint('ENTER')}` : `PLAN${keyHint('M')}`);
     this.btn.lamp.setLabel(r.lamp ? `LAMP OUT${keyHint('L')}` : `LAMP${keyHint('L')}`);
     this.btn.hide.setLabel(r.hidden ? `COME OUT${keyHint('H')}` : `HIDE${keyHint('H')}`);
@@ -304,6 +343,7 @@ export class AfterHoursScene extends RoomScene {
 
   private use(h: NightHotspot): void {
     if (this.ending || this.lockPanel) return;
+    this.sim.setFlag(`night:seen:${h.id}`);
     if (this.run.wantsLock(h)) return this.openLock(h, h.lock as NightLock);
     const ev = this.run.use(h.id);
     if (ev.some((e) => e.kind === 'found')) services.audio.sfx('sfx.drawer_open', { volume: 0.6 });

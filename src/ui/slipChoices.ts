@@ -106,6 +106,11 @@ export function pickSources(sim: Game, shift: Shift): Choice[] {
   if (shift.current?.petitioner) out.push({ label: 'The person at the window', value: 'face' });
   out.push({ label: 'The forms notice on the board', value: 'notice' });
   for (const n of sim.state.notebook.slice(-8)) if (n.entities[0]) out.push({ label: `Notebook: ${sim.text(n.title)}`, value: `note:${n.entities[0]}` });
-  for (const r of sim.rules()) out.push({ label: `Rulebook: ${r.title}`, value: `rule:${r.id}` });
+  // Pages that check something first (the map, a permit's own page, void if altered, a notice…), then the
+  // pages that only explain (Round 14: fifty pages in Handbook order buried the one that proves it).
+  const checks = (r: (typeof rules)[number]) => !!(r.check || r.bar || r.permit || r.cite || Object.keys(r.requires).length || r.refer.length || /seal|photograph/i.test(r.title));
+  const rules = sim.rules();
+  for (const r of rules.filter(checks)) out.push({ label: `Handbook: ${r.title}`, value: `rule:${r.id}` });
+  for (const r of rules.filter((r) => !checks(r))) out.push({ label: `Handbook (explains): ${r.title}`, value: `rule:${r.id}` });
   return out;
 }

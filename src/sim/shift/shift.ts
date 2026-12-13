@@ -269,6 +269,21 @@ export class Shift {
     return t;
   }
 
+  /**
+   * The clerk held a paper on the desk under the lamp or the UV bulb (Round 14): the Handbook's pages about
+   * what those lights show (void if altered, VOID in violet ink) can now be tied to it.
+   */
+  light(docId: string, mode: 'lamp' | 'uv'): void {
+    const d = this.deskDocs().find((x) => x.id === docId);
+    if (!d) return;
+    const lit = (d.lit ??= []);
+    if (!lit.includes(mode)) {
+      lit.push(mode);
+      if (mode === 'lamp' && d.overwritten && Object.keys(d.overwritten).length) this.game.bus.emit('doc.revealed', { docId, what: 'overwritten' });
+      if (mode === 'uv' && d.voided) this.game.bus.emit('doc.revealed', { docId, what: 'void' });
+    }
+  }
+
   currentThreads(): Thread[] {
     const c = this.current;
     return c ? (this.threads.get(c.id) ?? []) : [];

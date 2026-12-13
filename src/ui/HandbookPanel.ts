@@ -16,7 +16,9 @@ export const CHAPTERS: Chapter[] = ['Anselbury', 'Restrictions', 'Papers', 'Exce
 
 /** Which chapter a rule is filed under. */
 export function chapterOf(r: Rule): Chapter {
-  if (r.check) return 'Anselbury';
+  // The map and the prefix table are the Anselbury spread; the Round 14 checks are pages like any other.
+  if (r.check === 'map' || r.check === 'prefix') return 'Anselbury';
+  if (r.check === 'closed') return 'Restrictions';
   if (r.id.startsWith('herring.') || r.graceExpiry) return 'Exceptions';
   if (r.bar || r.refer.length || r.seal.length || r.permitDistricts.length || r.cite?.value.startsWith('age:') || r.section === 'Referral') return 'Restrictions';
   if (r.section === 'Verdicts' || r.section === 'The Ledger') return 'Duties';

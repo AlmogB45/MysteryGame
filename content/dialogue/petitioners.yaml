@@ -230,6 +230,22 @@ petitionerLines:
     prov-district:
       - Corrow's ration is two ounces heavier. Everyone knows. I've three children and two ounces is two ounces.
       - The depot in my own district shuts at noon. I work till six. What am I meant to do?
+    altered:
+      - "It ran out in January. A man at the market did the year for a shilling. He said nobody looks that close."
+      - "My brother did it. He's got a steady hand. Steadier than mine, he said."
+      - "The office takes three months to renew a thing. I've got work in three days. You do the sums."
+    outlasts:
+      - "The district office wrote that date. I just carry the thing."
+      - "My booklet runs out in the spring? Nobody told me that. They told me about the permit."
+      - "I thought a permit was for as long as it said. That's what the words are for, isn't it?"
+    void:
+      - "They sent me a new one in the post. I kept the old one in my coat. It's the same, isn't it?"
+      - "Void? It doesn't say void. — Does it? Where?"
+      - "They cancelled it? Nobody told me they'd cancelled it. They just sent another, with a different date."
+    quarantine:
+      - "My mother's in Varrow. They say there's no fever. Then why can't I go?"
+      - "The wireless says there's no cause for alarm. The notice says I can't go home. Which is it?"
+      - "I've a job in the mills from Monday. The fever doesn't care about permits, mister. It never did."
     host-dead:
       - "My aunt. She writes every Remembrance. The letters come with no stamp. I want to go and see her."
       - "He's my brother. The Ledger says he died in 372. He sends me a card every winter, so."

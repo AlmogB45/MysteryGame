@@ -1,0 +1,107 @@
+# Round 14 (docs/ROUND14.md): the day's circular, a slip on the desk each morning that has no memo of its own.
+# The Office's business said openly; what it means is for the player to read between the lines.
+# Keep each body short (about 220 characters: it is set on a small slip).
+circulars:
+  - day: 2
+    title: "REGISTRY CIRCULAR 388/41"
+    body: "Since the redraw of 380 some bearers are entered in two districts. Where two numbers differ by a figure, the Ledger extract governs. Print it.\n— Corrow Registry"
+
+  - day: 3
+    title: "BOARD OF HEALTH · SANATORIUM RECORDS"
+    body: "Deaths entered at Varrow Sanatorium in 386 are under review. Until it ends, testimony at a counter cannot amend a death record.\n— the Board"
+
+  - day: 4
+    title: "TO THE COUNTER"
+    body: "A figure written over makes a permit void. Ink on ink sits heavy; the lamp on your desk shows the figure under it. It is on your desk for a reason.\n— H.O."
+
+  - day: 5
+    title: "MINISTRY OF PROVISION"
+    body: "A clerk of the Saltmere Registry is suspended for entering deaths early to draw pension stamps. Offices are thanked for vigilance. One in particular.\n— the Ministry"
+
+  - day: 6
+    title: "THE CLOSING ACT, s.4 (a reminder)"
+    body: "Remembrance files of every district are kept by this Office alone. Other offices do not hold them, do not query them, and do not ask why.\n— Office of Closed Records"
+
+  - day: 8
+    title: "REMEMBRANCE SEASON"
+    body: "From today until the 21st, requests to amend a Remembrance file (Q-9) go to the Deputy Registrar, without exception. A spelling is an amendment.\n— H.O."
+
+  - day: 9
+    title: "STORES"
+    body: "Carbons and blotters are office property and stay on the desk they were issued to. They are not to be torn, taken home, or read.\n— the Stores Clerk"
+
+  - day: 11
+    title: "LANTERN ROW SCHOOL"
+    body: "Requests for the school's registers of 372 are to be sent to this Office unanswered. The school has none to give. Please do not tell callers that.\n— H.O."
+
+  - day: 13
+    title: "REMEMBRANCE CERTIFICATES"
+    body: "Certificates are to be issued promptly this season (Ministry, 13.III). All Q-9 requests are to be referred (this Office, 9.III). Both stand.\n— the Registry"
+
+  - day: 15
+    title: "STAFF"
+    body: "Increments for the quarter are approved. Officers are reminded that some files are closed for the protection of the bereaved, and that a closed file is a kindness.\n— H.O."
+
+  - day: 16
+    title: "THE LAMPS"
+    body: "Violet bulbs are fitted to the counter lamps from today. Registry paper shows a crown under them. Paper with any other watermark is to be reported at once.\n— Stores"
+
+  - day: 18
+    title: "BOARD OF HEALTH · NOTICE"
+    body: "No permit into Varrow is recorded until further notice. There is no fever in Varrow. The notice is a precaution and is not to be discussed at the counter.\n— the Board"
+
+  - day: 19
+    title: "THE TUBE ROOM"
+    body: "A capsule that comes to the wrong desk goes back to the Tube Room unopened. The lines above the Customs House are not this Office's concern.\n— A. Tibb, Porter"
+
+  - day: 20
+    title: "REMEMBRANCE DAY"
+    body: "Remembrance certificates are issued without charge today. The counter closes at noon for the Lantern Walk. Officers may lay a lantern of their own.\n— H.O."
+
+  - day: 22
+    title: "THE CENSUS OF 388"
+    body: "Enumerators' returns marked NOT FOUND (the Rise Road, the Heights) are complete as they stand. The counter does not query them.\n— the Census Office"
+
+  - day: 23
+    title: "THE MURMUR"
+    body: "Notices removed from the public board for public calm are not discussed at the counter. They were removed because they were not true.\n— S. Quill, Moderation Desk"
+
+  - day: 24
+    title: "ST. IDE'S HOSPITAL, 372"
+    body: "Requests to see the inquest into the fire of 3 December 372 go to Closed Records. The inquest found no fault with anyone. There is nothing more in it.\n— H.O."
+
+  - day: 25
+    title: "SEAL / CLASSIFY"
+    body: "The seal is issued to Clerks IV from today. A file once sealed is closed, and stays closed. Seal nothing you would want to open again.\n— H.O."
+
+  - day: 26
+    title: "OSTREL CEMETERY"
+    body: "Graves of the Burial Lottery of 373 are not to be disturbed. Applications to exhume are referred. The Lottery was fair: the families drew lots.\n— the Board"
+
+  - day: 27
+    title: "STAFF"
+    body: "Mrs Wendle retires today, with the thanks of the Office and a clock. From Monday Mr Fell (Corrow) will time the counter. Be quick. Be right.\n— H.O."
+
+  - day: 29
+    title: "THE HERON REGISTER"
+    body: "No extract from the Heron Register is issued to an officer below Deputy Registrar. There is no Heron Register. This circular is to be returned.\n— Closed Records"
+
+  - day: 30
+    title: "THE ARCHIVE"
+    body: "The fiche reader in the basement is for authorised use only. Photographs on fiche are not to be printed, taken upstairs, or looked at for long.\n— H.O."
+
+  - day: 31
+    title: "TO THE COUNTER"
+    body: "The Deputy Registrar is in his office all day and is not to be disturbed. Anything for him goes in his tray. Anything.\n— the Office"
+
+  - day: 32
+    title: "THE ASSEMBLY ADDRESS"
+    body: "The Assembly Address is broadcast on Sunday the 5th at eight. Staff are encouraged to listen. The Moderation Desk will be closed for the evening.\n— the Registry"
+
+  - day: 33
+    title: "A WEDDING"
+    body: "A. Tibb (porter) and Miss Dilys (canteen) are married at noon in the Long Hall. The counter closes for twenty minutes. Witnesses are wanted. All of us.\n— the Office"
+
+  - day: 34
+    title: "DEPOT 9 · GATE NINE"
+    body: "Consignments go up at four bells on Monday as usual, Assembly or no. Carters are to carry their papers and no passengers.\n— the Depot"

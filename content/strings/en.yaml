@@ -86,3 +86,11 @@ strings:
   settings.keys: Controls
   settings.fullscreen: Fullscreen
   debug.title: DEBUG
+  help.button: "? Help"
+  help.title: A thought, if you want one
+  help.more: A little more
+  help.ok: Thanks
+  archive.plate.grey: general files
+  archive.plate.amber: board of health
+  archive.plate.crimson: closed records
+  archive.plate.heron: no label

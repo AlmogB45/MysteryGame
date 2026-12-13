@@ -9,6 +9,8 @@ export interface SimEvents {
   'case.closed': { caseId: string; stamp: string; correct: boolean };
   'finding.added': { caseId: string; findingId: string; text: string };
   'thread.pulled': { caseId: string; threadId: string; result: string };
+  /** Round 14: the lamp showed a figure written over, or the UV bulb a VOID. */
+  'doc.revealed': { docId: string; what: 'overwritten' | 'void' };
   'assertion.confirmed': { ids: string[] };
   'feed.deleted': { postId: string };
   'tube.arrived': { itemId: string };

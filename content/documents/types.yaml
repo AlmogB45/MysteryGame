@@ -387,6 +387,12 @@ docTypes:
     header: MEMORANDUM
     body: { x: 28, y: 36, w: 134, face: type, size: 6.5 }
     fields: []
+  # Round 14: the day's circular (content/story/circulars.yaml).
+  - id: circular
+    title: Circular
+    stock: doc.slip
+    body: { x: 12, y: 8, w: 146, face: type, size: 6 }
+    fields: []
   - id: statement
     title: Statement
     stock: doc.slip

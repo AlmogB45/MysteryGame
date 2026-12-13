@@ -226,6 +226,16 @@ export class NightRun {
     return this.def.hotspots.filter((h) => h.room === room && this.g.test(h.if));
   }
 
+  /** What he has come for tonight, as far as he knows (Round 14): in story order, not yet done. */
+  leads(): { id: string; room: string; text: string }[] {
+    return this.def.leads.filter((l) => this.g.test(l.if) && !this.g.test(l.done)).map((l) => ({ id: l.id, room: l.room, text: this.g.text(l.text) }));
+  }
+
+  /** Looked at already, tonight or another night (Round 14: the glint goes). */
+  seen(h: NightHotspot): boolean {
+    return !!this.g.state.flags[`night:seen:${h.id}`] || this.isDone(h);
+  }
+
   isDone(h: NightHotspot): boolean {
     return !!this.g.state.flags[`night:done:${h.id}`];
   }

@@ -142,8 +142,8 @@ export function crossReference(content: Content, c: Case, desk: Doc[], refs: XRe
   }
 
   // A Handbook page against an entry: the map, the prefix table, a sanction.
-  const page = rs.length === 2 ? rs.find((r) => r.attr === 'handbook-map' || r.attr === 'handbook-prefix' || r.attr === 'bar') : undefined;
-  if (page) return handbookCheck(content, c, desk, page, rs.find((r) => r !== page) as Resolved, rs);
+  const page = rs.length === 2 ? rs.find((r) => r.attr.startsWith('handbook-') || r.attr === 'bar') : undefined;
+  if (page) return handbookCheck(content, c, desk, page, rs.find((r) => r !== page) as Resolved, rs, today);
 
   // A permit's condition (the line along its foot, or its Handbook page) against an entry.
   const cond = rs.length === 2 ? rs.find((r) => r.attr.startsWith('condition-') || r.attr === 'permit-page') : undefined;
@@ -332,8 +332,45 @@ function districtOnDesk(content: Content, desk: Doc[], r: Resolved): string | nu
   return null;
 }
 
-function handbookCheck(content: Content, c: Case, desk: Doc[], page: Resolved, entry: Resolved, rs: Resolved[]): XResult {
+function handbookCheck(content: Content, c: Case, desk: Doc[], page: Resolved, entry: Resolved, rs: Resolved[], today: GameDate): XResult {
   const v = entry.value.trim();
+  const isPermit = (d?: Doc) => !!d && d.type.startsWith('permit_');
+  const key = entry.ref.slice(entry.ref.indexOf('.') + 1);
+  // Round 14 (docs/ROUND14.md): void if altered, VOID in violet ink, a permit outlasting its booklet, a closed district.
+  if (page.attr === 'handbook-altered') {
+    const d = entry.doc;
+    if (!d || key.startsWith('_')) return { result: 'wrong', text: '', hint: 'This page is about a figure on a paper: tie it to an entry.' };
+    if (!d.lit?.includes('lamp')) return { result: 'wrong', text: '', hint: 'Hold the paper under the lamp first. This page is about what its raking light shows.' };
+    const under = d.overwritten?.[key];
+    if (under) return finding(c, rs, `${entry.label}: "${entry.value}" is written over "${under}". Void if altered.`, 'altered');
+    return { result: 'consistent', text: `${entry.label}: one figure, laid once. Nothing written over.` };
+  }
+  if (page.attr === 'handbook-void') {
+    const d = entry.doc;
+    if (!isPermit(d) || key !== '_form') return { result: 'wrong', text: '', hint: 'This page is about a whole permit: tie it to the permit itself (its heading).' };
+    if (!d!.lit?.includes('uv')) return { result: 'wrong', text: '', hint: 'Look at the permit under the violet bulb first. VOID is stamped in ink only that light shows.' };
+    if (d!.voided) return finding(c, rs, `${entry.label}: VOID across it in violet ink. Its office cancelled it.`, 'void');
+    return { result: 'consistent', text: `${entry.label}: nothing under the violet light but the Registry's watermark.` };
+  }
+  if (page.attr === 'handbook-outlast') {
+    if (entry.attr !== 'expiry' || !isPermit(entry.doc)) return { result: 'wrong', text: '', hint: "This page is about a permit's VALID UNTIL." };
+    const book = desk.find((d) => d.type === 'id_booklet' && !d.reference);
+    if (!book) return { result: 'wrong', text: '', hint: 'There is no booklet on the desk to measure it by.' };
+    const pe = parseOfficial(v),
+      be = parseOfficial(book.values.expiry ?? '');
+    if (!pe || !be) return { result: 'wrong', text: '', hint: 'That date can’t be read.' };
+    if (compareDates(be, today) < 0) return { result: 'wrong', text: '', hint: "The booklet's own date has passed: the booklet is checked against the calendar, not this page." };
+    if (compareDates(pe, be) > 0) return finding(c, rs, `${entry.label}: ${v}, after the booklet's ${book.values.expiry}. No permit runs past its booklet.`, 'outlasts');
+    return { result: 'consistent', text: `${entry.label}: ${v}, within the booklet's ${book.values.expiry}.` };
+  }
+  if (page.attr === 'handbook-closed') {
+    if (!PLACE_ATTRS.has(entry.attr) || !v) return { result: 'wrong', text: '', hint: 'The notice is about where a permit takes the bearer: TO, or VISITING.' };
+    const rule = content.ruleById.get(page.ref.slice(5));
+    const closed = (rule?.closedTo ?? []).map((id) => content.districtById.get(id)?.name.toLowerCase() ?? id);
+    if (entry.attr !== 'newDistrict') return { result: 'consistent', text: 'The notice closes the way in, not the way out.' };
+    if (closed.includes(v.toLowerCase())) return finding(c, rs, `${entry.label}: ${v}. Closed by the notice: no permit into ${v} is recorded while it stands.`, 'quarantine');
+    return { result: 'consistent', text: `${v} is not under the notice.` };
+  }
   if (page.attr === 'handbook-map') {
     if (!PLACE_ATTRS.has(entry.attr) || !v) return { result: 'wrong', text: '', hint: 'The map answers for places: a district, a district of birth, a new district.' };
     if (onMap(content, v)) return { result: 'consistent', text: `${v} is on the map of Anselbury.` };

@@ -8,15 +8,15 @@ speakers:
 dialogues:
   - id: prologue.remember
     lines:
-      - { who: narrator, text: "Every year he tried not to remember it in order. Every year he remembered it in order." }
+      - { who: narrator, text: "Every year he tried not to remember it all, from the beginning. Every year he did." }
 
   # ---------------------------------------------------------------- the world
   - id: prologue.world
     lines:
-      - { who: narrator, text: "Anselbury. Seven districts strung along a cold coast and a canal: the port, the mines, the fens, the mill river, the rail town, the capital — and Ostrel, under the Rise." }
+      - { who: narrator, text: "Anselbury. Seven districts strung along a cold coast and a canal: Saltmere's port, Kessmoor's mines, Fennick's fens, the Varrow mills, Hallow Junction's railway, Corrow the capital — and Ostrel, under the hill they call the Rise." }
       - { who: narrator, text: "And one book. The Civic Ledger records every birth, every marriage, every change of address and every death in Anselbury." }
       - { who: narrator, text: "What the Ledger records is law. If it says a man is married, he is married. If it says a child was born, she was. If it says a woman is dead, she is dead, and that is the end of it." }
-      - { who: narrator, text: "In 371 {protagonist} {surname} was a junior clerk in the Ostrel Ledger Office, and he believed in the Ledger the way he believed in the tide." }
+      - { who: narrator, text: "In 371 {protagonist} {surname} was a junior clerk of the Ledger Office, sent four nights a week to its branch at Hallow Junction. He believed in the Ledger the way he believed in the tide." }
 
   # ---------------------------------------------------------------- the flat, spring 371
   - id: prologue.flat.intro
@@ -52,12 +52,12 @@ dialogues:
 
   - id: prologue.flat.tin
     lines:
-      - { who: narrator, text: "The biscuit tin with the blue lid. Her letters, from the years he worked away at Hallow Junction four nights a week." }
+      - { who: narrator, text: "The biscuit tin with the blue lid. Her letters, written to him at Hallow on the nights he was away." }
       - { who: narrator, text: "She dated them in words, never figures. She crossed her sevens. She signed with an initial and a little drawn moth instead of a full stop." }
 
   - id: prologue.flat.lamp
     lines:
-      - { who: narrator, text: "The lamp on the table. He sat up at it long after everyone was asleep, reading something from the office." }
+      - { who: narrator, text: "The lamp on the table. On the nights he was home he sat up at it long after everyone was asleep, reading something from the office." }
       - { who: spouse, text: "My moth. Always at the lamp. Come to bed, it isn't going anywhere." }
 
   - id: prologue.flat.door
@@ -83,7 +83,7 @@ dialogues:
   # ---------------------------------------------------------------- the fever autumn, 372
   - id: prologue.fever
     lines:
-      - { who: narrator, text: "In September of 372 the Grey Fever came down the Varrow and into the mills, and then into Ostrel, the way weather does." }
+      - { who: narrator, text: "In September of 372 the Grey Fever came down the river into the Varrow mills, and then into Ostrel, the way weather does." }
       - { who: radio, text: "The Board of Health asks residents to remain calm. Schoolchildren will be tested for their own protection." }
       - { who: narrator, text: "They tested the children at school, with a tray of little glass tubes. {spouse} brought home {children|a card|a card for each of them}, with a mark on {children|it|each}." }
       - { who: spouse, text: "F-nought. The nurse said that's the good one. She smiled at me as if I'd won something." }
@@ -96,8 +96,8 @@ dialogues:
     lines:
       - { who: narrator, text: "In November a man from the Ledger Office came round with a list, very polite, while {protagonist} was at Hallow." }
       - { who: official, text: "Just the children's ages, madam, and the cards. Any family outside Ostrel? And your husband — at home, is he?" }
-      - { who: narrator, text: "She told him: Hallow Junction, Thursdays. She told {protagonist} on the Friday, at the bridge, as a funny thing that had happened. He didn't think it was funny. He didn't think it was anything." }
-      - { who: narrator, text: "On the fourteenth they closed Wren Bridge and the Rise Road, for fever containment. The trains from Hallow stopped for a week." }
+      - { who: narrator, text: "She told him: away at Hallow Junction, home on Fridays. She told {protagonist} on the Friday, at the bridge, as a funny thing that had happened. He didn't think it was funny. He didn't think it was anything at all." }
+      - { who: narrator, text: "On the fourteenth they closed Wren Bridge and the Rise Road, for fever containment. The trains from Hallow stopped for six days. He wrote home every one of them." }
 
   # ---------------------------------------------------------------- the door
   - id: prologue.door
@@ -107,7 +107,7 @@ dialogues:
 
   - id: prologue.door.after
     lines:
-      - { who: wynn, text: "They came Tuesday. A closed cart and two nurses in masks. They took Bel too. They said it was isolation — the F-nought ones, for safety, till it passes." }
+      - { who: wynn, text: "They came on Tuesday. A closed cart and two nurses in masks. They took Bel too. Isolation, they said: the F-nought ones, for their own safety, till it passes. They left me Teo." }
       - { who: wynn, text: "{spouse} said to tell you. Keep the lamp lit. She said, look for her sevens. I don't know what that means." }
       - { who: narrator, text: "Neither did he. He took the tape off the door, and went in, and lit the lamp." }
 
@@ -130,7 +130,7 @@ dialogues:
   # ---------------------------------------------------------------- the list
   - id: prologue.list
     lines:
-      - { who: narrator, text: "On the fifth, a man from the Office of Closed Records pinned the list to the door of the Customs House. Grey hair, a good coat, kind eyes." }
+      - { who: narrator, text: "On the fifth, a man from the Office of Closed Records pinned the list to the door of the Customs House. Grey hair, a good coat. A kind face, people said afterwards." }
       - { who: narrator, text: "He pinned it with four drawing pins and did not look at anyone. Then he went back inside." }
 
   - id: prologue.list.after
@@ -152,11 +152,11 @@ dialogues:
   # ---------------------------------------------------------------- fifteen years
   - id: prologue.years
     lines:
-      - { who: narrator, text: "He could not go back into the Ledger Office. He took work at the canal locks instead, opening them for barges and closing them for herons." }
+      - { who: narrator, text: "He could not go back into the Ledger Office. He took work at the canal locks instead, letting the barges through and watching the herons that never drank." }
       - { who: narrator, text: "Every Remembrance Day he floated a lantern down the canal, and walked home the long way round so as not to pass Panel {@familyPanel} of the Memorial Wall." }
       - { who: narrator, text: "Every night he kept the lamp lit. He could not have said why. Nobody asked." }
       - { who: narrator, text: "Mrs Harrowgate stayed across the landing. They spoke about forty words a year, most of them about the coal." }
-      - { who: narrator, text: "In February 388 the lock company let him go. He applied, without much hope, for a dull post: Clerk, Grade IV, Provision Records. Anything with paper in it." }
+      - { who: narrator, text: "In February 388 the lock company let him go. He applied, without much hope, for a dull post: Clerk, Grade IV, at Provision Records. Anything with paper in it and nobody he knew." }
       - { who: narrator, text: "A form was misfiled. That was all. That was everything." }
 
   # ---------------------------------------------------------------- the children, one line each (picked per save)
@@ -167,7 +167,16 @@ dialogues:
       - { who: narrator, text: "drew on anything that would hold still: walls, letters, the backs of Ledger circulars." }
       - { who: narrator, text: "sang the same three lines of the same song all day, wrong, and wouldn't be told." }
       - { who: narrator, text: "collected buttons in a cocoa tin and knew each one by name." }
-      - { who: narrator, text: "wanted to be a lock-keeper, to open the canal for boats and shut it for herons." }
+      - { who: narrator, text: "wanted to be a lock-keeper, and practised opening and shutting the kitchen door for imaginary barges." }
       - { who: narrator, text: "laughed so hard at the cobbler's dog that the whole stairwell joined in." }
       - { who: narrator, text: "fell asleep anywhere: on the stairs, under the table, once inside the coal scuttle." }
       - { who: narrator, text: "held the bread for the ducks so long the ducks gave up and left." }
+
+  # The baby (the third child): a baby's line, one picked per save.
+  - id: prologue.traits.baby
+    lines:
+      - { who: narrator, text: "slept through anything but silence, and woke the moment the house went quiet." }
+      - { who: narrator, text: "held on to one finger, anyone's, and would not give it back." }
+      - { who: narrator, text: "laughed at the heron on the canal as if it had told a joke only the two of them understood." }
+      - { who: narrator, text: "had one word, which was 'moth', and used it for the lamp, the cat, and him." }
+      - { who: narrator, text: "would only settle to the noise of the stove." }

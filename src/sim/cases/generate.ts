@@ -3,7 +3,7 @@
  * produce a target verdict, then analyzes the result and keeps it only if the analysis agrees.
  */
 import { Rng } from '../rng/rng';
-import { addDays, diffDays, formatOfficial, parseOfficial, type GameDate } from '../calendar/calendar';
+import { addDays, compareDates, diffDays, formatOfficial, parseOfficial, type GameDate } from '../calendar/calendar';
 import type { Citizen, LedgerRecord, Population } from '../population/types';
 import type { Content } from '../../content/loader';
 import { analyzeCase, districtName, FORM_DOC, BOUNDARY_380, requestDoc, type AnalysisContext } from './analyze';
@@ -88,14 +88,14 @@ const ERROR_FROM_DAY: Record<string, number> = { 'photo-other': 3, 'forged-seal'
  * who the bearer is, so a disagreement between the two is always the permit's fault.
  */
 const PERMIT_WEIGHTS: [PermitForm, number][] = [['RP', 30], ['WP', 26], ['VP', 24], ['PP', 20]];
-const PERMIT_OUTCOMES: [Stamp, number][] = [['APPROVE', 36], ['AMEND', 22], ['REJECT', 34], ['REFER', 8]];
+const PERMIT_OUTCOMES: [Stamp, number][] = [['APPROVE', 32], ['AMEND', 22], ['REJECT', 38], ['REFER', 8]];
 const PERMIT_COMMON: Record<'AMEND' | 'REJECT' | 'REFER', string[]> = {
   AMEND: ['permit-name', 'permit-ledgerNo', 'permit-birth', 'permit-prefix'],
-  REJECT: ['expired-id', 'permit-expired', 'permit-other-person', 'photo-other', 'unsealed-permit', 'forged-seal', 'unknown-place', 'missing-id'],
+  REJECT: ['expired-id', 'permit-expired', 'permit-other-person', 'photo-other', 'unsealed-permit', 'forged-seal', 'unknown-place', 'missing-id', 'altered', 'outlasts', 'void'],
   REFER: ['qclass-id', 'closed-number'],
 };
 /** Each permit's own condition broken (picked about half the time a permit is refused, so its rule matters). */
-const PERMIT_OWN: Record<PermitForm, string[]> = { RP: ['res-from', 'barred'], WP: ['underage'], VP: ['visit-long'], PP: ['prov-district', 'barred', 'census-count'] };
+const PERMIT_OWN: Record<PermitForm, string[]> = { RP: ['res-from', 'barred', 'quarantine'], WP: ['underage'], VP: ['visit-long', 'quarantine'], PP: ['prov-district', 'barred', 'census-count'] };
 /** One new kind of fault at a time: none of these before its day. */
 const PERMIT_ERROR_FROM_DAY: Record<string, number> = {
   'permit-ledgerNo': 2,
@@ -112,6 +112,12 @@ const PERMIT_ERROR_FROM_DAY: Record<string, number> = {
   'closed-number': 5,
   // Round 13: a visit to someone the Ledger has closed (the host looked up at the terminal).
   'host-dead': 16,
+  // Round 14 (docs/ROUND14.md): a figure written over (the lamp, from day 3), a permit outlasting its booklet,
+  // VOID in violet ink (the UV bulb, day 16), the Varrow quarantine (its notice, days 18–23).
+  altered: 4,
+  outlasts: 8,
+  void: 17,
+  quarantine: 18,
 };
 const TRADES: [string, string][] = [
   ['Pit hand', 'Kessmoor Colliery'],
@@ -649,9 +655,9 @@ export class CaseGenerator {
       // Day 1 is gentle: nobody is sent to the tray but the one Oske shows you.
       if (outcome === 'REFER' && day < 2 && !opts.outcome) outcome = 'REJECT';
       const rules = this.ctx().rules;
-      const shown = (e: string) => (e === 'barred' ? rules.some((r) => r.bar?.form === form) : e === 'unknown-place' ? rules.some((r) => r.check === 'map') : e === 'permit-prefix' ? rules.some((r) => r.check === 'prefix') : e === 'host-dead' ? rules.some((r) => r.refer.includes('hostDead')) : true);
+      const shown = (e: string) => (e === 'barred' ? rules.some((r) => r.bar?.form === form) : e === 'unknown-place' ? rules.some((r) => r.check === 'map') : e === 'permit-prefix' ? rules.some((r) => r.check === 'prefix') : e === 'host-dead' ? rules.some((r) => r.refer.includes('hostDead')) : e === 'altered' ? rules.some((r) => r.check === 'altered') : e === 'void' ? rules.some((r) => r.check === 'void') : e === 'outlasts' ? rules.some((r) => r.check === 'outlast') : e === 'quarantine' ? rules.some((r) => r.check === 'closed') : true);
       // A vignette says who comes (their age, their sex): no fault that would send someone else instead.
-      const fits = (e: string) => !((e === 'underage' && opts.age && opts.age[0] >= WORK_MIN_AGE) || (e === 'barred' && (opts.age || opts.sex)) || ((e === 'res-from' || e === 'prov-district') && opts.values?.from));
+      const fits = (e: string) => !((e === 'underage' && opts.age && opts.age[0] >= WORK_MIN_AGE) || (e === 'barred' && (opts.age || opts.sex)) || ((e === 'res-from' || e === 'prov-district') && opts.values?.from) || ((e === 'altered' || e === 'outlasts') && form === 'VP') || (e === 'quarantine' && (opts.values?.to || opts.values?.visiting)) || (e === 'altered' && opts.values?.expiry));
       const open = (e: string) => (day >= (PERMIT_ERROR_FROM_DAY[e] ?? 0) && shown(e) && fits(e)) || opts.error === e;
       let error: string | null = opts.error ?? null;
       if (!error && outcome !== 'APPROVE') {
@@ -780,7 +786,10 @@ export class CaseGenerator {
     const idDoc = idBooklet(rec, subject, today, rng);
     // Class is printed only when it isn't General (Round 8: one less entry to read on every booklet; a Q stands out).
     if (error === 'qclass-id') idDoc.values.class = 'Q';
-    const listed = this.content.districts.filter((d) => d.listed && d.id !== subject.district);
+    // Districts a notice has closed (the Varrow quarantine): only a permit meant to be refused for it goes there.
+    const closedTo = new Set(ctx.rules.filter((r) => r.check === 'closed').flatMap((r) => r.closedTo ?? []));
+    if (error === 'quarantine' && (!closedTo.size || [...closedTo].includes(subject.district))) return null;
+    const listed = this.content.districts.filter((d) => d.listed && d.id !== subject.district && (error === 'quarantine' ? closedTo.has(d.id) : !closedTo.has(d.id)));
     const elsewhere = () => rng.pick(listed);
     const values: Record<string, string> = { name: `${rec.given} ${rec.surname}`, ledgerNo: rec.ledgerNo, birth: formatOfficial(rec.birth) };
     const validFor = () => formatOfficial(addDays(today, rng.int(45, 700)));
@@ -915,6 +924,24 @@ export class CaseGenerator {
       case 'missing-id':
         docs.splice(1, 1);
         break;
+      case 'altered': {
+        // Run out, and one figure of the year made a figure more: ink on ink, heavier, and under the lamp the old one shows.
+        const was = addDays(today, -rng.int(4, 90));
+        permit.overwritten = { expiry: formatOfficial(was) };
+        values.expiry = formatOfficial({ ...was, y: was.y + 1 });
+        break;
+      }
+      case 'outlasts': {
+        const be = addDays(today, rng.int(12, 70));
+        idDoc.values.expiry = formatOfficial(be);
+        values.expiry = formatOfficial(addDays(be, rng.int(15, 200)));
+        break;
+      }
+      case 'void':
+        // Cancelled and reissued by its office; the bearer brought the old one. VOID in ink that only violet light shows.
+        permit.voided = true;
+        permit.uv = [...(permit.uv ?? []), { text: 'VOID', x: 64, y: 40, size: 26, angle: -12 }, { text: `REISSUED ${formatOfficial(addDays(today, -rng.int(3, 40)))}`, x: 74, y: 76, size: 7, angle: -12 }];
+        break;
       case 'closed-number': {
         // A dead person's number in a living bearer's booklet: bought at the Coalgate market, kept from a
         // brother who went up in 372, or reissued by an office that ran short of numbers. The permit was
@@ -934,6 +961,12 @@ export class CaseGenerator {
         break; // realised in the choice of subject or dates (underage, visit-long, barred, qclass-id)
     }
 
+    // No permit runs past its booklet unless that is the fault (Round 14): a booklet in date outlives the permit.
+    {
+      const pe = parseOfficial(values.expiry ?? ''),
+        be = parseOfficial(idDoc.values.expiry ?? '');
+      if (error !== 'outlasts' && pe && be && compareDates(be, today) >= 0 && compareDates(pe, be) > 0) idDoc.values.expiry = formatOfficial(addDays(pe, rng.int(30, 900)));
+    }
     const herrings: string[] = [];
     // The redraw of 380: the booklet (from before) says Ostrel; the permit (issued since) says Hallow Junction.
     const key = form === 'RP' ? 'from' : form === 'PP' ? 'district' : null;

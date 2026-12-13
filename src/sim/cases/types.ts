@@ -49,10 +49,14 @@ export interface Doc {
   /** Free-text body (letters, memos, statements). */
   body?: string;
   /** Hidden layers. */
-  uv?: { text: string; x: number; y: number }[];
+  uv?: { text: string; x: number; y: number; size?: number; angle?: number }[];
   watermark?: 'heron';
   /** Overwritten digits revealed by the magnifier: field → what was underneath. */
   overwritten?: Record<string, string>;
+  /** Cancelled by its office: VOID in UV ink (Round 14). */
+  voided?: boolean;
+  /** Which lights the clerk has held this paper under, this case (Round 14; not saved). */
+  lit?: ('lamp' | 'uv')[];
   /** Carbon impression recoverable by scrubbing. */
   carbon?: string;
   ink?: 'pilcher' | 'verdigris' | 'pencil';
@@ -104,7 +108,15 @@ export type IssueKind =
   | 'closed-number'
   | 'host-dead'
   /** The census drive (days 22–27): a Provision Permit for more people than the census counted. */
-  | 'census';
+  | 'census'
+  /** Round 14: a figure on a permit written over (raking light shows it): void if altered. */
+  | 'altered'
+  /** Round 14: a permit its office cancelled, VOID in violet ink only the UV bulb shows. */
+  | 'void'
+  /** Round 14: a permit dated to run past the bearer's booklet. */
+  | 'outlasts'
+  /** Round 14: a permit into a district a notice has closed (the Varrow quarantine). */
+  | 'quarantine';
 
 export type Severity = 'clerical' | 'substantive' | 'restricted';
 

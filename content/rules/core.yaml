@@ -99,6 +99,48 @@ rules:
     refer: [hostDead]
     memo: { author: H. Oske, date: 16.III.388 }
 
+  # Round 14 (docs/ROUND14.md): more ways a permit is void, each a page to tie an entry to.
+  - id: core.altered
+    from: 4
+    section: Papers
+    title: Void if altered
+    short: "A figure written over makes a permit void. Look under the lamp."
+    text: |
+      Ink laid on ink sits heavier; under the lamp the figure beneath shows. Hold the permit under the lamp, then tie that entry to this page: CONTESTED.
+    check: altered
+    memo: { author: H. Oske, date: 5.III.388 }
+
+  - id: core.outlast
+    from: 8
+    section: Papers
+    title: No permit outlasts its booklet
+    short: "A permit may not run past the bearer's booklet."
+    text: |
+      A permit whose VALID UNTIL falls after the booklet's was issued in error. Tie its VALID UNTIL to this page: CONTESTED. (A booklet already out of date goes to the calendar instead.)
+    check: outlast
+
+  - id: core.void
+    from: 17
+    section: Papers
+    title: VOID in violet ink
+    short: "Cancelled permits are stamped VOID in ink only the UV bulb shows."
+    text: |
+      A cancelled permit is stamped VOID in ink that shows only under the violet bulb. Look at every permit under it; if it reads VOID, tie the permit's heading to this page: CONTESTED.
+    check: void
+    memo: { author: H. Oske, date: 18.III.388 }
+
+  - id: notice.varrow
+    from: 18
+    until: 23
+    section: Restrictions
+    title: "Board of Health: Varrow closed"
+    short: "No Residence or Visitation Permit INTO Varrow while the notice stands."
+    text: |
+      By order of the Board of Health, until further notice. Out of Varrow is recorded as usual. There is no cause for alarm; there is no fever. Tie TO or VISITING to this notice. Into Varrow: CONTESTED.
+    check: closed
+    closedTo: [varrow]
+    memo: { author: Board of Health, date: 19.III.388 }
+
   - id: power.cut
     from: 11
     until: 11

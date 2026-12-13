@@ -209,3 +209,22 @@ reactions:
       funny: ["The census man couldn't count to four. I can. I've four children. Ask them."]
       angry: ["So my sister's to eat air because a man with a clipboard missed our door?"]
       sad: ["They counted one less of us. I suppose that's how it goes, now."]
+    altered:
+      funny: ["Under a lamp! That's cheating, that is.", "A shilling, that cost me. A shilling and my dignity."]
+      angry: ["Nobody holds a permit up to a lamp. Nobody but you."]
+      sad: ["I only wanted a few more months. That's all it was. Months."]
+      neutral: ["Fair enough. I'll apply for it properly."]
+    outlasts:
+      funny: ["So the permit's fine and my booklet's the one dying. Story of my life."]
+      angry: ["The office wrote the date! Send it back to the office, then. Oh. You are."]
+      neutral: ["I'll have it dated to the booklet, then."]
+    void:
+      funny: ["Invisible ink! I feel like a spy. A caught spy."]
+      angry: ["How was I meant to know? It's invisible! That's the whole point of it, apparently!"]
+      sad: ["I liked the old one. It had my good photograph."]
+      neutral: ["I'll bring the new one."]
+    quarantine:
+      funny: ["No fever, they say. Just a fence round it. For fun."]
+      angry: ["There's no fever but nobody can go in. Do they think we're stupid?"]
+      sad: ["She's on her own over there. She's on her own and I'm stood here with a paper."]
+      neutral: ["When does the notice come down? Nobody knows. Right."]

@@ -155,7 +155,9 @@ export const RuleSchema = z.object({
    * of the districts on the public map; `prefix` — a Ledger number's two letters name the district it was
    * issued in, which must be the district the paper gives.
    */
-  check: z.enum(['map', 'prefix']).optional(),
+  check: z.enum(['map', 'prefix', 'altered', 'void', 'outlast', 'closed']).optional(),
+  /** A notice that closes districts to permits into them (`check: closed`, Round 14): district ids. */
+  closedTo: z.array(z.string()).optional(),
   /** A sanction: requests on `form` from people born in the years `born` (and of `district`) are barred. */
   bar: z.object({ form: z.string(), born: z.tuple([z.number().int(), z.number().int()]), district: z.string().optional() }).optional(),
   /** A Handbook page about one kind of permit (Round 7): shows its card's colour; a thread from it checks the permit's condition. */
@@ -776,6 +778,14 @@ export const KioskLineSchema = z.object({
 });
 
 /** Things in the flat. Each object reads its last line whose day and condition hold. */
+/** Round 14: the day's circular on the desk (a notice from the Registry, the Board, the Office): the story, said openly. */
+export const CircularSchema = z.object({ day: z.number().int().min(1).max(37), title: z.string(), body: z.string() });
+export type Circular = z.infer<typeof CircularSchema>;
+
+/** Round 14: a vague hint for a board assertion not yet made (by assertion id), and a little more if asked. */
+export const HelpHintSchema = z.object({ id: z.string(), hint: z.string(), more: z.string().optional() });
+export type HelpHint = z.infer<typeof HelpHintSchema>;
+
 export const HomeObjectSchema = z.object({
   id: z.string(),
   label: z.string(),
@@ -873,6 +883,11 @@ export const NightSchema = z.object({
   round: z.array(z.object({ room: Id, minutes: z.number().int().min(1) })).min(2),
   items: z.array(NightItemSchema).default([]),
   hotspots: z.array(NightHotspotSchema),
+  /**
+   * Round 14: what he has come for, as far as he knows (the HUD's TONIGHT line, a mark on the plan): each lead
+   * is shown while `if` holds and until `done` does. `id` is the hotspot it leads to, if any.
+   */
+  leads: z.array(z.object({ id: z.string(), room: Id, if: z.string().optional(), done: z.string(), text: z.string() })).default([]),
   /** Lines by occasion (caught, passes, warn, ashe…), templated. */
   lines: z.record(z.string(), z.array(z.string())).default({}),
 });
@@ -925,6 +940,8 @@ export const ContentFileSchema = z
     asides: z.array(AsideSchema).optional(),
     kiosk: z.array(KioskLineSchema).optional(),
     homeObjects: z.array(HomeObjectSchema).optional(),
+    circulars: z.array(CircularSchema).optional(),
+    help: z.array(HelpHintSchema).optional(),
   })
   .strict();
 

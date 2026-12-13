@@ -4,7 +4,8 @@ export const TUNING = {
 
   shift: {
     startMinute: 8 * 60,
-    endMinute: 17 * 60,
+    /** Round 14: the bell at half past four (was five): a shorter day that flows better. */
+    endMinute: 16 * 60 + 30,
     /** Real milliseconds per game minute at normal timer speed. */
     /** Round 2: a quarter slower — fewer, deeper cases need time to think. */
     msPerGameMinute: 940,
@@ -61,7 +62,8 @@ export const TUNING = {
     /** Scripted quotas and procedural counts are scaled by this (fewer, deeper cases). */
     caseFactor: 0.6,
     minQuota: 3,
-    maxQuota: 5,
+    /** Round 14: four at most (was five). */
+    maxQuota: 4,
   },
 
   /** The two powers (docs/DESK_REDESIGN.md §4). */

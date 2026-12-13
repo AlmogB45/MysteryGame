@@ -189,6 +189,23 @@ Text found by the sweep at A++ fixed, and the permit bot's redraw exception narr
 Verified: 244 unit (9 new, `round13.test.ts`), 62/62 e2e, the all-days sweep at A++ clean, the permit bot 824/824
 right and EXACT over six saves, the progression audit (every correction ≥2 routes).
 
+**Round 14 — more to catch, the lamp, days with meaning, the night made clearer, Help (14.XII.2026)** (D-074–D-076,
+docs/ROUND14.md): four new ways a permit is void, each a Handbook page to tie an entry to — *void if altered* (from
+day 4; the lamp's raking light shows the figure under the heavier ink), *no permit outlasts its booklet* (day 8),
+*VOID in violet ink* (day 17; only the UV bulb shows it), the Board of Health's *Varrow closed* notice (days 18–23,
+pinned red on the office board) — and the two lamp ones answer only after the paper has been under that light
+(`Shift.light`). Permits are refused a little more often. The thread's pins go in at the entry's margin (no longer
+on the words compared); the pen pencils its circle before it draws and asks for the proof, then the true value.
+Shorter days (the bell at 16:30, four at most) and a **circular** on every working day without a memo (26 of
+them). The Archive and the night are explained in the story (Pim's words on day 12, Brannock's, the first night's);
+cabinets say what they hold; at night **TONIGHT** says what he has come for, the plan marks rooms with ◆, and things
+not yet looked at glint; the night rooms are repainted lighter. A **Help** button offers a vague hint (and a
+little more) when the story has stood still two days or after four idle minutes (hints for every board
+assertion). The prologue rewritten where it made no sense (the baby, his work at Hallow, "Thursdays", the river).
+`tools/segment-tour.ts` screenshots every part of the game. Tests: `tests/unit/round14.test.ts` (11). Bugs B-151…B-157.
+Verified: 255 unit, 62/62 e2e, the permit bot 824/824 right and EXACT over six saves, the progression audit (every
+correction ≥2 routes), the UI audit as an iPhone in WebKit at 0 flags, the all-days sweep at A++ (see below).
+
 ## Exact next step (optional — nothing is broken)
 0. Mobile: play it on the real iPhone and iPad (frame rate, Safari's bars, the soft keyboard, the feel of the pinch), away from home it is at https://almogb45.github.io/MysteryGame/ after `npm run deploy:pages` (docs/MOBILE.md §4).
 1. Bring the Wall up to the finish of the rooms (the booth and archive were done in Round 9; `tools/art/office.ts`).

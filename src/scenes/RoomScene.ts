@@ -11,6 +11,7 @@ import type { Game } from '../sim/game';
 import { PAL } from '../ui/palette';
 import { DialogueBox } from '../ui/DialogueBox';
 import { isTouchDevice } from '../app/viewport';
+import { addHelpButton } from '../ui/help';
 
 export interface Hotspot {
   zone: Phaser.GameObjects.Zone;
@@ -55,6 +56,8 @@ export abstract class RoomScene extends BaseScene {
     this.input.keyboard?.on('keydown-ESC', escape);
     // No ESC on a phone: a small menu button in the corner does what it does.
     if (isTouchDevice()) this.button(614, 22, '☰', escape, { w: 22, h: 16, size: 9, bg: PAL.sootDark, bgHover: PAL.soot, border: PAL.paperDark, textColor: PAL.paperLight }).container.setDepth(9500);
+    // Round 14: a vague hint when the story has stood still (src/ui/help.ts).
+    if (this.sim) addHelpButton(this, this.sim, 556, 6);
   }
 
   /** A scene's own overlay (not the modal slot) that ESC should close before the pause menu opens. */

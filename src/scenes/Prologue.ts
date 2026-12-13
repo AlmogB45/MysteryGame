@@ -70,7 +70,9 @@ export class PrologueScene extends RoomScene {
     this.check();
     const d = services.content.dialogues.get(id);
     if (!d) return Promise.resolve();
-    const fill = (t: string) => t.replace(/\{@trait(\d)\}/g, (_, n: string) => this.traits[Number(n) - 1] ?? '');
+    // The third child is the baby: a baby's line, not a schoolchild's (Round 14: "the baby, who wanted to be a lock-keeper").
+    const baby = new Rng(this.sim.state.seed).fork('prologue-baby').pick(services.content.dialogues.get('prologue.traits.baby')?.lines.map((l) => l.text) ?? ['']);
+    const fill = (t: string) => t.replace(/\{@trait(\d)\}/g, (_, n: string) => (n === '3' ? baby : (this.traits[Number(n) - 1] ?? '')));
     const lines = d.lines.map((l) => ({ ...l, text: fill(l.text) })).filter((l) => this.sim.text(l.text).trim() !== '');
     if (!lines.length) return Promise.resolve();
     const dlg: Dialogue = { ...d, lines };

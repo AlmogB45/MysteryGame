@@ -9,14 +9,25 @@ import { PAL, mix } from '../../src/ui/palette';
 import { bricks, planks, person, vignette } from './paint';
 import { bevelEdges, contactShadow, glow } from './rooms';
 
-/** Night: everything indoors sinks toward a cold blue-black. */
-const N = (c: number, k = 0.55) => mix(c, PAL.night, k);
+/** Night: everything indoors sinks toward a cold blue-black (Round 14: a little less, so things read). */
+const N = (c: number, k = 0.47) => mix(c, PAL.night, k);
 const MOON = mix(PAL.coldLight, PAL.paperLight, 0.3);
 
 function nightWall(r: Raster, rng: Rng, y0 = 0, y1 = 250, base = mix(PAL.paperShadow, PAL.green, 0.32)): void {
-  r.rect(0, y0, r.w, y1 - y0, N(base, 0.62));
+  r.rect(0, y0, r.w, y1 - y0, N(base, 0.54));
+  // Old wallpaper: a faint stripe and a small repeat between, gone soft with years of coal smoke (Round 14).
+  const stripe = N(mix(base, PAL.black, 0.12), 0.54);
+  for (let x = 6; x < r.w; x += 18) {
+    r.rect(x, y0 + 10, 2, y1 - y0 - 10, stripe);
+    for (let y = y0 + 18; y < y1 - 6; y += 22) r.set(x + 9, y, N(mix(base, PAL.paperLight, 0.12), 0.54)).set(x + 9, y + 1, stripe);
+  }
   r.speckle(0, y0, r.w, y1 - y0, N(mix(base, PAL.black, 0.15)), 0.03, rng);
-  r.vgrad(0, y0, r.w, 40, N(mix(base, PAL.black, 0.4)), N(base), 5);
+  // the cornice and the picture rail
+  r.rect(0, y0, r.w, 6, N(mix(base, PAL.paperLight, 0.1), 0.5));
+  r.rect(0, y0 + 6, r.w, 1, N(PAL.black, 0.3));
+  r.rect(0, y0 + 30, r.w, 2, N(PAL.woodDark, 0.45));
+  r.rect(0, y0 + 30, r.w, 1, N(PAL.woodLight, 0.5));
+  r.vgrad(0, y0 + 7, r.w, 36, N(mix(base, PAL.black, 0.35)), N(base, 0.54), 5);
 }
 
 function nightFloor(r: Raster, rng: Rng, y0 = 250): void {

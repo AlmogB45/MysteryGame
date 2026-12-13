@@ -216,7 +216,8 @@ export function analyzeCase(c: Pick<Case, 'form' | 'docs' | 'people' | 'petition
     if (d.photoOf && c.petitioner && d.photoOf !== c.petitioner.citizenId) {
       issues.push({ kind: 'photo', severity: 'substantive', refs: [`${d.id}._photo`, 'face'], text: `The photograph in the ${t?.title ?? 'booklet'} is of somebody else.`, wrong: `${d.id}._photo`, alsoWrong: ['face'], truth: null, sources: ['face', ...rulesWhere(ctx, (r) => r.id === 'core.photo')] });
     }
-    if (d.overwritten && Object.keys(d.overwritten).length) {
+    // (A permit's written-over figure is its own fault while the Handbook says void if altered: permitChecks.)
+    if (d.overwritten && Object.keys(d.overwritten).length && !(d.type.startsWith('permit_') && ctx.rules.some((r) => r.check === 'altered'))) {
       for (const [k, under] of Object.entries(d.overwritten)) {
         const refer = ctx.params.refer.has('backdated');
         issues.push({ kind: 'backdated', severity: refer ? 'restricted' : 'substantive', category: 'backdated', refs: [`${d.id}.${k}`], text: `A figure in "${k}" has been written over (${under} beneath).`, wrong: `${d.id}.${k}`, truth: null, sources: [d.id] });
@@ -479,6 +480,25 @@ function permitChecks(form: FormCode, permit: Doc, docs: Doc[], ctx: AnalysisCon
   if (census && (census.values.persons ?? '').trim() && (permit.values.household ?? '').trim() !== (census.values.persons ?? '').trim()) {
     const page = rulesWhere(ctx, (r) => r.id === 'census.return');
     issues.push({ kind: 'census', severity: 'substantive', refs: [`${permit.id}.household`, `${census.id}.persons`, ...page], text: `The permit is for a household of ${permit.values.household}; the census counted ${census.values.persons} at the address.`, wrong: `${permit.id}.household`, truth: census.values.persons, truthAttr: 'household', sources: [census.id, ...page] });
+  }
+  // Round 14: void if altered (the lamp), VOID in violet ink (the UV bulb), outlasting the booklet, a closed district.
+  const pageOf = (check: string) => rulesWhere(ctx, (r) => r.check === check);
+  const altered = pageOf('altered');
+  if (altered.length && permit.overwritten)
+    for (const [k, under] of Object.entries(permit.overwritten)) issues.push({ kind: 'altered', severity: 'substantive', refs: [`${permit.id}.${k}`, ...altered], text: `The permit's ${k} is written over (${under} beneath): void if altered.`, wrong: `${permit.id}.${k}`, truth: null, sources: [...altered, permit.id] });
+  const voidPage = pageOf('void');
+  if (voidPage.length && permit.voided) issues.push({ kind: 'void', severity: 'substantive', refs: [`${permit.id}._form`, ...voidPage], text: 'Under the violet bulb the permit reads VOID: its office cancelled it.', wrong: `${permit.id}._form`, truth: null, sources: [...voidPage, permit.id] });
+  const outlast = pageOf('outlast');
+  const pe = parseOfficial(permit.values.expiry ?? ''),
+    be = id ? parseOfficial(id.values.expiry ?? '') : null;
+  if (outlast.length && id && pe && be && compareDates(be, ctx.today) >= 0 && compareDates(pe, be) > 0)
+    issues.push({ kind: 'outlasts', severity: 'substantive', refs: [`${permit.id}.expiry`, `${id.id}.expiry`, ...outlast], text: `The permit runs to ${permit.values.expiry}, after the booklet's ${id.values.expiry}.`, wrong: `${permit.id}.expiry`, truth: null, sources: [...outlast, id.id] });
+  for (const page of ctx.rules.filter((r) => r.check === 'closed')) {
+    const names = (page.closedTo ?? []).map((x) => content.districtById.get(x)?.name.toLowerCase() ?? x);
+    for (const k of ['to', 'visiting']) {
+      const v = (permit.values[k] ?? '').trim();
+      if (v && names.includes(v.toLowerCase())) issues.push({ kind: 'quarantine', severity: 'substantive', refs: [`${permit.id}.${k}`, `rule:${page.id}`], text: `The permit is into ${v}, which ${page.title} closes.`, wrong: `${permit.id}.${k}`, truth: null, sources: [`rule:${page.id}`, 'notice'] });
+    }
   }
   switch (form) {
     case 'RP':
