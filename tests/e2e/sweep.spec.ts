@@ -1,9 +1,12 @@
 import { test, expect, type Page } from '@playwright/test';
 import { boot, waitForScene, pageErrors } from './helpers';
+import { auditInPage } from '../../tools/text-audit';
 
 /**
  * Every day of the game through the real scenes: home, commute, every case served at the desk, the
  * evening and the cork board. Fails on any page error, and on any paper that lands off the screen (B-017).
+ * Round 12: also the text checks of the UI audit (tools/text-audit.ts) on every scene and every case, at text
+ * size A++ (a phone's default): nothing cut off, crushed, off its paper or under the corner menu.
  * About 18 minutes, so it is opt-in: `npm run test:sweep` (playwright.config.ts leaves @sweep out unless asked for).
  */
 type Desk = {
@@ -16,6 +19,11 @@ type Desk = {
 };
 
 const DAYS = Array.from({ length: 35 }, (_, i) => i + 1);
+
+/** What the text checks flag here (kinds that are about the text itself, not two things passing). */
+async function textFaults(page: Page, where: string, into: Set<string>): Promise<void> {
+  for (const f of await page.evaluate(auditInPage)) if (['clipped', 'off-paper', 'covered', 'squashed', 'overflow', 'off-screen', 'spill'].includes(f.kind)) into.add(`${where}: ${f.kind} [${f.scene}] "${f.text}" (${f.detail})`);
+}
 
 async function visit(page: Page, day: number, scene: string): Promise<void> {
   await page.evaluate(
@@ -37,10 +45,16 @@ test('every day, every scene, every case: no errors, every paper on screen @swee
   await boot(page);
   await waitForScene(page, 'Title');
   await page.evaluate(() => window.__ledger!.newDebugSession('SWEEPE2E'));
+  // A phone's text size: the hardest case for fitting text.
+  await page.evaluate(() => window.__ledger!.services.updateSettings({ textScale: 1.3 }));
+  const textFault = new Set<string>();
   const offscreen = new Set<string>();
   const served: Record<number, number> = {};
   for (const day of DAYS) {
-    for (const scene of ['Home', 'Commute']) await visit(page, day, scene);
+    for (const scene of ['Home', 'Commute']) {
+      await visit(page, day, scene);
+      await textFaults(page, `day ${day} ${scene}`, textFault);
+    }
     await visit(page, day, 'Desk');
     const d = await desk(page);
     served[day] = 0;
@@ -53,16 +67,19 @@ test('every day, every scene, every case: no errors, every paper on screen @swee
       if (st === 'report' || st === 'closing' || !(await page.evaluate(() => window.__ledger!.activeScenes().includes('Desk')))) break;
       if (st === 'idle') await d.evaluate((x) => x.testCallNext());
       else if (st === 'serving') {
-        await page.waitForTimeout(500);
+        await page.waitForTimeout(1300); // the last paper done sliding in (mid-slide it is drawn small)
         for (const b of await d.evaluate((x) => x.testPaperBounds()))
           if (b.x < -1 || b.y < -1 || b.right > 641 || b.bottom > 361) offscreen.add(`day ${day} ${JSON.stringify(b)}`);
+        await textFaults(page, `day ${day} case ${served[day] + 1}`, textFault);
         await d.evaluate((x) => x.testStamp());
         served[day]++;
       }
       await page.waitForTimeout(350);
     }
     await visit(page, day, 'Evening');
+    await textFaults(page, `day ${day} Evening`, textFault);
     await visit(page, day, 'Pinboard');
+    await textFaults(page, `day ${day} Pinboard`, textFault);
     // Round 9: the Customs House after hours, from the night Pim is tubed — the plan, and every room in turn.
     if (day >= 12 && day <= 35) {
       await visit(page, day, 'AfterHours');
@@ -82,5 +99,6 @@ test('every day, every scene, every case: no errors, every paper on screen @swee
     expect(pageErrors(page), `errors by day ${day}`).toEqual([]);
   }
   expect([...offscreen]).toEqual([]);
+  expect([...textFault]).toEqual([]);
   for (const day of DAYS) expect(served[day], `cases served on day ${day}`).toBeGreaterThan(0);
 });

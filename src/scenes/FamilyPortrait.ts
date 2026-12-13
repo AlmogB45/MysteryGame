@@ -60,7 +60,7 @@ export class FamilyPortraitScene extends BaseScene {
 
     const heading = this.txt(186, 16, t('portrait.heading'), { face: 'hand', size: 20, color: PAL.sepiaDark, align: 'center', bold: true });
     heading.setOrigin(0.5, 0);
-    this.caption = this.txt(186, 282, '', { face: 'hand', size: 13, color: PAL.sepiaDark, align: 'center', wrap: 320 });
+    this.caption = this.txt(186, 280, '', { face: 'hand', size: 13, color: PAL.sepiaDark, align: 'center', wrap: 340 });
     this.caption.setOrigin(0.5, 0);
     this.motto = this.txt(186, 326, t('portrait.sub'), { face: 'hand', size: 10, color: PAL.sepiaDark, align: 'center' }).setOrigin(0.5, 0).setAlpha(0.8);
 
@@ -258,7 +258,8 @@ export class FamilyPortraitScene extends BaseScene {
     const names = kids.map((k) => k.given);
     this.caption.setText(`${this.family.husband} & ${this.family.wife}, with ${listJoin(names)}.\nA Sunday in the meadow.`);
     // Two lines fit above the motto; a long family (or larger text) shrinks to fit rather than running into it.
-    this.caption.setScale(Math.min(1, 42 / Math.max(1, this.caption.height)));
+    // Three lines' room under the photograph (long names at text size A++ used to squash to half size).
+    this.caption.setScale(Math.min(1, 56 / Math.max(1, this.caption.height)));
     this.motto?.setY(Math.max(326, this.caption.y + this.caption.displayHeight + 1));
   }
 

@@ -20,6 +20,23 @@ Playtest Round 1 (= milestone M9) was complete when this round began.
 
 None.
 
+## Round 12 — text that clips, full screen, 14.XII.2026
+
+Found by the UI audit run as an iPhone and an iPad in WebKit and in Chromium at A and A++, with the new checks
+(letters cut by their canvas, text off its paper or under the dog-ear, text under the ☰), and by reading every
+screenshot.
+
+| ID | What the player hit | Fix |
+|---|---|---|
+| B-136 | On a phone at A++, the day-33 margin note grew down over the request tag | The note keeps above the tag; its writing shrinks a little instead |
+| B-137 | The last stroke of large handwritten and italic lines cut by a few pixels ("Who waits for you at home?", the narrator in the archive); descenders (g, y, p) of many texts lost their last row in Chromium | Every text padded a pixel below and right; slanted faces in proportion to their size; the dialogue box pads the narrator's italic |
+| B-138 | Every booklet's "IDENTITY BOOKLET" ran under the dog-eared corner; the census return's heading too | Paper headings stop short of the corner |
+| B-139 | On a touch screen the ☰ menu covered the end of Oske's note lines and its ✕; at night it sat on the PLAN button | The note is narrower on a touch screen; PLAN moves left |
+| B-140 | The family portrait's caption squashed to half size with long names at A++ | Three lines' room under the photograph |
+| B-141 | The power-cut list's title was longer than its paper | Shortened ("CLOSED NUMBERS · EXTRACT FOR THE COUNTER") |
+| B-142 | (Found by the sweep at A++) a long speech at the window ran out of the bubble onto the counter ("…letters come with no stamp on them."), and a long line out of the dialogue box; a tall bubble hid the ASK button | `fitWrapped`: the text re-wraps a little smaller to fit its box (never below 70%); the bubble ends above ASK; the audit's new *spill* check holds every boxed text to its box |
+| B-143 | (Found by the sweep at A++) a booklet's Class mark printed below the foot of the booklet; long addresses squeezed to 60% width | The Class beside the photograph; the address, and the reason on forms L-12 and P-4, may wrap onto more lines (`lines:` on a field) before they shrink; the work permit's Trade a size smaller |
+
 ## Round 11 — readable lessons, thoughts, the flat and the street, 13.XII.2026
 
 | ID | What the player hit | Fix |

@@ -222,3 +222,8 @@ Design: docs/ROUND11.md, docs/DEVMODE.md.
 - [x] The flat and the street useful: breakfast at the stove, the rent tin, Vida Prest's kiosk (tea, a line a day, tips on the board)
 - [x] The cemetery, headstone and mourner repainted (`tools/art/cemetery.ts`)
 - [x] Wording: the tutorials rewritten; tests `round11.test.ts`, `devmode.test.ts`, `round11.spec.ts`; UI audit steps; bugs B-132…B-135
+
+## P12 — Round 12 (text that clips, full screen)
+- [x] The UI audit as an iPhone and an iPad in WebKit; new checks: clipped letters, off the paper / under the dog-ear, under the ☰; the sweep runs them on every case at A++
+- [x] Every clip found fixed (B-136…B-143): padding for descenders and slanted faces, paper headings clear of the corner, Oske's note clear of the ☰, the margin note above the tag, the family caption
+- [x] Full screen: a button on the title, in the pause menu and in Settings; iPhone Safari shows how to Add to Home Screen; nothing on the home-screen app

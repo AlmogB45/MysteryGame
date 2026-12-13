@@ -35,8 +35,14 @@ Safari bars (`app.webmanifest`, `apple-mobile-web-app-capable`), with its own ic
 `npx tsx tools/make-icons.ts`). Saves live in that app's own storage, which iOS keeps (Safari's
 website storage can be cleared after weeks without a visit).
 
-**In Safari:** works the same with Safari's bars taking a little height. iPhone Safari has no full-screen mode;
-an iPad's first tap asks for full screen.
+**In Safari:** works the same with Safari's bars taking a little height.
+
+**Full screen** (Round 12, `src/app/fullscreen.ts`, D-070): a *Full screen* button on the title screen (top
+right), in the pause menu and in Settings. It puts the whole page full screen where the browser can: an iPad, a
+desktop, Android, the desktop app. iPhone Safari cannot put a web page full screen at all (Apple allows it only
+for video), so there the button shows a three-step card: Share → *Add to Home Screen* → open the game from its
+icon. Opened from the home screen the game is already full screen: the title has no button and the pause
+menu says *Full screen (app)*. (Rounds 10–11 asked for full screen on the first tap; that is gone.)
 
 **Hold it sideways.** Upright, a card asks you to turn the phone.
 

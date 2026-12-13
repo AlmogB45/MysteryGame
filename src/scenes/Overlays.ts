@@ -10,6 +10,8 @@ import { SLOTS, type SlotId } from '../sim/save/save';
 import { resumeFromFile, sceneForPhase } from '../app/flow';
 import type { Settings, TimerMode, KeyBindings } from '../settings/settings';
 import { DEFAULT_KEYS, shownKey } from '../settings/settings';
+import { fullscreenLabel, fullscreenToggleable, pressFullscreen, trackFullscreen } from '../ui/fullscreen';
+import { isFullscreen } from '../app/fullscreen';
 
 abstract class OverlayScene extends BaseScene {
   protected from = '';
@@ -45,7 +47,7 @@ export class PauseScene extends OverlayScene {
   }
   /** `noSave`: the desk mid-shift. The shift lives in the scene, so a save there would replay the day's tips and standing. */
   create(data: { from: string; noSave?: boolean }): void {
-    const { x, y } = this.openOverlay(data.from, 220, 214);
+    const { x, y } = this.openOverlay(data.from, 220, 238);
     this.txt(320, y + 10, 'PAUSED', { face: 'label', size: 8, color: PAL.lamp, align: 'center' }).setOrigin(0.5, 0);
     const bx = x + 30;
     this.menuButton(bx, y + 34, t('menu.resume'), () => this.closeOverlay());
@@ -54,7 +56,10 @@ export class PauseScene extends OverlayScene {
     else this.menuButton(bx, y + 82, t('menu.save'), () => this.scene.launch('SaveLoad', { mode: 'save', from: 'Pause' }));
     this.menuButton(bx, y + 106, t('menu.load'), () => this.scene.launch('SaveLoad', { mode: 'load', from: 'Pause' }));
     this.menuButton(bx, y + 130, t('menu.settings'), () => this.scene.launch('Settings', { from: 'Pause' }));
-    this.menuButton(bx, y + 164, t('menu.title'), () => {
+    const fsb = this.menuButton(bx, y + 154, fullscreenLabel(), () => pressFullscreen(this, () => fsb.setLabel(fullscreenLabel())));
+    fsb.setDisabled(!fullscreenToggleable());
+    trackFullscreen(this, fsb);
+    this.menuButton(bx, y + 188, t('menu.title'), () => {
       services.audio.stopAll(400);
       const from = this.from;
       this.scene.stop(from);
@@ -165,7 +170,8 @@ export class SettingsScene extends OverlayScene {
     toggle('reducedMotion', t('settings.motion'));
     toggle('colorblindPatterns', t('settings.colorblind'));
     label(t('settings.fullscreen'));
-    small(x + 170, this.scale.isFullscreen ? 'On' : 'Off', () => (this.scale.isFullscreen ? this.scale.stopFullscreen() : this.scale.startFullscreen()), this.scale.isFullscreen);
+    // (The page goes full screen, not Phaser's canvas parent: the DOM bits must come too. iPhone: the guide.)
+    small(x + 170, isFullscreen() ? 'On' : 'Off', () => fullscreenToggleable() && pressFullscreen(this, () => this.render(x, y)), isFullscreen());
     ry += 17;
     label('Deduction');
     small(x + 170, 'Standard', () => services.updateSettings({ deduction: 'standard' }), s.deduction !== 'gentle', 52);

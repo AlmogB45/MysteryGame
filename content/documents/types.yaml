@@ -15,9 +15,11 @@ docTypes:
       - { key: birth, label: Born, attr: birth, role: subject, x: 84, y: 49, w: 72 }
       - { key: district, label: District, attr: district, role: subject, x: 84, y: 65, w: 72 }
       - { key: expiry, label: Valid until, attr: expiry, role: doc, x: 84, y: 81, w: 72 }
-      - { key: address, label: Address, attr: address, role: subject, x: 8, y: 70, w: 70, size: 5 }
+      # (Round 12) The address may take two lines; the Class sits beside the photograph, clear of the seal
+      # (under the address it ran off the foot of the booklet at a large text size).
+      - { key: address, label: Address, attr: address, role: subject, x: 8, y: 70, w: 70, size: 5, lines: 2 }
       # Printed only on booklets that carry it (the everyday window's): a Q here is Oske's business.
-      - { key: class, label: Class, attr: recordClass, role: subject, x: 8, y: 84, w: 40, size: 6, optional: true }
+      - { key: class, label: Class, attr: recordClass, role: subject, x: 54, y: 18, w: 26, size: 6, optional: true }
 
   # ---------------------------------------------------------------- Round 7: the four permits
   # One card each, each its own colour, each with its own condition printed along its foot
@@ -49,7 +51,7 @@ docTypes:
       - { key: name, label: Name, attr: name, role: subject, x: 10, y: 22, w: 172, size: 7.5 }
       - { key: ledgerNo, label: Ledger No., attr: ledgerNo, role: subject, x: 10, y: 40, w: 86, size: 7.5 }
       - { key: birth, label: Born, attr: birth, role: subject, x: 104, y: 40, w: 78, size: 7.5 }
-      - { key: trade, label: Trade, attr: trade, role: doc, x: 10, y: 58, w: 86, size: 7.5 }
+      - { key: trade, label: Trade, attr: trade, role: doc, x: 10, y: 58, w: 86, size: 7 }
       - { key: expiry, label: Valid until, attr: expiry, role: doc, x: 104, y: 58, w: 78, size: 7.5 }
       - { key: employer, label: Employer, attr: employer, role: doc, x: 10, y: 76, w: 150, size: 7 }
 
@@ -97,7 +99,7 @@ docTypes:
       - { key: field, label: Entry to be corrected, attr: correctionField, role: doc, x: 10, y: 70, w: 156 }
       - { key: recordedAs, label: Recorded as, attr: recordedAs, role: subject, x: 10, y: 88, w: 156 }
       - { key: correctValue, label: Correct entry, attr: correctValue, role: subject, x: 10, y: 106, w: 156 }
-      - { key: reason, label: Reason, attr: reason, role: doc, x: 10, y: 124, w: 156 }
+      - { key: reason, label: Reason, attr: reason, role: doc, x: 10, y: 124, w: 156, lines: 3 }
       - { key: date, label: Date, attr: formDate, role: doc, x: 10, y: 178, w: 70 }
       - { key: signature, label: Signature, attr: signature, role: subject, x: 92, y: 178, w: 74 }
 
@@ -146,7 +148,7 @@ docTypes:
       - { key: ledgerNo, label: Ledger No., attr: ledgerNo, role: subject, x: 10, y: 52, w: 76 }
       - { key: birth, label: Born, attr: birth, role: subject, x: 92, y: 52, w: 74 }
       - { key: cardNo, label: Card No., attr: cardNo, role: doc, x: 10, y: 70, w: 76 }
-      - { key: reason, label: Reason, attr: reason, role: doc, x: 10, y: 88, w: 156 }
+      - { key: reason, label: Reason, attr: reason, role: doc, x: 10, y: 88, w: 156, lines: 3 }
       - { key: date, label: Date, attr: formDate, role: doc, x: 10, y: 178, w: 70 }
       - { key: signature, label: Signature, attr: signature, role: subject, x: 92, y: 178, w: 74 }
 

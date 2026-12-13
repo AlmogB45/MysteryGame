@@ -14,6 +14,7 @@ import { PAL } from '../ui/palette';
 import { toast } from '../ui/widgets';
 import { keyHint } from '../ui/keys';
 import { offerThought } from '../ui/errands';
+import { isTouchDevice } from '../app/viewport';
 import { NightRun, hasItem, type NightEvent } from '../sim/night/night';
 import type { NightHotspot, NightLock } from '../content/schemas';
 import { TUNING } from '../sim/tuning';
@@ -152,7 +153,8 @@ export class AfterHoursScene extends RoomScene {
       const done = h.once && this.run.isDone(h);
       this.hotspot(x, y, w, hh, `${h.label}${done ? ' (done)' : h.lock && !this.run.isOpen(h) ? ' (locked)' : ''}`, () => this.use(h));
     }
-    const back = this.button(560, 6, `PLAN${keyHint('M')}`, () => this.show('plan'), { w: 72, h: 14, size: 6, face: 'label', bg: PAL.sootDark, bgHover: PAL.soot, border: PAL.paperDark, textColor: PAL.paperLight });
+    // (Clear of the corner menu ☰ on a touch screen, at 603..625 × 14..30.)
+    const back = this.button(isTouchDevice() ? 524 : 560, 6, `PLAN${keyHint('M')}`, () => this.show('plan'), { w: 72, h: 14, size: 6, face: 'label', bg: PAL.sootDark, bgHover: PAL.soot, border: PAL.paperDark, textColor: PAL.paperLight });
     this.layer.add(back.container);
   }
 

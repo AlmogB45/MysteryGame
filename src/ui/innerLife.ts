@@ -173,14 +173,23 @@ export function playDream(scene: BaseScene, d: Dream, depth: number, done: () =>
  * A thought, pencilled on a scrap of paper tucked into the corner of the window glass. Hover (or click)
  * to linger: the rest of it comes, slowly. Fades by itself after a while.
  */
-export function showMargin(scene: BaseScene, t: MarginThought, x: number, y: number): Phaser.GameObjects.Container {
+export function showMargin(scene: BaseScene, t: MarginThought, x: number, y: number, maxH = Infinity): Phaser.GameObjects.Container {
   const W = 116;
   const c = scene.add.container(x, y).setDepth(1300).setRotation(-0.025);
   const bg = scene.add.graphics();
   const text = scene.txt(6, 8, t.text, { face: 'hand', size: 7, color: PAL.ink, wrap: W - 12 });
   const more = t.linger ? scene.txt(6, text.y + text.height + 3, '', { face: 'hand', size: 6, color: PAL.inkSoft, wrap: W - 12 }) : null;
   const paint = () => {
-    const h = Math.max(24, (more && more.text ? more.y + more.height : text.y + text.height) + 6);
+    // Kept within maxH (on the desk it must stop above the request tag, B-136): the writing shrinks a little
+    // rather than the note growing over what lies below it.
+    const natural = text.height + (more && more.text ? 3 + more.height : 0);
+    const k = Math.max(0.72, Math.min(1, (maxH - 14) / Math.max(1, natural)));
+    text.setScale(k);
+    if (more) {
+      more.setScale(k);
+      more.setY(text.y + text.height * k + 3);
+    }
+    const h = Math.max(24, (more && more.text ? more.y + more.height * k : text.y + text.height * k) + 6);
     bg.clear();
     bg.fillStyle(0x000000, 0.18).fillRect(2, 2, W, h);
     bg.fillStyle(0xeee4cc, 0.97).fillRect(0, 0, W, h);

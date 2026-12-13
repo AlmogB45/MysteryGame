@@ -165,6 +165,18 @@ rewritten. Tests: `tests/unit/round11.test.ts` (11), `tests/unit/devmode.test.ts
 UI audit steps for the stove, the long notebook and the kiosk. Bugs B-132…B-135.
 Verified: 235 unit (17 new), 59/59 e2e (3 new), the UI audit clean (0 flags) at text scale 1 and 1.3 with the stove, the long notebook and the kiosk card added, the progression audit unchanged (every correction ≥2 routes), build and desktop smoke; the new scenes looked at by eye on an emulated iPhone and iPad.
 
+**Round 12 — text that clips, full screen (14.XII.2026)** (D-070, D-071): the UI audit now runs as the
+maintainer's devices — an iPhone and an iPad in WebKit at their own text size (`--device`) — and checks what a
+player would see cut: letters cut by their own canvas (re-drawn with room and compared), text off its paper or
+under the dog-ear, text under the ☰ menu (checks in `tools/text-audit.ts`, shared with the sweep, which now runs
+them on every scene and case of every day at text size A++). Every clip found is fixed (B-136…B-143): a pixel of
+padding below and right on every text (slanted faces in proportion), paper headings clear of the dog-ear, Oske's
+note clear of the ☰ on a touch screen, the margin note above the request tag, long speeches and dialogue lines fitted to their boxes, the booklet's Class beside the photo and addresses on two lines, the family caption's room, PLAN
+at night, the power-cut list's title. **Full screen**: a button on the title, in the pause menu and in Settings
+(`src/app/fullscreen.ts`); on iPhone Safari, which cannot put a page full screen, it shows how to Add to Home
+Screen; in the home-screen app there is nothing to do. Tests: `tests/e2e/fullscreen.spec.ts` (3).
+Verified: 235 unit, 62/62 e2e (fullscreen.spec.ts new), the UI audit at 0 flags as an iPhone and an iPad in WebKit and in Chromium at text size A and A++ (with the new clipped, off-paper, covered and spill checks), build.
+
 ## Exact next step (optional — nothing is broken)
 0. Mobile: play it on the real iPhone and iPad (frame rate, Safari's bars, the soft keyboard, the feel of the pinch), away from home it is at https://almogb45.github.io/MysteryGame/ after `npm run deploy:pages` (docs/MOBILE.md §4).
 1. Bring the Wall up to the finish of the rooms (the booth and archive were done in Round 9; `tools/art/office.ts`).

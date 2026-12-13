@@ -3,7 +3,7 @@
  * Lines and choices honour `if:` conditions; text is rendered with the player's family names.
  */
 import Phaser from 'phaser';
-import type { BaseScene } from '../scenes/BaseScene';
+import { fitWrapped, type BaseScene } from '../scenes/BaseScene';
 import type { Dialogue, Effects } from '../content/schemas';
 import { services } from '../app/services';
 import { PAL } from './palette';
@@ -88,6 +88,10 @@ export class DialogueBox {
     if (sp.portrait) this.portraitHolder.add(makePortrait(this.scene, 0, 0, null, sp.portrait));
     this.body.setColor('#' + sp.color.toString(16).padStart(6, '0'));
     this.body.setFontStyle(line.who === 'narrator' ? 'italic' : 'normal');
+    // Italic leans past its last letter: room on the right, or the final stroke is cut (B-137).
+    this.body.setPadding(1, 0, line.who === 'narrator' ? 5 : 1, 1);
+    // A long line fits the box (B-142): re-wrapped a little smaller rather than running out of the bottom.
+    fitWrapped(this.body, line.text, { x: this.body.x, y: this.body.y, w: 410, h: 58 });
     this.full = line.text;
     this.body.setText('');
     this.typing?.remove();

@@ -6,14 +6,24 @@
  *   - overflow     a wrapped text wider than its wrap width (a long word ran past the margin)
  *   - overlap      two visible texts in the same layer lying over each other
  *   - masked       a text cut by a mask that isn't a scrolling list
+ *   - off-paper    a text on a desk paper reaching past the paper's edge, or under its dog-eared corner
+ *   - covered      a text under the corner menu button (☰) on a touch screen
+ *   - spill        a text outside the box it declares (fitWrapped: the speech bubble, the dialogue box)
+ *   - clipped      ink touching the edge of a text's own canvas: a letter's top, tail or slant cut off
+ *                  (Round 12: descenders and accents cut in Safari at 3×)
+ *
+ *   --device "iPhone 14 Pro Max landscape"   run as that device in WebKit (Safari's engine), with touch; the
+ *                  text size is the device's own default unless --scale is given
  *
  *   npm run dev            (in another terminal; or pass a URL)
  *   npx tsx tools/ui-audit.ts [url] [--scale 1|1.15|1.3] [--readable] [--only name,name] [--out dir]
  *
  * Writes <out>/<name>.png and <out>/report.json, prints a summary. Exit code 1 if anything was flagged.
  */
-import { chromium, type Page } from 'playwright';
+import { chromium, webkit, devices, type Page } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { auditInPage, type Flag } from './text-audit';
+export type { Flag } from './text-audit';
 import { join } from 'node:path';
 
 const args = process.argv.slice(2);
@@ -23,84 +33,14 @@ const opt = (n: string, d: string) => {
   return i >= 0 && args[i + 1] ? (args[i + 1] as string) : d;
 };
 const url = args.find((a) => a.startsWith('http')) ?? 'http://localhost:5173';
+const device = opt('--device', '');
+const scaleGiven = args.includes('--scale');
 const scale = Number(opt('--scale', '1'));
 const readable = flag('--readable');
 const only = opt('--only', '')
   .split(',')
   .filter(Boolean);
-const out = opt('--out', join('screenshots', 'audit', `scale-${scale}${readable ? '-readable' : ''}`));
-
-export interface Flag {
-  kind: 'off-screen' | 'squashed' | 'overflow' | 'overlap' | 'masked';
-  scene: string;
-  text: string;
-  detail: string;
-}
-
-/** Runs in the page: every visible text in every active scene, checked. */
-function auditInPage(): Flag[] {
-  type GO = Phaser.GameObjects.GameObject & {
-    visible?: boolean;
-    alpha?: number;
-    list?: GO[];
-    depth?: number;
-    mask?: { geometryMask?: Phaser.GameObjects.Graphics } | null;
-    parentContainer?: GO | null;
-    getBounds?: () => Phaser.Geom.Rectangle;
-    getWorldTransformMatrix?: () => Phaser.GameObjects.Components.TransformMatrix;
-  };
-  const flags: Flag[] = [];
-  const game = window.__ledger!.game;
-  const short = (s: string) => s.replace(/\s+/g, ' ').slice(0, 60);
-  for (const scene of game.scene.getScenes(true)) {
-    const key = scene.scene.key;
-    if (key === 'Debug') continue;
-    const texts: { t: Phaser.GameObjects.Text; b: Phaser.Geom.Rectangle; layer: number; masked: boolean; scroller: boolean }[] = [];
-    const walk = (o: GO, layer: number, masked: boolean, scroller: boolean) => {
-      if (o.visible === false || (o.alpha !== undefined && o.alpha < 0.05)) return;
-      // Marked by its scene as overlapping or leaving the screen on purpose (a calendar leaf torn off).
-      if ((o as unknown as { getData?: (k: string) => unknown }).getData?.('auditSkip')) return;
-      const m = !!o.mask || masked;
-      // Lists that scroll under a mask (the Murmur, the assertion sheet, dropdowns) cut text on purpose.
-      const sc = scroller || (!!o.mask && o.type === 'Container');
-      if (o.type === 'Text') {
-        const t = o as unknown as Phaser.GameObjects.Text;
-        if (t.text.trim() && t.getBounds) texts.push({ t, b: t.getBounds(), layer, masked: m, scroller: sc });
-      }
-      for (const c of o.list ?? []) walk(c, layer, m, sc);
-    };
-    for (const o of scene.children.list as GO[]) walk(o, o.depth ?? 0, false, false);
-    for (const { t, b, masked, scroller } of texts) {
-      const s = short(t.text);
-      // The credits roll is one text taller than the screen, scrolling through it on purpose.
-      if (!masked && key !== 'Credits' && (b.x < -0.5 || b.y < -0.5 || b.right > 640.5 || b.bottom > 360.5)) flags.push({ kind: 'off-screen', scene: key, text: s, detail: `${Math.round(b.x)},${Math.round(b.y)} → ${Math.round(b.right)},${Math.round(b.bottom)}` });
-      const m = t.getWorldTransformMatrix();
-      const sx = Math.hypot(m.a, m.b),
-        sy = Math.hypot(m.c, m.d);
-      if (sx < 0.75 || sy < 0.75 || sx / sy > 1.25 || sy / sx > 1.25) flags.push({ kind: 'squashed', scene: key, text: s, detail: `scale ${sx.toFixed(2)}×${sy.toFixed(2)}` });
-      const ww = t.style.wordWrapWidth;
-      if (ww && t.width > ww + 4) flags.push({ kind: 'overflow', scene: key, text: s, detail: `width ${Math.round(t.width)} > wrap ${ww}` });
-      if (masked && !scroller) {
-        const mk = (t as unknown as GO).mask;
-        void mk;
-        flags.push({ kind: 'masked', scene: key, text: s, detail: 'under a mask' });
-      }
-    }
-    // Overlap: texts in the same layer whose boxes cover each other (a fifth of the smaller one, or more).
-    for (let i = 0; i < texts.length; i++)
-      for (let j = i + 1; j < texts.length; j++) {
-        const A = texts[i]!,
-          B = texts[j]!;
-        if (A.layer !== B.layer || A.scroller || B.scroller) continue;
-        const ix = Math.min(A.b.right, B.b.right) - Math.max(A.b.x, B.b.x);
-        const iy = Math.min(A.b.bottom, B.b.bottom) - Math.max(A.b.y, B.b.y);
-        if (ix <= 3 || iy <= 3) continue;
-        const small = Math.min(A.b.width * A.b.height, B.b.width * B.b.height);
-        if (small > 0 && (ix * iy) / small > 0.2) flags.push({ kind: 'overlap', scene: key, text: `${short(A.t.text)} ⟂ ${short(B.t.text)}`, detail: `${Math.round(ix)}×${Math.round(iy)}` });
-      }
-  }
-  return flags;
-}
+const out = opt('--out', join('screenshots', 'audit', device ? `device-${device.replace(/\s+/g, '-')}${scaleGiven ? `-${scale}` : ''}` : `scale-${scale}${readable ? '-readable' : ''}`));
 
 type Step = { name: string; run: (page: Page) => Promise<void> };
 
@@ -399,15 +339,19 @@ const STEPS: Step[] = [
 
 async function main(): Promise<void> {
   mkdirSync(out, { recursive: true });
-  const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const dev = device ? devices[device] : null;
+  if (device && !dev) throw new Error(`no device "${device}"`);
+  const browser = dev ? await webkit.launch() : await chromium.launch();
+  const page = dev
+    ? await (await browser.newContext({ ...Object.fromEntries(Object.entries(dev).filter(([k]) => k !== 'defaultBrowserType')) })).newPage()
+    : await browser.newPage({ viewport: { width: 1280, height: 720 } });
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   // tsx (esbuild keepNames) wraps functions passed to evaluate() in __name(); give the page one.
   await page.addInitScript('window.__name = (f) => f;');
   await page.addInitScript(
-    ({ scale, readable }) => localStorage.setItem('ledger.settings', JSON.stringify({ tutorials: false, textScale: scale, readableFont: readable })),
-    { scale, readable },
+    ({ scale, readable, own }) => localStorage.setItem('ledger.settings', JSON.stringify({ tutorials: false, ...(own ? {} : { textScale: scale }), readableFont: readable })),
+    { scale, readable, own: !!device && !scaleGiven },
   );
   await page.goto(url);
   await page.waitForFunction(() => !!window.__ledger, undefined, { timeout: 60000 });

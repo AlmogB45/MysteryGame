@@ -2,6 +2,17 @@
 strings:
   game.title: THE LEDGER OF OSTREL
   # Touch screens (src/app/touchZoom.ts, docs/MOBILE.md).
+  fullscreen.enter: Full screen
+  fullscreen.exit: Leave full screen
+  fullscreen.app: Full screen (app)
+  fullscreen.already: It is already full screen (opened from the home screen).
+  fullscreen.unsupported: This browser can't play full screen.
+  fullscreen.guideTitle: Full screen on an iPhone
+  fullscreen.guideIntro: Safari on an iPhone can't hide its own bars for a web page. Put the game on the home screen and it opens full screen, like an app.
+  fullscreen.step1: In Safari, tap Share (the square with the arrow).
+  fullscreen.step2: Choose "Add to Home Screen", then Add.
+  fullscreen.step3: Open the Ledger from its icon on the home screen. Hold the phone sideways.
+  fullscreen.guideNote: Saves made in Safari stay in Safari; the home-screen game keeps its own.
   touch.zoomReset: "1×"
   touch.zoomResetLabel: Show the whole screen again
   touch.pinchHint: "Two fingers to look closer: pinch the desk larger, drag it about. One finger goes on working. 1× (top left) shows it all again."

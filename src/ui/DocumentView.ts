@@ -227,10 +227,11 @@ export class DocumentView extends Phaser.GameObjects.Container {
     const heads: [string, number, number][] = spine
       ? [
           [headerText.split(' · ')[0] ?? '', this.dw / 4, this.dw / 2 - 8],
-          [headerText.split(' · ').slice(1).join(' · '), (this.dw * 3) / 4, this.dw / 2 - 8],
+          // The right page's heading stops short of the dog-eared corner (B-138: "IDENTITY BOOKLE▸").
+          [headerText.split(' · ').slice(1).join(' · '), (this.dw * 3) / 4, this.dw / 2 - 2 * (TAB + 3)],
         ]
       : headerText
-        ? [[headerText, this.dw / 2, this.dw - 16]]
+        ? [[headerText, this.dw / 2, this.dw - 2 * (TAB + 5)]]
         : [];
     // A permit's band is its colour: the title sits in it, dark, clear of the emblem on the left.
     const tint = t?.tint ? parseInt(t.tint.slice(1), 16) : null;
@@ -269,13 +270,15 @@ export class DocumentView extends Phaser.GameObjects.Container {
       // A permit's larger entries sit a pixel lower, clear of their label.
       // Larger text settings make the labels taller too: the entry moves down with them.
       const below = (tint ? 7 : 6) + Math.round((services.settings.textScale - 1) * 3);
-      const vt = bs.txt(f.x, f.y + below, value, { face, size, color: isQ ? PAL.stampRed : face === 'terminal' ? PAL.ink : inkColor, bold: isQ });
-      // The entry fits its box and the paper (the right page of a booklet used to cut "Hallow Junction").
-      fit(vt, Math.min(f.w, this.dw - f.x - 3), tint ? 10 : 12);
+      const width = Math.min(f.w, this.dw - f.x - 3);
+      const vt = bs.txt(f.x, f.y + below, value, { face, size, color: isQ ? PAL.stampRed : face === 'terminal' ? PAL.ink : inkColor, bold: isQ, ...(f.lines > 1 ? { wrap: width, lineSpacing: 0 } : {}) });
+      // The entry fits its box and the paper (the right page of a booklet used to cut "Hallow Junction"); an
+      // entry allowed more lines wraps onto them before it shrinks.
+      fit(vt, width, (tint ? 10 : 12) + (f.lines - 1) * Math.round(size * services.settings.textScale * 1.15));
       vt.setAlpha(fade);
       this.addBody(vt);
       this.valueTexts.set(f.key, vt);
-      this.fieldZone(f.key, new Phaser.Geom.Rectangle(f.x - 1, f.y - 1, f.w + 2, 15));
+      this.fieldZone(f.key, new Phaser.Geom.Rectangle(f.x - 1, f.y - 1, f.w + 2, 15 + (f.lines - 1) * 8));
       // Overwritten figures: a faint second impression visible on close inspection.
       if (d.overwritten?.[f.key]) {
         const ghost = bs.txt(f.x + 0.5, vt.y + 0.5, d.overwritten[f.key] as string, { face, size, color: inkColor });

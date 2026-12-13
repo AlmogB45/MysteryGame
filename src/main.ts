@@ -5,6 +5,7 @@ import Phaser from 'phaser';
 import { services } from './app/services';
 import { VIEW_W, VIEW_H, getZoom, setZoom, windowZoom, isTouchDevice } from './app/viewport';
 import { TouchZoom } from './app/touchZoom';
+import { onFullscreenChange } from './app/fullscreen';
 import { BootScene } from './scenes/Boot';
 import { TitleScene } from './scenes/Title';
 import { ResumeScene, DevJumpScene } from './scenes/Router';
@@ -151,23 +152,9 @@ window.addEventListener('resize', onResize);
 window.addEventListener('orientationchange', () => setTimeout(onResize, 300));
 game.events.once('ready', fitCanvas);
 
-// Phones: the first tap asks for the whole screen, sideways (Android honours both; iOS ignores them).
-if (isTouchDevice()) {
-  const goFull = () => {
-    window.removeEventListener('pointerup', goFull);
-    const el = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => void };
-    try {
-      const p = el.requestFullscreen?.() ?? el.webkitRequestFullscreen?.();
-      void Promise.resolve(p)
-        .then(() => (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.('landscape'))
-        .catch(() => undefined)
-        .finally(() => setTimeout(onResize, 300));
-    } catch {
-      /* not allowed here */
-    }
-  };
-  window.addEventListener('pointerup', goFull);
-}
+// Full screen is a button (the title, the pause menu, Settings; src/app/fullscreen.ts), not a surprise on the
+// first tap. Going in or out resizes the window; fit the canvas again once it has settled.
+onFullscreenChange(() => setTimeout(onResize, 250));
 
 // Dev / test hooks (Playwright drives these).
 declare global {

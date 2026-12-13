@@ -100,6 +100,8 @@ export const DocFieldSchema = z.object({
   size: z.number().optional(),
   /** Not printed at all when the paper has no value for it. */
   optional: z.boolean().default(false),
+  /** Lines the entry may wrap onto before it shrinks (an address, a reason; Round 12: long ones were squeezed to 60%). */
+  lines: z.number().int().min(1).max(4).default(1),
 });
 
 export const DocTypeSchema = z.object({

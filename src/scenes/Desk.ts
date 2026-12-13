@@ -8,7 +8,7 @@
 import { officeToday, thoughtFor, type MarginThought } from '../sim/story/innerLife';
 import { showMargin } from '../ui/innerLife';
 import Phaser from 'phaser';
-import { BaseScene, fitLabel, type UIButton } from './BaseScene';
+import { BaseScene, fitLabel, fitWrapped, type UIButton } from './BaseScene';
 import { services } from '../app/services';
 import { shownKey } from '../settings/settings';
 import { newSession } from '../app/flow';
@@ -797,7 +797,8 @@ export class DeskScene extends BaseScene implements DeskHost {
   /** His pencil on a scrap tucked into the corner of the window glass. One at a time. */
   private margin(t: MarginThought): void {
     this.marginNote?.destroy();
-    this.marginNote = showMargin(this, t, 16, 18);
+    // Above the request tag on the counter (y 124), however long the thought runs.
+    this.marginNote = showMargin(this, t, 16, 18, 102);
   }
 
   private area(d: Doc): number {
@@ -830,9 +831,12 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.speech.setFontStyle(aside ? 'italic' : 'normal');
     this.speechBg.clear();
     if (!text) return;
-    // The bubble is sized for the whole line before it starts to type out.
-    const w = 112,
-      h = Math.min(100, this.speech.height + 8);
+    // The bubble is sized for the whole line before it starts to type out; a long line is re-wrapped a little
+    // smaller to stay inside it (B-142: at text size A++ a long speech ran out of the bubble onto the counter).
+    const w = 112;
+    // It ends above the ASK and QUESTION buttons (y 104), which a taller bubble covered.
+    const k = fitWrapped(this.speech, text, { x: 220, y: 18, w: 104, h: 80 });
+    const h = Math.min(88, this.speech.height * k + 8);
     this.speechBg.fillStyle(aside ? PAL.sootDark : PAL.paperLight, aside ? 0.7 : 0.95).fillRect(216, 14, w, h);
     this.speechBg.lineStyle(1, PAL.ink, aside ? 0 : 1).strokeRect(216.5, 14.5, w - 1, h - 1);
     if (!aside) this.speechBg.fillStyle(PAL.paperLight, 0.95).fillTriangle(216, 30, 216, 38, 208, 34);
@@ -2437,17 +2441,21 @@ export class DeskScene extends BaseScene implements DeskHost {
 
   private showTutorial(lines: string[]): void {
     this.tutorialCard?.destroy();
+    // On a touch screen the corner menu (☰, from x 603) stands at the top right: the note stops short of it.
+    const NW = isTouchDevice() ? 262 : 296;
     const c = this.add.container(338, 82).setDepth(1500);
     // Printed, not pencilled: the handwriting face at this size was hard to read (B-132). A heading says
     // whose note it is; the lines are set a little apart.
     const head = this.txt(10, 5, "OSKE'S NOTE", { face: 'label', size: 5.5, color: PAL.stampRed });
-    const text = this.txt(10, 16, lines.map((l) => `• ${keyed(l)}`).join('\n'), { face: 'ui', size: 7.5, color: 0x1c1a16, wrap: 276, lineSpacing: 4 });
-    const h = Math.min(136, text.height + 24);
+    const text = this.txt(10, 16, lines.map((l) => `• ${keyed(l)}`).join('\n'), { face: 'ui', size: 7.5, color: 0x1c1a16, wrap: NW - 20, lineSpacing: 4 });
+    // A long note keeps its foot on the rail and its head on the screen: the type shrinks a little to fit.
+    if (text.height > 136 - 24) text.setScale(Math.max(0.8, (136 - 24) / text.height));
+    const h = Math.min(136, text.height * text.scaleY + 24);
     // Pinned on the wall above the desk, its foot on the dado rail: over the clock and the board, never
     // over the papers it is talking about (it used to hide the booklet's head and the terminal).
     c.setY(Math.max(4, 140 - h));
-    const bg = this.add.rectangle(0, 0, 296, h, 0xf2e6a0, 0.97).setOrigin(0, 0).setStrokeStyle(1, PAL.paperDark);
-    const close = this.txt(284, 2, '✕', { size: 8, color: PAL.inkSoft }).setInteractive({ useHandCursor: true });
+    const bg = this.add.rectangle(0, 0, NW, h, 0xf2e6a0, 0.97).setOrigin(0, 0).setStrokeStyle(1, PAL.paperDark);
+    const close = this.txt(NW - 12, 2, '✕', { size: 8, color: PAL.inkSoft }).setInteractive({ useHandCursor: true });
     close.on('pointerup', () => c.destroy());
     c.add([bg, head, text, close]);
     c.setAlpha(0);

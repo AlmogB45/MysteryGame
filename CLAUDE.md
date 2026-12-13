@@ -27,7 +27,7 @@ Then read `docs/ROADMAP.md` and `docs/DECISIONS.md`, run `git log --oneline -30`
 | `npm run test:sweep` | Opt-in (~18 min): every day through Home → Commute → Desk (every case) → Evening → Pinboard; fails on page errors or off-screen papers |
 | `npm run validate` | Content validator (Zod + cross-reference + template tokens) |
 | `npm run audit:progression` | Proves every required correction has ≥2 proof routes; regenerates `docs/PROGRESSION.md` |
-| `npm run audit:ui [-- --scale 1.3]` | With `npm run dev` running: screenshots every scene into `screenshots/audit/` and flags text off-screen, squashed, overflowing or overlapping |
+| `npm run audit:ui [-- --scale 1.3] [-- --device "iPhone 14 Pro Max landscape"]` | With `npm run dev` running: screenshots every scene into `screenshots/audit/` and flags text off-screen, squashed, overflowing, overlapping, clipped (letters cut by their own canvas), off its paper or under the dog-ear, or under the ☰ menu. `--device` runs it as that device in WebKit (Safari's engine) at its own text size. The checks live in `tools/text-audit.ts`; the sweep runs them on every case |
 | `npx tsx tools/thread-coverage.ts [seeds]` | How many contests a run of days asks for can be made from one thread (Round 5: 97%) |
 | `npx tsx tools/permit-player.ts [seeds]` | A player who follows only the Handbook's stated rules plays every permit case of whole saves (Round 7: 557/557 right and EXACT) |
 | `npx tsx tools/vignette-report.ts [seeds]` | Which petitioners with a story of their own come to the window, on which days, over whole saves (Round 8: 2.2 a working day; all 72 come) |

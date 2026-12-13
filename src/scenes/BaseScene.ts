@@ -32,6 +32,24 @@ export interface UIButton {
   focusable: boolean;
 }
 
+/**
+ * Fit a wrapped text into a box (Round 12, B-142): the whole of `content` is measured, re-wrapped a little
+ * smaller each try until its lines fit the box's height, never below `minK`. Leaves the text empty if it was
+ * (a line typing itself out) and marks the box for the text audit (`box`, world coordinates). Returns the scale.
+ */
+export function fitWrapped(t: Phaser.GameObjects.Text, content: string, box: { x: number; y: number; w: number; h: number }, minK = 0.7): number {
+  const shown = t.text;
+  t.setScale(1).setWordWrapWidth(box.w, true).setText(content);
+  let k = 1;
+  while (k > minK && t.height * k > box.h) {
+    k = Math.max(minK, k - 0.04);
+    t.setWordWrapWidth(box.w / k, true).setText(content);
+  }
+  t.setScale(k).setText(shown);
+  t.setData('box', box);
+  return k;
+}
+
 /** Shrink a label evenly until it fits its box (it is never enlarged). */
 export function fitLabel(t: Phaser.GameObjects.Text, w: number, h: number): void {
   t.setScale(1);
@@ -108,7 +126,15 @@ export abstract class BaseScene extends Phaser.Scene {
       obj.setText = (v: string | string[]) => set(Array.isArray(v) ? v.map((l) => l.toUpperCase()) : String(v).toUpperCase());
     }
     // Slanted faces overhang their advance width; pad so the last glyph isn't clipped.
-    if (opts.face === 'hand' || opts.italic) obj.setPadding(1, 0, 3, 1);
+    // Slanted faces overhang their advance width, more the larger they are; the typewriter face's capitals
+    // (V, W) start a hair left of it. Padding keeps every stroke on the text's canvas (B-137: the last letter of
+    // a large handwritten line was cut by a few pixels in Safari).
+    const sz = (opts.size ?? 10) * services.settings.textScale;
+    // Every text gets a pixel below and to the right: descenders (g, y, p) lost their last row of pixels in
+    // Chromium, where the font's measured descent runs a pixel short.
+    const slant = opts.face === 'hand' || !!opts.italic;
+    // (Printed capitals, the label face, have no descenders: no pixel below, so a label never crowds its entry.)
+    obj.setPadding(slant || opts.face === 'type' || opts.face === 'stone' ? 1 : 0, 0, slant ? Math.max(3, Math.ceil(sz * 0.22)) : 1, opts.face === 'label' ? 0 : 1);
     this.texts.push({ obj, opts });
     return obj;
   }

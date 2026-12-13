@@ -225,7 +225,7 @@ export class StoryDirector {
     return {
       id: 'closed-list',
       type: 'sheet',
-      title: 'CLOSED NUMBERS · OSTREL · EXTRACT FOR THE COUNTER',
+      title: 'CLOSED NUMBERS · EXTRACT FOR THE COUNTER',
       roles: {},
       values: {},
       body: [`Printed ${formatOfficial(date)} for use while the terminal is dark (Closing Act, s.4).`, '', ...rows, '', "A bearer's number on this list: the Deputy Registrar's tray."].join('\n'),

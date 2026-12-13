@@ -7,6 +7,7 @@ import { t } from '../i18n/i18n';
 import { PAL } from '../ui/palette';
 import { addRain } from '../ui/fx';
 import { toast } from '../ui/widgets';
+import { fullscreenLabel, fullscreenToggleable, pressFullscreen, trackFullscreen } from '../ui/fullscreen';
 
 export class TitleScene extends BaseScene {
   constructor() {
@@ -42,6 +43,12 @@ export class TitleScene extends BaseScene {
     }
     if (latest) {
       this.txt(320, y + 6, `${latest.summary.protagonist} ${latest.summary.surname} — ${latest.summary.act}`, { size: 8, color: PAL.paperShadow, align: 'center' }).setOrigin(0.5, 0);
+    }
+    // Full screen, top right (on an iPhone in Safari it shows how: Add to Home Screen).
+    // (Opened from the home screen it already is: no button.)
+    if (fullscreenToggleable()) {
+      const fsb = this.button(536, 8, fullscreenLabel(), () => pressFullscreen(this, () => fsb.setLabel(fullscreenLabel())), { w: 96, h: 16, size: 7, face: 'label', bg: PAL.sootDark, bgHover: PAL.soot, border: PAL.paperDark, textColor: PAL.paperLight });
+      trackFullscreen(this, fsb);
     }
     // Five taps on the version number turn developer mode on or off (docs/DEVMODE.md): a phone has no F-keys.
     const ver = this.txt(632, 350, services.settings.devMode ? 'v0.1 · dev' : 'v0.1', { size: 7, color: PAL.sootLight, align: 'right' }).setOrigin(1, 1);
