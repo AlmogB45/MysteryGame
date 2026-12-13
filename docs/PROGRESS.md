@@ -145,6 +145,26 @@ names ran together, the family portrait squashed long names (B-126…B-131). Tes
 `tests/unit/mobile.test.ts`; `tools/mobile-tour.ts` screenshots both devices.
 Verified: 221 unit, 56/56 e2e (4 new: WebKit as iPhone and iPad, real two-finger touches in Chromium), the UI audit clean (0 flags) at text scale 1 and 1.3, every family name fitting at 1.3, build and desktop smoke; the mobile tour by eye on both devices. Not yet on the real devices. The repo was made public at the maintainer's request; `npm run deploy:pages` publishes the build to GitHub Pages.
 
+**Round 11 — readable lessons, his thoughts, the flat and the street, the cemetery, developer mode (13.XII.2026)**
+(docs/ROUND11.md, docs/DEVMODE.md, D-068, D-069): **developer mode** in every build (Settings, or five taps on
+the title's version number): a DEV badge over every scene; jump to any day 1–37 and any part of it, every day
+before it played by the careful clerk (`src/sim/dev/autoplay.ts`, ~0.1 s for the whole game); the current
+game's tools (do this case right, show the answers, end the shift, next morning, meters, fill the board,
+archive codes, every tool, hints). **Readable lessons**: wider cards, 8.5-px type, a page lesson a paragraph at a
+time; Oske's desk note printed. **His thoughts as they happen** (`content/story/asides.yaml`): ~55 asides on
+entering the flat, the street, the evening and the Customs House at night, each once, some waiting on a
+discovery, noticing what is amiss; desk thoughts for nine days. **The story clearer**: the notebook on the table,
+*What he knows* (the journal's notes, story order, paged), twelve new notes between the reveals. **Loss and no
+closure**: the cemetery's second line; the flat's objects (the photograph's paler square, her coat, the
+children's heights on the door frame, the bed, the lamp, one plate), changing as he learns; a darker flat and
+street. **Useful places**: breakfast at the stove (fatigue), the rent tin, Vida Prest's kiosk (tea; a line each
+day 1–35, twenty of them tips that go on the board, some a second route to a clue). **The cemetery** repainted
+(`tools/art/cemetery.ts`): fog layers, wall and gate, yews, varied weathered stones, a path to the grave; the
+headstone's granite, lichen, rain and a small carved heron; a mourner with daffodils. **Wording**: the tutorials
+rewritten. Tests: `tests/unit/round11.test.ts` (11), `tests/unit/devmode.test.ts` (3), `tests/e2e/round11.spec.ts` (3);
+UI audit steps for the stove, the long notebook and the kiosk. Bugs B-132…B-135.
+Verified: 235 unit (17 new), 59/59 e2e (3 new), the UI audit clean (0 flags) at text scale 1 and 1.3 with the stove, the long notebook and the kiosk card added, the progression audit unchanged (every correction ≥2 routes), build and desktop smoke; the new scenes looked at by eye on an emulated iPhone and iPad.
+
 ## Exact next step (optional — nothing is broken)
 0. Mobile: play it on the real iPhone and iPad (frame rate, Safari's bars, the soft keyboard, the feel of the pinch), away from home it is at https://almogb45.github.io/MysteryGame/ after `npm run deploy:pages` (docs/MOBILE.md §4).
 1. Bring the Wall up to the finish of the rooms (the booth and archive were done in Round 9; `tools/art/office.ts`).

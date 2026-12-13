@@ -211,3 +211,14 @@ Design: docs/MOBILE.md.
 - [x] Home-screen app: web manifest, icon (`tools/make-icons.ts`), full screen; `npm run mobile` / `mobile:preview` serve it to a phone on the Wi-Fi
 - [x] Tests: `tests/e2e/mobile.spec.ts` (WebKit, iPhone and iPad), `tests/e2e/mobile-pinch.spec.ts` (two-finger touches), `tests/unit/mobile.test.ts`; `tools/mobile-tour.ts`; bugs B-126…B-130
 - [x] Away from home: GitHub Pages from the `gh-pages` branch (the repo made public at the maintainer's request; `npm run deploy:pages`)
+
+## P11 — Round 11 (readable lessons, his thoughts, the flat and the street, the cemetery, developer mode)
+Design: docs/ROUND11.md, docs/DEVMODE.md.
+- [x] Developer mode in every build: the DEV badge, a jump to any day and part (played through by a careful clerk), the current game's tools (answers, solve, end shift, next morning, meters, board, codes, tools, hints)
+- [x] Readable lessons: wider cards, larger type, a page lesson a paragraph at a time; Oske's desk note printed
+- [x] His thoughts as they happen (asides in the morning, on the street, in the evening, at night) and desk thoughts for the days; about 55 asides, 9 day thoughts
+- [x] The story clearer: the notebook of what he knows (the journal's notes, story order, paged), twelve new notes between the reveals
+- [x] Loss and no closure: the cemetery's second line; the flat's objects (the photograph's square, her coat, the heights on the door frame, the bed, the lamp, one plate); a darker flat and street
+- [x] The flat and the street useful: breakfast at the stove, the rent tin, Vida Prest's kiosk (tea, a line a day, tips on the board)
+- [x] The cemetery, headstone and mourner repainted (`tools/art/cemetery.ts`)
+- [x] Wording: the tutorials rewritten; tests `round11.test.ts`, `devmode.test.ts`, `round11.spec.ts`; UI audit steps; bugs B-132…B-135

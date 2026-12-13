@@ -166,6 +166,41 @@ const STEPS: Step[] = [
   { name: 'home-d12', run: (p) => session(p, 'AUDIT1', 12, 'Home') },
   { name: 'commute-d2', run: (p) => session(p, 'AUDIT1', 2, 'Commute') },
   { name: 'commute-d23', run: (p) => session(p, 'AUDIT1', 23, 'Commute') },
+  // Round 11 (docs/ROUND11.md): the stove, the notebook of what he knows (late, when it is long), the kiosk.
+  {
+    name: 'home-stove',
+    run: async (p) => {
+      await session(p, 'AUDIT1', 3, 'Home');
+      await p.waitForTimeout(4500);
+      await p.evaluate(() => (window.__ledger!.game.scene.getScene('Home') as unknown as { stove(): void }).stove());
+      await p.waitForTimeout(400);
+    },
+  },
+  {
+    name: 'home-notebook-d30',
+    run: async (p) => {
+      // A long notebook: everything up to the plaque.
+      await p.evaluate(() => {
+        window.__ledger!.newDebugSession('AUDIT1');
+        const s = window.__ledger!.services.session! as unknown as { learn(e: string[]): void; debugJumpToDay(d: number, sc: string): void };
+        s.debugJumpToDay(30, 'Home');
+        s.learn(['person.coyle', 'cause.backdated', 'clue.closed-records', 'clue.withdrawn-order', 'clue.pim-taken', 'clue.pim-blotter', 'clue.map-blank', 'clue.seed-requisition', 'clue.ward-c', 'clue.family-alive', 'clue.plaque']);
+        window.__ledger!.goto('Home');
+      });
+      await p.waitForTimeout(5000);
+      await p.evaluate(() => (window.__ledger!.game.scene.getScene('Home') as unknown as { notebook(): void }).notebook());
+      await p.waitForTimeout(400);
+    },
+  },
+  {
+    name: 'commute-kiosk',
+    run: async (p) => {
+      await session(p, 'AUDIT1', 12, 'Commute');
+      await p.waitForTimeout(800);
+      await p.evaluate(() => (window.__ledger!.game.scene.getScene('Commute') as unknown as { kiosk(): void }).kiosk());
+      await p.waitForTimeout(400);
+    },
+  },
   {
     name: 'desk-d1-c1',
     run: async (p) => {

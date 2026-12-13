@@ -3,7 +3,7 @@
  * Pure: the browser (import.meta.glob), Vitest and Node tools all call `buildContent(files)`.
  */
 import { parse as parseYaml } from 'yaml';
-import { ContentFileSchema, type CitizenDef, type ContentFile, type DocType, type Rule, type PetitionerLines, type Personality, type Vignette, type NightContent, type CoinLines, type Surprise, type Tutorial, type Thought, type JournalDay, type JournalNote, type Memory, type Dream, type LetterParts, type Arc, type StreetLine, type Broadcast, type Dialogue, type DayScript, type Speaker, type Letter, type Poster, type Headline, type GameEvent, type FeedGrammar, type AuthoredPost, type Entity, type Chapter, type ArchiveSection, type Card, type TubeItem, type MapEdition, type Hand, type Song, type District, type FamilyNames, type PopulationNames } from './schemas';
+import { ContentFileSchema, type CitizenDef, type ContentFile, type DocType, type Rule, type PetitionerLines, type Personality, type Vignette, type NightContent, type CoinLines, type Surprise, type Tutorial, type Thought, type JournalDay, type JournalNote, type Memory, type Dream, type LetterParts, type Arc, type StreetLine, type Broadcast, type Aside, type KioskLine, type HomeObject, type Dialogue, type DayScript, type Speaker, type Letter, type Poster, type Headline, type GameEvent, type FeedGrammar, type AuthoredPost, type Entity, type Chapter, type ArchiveSection, type Card, type TubeItem, type MapEdition, type Hand, type Song, type District, type FamilyNames, type PopulationNames } from './schemas';
 import { validateTemplate } from './template';
 
 export interface Content {
@@ -55,6 +55,10 @@ export interface Content {
   arcs: Arc[];
   streetLines: StreetLine[];
   broadcasts: Broadcast[];
+  /** Round 11: his thoughts away from the desk; the kiosk keeper's lines; the things in the flat. */
+  asides: Aside[];
+  kiosk: KioskLine[];
+  homeObjects: Map<string, HomeObject>;
 }
 
 export class ContentError extends Error {
@@ -295,7 +299,21 @@ export function buildContent(files: Record<string, string>): Content {
   for (const m of merged.memories ?? []) if (!dialogues.some((d) => d.id === m.dialogue)) problems.push(`memory ${m.id}: unknown dialogue ${m.dialogue}`);
   for (const t of merged.thoughts ?? []) if (t.when === 'case' && !t.case) problems.push(`thought ${t.id}: when: case needs a case id`);
   for (const t of merged.thoughts ?? []) if (t.when === 'case' && t.case && !caseIds.includes(t.case)) problems.push(`thought ${t.id}: unknown case ${t.case}`);
-  for (const k of ['thoughts', 'journal', 'journalNotes', 'dreams', 'letterParts', 'arcs', 'streetLines', 'broadcasts'] as const) collectTemplateProblems(merged[k], k, problems);
+  for (const k of ['thoughts', 'journal', 'journalNotes', 'dreams', 'letterParts', 'arcs', 'streetLines', 'broadcasts', 'asides', 'kiosk', 'homeObjects'] as const) collectTemplateProblems(merged[k], k, problems);
+  checkUnique(merged.asides ?? [], (a) => a.id, 'aside', problems);
+  checkUnique(merged.homeObjects ?? [], (a) => a.id, 'home object', problems);
+  checkUnique(merged.kiosk ?? [], (k) => `${k.day}:${k.if ?? ''}`, 'kiosk line', problems);
+  // The new content's conditions may only name things that exist (a misspelt clue would never fire).
+  const condRefs = (where: string, cond: string | undefined) => {
+    for (const m of (cond ?? '').matchAll(/knows:([\w.-]+)/g)) if (!entityIds.has(m[1]!)) problems.push(`${where}: knows:${m[1]} is not an entity`);
+  };
+  for (const a of merged.asides ?? []) condRefs(`aside ${a.id}`, a.if);
+  for (const k of merged.kiosk ?? []) {
+    condRefs(`kiosk day ${k.day}`, k.if);
+    for (const e of k.learn) if (!entityIds.has(e)) problems.push(`kiosk day ${k.day}: unknown entity ${e}`);
+  }
+  for (const o of merged.homeObjects ?? []) for (const l of o.lines) condRefs(`home object ${o.id}`, l.if);
+  for (const n of merged.journalNotes ?? []) condRefs(`journal note ${n.id}`, n.if);
 
   if (merged.night) checkNight(merged.night, entityIds, new Set((merged.tubeItems ?? []).map((t) => t.id)), problems);
 
@@ -348,6 +366,9 @@ export function buildContent(files: Record<string, string>): Content {
     arcs: merged.arcs ?? [],
     streetLines: merged.streetLines ?? [],
     broadcasts: merged.broadcasts ?? [],
+    asides: merged.asides ?? [],
+    kiosk: merged.kiosk ?? [],
+    homeObjects: new Map((merged.homeObjects ?? []).map((o) => [o.id, o])),
   };
 }
 

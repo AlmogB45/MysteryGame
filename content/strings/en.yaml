@@ -41,6 +41,7 @@ strings:
   portrait.confirm: Begin
   portrait.childCount: How many little ones?
   cemetery.line: Fifteen years, on Sunday. {protagonist} brought daffodils; they were cheaper than roses.
+  cemetery.line2: Nobody ever brought him a body. The list on the Customs House door said the fire; the lottery gave him a coffin that weighed too little to carry. He comes anyway. There is nowhere else to come.
   cemetery.continue: Continue
   common.continue: Continue
   common.close: Close

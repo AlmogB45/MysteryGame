@@ -15,6 +15,9 @@ import { toast } from '../ui/widgets';
 import type { DayPlan } from '../sim/story/director';
 import { pendingMemory } from '../sim/story/innerLife';
 import { playMemory } from '../ui/innerLife';
+import { choiceCard, offerThought, pagedCard } from '../ui/errands';
+import { breakfast, hadBreakfast, homeObjectText, purse, whatIKnow } from '../sim/world/errands';
+import { TUNING } from '../sim/tuning';
 
 const WEATHER_WORDS: Record<string, string> = {
   rain: 'Rain on the window, as usual.',
@@ -69,6 +72,8 @@ export class HomeScene extends RoomScene {
     this.coach.anchor('post', 564, 236, 64, 28);
     this.coach.anchor('radio', 524, 64, 74, 42);
     this.coach.anchor('door', 558, 116, 74, 132);
+    this.coach.anchor('stove', 190, 168, 46, 78);
+    this.coach.anchor('notebook', 334, 174, 50, 16);
     // (Not over the calendar leaf of a new day.)
     const coachLater = (): void => void (this.data.get('dayCard') ? this.time.delayedCall(500, coachLater) : this.coach.offer('home.morning'));
     this.time.delayedCall(1600, coachLater);
@@ -99,7 +104,8 @@ export class HomeScene extends RoomScene {
       g.fillStyle(0x5a4a3a, 1).fillRect(284, 178, 10, 11).fillRect(293, 181, 3, 2);
       g.fillStyle(PAL.paperLight, 1).fillRect(287, 173, 6, 8);
     }
-    this.hotspot(300, 186, 60, 12, 'The table', () =>
+    this.flatObjects(epilogue);
+    this.hotspot(240, 188, 60, 10, 'The table', () =>
       this.setCaption(
         this.sim.text(
           epilogue
@@ -128,6 +134,8 @@ export class HomeScene extends RoomScene {
       if (sim.state.daysInDebt > 0) this.time.delayedCall(1200, () => toast(this, 'Rent is owed.', 'bad', 40));
     };
     if (sim.day <= 35) offerSurprise(this, sim, 'morning', 2200, () => this.coach.active || !!this.dialogue || !!this.modal || !!this.data.get('dayCard'));
+    // What he thinks this morning, once the leaf has fallen and the room is quiet.
+    if (!epilogue) offerThought(this, 'morning', () => this.coach.active || !!this.dialogue || !!this.modal || !!this.data.get('dayCard') || !!this.data.get('surprise') || !!this.data.get('remembering'), 3200);
     // A new day opens on the calendar; the morning's own scenes wait for it.
     if (!epilogue && sim.day <= 36 && !sim.state.flags[`dayCard:${sim.day}`]) this.dayCard(morning);
     else morning();
@@ -198,6 +206,77 @@ export class HomeScene extends RoomScene {
       auto.remove();
       done();
     });
+  }
+
+  /**
+   * The flat as a place to live in, and to grieve in (docs/ROUND11.md): the stove (breakfast), the pale
+   * square where the photograph hung, the two coats, the children's heights on the door frame, the bed,
+   * the lamp, the notebook of what he knows, and the rent tin on the mantel. Each says something that
+   * changes as he learns more.
+   */
+  private flatObjects(epilogue: boolean): void {
+    const sim = this.sim;
+    // A quieter, darker room than the art alone: the corners fall away.
+    this.add.image(0, 0, 'fx.vignette').setOrigin(0, 0).setDepth(4).setAlpha(epilogue ? 0.15 : 0.45);
+    // The children's heights in pencil on the door frame, a name beside each (too small to read from here).
+    const kids = sim.state.family.children.length;
+    const marks = this.add.graphics().setDepth(5);
+    for (let i = 0; i < kids; i++) {
+      const top = 168 + i * 9;
+      for (let k = 0; k < 4; k++) marks.fillStyle(0x3a3630, 0.55 - k * 0.08).fillRect(553 + (k % 2), top + k * 7, 5, 1);
+    }
+    const say = (id: string) => {
+      const t = homeObjectText(sim, id);
+      if (t) this.setCaption(t);
+    };
+    const label = (id: string, fallback: string) => services.content.homeObjects.get(id)?.label ?? fallback;
+    if (!epilogue) {
+      this.hotspot(262, 52, 52, 56, label('photo-square', 'The wallpaper'), () => say('photo-square'));
+      this.hotspot(530, 122, 20, 72, label('coats', 'The coats'), () => say('coats'));
+      this.hotspot(549, 146, 9, 96, label('heights', 'The door frame'), () => say('heights'));
+      this.hotspot(0, 264, 136, 66, label('bed', 'The bed'), () => say('bed'));
+    }
+    this.hotspot(302, 146, 32, 40, label('lamp', 'The lamp'), () => say('lamp'));
+    this.hotspot(192, 170, 42, 74, label('stove', 'The stove'), () => this.stove());
+    this.hotspot(336, 176, 46, 12, 'His notebook (what he knows)', () => this.notebook());
+    this.hotspot(186, 126, 52, 20, 'The rent tin, on the mantel', () => {
+      const p = purse(sim);
+      this.setCaption(
+        `${p.money} crowns in the tin. Tonight: rent ${p.rent}, rations ${p.rations}, coal if he can.${p.owed ? ` The rent has been owed ${p.owed} ${p.owed === 1 ? 'day' : 'days'}; the landlord counts.` : ''}`,
+      );
+    });
+  }
+
+  /** The stove (public: the UI audit and e2e open it). */
+  stove(): void {
+    const sim = this.sim;
+    const t = TUNING.round11;
+    const done = hadBreakfast(sim);
+    const after = done ? 'He has eaten.' : `Tired: ${sim.state.meters.fatigue} of 100. A tired clerk reads blurred papers, and the clock runs away from him.`;
+    const body = `${homeObjectText(sim, 'stove') ?? ''}\n\n${after}`;
+    choiceCard(this, 'The stove', body, [
+      { label: 'Bread and dripping', note: `${t.breakfast.cost} crown. Less tired (${-t.breakfast.fatigue}), a little better.`, disabled: done || sim.state.meters.money < t.breakfast.cost, fn: () => this.eat('bread') },
+      { label: 'Just tea', note: `Free. A little less tired (${-t.teaAtHome.fatigue}).`, disabled: done, fn: () => this.eat('tea') },
+      { label: 'Leave it', fn: () => undefined },
+    ]);
+  }
+
+  private eat(kind: 'bread' | 'tea'): void {
+    const r = breakfast(this.sim, kind);
+    if (!r.ok) return;
+    services.audio.sfx('sfx.paper_slide', { volume: 0.3 });
+    this.setCaption(kind === 'bread' ? 'Bread and dripping, standing at the stove. Warmer now.' : 'Tea, too strong, the way she never let him make it.');
+  }
+
+  /** The notebook of what he knows (public: the UI audit and e2e open it). */
+  notebook(): void {
+    // A page at a time, newest first (by Act III it is longer than a card).
+    pagedCard(
+      this,
+      'What he knows',
+      whatIKnow(this.sim).map((k) => `— ${k}`),
+      'Nothing yet. A job, a desk, a red thread. He writes the date at the top of a clean page and waits for something to go under it.',
+    );
   }
 
   private readPost(): void {

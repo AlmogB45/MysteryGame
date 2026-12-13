@@ -13,6 +13,7 @@ import { services } from '../app/services';
 import { PAL } from '../ui/palette';
 import { toast } from '../ui/widgets';
 import { keyHint } from '../ui/keys';
+import { offerThought } from '../ui/errands';
 import { NightRun, hasItem, type NightEvent } from '../sim/night/night';
 import type { NightHotspot, NightLock } from '../content/schemas';
 import { TUNING } from '../sim/tuning';
@@ -85,6 +86,8 @@ export class AfterHoursScene extends RoomScene {
     if (!data.resume) {
       this.setCaption(`${clock(this.run.minute)} In by the quay door, on the latch where Brannock leaves it. ${this.run.porter.who === 'ashe' ? 'Not Arno’s humming tonight. Someone else is walking the round.' : 'Somewhere, Arno is humming.'}`);
       this.time.delayedCall(900, () => this.coach.offer('night.intro'));
+      // His own thought on the way in, low on the plan (the caption and title are at the top here).
+      offerThought(this, 'night', () => this.coach.active || !!this.dialogue || !!this.lockPanel || this.ending, 2400, HUD_Y - 42);
     }
   }
 

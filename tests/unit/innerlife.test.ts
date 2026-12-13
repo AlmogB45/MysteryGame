@@ -42,6 +42,8 @@ describe('thoughts in the margin', () => {
     const cert = c.docs.find((d) => d.values.birth) ?? c.docs[0]!;
     cert.values.birth = formatOfficial({ y: 350, m: b.m, d: b.d });
     let hit = null;
+    // (The days' own thoughts — "a dead person's number…", Round 11 — come first; this is about the paper's.)
+    for (const t of g.content.thoughts) if (t.when === 'day') g.state.flags[`thought:${t.id}`] = true;
     // Generic thoughts only fire some of the time; over a few cases on fresh days one comes.
     for (let day = 5; day < 15 && !hit; day++) {
       g.state.day = day;

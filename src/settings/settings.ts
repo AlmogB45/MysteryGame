@@ -44,6 +44,8 @@ export interface Settings {
   deduction: 'standard' | 'gentle';
   /** Coach lessons already shown (shared by every save on this machine). */
   tutorialsSeen: string[];
+  /** Developer mode (docs/DEVMODE.md): the DEV badge and its jump / test panel, in any build. */
+  devMode: boolean;
 }
 
 /** How a stored key name reads to a player: digits as digits ("ONE" → "1"). */
@@ -89,6 +91,7 @@ export function defaultSettings(): Settings {
     tutorials: true,
     tutorialsSeen: [],
     deduction: 'standard',
+    devMode: false,
   };
 }
 

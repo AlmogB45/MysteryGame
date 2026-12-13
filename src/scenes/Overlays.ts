@@ -174,6 +174,9 @@ export class SettingsScene extends OverlayScene {
     label('Tutorial hints');
     small(x + 170, s.tutorials ? 'On' : 'Off', () => services.updateSettings({ tutorials: !s.tutorials }), s.tutorials);
     small(x + 214, 'Replay all', () => services.updateSettings({ tutorials: true, tutorialsSeen: [] }), false, 60);
+    ry += 17;
+    label('Developer mode');
+    small(x + 170, s.devMode ? 'On' : 'Off', () => services.updateSettings({ devMode: !s.devMode }), s.devMode);
     // Controls (right column)
     let ky = y + 28;
     this.rows.add(this.txt(x + 330, ky, t('settings.keys').toUpperCase(), { face: 'label', size: 6, color: PAL.lamp }));

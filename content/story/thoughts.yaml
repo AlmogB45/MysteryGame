@@ -118,3 +118,65 @@ thoughts:
     case: d34.teo
     text: "Bel asked for her brother. Of course she did."
     linger: "Somewhere up the hill Bel Harrowgate filled in a form and waited. Fifteen years, and she still thought a form might work. So did he, once."
+
+  # ---- Round 11 (docs/ROUND11.md): the first case of a day, when something about the day is amiss
+  - id: t.d2-slip
+    when: day
+    minDay: 2
+    maxDay: 2
+    text: "Oske looked at his routing slip a long time yesterday. Longer than a slip takes to read."
+    linger: "He has read a great many routing slips. They take four seconds. Oske held his for a full minute, and then he smiled, and the smile was for something else."
+
+  - id: t.d5-sold
+    when: day
+    minDay: 5
+    maxDay: 5
+    text: "A dead person's number in a living booklet. Sold at the Coalgate market, Oske says. So the dead are worth something to somebody."
+    linger: "A booklet is worth bread, and coal, and a room. He has wondered, every winter, what his family's booklets would have been worth. He has never wondered who kept them."
+
+  - id: t.d9-memo
+    when: day
+    minDay: 9
+    maxDay: 9
+    text: "No Ledger queries on Q-class records. A memo that forbids a question is a kind of answer."
+    linger: "Nobody writes a rule against looking at something unless something is there to see."
+
+  - id: t.d13-memos
+    when: day
+    minDay: 13
+    maxDay: 13
+    text: "Two memos on the board, one telling him to refer every Q-9, one telling him to issue them promptly. Somebody upstairs is losing an argument."
+    linger: "He has never once seen the Customs House disagree with itself. Today it disagrees twice before nine."
+
+  - id: t.d15-watched
+    when: day
+    minDay: 15
+    maxDay: 15
+    text: "Oske at his door, writing in a little book. Not about the work. About him."
+    linger: "He makes himself work at the speed he always works. It is very difficult to do anything at a natural speed while you are being watched doing it."
+
+  - id: t.d17-maps
+    when: day
+    minDay: 17
+    maxDay: 17
+    text: "A drawer of maps, every edition. He has never yet seen a map that was afraid of a hill."
+
+  - id: t.d22-census
+    when: day
+    minDay: 22
+    maxDay: 22
+    text: "Census returns. Whole households one short. Every one of them short in the same year."
+    linger: "One missing is a sorrow. Hundreds missing the same winter is a record. Somebody kept it."
+
+  - id: t.d27-stopwatch
+    when: day
+    minDay: 27
+    maxDay: 27
+    text: "Mr Fell times every case now. A stopwatch is a polite way of saying: we can see how long you look."
+
+  - id: t.d33-blanks
+    when: day
+    minDay: 33
+    maxDay: 33
+    text: "Blank forms, the heron in the paper. Somebody up there runs an office just like this one. Somebody up there has a clerk."
+    linger: "He wonders whether the clerk up the hill sits at a window too, and whether anyone has ever come to it asking for him."

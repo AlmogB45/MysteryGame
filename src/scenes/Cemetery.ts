@@ -66,6 +66,10 @@ export class CemeteryScene extends BaseScene {
     const line = this.txt(320, 26, t('cemetery.line'), { face: 'ui', size: 10, color: PAL.paperLight, align: 'center', wrap: 520 });
     line.setOrigin(0.5, 0).setAlpha(0).setDepth(700).setShadow(1, 1, '#000000', 0, false, true);
     this.time.delayedCall(7000, () => this.tweens.add({ targets: line, alpha: 1, duration: 2000 }));
+    // What the grave doesn't hold: nothing was ever given back to bury (docs/ROUND11.md).
+    const line2 = this.txt(320, 26 + line.height + 8, t('cemetery.line2'), { face: 'ui', size: 8, color: PAL.paperShadow, align: 'center', wrap: 500, italic: true });
+    line2.setOrigin(0.5, 0).setAlpha(0).setDepth(700).setShadow(1, 1, '#000000', 0, false, true);
+    this.time.delayedCall(10500, () => this.tweens.add({ targets: line2, alpha: 0.95, duration: 2400 }));
 
     let advanced = false;
     const advance = () => {
@@ -74,7 +78,7 @@ export class CemeteryScene extends BaseScene {
       // The memory: everything that led to this stone.
       this.goto('Prologue', undefined, 2200);
     };
-    this.time.delayedCall(10000, () => {
+    this.time.delayedCall(13500, () => {
       const hint = this.txt(632, 350, '▸', { size: 10, color: PAL.paperShadow }).setOrigin(1, 1).setDepth(700);
       this.tweens.add({ targets: hint, alpha: 0.2, duration: 800, yoyo: true, repeat: -1 });
     });

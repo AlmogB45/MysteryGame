@@ -132,6 +132,10 @@ journal:
     text: "Moth."
 
 journalNotes:
+  # In story order: the notebook on the table (src/sim/world/errands.ts whatIKnow) reads them top to bottom.
+  - id: j.slip
+    if: day>=2
+    text: "(I applied to Provision Records. Someone sent me to Closed Records instead, and Oske read the slip for a long time.)"
   - id: j.coyle
     if: knows:person.coyle
     text: "(What I know: a woman can stand in front of you and be dead on paper. The paper wins. That is the law.)"
@@ -147,6 +151,24 @@ journalNotes:
   - id: j.pim
     if: knows:clue.pim-taken
     text: "(Pim asked one question and was gone the next morning.)"
+  - id: j.pim-blotter
+    if: knows:clue.pim-blotter
+    text: "(Pim's blotter: AMB = bridge day, d/m. The Amber cabinet opens on a date.)"
+  - id: j.pim-not-saltmere
+    if: knows:clue.pim-not-saltmere
+    text: "(Saltmere has no new clerk called Aldercott. Then where is Pim?)"
+  - id: j.school-registers
+    if: knows:clue.school-registers
+    text: "(The Lantern Row registers went to the Customs House cellars when the school shut.)"
+  - id: j.fever-index
+    if: knows:clue.fever-index-card
+    text: "(The Fever Index: F0 was the good card. Ask who had one.)"
+  - id: j.missing-generation
+    if: knows:clue.missing-generation
+    text: "(A whole year of children is missing from the city. Not dead: missing.)"
+  - id: j.march-apples
+    if: knows:clue.march-apples
+    text: "(Apples in March. Something grows up there, out of season.)"
   - id: j.blank
     if: knows:clue.map-blank
     text: "(The map has a hole in it the shape of a district.)"
@@ -162,18 +184,33 @@ journalNotes:
   - id: j.seed
     if: knows:clue.seed-requisition
     text: "(Her sevens. Her moth. G.15: they count the years from us.)"
+  - id: j.family-on-wall
+    if: knows:clue.family-on-wall
+    text: "(Panel 22: their names, cut in stone. Oske's daughter on Panel 7.)"
   - id: j.oskeliesl
     if: knows:clue.oske-liesl
     text: "(Oske lost someone too. Liesl.)"
+  - id: j.deletions
+    if: knows:clue.deletions
+    text: "(The Moderation Desk takes down what people remember. Sefa Quill's initials on every one.)"
   - id: j.ward
     if: knows:clue.ward-c
     text: "(Ward C was emptied before the fire.)"
+  - id: j.toll-paid
+    if: knows:clue.toll-paid
+    text: "(Wren Bridge was shut the day before the fever reached it, and the bridgekeeper was paid.)"
   - id: j.sand
     if: knows:clue.sand-coffins
     text: "(Sand, not bodies.)"
   - id: j.train
     if: knows:clue.never-ran
     text: "(The 6:10 never ran.)"
+  - id: j.four-bells
+    if: knows:clue.four-bells
+    text: "(Four bells. Gate Nine. Fisk's cart goes up every morning at four.)"
+  - id: j.oske-signed
+    if: knows:clue.oske-signed
+    text: "(Every roster signed H. Oske. And the record of my own death.)"
   - id: j.alive
     if: knows:clue.family-alive
     text: "(Alive. Alive. Alive.)"

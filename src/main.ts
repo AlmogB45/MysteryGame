@@ -27,6 +27,7 @@ import { InfiltrationScene, ReunionScene, EpilogueScene, CreditsScene } from './
 import { PauseScene, SaveLoadScene, SettingsScene, GameOverScene } from './scenes/Overlays';
 import { HandbookScene } from './scenes/Handbook';
 import { PrologueScene } from './scenes/Prologue';
+import { DevScene } from './scenes/Dev';
 import { newSession, sessionFromState } from './app/flow';
 import { defaultFamily } from './sim/state';
 import type { Manifest } from './assets/manifest';
@@ -80,6 +81,7 @@ const scenes: Phaser.Types.Scenes.SceneType[] = [
   HandbookScene,
   PrologueScene,
   GameOverScene,
+  DevScene,
 ];
 if (__DEV_TOOLS__) scenes.push(DebugOverlay);
 
@@ -98,6 +100,14 @@ const game = new Phaser.Game({
   callbacks: {
     postBoot: (g) => {
       if (__DEV_TOOLS__) g.scene.start('Debug');
+      // Developer mode (docs/DEVMODE.md): its badge over every scene, on and off with the setting.
+      const devMode = (on: boolean) => {
+        const running = g.scene.isActive('Dev');
+        if (on && !running) g.scene.start('Dev');
+        else if (!on && running) g.scene.stop('Dev');
+      };
+      devMode(services.settings.devMode);
+      services.onSettings((s) => devMode(s.devMode));
     },
   },
 });

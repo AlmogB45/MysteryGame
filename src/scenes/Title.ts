@@ -6,6 +6,7 @@ import { services } from '../app/services';
 import { t } from '../i18n/i18n';
 import { PAL } from '../ui/palette';
 import { addRain } from '../ui/fx';
+import { toast } from '../ui/widgets';
 
 export class TitleScene extends BaseScene {
   constructor() {
@@ -42,7 +43,25 @@ export class TitleScene extends BaseScene {
     if (latest) {
       this.txt(320, y + 6, `${latest.summary.protagonist} ${latest.summary.surname} — ${latest.summary.act}`, { size: 8, color: PAL.paperShadow, align: 'center' }).setOrigin(0.5, 0);
     }
-    this.txt(632, 350, 'v0.1', { size: 7, color: PAL.sootLight, align: 'right' }).setOrigin(1, 1);
+    // Five taps on the version number turn developer mode on or off (docs/DEVMODE.md): a phone has no F-keys.
+    const ver = this.txt(632, 350, services.settings.devMode ? 'v0.1 · dev' : 'v0.1', { size: 7, color: PAL.sootLight, align: 'right' }).setOrigin(1, 1);
+    let taps = 0,
+      last = 0;
+    this.add
+      .zone(590, 334, 50, 26)
+      .setOrigin(0, 0)
+      .setInteractive()
+      .on('pointerup', () => {
+        const now = this.time.now;
+        taps = now - last < 700 ? taps + 1 : 1;
+        last = now;
+        if (taps < 5) return;
+        taps = 0;
+        const on = !services.settings.devMode;
+        services.updateSettings({ devMode: on });
+        ver.setText(on ? 'v0.1 · dev' : 'v0.1');
+        toast(this, on ? 'Developer mode on: the DEV badge, top left.' : 'Developer mode off.', 'info', 300);
+      });
     this.fadeIn(1200);
   }
 

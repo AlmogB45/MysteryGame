@@ -10,17 +10,18 @@ tutorials:
     section: Basics
     order: 0
     page: |
-      You are a records clerk in Ostrel. People come to your window with two papers — their Identity Booklet and a permit — and ask the Civic Ledger to record it: a move, a job, a visit, rations. You check whether the papers agree with each other and with the rules, and you record them or contest them.
-      The Ledger is law in Anselbury. What it says is true, even when it isn't. Your days are spent at the desk. In the evenings, what you heard and saw in the day is pinned to a cork board in your flat — and what it adds up to is the real story.
+      You are a records clerk in Ostrel. People bring two papers to your window — their Identity Booklet and a permit — and ask the Civic Ledger to record a move, a job, a visit or rations. You check that the papers agree with each other and with the rules. Then you record them, or contest them.
+      In Anselbury the Ledger is law: what it says is true, even when it isn't.
+      By day you work the desk. In the evening, what you heard and saw is pinned to a cork board in your flat. What it adds up to is the real story.
 
   - id: basics.day
     title: How a day goes
     section: Basics
     order: 1
     page: |
-      Morning: the flat. Read the post, listen to the wireless, then go to work. On the way, the Murmur kiosk on the corner shows what the town is saying.
-      Day: the desk. Meet your quota before the five o'clock bell. Every right action pays 4 crowns; an exact correction 5; a clean run of five in a row earns a little more.
-      Evening: the flat. The household pays its own way (rent, bread, coal). The day's notes go up on the cork board: piece them together. Then read, go out, or sleep, and it begins again.
+      Morning: the flat. The post, the wireless, breakfast at the stove if there's money for bread. On the way to work, the corner kiosk sells tea and gossip, and its screens show what the town is saying.
+      Day: the desk. Meet your quota before the five o'clock bell. Every right decision pays 4 crowns, an exact correction 5, and a clean run of five a little more.
+      Evening: the flat again. Rent, bread and coal come out of the tin. The day's notes go up on the cork board for you to piece together. Then read, go out, or sleep.
       Sundays there is no shift, and the evening is longer.
 
   # ------------------------------------------------------------------ The desk
@@ -29,11 +30,11 @@ tutorials:
     section: The desk
     order: 10
     page: |
-      The booth window is at the top of the screen. The clock and the calendar are on the wall; the quota and a key to the permits (their colours) are pinned to the board on the right.
-      Ring the bell on the counter (or press [key:next]) to call the next person in the queue. They say what they want, a tag on the counter says it again in one line, and their papers come under the glass one at a time.
+      The booth window is at the top of the screen. The clock and calendar hang on the wall; your quota and a key to the permit colours are pinned to the board on the right.
+      Ring the bell on the counter (or press [key:next]) to call the next person. They say what they want, a tag on the counter sums it up, and their papers come under the glass one at a time.
     steps:
       - { text: "This is your window. People come up to the glass, say what they want and slide their papers under it.", target: window }
-      - { text: "The clock runs while you work. The bell goes at five. Your quota is pinned up here, with a key to the permits' colours.", target: quota }
+      - { text: "The clock runs while you work, and the bell goes at five. Your quota is pinned up here, with a key to the permit colours.", target: quota }
       - { text: "Ring the bell on the counter, or press [key:next], to call the first person.", target: bell, wait: bell }
 
   - id: desk.powers
@@ -42,25 +43,25 @@ tutorials:
     order: 11
     page: |
       "We don't decide what's true. We decide whether the paper agrees with itself." — H. Oske
-      A clerk has two powers over a record. SO RECORDED (black, [key:stampRecord]): the papers agree; the permit goes to the Ledger as written. CONTESTED (red, [key:stampContest]): the papers do not agree; you say which entry is wrong, and a correction slip carries what is true and what proves it.
-      Matters that are not yours — Q files, the living recorded dead, anything written over — go in Oske's tray, by the door: drag the permit (or the request) into it, or press [key:tray]. The tray is always safe, but it costs time, and Oske notices who sends him work that was theirs.
+      A clerk has two stamps. SO RECORDED (black, [key:stampRecord]): the papers agree, and the permit goes into the Ledger as written.
+      CONTESTED (red, [key:stampContest]): the papers disagree. You say which entry is wrong, and a correction slip carries what is true and what proves it.
+      Some matters are not yours: Q files, the living recorded dead, anything written over. Those go to Oske's tray by the door — drag the permit into it, or press [key:tray]. The tray is always safe, but it costs time, and Oske notices who sends him their own work.
 
   - id: desk.first-case
     title: The thread
     section: The desk
     order: 12
     page: |
-      Two papers come to the window: the bearer's Identity Booklet, which says who they are, and a permit, which says what they want — Residence (green), Work (ochre), Visitation (rose) or Provision (blue). Each permit prints its own condition along its foot. The tag on the counter says the request in one line.
-      To compare two entries, take up the red thread: click the COMPARE box (the spool and pins, bottom left) or press [key:thread]. Then click an entry, then another — on another paper, the calendar, the person at the window, a hand in your notebook — or press CROSS-REFERENCE on a page of the Handbook. The thread says MATCH, MISMATCH or CAN'T COMPARE, and nothing more. Put the thread down the same way. (Right-click or click the bare desk to let go of a loose end. Dragging a paper still moves it.)
-      Hover any entry and it is read out large in a tag by the pointer.
-      The thread never says whether a mismatch matters. Where a permit disagrees with the booklet, the permit is wrong; but the Handbook's EXCEPTIONS list mismatches that are innocent (the Saltmere flood, the boundary of 380).
-      Threads stay on the desk until you clear them. A thread that disagrees is the start of a contest.
+      Two papers come to the window: the Identity Booklet, which says who the bearer is, and a permit, which says what they want — Residence (green), Work (ochre), Visitation (rose) or Provision (blue). Each permit prints its condition along its foot.
+      To compare two entries, take up the red thread: click the COMPARE box (spool and pins, bottom left) or press [key:thread]. Then click one entry and another — on another paper, the calendar, the person at the window, a hand in your notebook — or press CROSS-REFERENCE on a Handbook page.
+      The thread says MATCH, MISMATCH or CAN'T COMPARE, and nothing more. It never says whether a mismatch matters. Where a permit disagrees with the booklet, the permit is wrong; but the Handbook's EXCEPTIONS list the innocent mismatches (the Saltmere flood, the boundary of 380).
+      To let go of a loose end, click the bare desk. Dragging a paper still moves it. Threads stay until you clear them, and a thread that disagrees is the start of a contest.
     steps:
       - { text: "Oske: \"What they want is on the tag. The booklet says who they are; the permit says what they want. Read the two together.\"", target: ticket }
       - { text: "To compare, take up the red thread: click the COMPARE box, or press [key:thread].", target: compare, wait: compare-on }
       - { text: "Click the Name on the permit: a pin goes in.", target: papers, wait: thread-on }
       - { text: "Now click the Name on the booklet. The second pin, and the thread pulled tight.", target: papers, wait: thread-done }
-      - { text: "The thread only says whether they agree. Here they do. The permit's condition, printed at its foot, can be checked the same way — but this one is fine.", target: findings }
+      - { text: "The thread only says whether two entries agree. Here they do. The condition printed at the permit's foot can be checked the same way; this one is fine.", target: findings }
       - { text: "Pick up SO RECORDED ([key:stampRecord]) — or drag it straight from the rack onto the permit.", target: stamps, wait: stamp-picked }
       - { text: "Click on the permit to stamp it — or press and hold to raise the stamp, and let go to bring it down hard.", target: papers, wait: stamped }
 
@@ -69,14 +70,14 @@ tutorials:
     section: The desk
     order: 13
     page: |
-      To contest, pick up CONTESTED ([key:stampContest]). Oske's card asks one question: which entry is wrong? It offers both ends of every thread of yours that disagrees. Click the wrong end: the correction slip fills itself — the other end of the thread is what is true, and the thread is the proof. Then stamp the permit.
-      Choosing the end is the whole of it. Between a permit and a booklet, the booklet is right. Elsewhere the higher authority is usually right — the Ledger over a booklet, a sealed certificate over a letter — but not always, and not every mismatch is a fault.
-      Some faults no thread can show: a paper that isn't there, a figure written over, a note from the archive as your proof. For those, "Circle it myself" takes the pen ([key:pen]): click the wrong entry, then choose the TRUE value and the PROOF on the slip.
-      Right entry, right value, right proof: EXACT, and the correction is pencilled onto the record. Right entry but the wrong value or proof: half-right, and Oske leaves a note. Contest a record that was fine and it counts against you.
+      To contest, pick up CONTESTED ([key:stampContest]). Oske's card asks one question: which entry is wrong? It offers both ends of every thread that disagrees. Click the wrong end and the correction slip fills itself: the other end is what is true, and the thread is the proof. Then stamp the permit.
+      Choosing the end is the whole of it. Between a permit and a booklet, the booklet is right. Elsewhere the higher authority usually wins — the Ledger over a booklet, a sealed certificate over a letter — but not always, and not every mismatch is a fault.
+      Some faults no thread can show: a missing paper, a figure written over, a note from the archive. For those, "Circle it myself" takes the pen ([key:pen]): click the wrong entry, then choose the TRUE value and the PROOF on the slip.
+      Right entry, value and proof: EXACT, and the correction is pencilled onto the record. Right entry but the wrong value or proof: half right, and Oske leaves a note. Contesting a record that was fine counts against you.
     steps:
       - { text: "Oske: \"This one's wrong somewhere. Take up the thread ([key:thread]) and compare the names.\"", target: papers, wait: mismatch }
       - { text: "A mismatch: a slip of the pen. Pick up CONTESTED ([key:stampContest]).", target: stamps, wait: contest-card }
-      - { text: "Which end is wrong? The booklet has it right. Choose the permit's name: the slip takes the true spelling from the other end of your thread.", target: contest, wait: circled }
+      - { text: "Which end is wrong? The booklet is right, so choose the permit's name. The slip takes the true spelling from the other end of your thread.", target: contest, wait: circled }
       - { text: "The slip is clipped on. Now stamp the permit.", target: papers, wait: stamped }
 
   - id: desk.calendar
@@ -94,7 +95,7 @@ tutorials:
     section: The desk
     order: 15
     page: |
-      Q files, the living recorded dead, figures written over: not yours. Most booklets carry no Class at all; one marked Class Q is a Q file. Drag the permit (or the request) into Oske's tray by the door, or press [key:tray]. Don't stamp it.
+      Q files, the living recorded dead and figures written over are not yours. Most booklets carry no Class at all; one marked Class Q is a Q file. Drag the permit into Oske's tray by the door, or press [key:tray]. Don't stamp it.
     steps:
       - { text: "Oske: \"See that red Q on the booklet? Q comes to me — drag the permit into my tray. Don't stamp it.\"", target: tray, wait: tray }
 
@@ -112,17 +113,17 @@ tutorials:
     section: The desk
     order: 17
     page: |
-      One wrong action a day is a warning. After that each costs Standing and pay. Five right in a row earns a little more. A contest for the wrong reason pays less; an exact correction pays more.
-      Fewer people come to the window than before, and each takes thinking. The clock matters, but rushing costs more than slowness.
+      One wrong decision a day is a warning. After that, each costs Standing and pay. Five right in a row earns a little more; a contest for the wrong reason pays less; an exact correction pays more.
+      Not many people come to the window, and each one takes thought. The clock matters, but rushing costs more than going slowly.
     steps:
-      - { text: "One wrong action a day is a warning; after that, Standing and pay. An exact correction pays a little more.", target: quota }
+      - { text: "One wrong decision a day is a warning; after that it costs Standing and pay. An exact correction pays a little more.", target: quota }
 
   - id: desk.question
     title: Questioning
     section: The desk
     order: 18
     page: |
-      When a thread shows a mismatch, QUESTION ([key:question]) puts it to the person at the window. A slip of the pen gets an honest "can you put it right?". Papers that belong to someone else get a nervous one. Questioning costs two minutes.
+      When a thread shows a mismatch, QUESTION ([key:question]) puts it to the person at the window. An honest slip of the pen gets an honest answer; papers that belong to someone else get a nervous one. Questioning costs two minutes.
     steps:
       - { text: "A mismatch. Press [key:question] or click QUESTION to ask them about it. How they answer is a clue.", target: question }
 
@@ -140,7 +141,7 @@ tutorials:
     section: The desk
     order: 20
     page: |
-      Every paper has a dog-eared corner at the top right. Hover it and it lifts; click it and the paper folds to a small slip with its title and name. Click the slip's corner to open it again.
+      Every paper has a dog-eared corner at the top right. Click it and the paper folds to a small slip with its title and name; click the slip's corner to open it again.
       With the keyboard: [key:focusNext] / [key:focusPrev] move between papers, [key:corner] folds the one in focus. On a gamepad: the bumpers, and Y.
       TIDY ([key:tidy]) folds everything except the permit (or the request) and stacks it neatly.
     steps:
@@ -151,8 +152,8 @@ tutorials:
     section: The desk
     order: 21
     page: |
-      Click the terminal or press [key:terminal]. Search by name or Ledger number. PRINT a record and it drops onto your desk: thread it, cite it, take a true value from it.
-      Some records are restricted. Looking at them is logged.
+      Click the terminal or press [key:terminal]. Search by name or Ledger number. PRINT a record and it drops onto your desk, where you can thread it, cite it and take a true value from it.
+      Some records are restricted. Looking at them is logged, and someone reads the log.
     steps:
       - { text: "The Civic Ledger. When the truth is only in the Ledger, print it: then you can thread it and cite it.", target: terminal }
 
@@ -175,7 +176,7 @@ tutorials:
     order: 30
     if: tool:magnifier
     page: |
-      [key:lamp]. Held over a paper, the lamp rakes across it: figures written over show a second impression, and a blotter gives up what was written on it.
+      The lamp ([key:lamp]), held over a paper, rakes light across it: figures written over show a second impression, and a blotter gives up what was written on it.
     steps:
       - { text: "The lamp ([key:lamp]). Hold it over a paper: written-over figures show, and blotters give up their impressions.", target: lamp }
 
@@ -185,7 +186,7 @@ tutorials:
     order: 31
     if: tool:phone
     page: |
-      When it rings, click it. Calls come between cases.
+      When it rings, click it. Calls come between cases, and some of them matter.
     steps:
       - { text: "The telephone. When it rings, pick it up between cases.", target: phone }
 
@@ -233,9 +234,9 @@ tutorials:
     section: Evenings
     order: 40
     page: |
-      After work, the flat. The household book keeps itself now: rent, bread and coal come out of the tin at night, while there's money in it. Now and then the purse asks a plain question — a neighbour's medicine, a collection — and you answer yes or no.
-      The evening's work is the cork board by the window. What you heard and saw today goes up on it as notes; on the sheet, piece them together. When you've a moment left: her letters, the archive, the Wall, the kiosk. Sundays give you more.
-      Fatigue builds up. Above 60 the papers blur and the clock runs fast. Sleep brings it down — less in a cold flat.
+      After work, the flat. Rent, bread and coal come out of the tin at night while there's money in it. Now and then the purse asks a plain question — a neighbour's medicine, a collection — and you answer yes or no.
+      The evening's work is the cork board by the window. What you heard and saw today goes up on it as notes; on the sheet, you piece them together. With time to spare: her letters, the archive, the Wall, the kiosk. Sundays give you more.
+      Fatigue builds up. Above 60 the papers blur and the clock runs fast. Sleep brings it down (less in a cold flat); breakfast at the stove and tea at the kiosk take the edge off in the morning.
     steps:
       - { text: "The cork board. Every evening, what you heard and saw today is pinned up there. It's how you find out what really happened.", target: board }
       - { text: "Her letters are in the biscuit tin. Reading them teaches you her hand.", target: tin }
@@ -253,11 +254,24 @@ tutorials:
     section: Evenings
     order: 42
     page: |
-      The flat in the morning: the post on the mat, the wireless, the window. Read what comes; some of it is bills, some of it isn't. Then go to work.
+      The flat in the morning: the post on the mat, the wireless, the window. Read what comes; some of it is bills, some of it isn't.
+      Breakfast at the stove takes the edge off fatigue: bread and dripping for a crown, or tea for nothing. His notebook on the table keeps what he knows so far, in his own words. The rent tin on the mantel says what's left.
+      Look around: the things in the flat remember more than he says. Then the door; work starts at eight.
     steps:
       - { text: "Morning. The post is on the mat: bills, letters, the paper.", target: post }
-      - { text: "The wireless has the news, when it isn't playing dance music.", target: radio }
-      - { text: "When you're ready, the door. Work starts at eight; the corner kiosk is on the way.", target: door }
+      - { text: "Breakfast at the stove: bread for a crown, or just tea. A tired clerk reads blurred papers.", target: stove }
+      - { text: "His notebook on the table: what he knows so far. Look in it whenever the story feels far away.", target: notebook }
+      - { text: "When you're ready, the door. Work starts at eight, and the corner kiosk is on the way.", target: door }
+
+  - id: street.kiosk
+    title: The corner kiosk
+    section: Evenings
+    order: 43
+    page: |
+      Vida Prest keeps the kiosk on the corner of Coalgate: tea from an urn, yesterday's papers, and the Murmur's screens.
+      Tea costs a crown and takes the edge off fatigue before the desk. Ask her what's being said: the street's talk, and often the very thing worth asking about next. What's worth keeping goes on your board.
+    steps:
+      - { text: "Vida Prest's kiosk: tea from the urn, the Murmur's screens, and whatever she's heard this morning. A tip worth keeping goes on your board.", target: kiosk }
 
   # ------------------------------------------------------------------ Investigation
   - id: murmur.kiosk
@@ -276,7 +290,7 @@ tutorials:
     order: 51
     if: tool:pinboard
     page: |
-      Your cork board. What people told you, the cases that stayed with you, the papers you threaded, posts copied at the Murmur and cards from the archive are pinned here as notes, newest first; today's have red pins. Click a card to read it all. Drag from one card's pin to another to tie them: the thread says what they share.
+      Your cork board. What people told you, the cases that stayed with you, the papers you threaded, posts copied from the Murmur and cards from the archive are pinned here as notes, newest first; today's have red pins. Click a card to read it. Drag from one card's pin to another to tie them, and the thread says what they share.
       PIECE IT TOGETHER opens the sheet: sentences with blanks. Fill a blank by dragging a note onto it, or by choosing from what you know. When three of your answers are right, they become certain together — and it adds up. It never tells you which answer is wrong.
       Some of what you prove changes what happens next.
     steps:
@@ -301,12 +315,12 @@ tutorials:
     if: day>=12
     page: |
       The Customs House by night. The PLAN shows the building cut open: where you are, and Arno's lantern on his round (tea in the Lodge, then every floor; his round is pinned up in the Hall). Click a room to walk there; LOOK to go into the room you are in.
-      Time passes only when you do something: a minute to cross a room, two for the stairs, a minute to read or try a lock. One room before he arrives you will hear him. Hide (H) somewhere in the room, or go another way. In the same room, unhidden, you are caught.
-      Rooms are dark. The LAMP (L) reads what is too dark to read, but light under a door brings him to see, and so do loud things. The last tram is at ten.
+      Time passes only when you act: a minute to cross a room, two for the stairs, a minute to read or try a lock. You will hear him one room before he arrives. HIDE somewhere in the room, or go another way. If he walks in and you are not hidden, you are caught.
+      Rooms are dark. The LAMP reads what is too dark to read, but light under a door brings him to look, and so do loud things. The last tram is at ten.
       Some rooms keep a puzzle: a lock, and somewhere in the building the thing that opens it.
     steps:
       - { text: "The building cut open, by night. You are the small light figure; Arno's lantern walks his round. Click a room to go there; LOOK (ENTER) to go into the room you're in.", anchor: plan }
-      - { text: "Time passes only as you act. You'll hear him one room before he comes in: hide (H) or leave. The lamp (L) reads in the dark, but he sees light under a door. The last tram goes at ten.", anchor: hud }
+      - { text: "Time passes only as you act. You'll hear him one room before he comes in: HIDE, or leave. The LAMP reads in the dark, but he sees light under a door. The last tram goes at ten.", anchor: hud }
 
   - id: plan.intro
     title: The plan

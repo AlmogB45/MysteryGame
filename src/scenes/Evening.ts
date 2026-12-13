@@ -6,6 +6,7 @@
 import { RoomScene } from './RoomScene';
 import { Coach } from '../ui/Coach';
 import { offerSurprise } from '../ui/SurpriseCard';
+import { offerThought } from '../ui/errands';
 import { services } from '../app/services';
 import { PAL } from '../ui/palette';
 import { openLetters } from '../ui/reading';
@@ -82,6 +83,7 @@ export class EveningScene extends RoomScene {
     // day moved on with it unanswered.
     this.data.set('sleeping', false);
     if (sim.day <= 35) offerSurprise(this, sim, 'evening', 2600, () => this.coach.active || !!this.dialogue || !!this.modal || !!this.data.get('sleeping'));
+    if (sim.day <= 35) offerThought(this, 'evening', () => this.coach.active || !!this.dialogue || !!this.modal || !!this.data.get('sleeping') || !!this.data.get('surprise') || !!this.data.get('remembering'), 3600);
     const beats = (sim.planFor().script?.evening ?? []).filter((id) => !sim.state.flags[`seen:${id}`]);
     for (const b of beats) sim.setFlag(`seen:${b}`);
     // Her hand came up the tube and he never matched it at the desk: at home, beside her letters, he

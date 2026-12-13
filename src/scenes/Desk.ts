@@ -406,10 +406,9 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.coach.anchor('slip', SLIP.x - 2, SLIP.y - 2, SLIP.w + 4, SLIP.h + 4);
     this.coach.anchor('findings', SLIP.x - 2, SLIP.y - 2, SLIP.w + 4, SLIP.h + 4);
     this.coach.anchor('papers', 148, 146, 336, 212);
-    if (__DEV_TOOLS__) {
-      this.truthText = this.txt(160, 148, '', { face: 'terminal', size: 7, color: 0xff6060 }).setDepth(9000);
-      this.truthText.setBackgroundColor('#000000aa');
-    }
+    // The answer, for testing (F3 in dev builds; "Show the answers" in developer mode, docs/DEVMODE.md).
+    this.truthText = this.txt(150, 148, '', { face: 'terminal', size: 7, color: 0xff7060, wrap: 330 }).setDepth(9000).setVisible(false);
+    this.truthText.setBackgroundColor('#000000cc').setPadding(3, 2, 3, 2);
   }
 
   private buildStamps(): void {
@@ -2439,15 +2438,18 @@ export class DeskScene extends BaseScene implements DeskHost {
   private showTutorial(lines: string[]): void {
     this.tutorialCard?.destroy();
     const c = this.add.container(338, 82).setDepth(1500);
-    const text = this.txt(8, 6, lines.map((l) => `• ${keyed(l)}`).join('\n'), { face: 'hand', size: 6.5, color: PAL.inkBlue, wrap: 268, lineSpacing: 1 });
-    const h = Math.min(160, text.height + 14);
+    // Printed, not pencilled: the handwriting face at this size was hard to read (B-132). A heading says
+    // whose note it is; the lines are set a little apart.
+    const head = this.txt(10, 5, "OSKE'S NOTE", { face: 'label', size: 5.5, color: PAL.stampRed });
+    const text = this.txt(10, 16, lines.map((l) => `• ${keyed(l)}`).join('\n'), { face: 'ui', size: 7.5, color: 0x1c1a16, wrap: 276, lineSpacing: 4 });
+    const h = Math.min(136, text.height + 24);
     // Pinned on the wall above the desk, its foot on the dado rail: over the clock and the board, never
     // over the papers it is talking about (it used to hide the booklet's head and the terminal).
     c.setY(Math.max(4, 140 - h));
     const bg = this.add.rectangle(0, 0, 296, h, 0xf2e6a0, 0.97).setOrigin(0, 0).setStrokeStyle(1, PAL.paperDark);
-    const close = this.txt(288, 2, '✕', { size: 7, color: PAL.inkSoft }).setInteractive({ useHandCursor: true });
+    const close = this.txt(284, 2, '✕', { size: 8, color: PAL.inkSoft }).setInteractive({ useHandCursor: true });
     close.on('pointerup', () => c.destroy());
-    c.add([bg, text, close]);
+    c.add([bg, head, text, close]);
     c.setAlpha(0);
     this.tweens.add({ targets: c, alpha: 1, duration: 300 });
     this.tutorialCard = c;
@@ -2471,6 +2473,25 @@ export class DeskScene extends BaseScene implements DeskHost {
   }
 
   /** Timer off: the window closes when the clerk says so (the quota still counts). */
+  /** Developer mode: play the case in front of the clerk the right way (the stamp comes down as usual). */
+  devSolve(): string {
+    const c = this.shift.current;
+    if (!c || this.deskState !== 'serving') return 'No case at the window.';
+    this.closeContestCard();
+    const sol = solveCase(this.shift, c);
+    if (sol.action === 'TRAY') {
+      this.toTray();
+      return "To Oske's tray.";
+    }
+    this.testPress(sol.action);
+    return `${ACTION_LABEL[sol.action]}${sol.slip ? ` — ${sol.slip.field.split('.').pop()}: ${sol.slip.value ?? '—'}` : ''}`;
+  }
+
+  /** Developer mode: close the day now (the report, then the evening). */
+  devEndShift(): void {
+    this.endOfDay();
+  }
+
   private endShiftByHand(): void {
     if (services.settings.timer !== 'off' || this.deskState !== 'idle' || this.dialogue || this.overlay) return;
     this.endOfDay();

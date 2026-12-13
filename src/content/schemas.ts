@@ -734,6 +734,38 @@ export const StreetLineSchema = z.object({
   text: z.string(),
 });
 
+/**
+ * Round 11 (docs/ROUND11.md): what he thinks away from the desk, as it happens — "Odd. Nobody moves that
+ * fast in Ostrel." Shown once, on coming into a place, on the days (and conditions) it fits.
+ */
+export const AsideSchema = z.object({
+  id: z.string(),
+  where: z.enum(['morning', 'street', 'evening', 'night']),
+  minDay: z.number().int().default(1),
+  maxDay: z.number().int().default(37),
+  if: z.string().optional(),
+  text: z.string(),
+});
+
+/** What the kiosk keeper says over the counter, a line a morning; a hint worth keeping goes on the board. */
+export const KioskLineSchema = z.object({
+  day: z.number().int(),
+  if: z.string().optional(),
+  text: z.string(),
+  /** Pinned on the board as a note. */
+  note: z.boolean().default(false),
+  learn: z.array(z.string()).default([]),
+});
+
+/** Things in the flat. Each object reads its last line whose day and condition hold. */
+export const HomeObjectSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  lines: z
+    .array(z.object({ minDay: z.number().int().default(1), maxDay: z.number().int().default(37), if: z.string().optional(), text: z.string() }))
+    .min(1),
+});
+
 /** The seven o'clock broadcast, read on the wireless in the evening. */
 export const BroadcastSchema = z.object({ day: z.number().int().optional(), if: z.string().optional(), lines: z.array(z.string()).min(1) });
 
@@ -871,6 +903,9 @@ export const ContentFileSchema = z
     streetLines: z.array(StreetLineSchema).optional(),
     broadcasts: z.array(BroadcastSchema).optional(),
     night: NightSchema.optional(),
+    asides: z.array(AsideSchema).optional(),
+    kiosk: z.array(KioskLineSchema).optional(),
+    homeObjects: z.array(HomeObjectSchema).optional(),
   })
   .strict();
 
@@ -902,6 +937,9 @@ export type LetterParts = z.infer<typeof LetterPartsSchema>;
 export type Arc = z.infer<typeof ArcSchema>;
 export type StreetLine = z.infer<typeof StreetLineSchema>;
 export type Broadcast = z.infer<typeof BroadcastSchema>;
+export type Aside = z.infer<typeof AsideSchema>;
+export type KioskLine = z.infer<typeof KioskLineSchema>;
+export type HomeObject = z.infer<typeof HomeObjectSchema>;
 export type Effects = z.infer<typeof EffectsSchema>;
 export type Dialogue = z.infer<typeof DialogueSchema>;
 export type AuthoredCase = z.infer<typeof AuthoredCaseSchema>;

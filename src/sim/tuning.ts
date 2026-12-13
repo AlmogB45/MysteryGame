@@ -97,6 +97,16 @@ export const TUNING = {
     cartBribe: 20,
   },
 
+  /**
+   * Round 11 (docs/ROUND11.md): the flat and the street. Breakfast at the stove and tea at the kiosk take
+   * the edge off fatigue (which blurs papers and hurries the clock at the desk); each once a morning.
+   */
+  round11: {
+    breakfast: { cost: 1, fatigue: -6, health: 1 },
+    teaAtHome: { fatigue: -2 },
+    kioskTea: { cost: 1, fatigue: -4 },
+  },
+
   /** Round 9's day mechanics (docs/ROUND9.md §2). */
   round9: {
     /** The generator starts (power cut); Oske goes back in (watched). */

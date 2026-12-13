@@ -20,6 +20,15 @@ Playtest Round 1 (= milestone M9) was complete when this round began.
 
 None.
 
+## Round 11 — readable lessons, thoughts, the flat and the street, 13.XII.2026
+
+| ID | What the player hit | Fix |
+|---|---|---|
+| B-132 | Tutorial cards were a wall of 7-px text (a whole lesson in one card), and Oske's desk note was in a small handwriting face | Cards wider with 8.5-px type, a page lesson shown a paragraph at a time; the note printed at 7.5 px |
+| B-133 | On a busy morning the street's caption ran three lines, under the "To work ›" button | The button stands above the caption strip |
+| B-134 | (Found in testing) a thought shown over an open card covered it | Thoughts sit under cards and lessons (depth 1950) |
+| B-135 | (Found in testing) the notebook of what he knows ran off the top of the screen by Act III | It reads a page at a time, newest first |
+
 ## Round 10 — mobile, 13.XII.2026
 
 Found by playing in WebKit as an iPhone 14 Pro Max and an iPad, sideways, with touch (`tools/mobile-tour.ts`,

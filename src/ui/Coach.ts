@@ -11,7 +11,23 @@ import { keyed } from './keys';
 import type { Tutorial } from '../content/schemas';
 import { PAL } from './palette';
 
-const CARD_W = 214;
+/** Wide enough for a dozen words a line at the card's size (it used to be 214, with 7-px type). */
+const CARD_W = 262;
+
+type Step = { text: string; target?: string; wait?: string };
+
+/**
+ * A lesson's steps. A lesson written as a page (no steps) is shown a paragraph at a time: the whole page in
+ * one card was a wall of small text (B-132).
+ */
+function stepsOf(t: Tutorial): Step[] {
+  if (t.steps.length) return t.steps;
+  const paras = t.page
+    .split('\n')
+    .map((p) => p.trim())
+    .filter(Boolean);
+  return (paras.length ? paras : [t.page]).map((text) => ({ text }));
+}
 
 export class Coach {
   private anchors = new Map<string, Phaser.Geom.Rectangle>();
@@ -48,7 +64,7 @@ export class Coach {
 
   /** Is the lesson waiting for "Next" (rather than for the player to act)? Keys are held back then. */
   get blocking(): boolean {
-    return !!this.lesson && !this.lesson.steps[this.step]?.wait;
+    return !!this.lesson && !stepsOf(this.lesson)[this.step]?.wait;
   }
 
   seen(id: string): boolean {
@@ -78,7 +94,7 @@ export class Coach {
 
   /** A UI event happened (bell, inspect-on, finding, stamped…). Advances a waiting step. */
   event(name: string): void {
-    const steps = this.lesson?.steps ?? [];
+    const steps = this.lesson ? stepsOf(this.lesson) : [];
     const st = steps[this.step];
     if (st?.wait === name) return this.next();
     // A clerk who does the next thing while still reading this card ("Read the request first", then
@@ -106,7 +122,7 @@ export class Coach {
   private next(): void {
     if (!this.lesson) return;
     this.step++;
-    if (this.step >= Math.max(1, this.lesson.steps.length)) {
+    if (this.step >= stepsOf(this.lesson).length) {
       this.markSeen(this.lesson.id);
       this.lesson = null;
       this.clear();
@@ -135,7 +151,7 @@ export class Coach {
     const t = this.lesson;
     if (!t) return;
     const sc = this.scene;
-    const steps = t.steps.length ? t.steps : [{ text: t.page, target: undefined, wait: undefined }];
+    const steps = stepsOf(t);
     const st = steps[this.step]!;
     const target = st.target ? this.anchors.get(st.target) : undefined;
     const layer = sc.add.container(0, 0).setDepth(9500);
@@ -159,8 +175,11 @@ export class Coach {
       layer.add(dim);
     }
     // The card: beside the target, never on top of it.
-    const body = sc.txt(10, 22, this.text(st.text), { face: 'ui', size: 7, color: PAL.ink, wrap: CARD_W - 20, lineSpacing: 2 });
-    const h = body.height + 46;
+    // Readable: 8.5-px type, open leading, dark ink on warm paper. A quotation (Oske's words) is set apart
+    // in italic.
+    const said = /^["“]/.test(st.text.trim());
+    const body = sc.txt(12, 24, this.text(st.text), { face: 'ui', size: 8.5, color: 0x1c1a16, wrap: CARD_W - 24, lineSpacing: 4, italic: said });
+    const h = body.height + 52;
     let cx = 320 - CARD_W / 2,
       cy = 180 - h / 2;
     if (target) {
@@ -173,19 +192,21 @@ export class Coach {
     const card = sc.add.container(Math.round(cx), Math.round(cy));
     const bg = sc.add.graphics();
     bg.fillStyle(0x000000, 0.35).fillRect(3, 3, CARD_W, h);
-    bg.fillStyle(0xf4ecd0, 1).fillRect(0, 0, CARD_W, h);
+    bg.fillStyle(0xf7f0dc, 1).fillRect(0, 0, CARD_W, h);
     bg.lineStyle(1, PAL.ink, 1).strokeRect(0.5, 0.5, CARD_W - 1, h - 1);
-    bg.fillStyle(PAL.stampRed, 1).fillRect(0, 0, 3, h);
-    const head = sc.txt(10, 6, `${t.title.toUpperCase()}${steps.length > 1 ? `  ·  ${this.step + 1}/${steps.length}` : ''}`, { face: 'label', size: 5.5, color: PAL.stampRed });
+    bg.fillStyle(PAL.stampRed, 1).fillRect(0, 0, 4, h);
+    bg.lineStyle(1, 0xd8ccb0, 1).lineBetween(10, 19.5, CARD_W - 10, 19.5);
+    const head = sc.txt(12, 6, t.title.toUpperCase(), { face: 'label', size: 6.5, color: PAL.stampRed });
     card.add([bg, head, body]);
-    const by = h - 20;
+    if (steps.length > 1) card.add(sc.txt(CARD_W - 10, 7, `${this.step + 1} of ${steps.length}`, { face: 'label', size: 5.5, color: PAL.inkFaded }).setOrigin(1, 0));
+    const by = h - 22;
     if (st.wait) {
-      card.add(sc.txt(10, by + 3, '(go on — do it)', { face: 'hand', size: 6.5, color: PAL.inkSoft }));
+      card.add(sc.txt(12, by + 3, 'Go on — do it.', { face: 'ui', size: 7, color: PAL.inkSoft, italic: true }));
     } else {
-      const nb = sc.button(CARD_W - 64, by, this.step + 1 >= steps.length ? 'Got it' : 'Next ▸', () => this.next(), { w: 56, h: 14, size: 7, face: 'label', bg: PAL.lamp, bgHover: PAL.highlight, border: PAL.ink });
+      const nb = sc.button(CARD_W - 70, by, this.step + 1 >= steps.length ? 'Got it' : 'Next ▸', () => this.next(), { w: 62, h: 16, size: 7.5, face: 'label', bg: PAL.lamp, bgHover: PAL.highlight, border: PAL.ink });
       card.add(nb.container);
     }
-    const skip = sc.txt(st.wait ? CARD_W - 40 : CARD_W - 104, by + 3, 'skip', { face: 'label', size: 5, color: PAL.inkFaded }).setInteractive({ useHandCursor: true });
+    const skip = sc.txt(st.wait ? CARD_W - 46 : CARD_W - 118, by + 4, 'Skip lesson', { face: 'label', size: 5.5, color: PAL.inkFaded }).setInteractive({ useHandCursor: true });
     skip.on('pointerup', () => this.dismiss());
     card.add(skip);
     layer.add(card);

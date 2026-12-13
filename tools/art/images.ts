@@ -7,8 +7,9 @@ import { Rng } from '../../src/sim/rng/rng';
 import { PAL, mix } from '../../src/ui/palette';
 import { paintFlat, paintKioskScreen, paintStreet } from './rooms';
 import { paintArchive, paintBooth, paintDeskSurface } from './office';
+import { paintCemetery, paintHeadstone, paintMourner } from './cemetery';
 import { paintCutaway, paintNightCellar, paintNightClerks, paintNightHall, paintNightLanding, paintNightLodge, paintNightMaps, paintNightOske, paintNightStrong, paintNightTube } from './night';
-import { bricks, planks, terraces, smoke, person, tree, headstoneShape, paper, heron, vignette } from './paint';
+import { bricks, planks, terraces, smoke, person, tree, paper, heron, vignette } from './paint';
 import {
   PORTRAIT_W,
   PORTRAIT_SKIN,
@@ -158,79 +159,6 @@ const figFamily: ImageGen = (w, h) => {
   person(r, fw * 2 + 24, 95, 56, ink, { child: true, coatColor: mix(PAL.sepia, PAL.sepiaDark, 0.4) });
   person(r, fw * 3 + 24, 95, 46, ink, { child: true, dress: true, coatColor: mix(PAL.sepia, PAL.sepiaDark, 0.1) });
   person(r, fw * 4 + 24, 95, 34, ink, { child: true, coatColor: mix(PAL.sepia, PAL.sepiaDark, 0.3) });
-  return r;
-};
-
-const bgCemetery: ImageGen = (w, h, rng) => {
-  const r = new Raster(w, h);
-  r.vgrad(0, 0, w, 200, PAL.coldDark, PAL.coldLight, 8);
-  // the Rise in fog
-  r.poly([[0, 170], [120, 120], [300, 110], [480, 118], [640, 130], [640, 200], [0, 200]], mix(PAL.cold, PAL.coldLight, 0.4));
-  // cemetery wall
-  r.rect(0, 175, w, 20, PAL.stoneDark);
-  for (let x = 0; x < w; x += 14) r.rect(x, 173, 12, 3, PAL.stone);
-  // ground
-  r.vgrad(0, 195, w, h - 195, mix(PAL.greenDark, PAL.cold, 0.5), mix(PAL.greenDark, PAL.coldDark, 0.6), 6);
-  // rows of headstones receding
-  for (let row = 0; row < 4; row++) {
-    const y = 200 + row * 18;
-    const s = 0.5 + row * 0.22;
-    for (let x = rng.int(-10, 20); x < w; x += Math.floor(40 * s) + rng.int(0, 20)) {
-      if (row >= 2 && x > 220 && x < 420) continue; // keep the centre clear
-      const hw = Math.floor(12 * s),
-        hh = Math.floor(22 * s);
-      headstoneShape(r, x, y - hh, hw, hh, { base: mix(PAL.stoneDark, PAL.stone, 0.4 + row * 0.1), dark: PAL.coldDark, light: PAL.stoneLight });
-    }
-  }
-  tree(r, 560, 250, 150, PAL.coldDark, null, rng);
-  // puddles
-  for (let i = 0; i < 6; i++) r.ellipse(rng.int(0, w), rng.int(300, 355), rng.int(10, 30), 2, PAL.coldLight, 120);
-  // rain haze
-  for (let i = 0; i < 900; i++) {
-    const x = rng.int(0, w),
-      y = rng.int(0, h);
-    r.line(x, y, x - 1, y + 5, PAL.rain, 60);
-  }
-  vignette(r, 150);
-  return r;
-};
-
-const imgHeadstone: ImageGen = (w, h, rng) => {
-  const r = new Raster(w, h);
-  // base plinth
-  r.rect(4, h - 18, w - 8, 18, PAL.stoneDark);
-  r.rect(4, h - 18, w - 8, 2, PAL.stone);
-  headstoneShape(r, 14, 0, w - 28, h - 16, { base: PAL.stone, dark: PAL.stoneDark, light: PAL.stoneLight });
-  r.speckle(14, 10, w - 28, h - 30, PAL.stoneDark, 0.025, rng, 70);
-  r.speckle(14, 10, w - 28, h - 30, PAL.stoneLight, 0.02, rng, 70);
-  // carved border line
-  const inset = 8;
-  const rad = Math.floor((w - 28) / 2) - inset;
-  r.ring(w / 2, rad + inset, rad, PAL.stoneDark, 1);
-  r.rect(14 + inset, rad + inset, 1, h - 16 - rad - inset * 2, PAL.stoneDark);
-  r.rect(w - 15 - inset, rad + inset, 1, h - 16 - rad - inset * 2, PAL.stoneDark);
-  r.rect(14 + inset, h - 16 - inset, w - 28 - inset * 2, 1, PAL.stoneDark);
-  // clear the upper half of the ring interior so text sits on stone
-  // moss at the base
-  for (let i = 0; i < 80; i++) r.set(rng.int(14, w - 14), h - 18 - rng.int(0, 8), mix(PAL.greenDark, PAL.cold, 0.3));
-  // rain streaks
-  for (let i = 0; i < 18; i++) {
-    const x = rng.int(18, w - 18);
-    r.rect(x, rng.int(10, 40), 1, rng.int(10, 60), PAL.stoneDark, 50);
-  }
-  return r;
-};
-
-const figMourner: ImageGen = (w, h) => {
-  const r = new Raster(w, h);
-  // from behind: long coat, hat, holding flowers at his side
-  person(r, w / 2, h - 1, h - 4, PAL.sootDark, { hat: true, coatColor: mix(PAL.sootDark, PAL.coldDark, 0.3) });
-  // flowers
-  r.line(w / 2 + 8, h * 0.55, w / 2 + 14, h * 0.42, PAL.greenDark);
-  r.line(w / 2 + 8, h * 0.55, w / 2 + 11, h * 0.4, PAL.greenDark);
-  for (const [fx, fy] of [[w / 2 + 14, h * 0.4], [w / 2 + 11, h * 0.38], [w / 2 + 16, h * 0.44]] as [number, number][]) {
-    r.circle(fx, fy, 2, mix(PAL.gold, PAL.cold, 0.35));
-  }
   return r;
 };
 
@@ -1278,9 +1206,9 @@ export const IMAGE_GENERATORS: Record<string, ImageGen> = {
   'img.portrait_photo': imgPortraitPhoto,
   'img.photo_frame': imgPhotoFrame,
   'fig.family': figFamily,
-  'bg.cemetery': bgCemetery,
-  'img.headstone': imgHeadstone,
-  'fig.mourner': figMourner,
+  'bg.cemetery': (w, h, rng) => paintCemetery(w, h, rng),
+  'img.headstone': (w, h, rng) => paintHeadstone(w, h, rng),
+  'fig.mourner': (w, h) => paintMourner(w, h),
   'bg.home_morning': bgHomeMorning,
   'bg.home_night': bgHomeNight,
   'bg.street': (w, h, rng) => paintStreet(w, h, rng),

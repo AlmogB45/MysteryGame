@@ -1,0 +1,387 @@
+# Round 11 (docs/ROUND11.md): his thoughts as they happen, away from the desk; the kiosk keeper's line
+# each morning; the things in the flat. Restrained, like the margin thoughts: a sentence or three.
+#
+# asides: shown once, when he comes into a place (where: morning | street | evening | night) on a day in
+#   minDay..maxDay whose condition holds; at most one a place a day. They notice: something amiss, a
+#   thing that doesn't add up, the next door to try. They never say what the answer is.
+asides:
+  # ---- morning, the flat ----
+  - id: a.m.envelope
+    where: morning
+    minDay: 1
+    maxDay: 1
+    text: "Provision Records, he applied for. The envelope says Closed Records. Somewhere a clerk read his name and chose another door for him. He would like to know why."
+  - id: a.m.one-cup
+    where: morning
+    minDay: 2
+    maxDay: 3
+    text: "One cup. Fifteen years, and his hand still goes to the shelf for four."
+  - id: a.m.calendar
+    where: morning
+    minDay: 3
+    maxDay: 3
+    text: "He has to look at the calendar now. For fifteen years the days didn't need names. Now each one has a quota."
+  - id: a.m.sunday
+    where: morning
+    minDay: 7
+    maxDay: 7
+    text: "Sunday. No office. The flat is very large on a Sunday."
+  - id: a.m.coyle
+    where: morning
+    minDay: 4
+    maxDay: 5
+    if: knows:person.coyle
+    text: "A woman stood at his window, alive, and the Ledger says she died in 386. He keeps turning it over. If the Ledger can be wrong about her, what else does it say?"
+  - id: a.m.saturday
+    where: morning
+    minDay: 6
+    maxDay: 6
+    text: "Saturday. In the old days, Saturday was the lock: {children} on the balance beam, {spouse} with the flask. He goes the other way round on Saturdays now."
+  - id: a.m.why-ours
+    where: morning
+    minDay: 8
+    maxDay: 9
+    text: "Every district had the fever. Every district buried children. Only our office keeps the Remembrance files. Why only ours?"
+  - id: a.m.pela
+    where: morning
+    minDay: 9
+    maxDay: 10
+    text: "Pela, Pella. Oske took that file as if it were hot. A spelling doesn't need care. Something in that file does."
+  - id: a.m.pim-cup
+    where: morning
+    minDay: 13
+    maxDay: 13
+    text: "Pim's cup was still warm on the radiator when the notice said he'd gone. Nobody in Ostrel gets transferred before their tea goes cold. Nobody."
+  - id: a.m.brannock
+    where: morning
+    minDay: 14
+    maxDay: 14
+    text: "The basement door on Customs Lane, Brannock's note says. Evenings. He reads it again over the tea, as if it might have changed in the night."
+  - id: a.m.withdrawn
+    where: morning
+    minDay: 15
+    maxDay: 17
+    if: knows:clue.withdrawn-order
+    text: "Withdrawn, the register said. Board of Health order. Not deceased. A girl who died in a fire does not need to be taken off a school roll first."
+  - id: a.m.map
+    where: morning
+    minDay: 18
+    maxDay: 19
+    if: knows:clue.map-blank
+    text: "Every edition of the map agrees about everything except the one place no one may go. Maps don't forget a hill. Someone told them to."
+  - id: a.m.tube
+    where: morning
+    minDay: 19
+    maxDay: 19
+    text: "Pim used to joke that once a month a capsule came up the tube to the wrong desk, always from the same nowhere address. He finds he has been thinking about that joke all night."
+  - id: a.m.her-hand
+    where: morning
+    minDay: 20
+    maxDay: 21
+    if: knows:clue.seed-requisition
+    text: "Crossed sevens. A small moth where the full stop should be. He has seen that hand on a thousand shopping lists. It isn't possible. He reads it again anyway, by the window, before the kettle."
+  - id: a.m.wall
+    where: morning
+    minDay: 21
+    maxDay: 23
+    if: knows:clue.family-on-wall
+    text: "Panel 22: their names in a row, cut deep. And Oske at Panel 7, his hand on one name, the way you touch a sleeping face. He hadn't known Oske had anyone to lose."
+  - id: a.m.if
+    where: morning
+    minDay: 22
+    maxDay: 24
+    text: "If they were alive — he stops himself there, every morning. Then he starts again."
+  - id: a.m.counting
+    where: morning
+    minDay: 24
+    maxDay: 24
+    text: "He has started counting backwards from things: from the fire, from the list, from the lottery. Every count lands in the same fortnight of 372."
+  - id: a.m.evening-before
+    where: morning
+    minDay: 25
+    maxDay: 26
+    if: knows:clue.ward-c
+    text: "St. Ide's was emptied the evening before the fire. The evening before. He counts it on his fingers like a child doing sums, and it comes out the same."
+  - id: a.m.sand
+    where: morning
+    minDay: 27
+    maxDay: 28
+    if: knows:clue.sand-coffins
+    text: "Sand. He paid for a grave and stood at it every year, and there was nobody in it. He does not know yet whether that is the worst thing he has heard or the best."
+  - id: a.m.crimson
+    where: morning
+    minDay: 28
+    maxDay: 28
+    if: knows:clue.oske-liesl
+    text: "Sunday. A panel and a row: the Crimson code might be somebody's grief. He knows whose. He wishes he didn't."
+  - id: a.m.alive
+    where: morning
+    minDay: 30
+    maxDay: 31
+    if: knows:clue.family-alive
+    text: "Alive. Under her own name, in a register he was never meant to see. He has said the word out loud to the empty room four times this morning. It does not wear out."
+  - id: a.m.plaque
+    where: morning
+    minDay: 31
+    maxDay: 32
+    if: knows:clue.plaque
+    text: "His own name on a plaque up the hill, and fresh flowers under it. Somebody up there has been mourning him for fifteen years. Somebody up there has been as wrong as he was."
+  - id: a.m.both-true
+    where: morning
+    minDay: 32
+    maxDay: 33
+    if: knows:clue.oske-signed
+    text: "Oske signed them away, and signed him dead. And Oske was kind on the first morning, and meant it. Both are true. Paper only ever has room for one."
+  - id: a.m.shirt
+    where: morning
+    minDay: 34
+    maxDay: 35
+    text: "The good shirt, ironed and hung on the door. He has not had a reason to iron it since 372."
+
+  # ---- street, Coalgate ----
+  - id: a.s.rise
+    where: street
+    minDay: 1
+    maxDay: 2
+    text: "The Rise, at the end of the street. He never looks at it. Nobody in Ostrel looks at it. It occurs to him this morning that he doesn't know why."
+  - id: a.s.lights
+    where: street
+    minDay: 5
+    maxDay: 6
+    text: "Lights on the Rise, the kiosk says. Courting couples with lanterns, the Standard says. Up a chained road, in March?"
+  - id: a.s.nod
+    where: street
+    minDay: 9
+    maxDay: 10
+    text: "The coal queue nods to him now. A clerk from the Customs House. It is not a friendly nod, and he cannot blame them."
+  - id: a.s.pim-post
+    where: street
+    minDay: 11
+    maxDay: 11
+    text: "Pim's question is on the kiosk screen as plain as a shop sign: who has the Lantern Row register? Brave, or foolish. In Ostrel they are the same word."
+  - id: a.s.tombstone
+    where: street
+    minDay: 12
+    maxDay: 12
+    text: "Pim's question is gone from the screen. In its place, two words and two initials. Removed for public calm. Calm for whom?"
+  - id: a.s.heron
+    where: street
+    minDay: 16
+    maxDay: 18
+    text: "The heron in chalk on the arch again, its beak pointing up the Rise. The rain washes it off. Somebody always draws it back. Somebody wants it seen."
+  - id: a.s.wall-sunday
+    where: street
+    minDay: 7
+    maxDay: 7
+    text: "The Wall is on the way to nowhere he needs to go. He passes it on the far pavement, the way you pass a house where a dog once bit you."
+  - id: a.s.school
+    where: street
+    minDay: 14
+    maxDay: 14
+    text: "Lantern Row school, boarded up at the end of the street. Thirty-one in a class, once. He has never counted its windows before. He counts them now."
+  - id: a.s.map
+    where: street
+    minDay: 17
+    maxDay: 17
+    text: "The official map in the kiosk window, Revision 11. The Rise is a blank, pale as a scar. He has walked under it every day for fifteen years."
+  - id: a.s.looking
+    where: street
+    minDay: 19
+    maxDay: 19
+    text: "The coal queue has stopped nodding at him and started looking. He finds he has started looking back."
+  - id: a.s.deletions
+    where: street
+    minDay: 23
+    maxDay: 23
+    text: "Half the kiosk's posts gone overnight, every one with the same initials under it. Someone is frightened of what people are starting to remember."
+  - id: a.s.missing-year
+    where: street
+    minDay: 25
+    maxDay: 27
+    text: "Children in the coal queue, all born after. None of them the age that would have been taken. A whole year of children missing from the street. Now he has seen it he can't stop seeing it."
+  - id: a.s.spades
+    where: street
+    minDay: 26
+    maxDay: 26
+    text: "Lorne Babb's yard is on the way. His spades lean against the wall, very clean. He has never seen a gravedigger's spade so clean."
+  - id: a.s.cart
+    where: street
+    minDay: 29
+    maxDay: 31
+    text: "Fisk's cart, going up at four bells as it has every morning for fifteen years. He always thought it was coal."
+  - id: a.s.bars
+    where: street
+    minDay: 33
+    maxDay: 33
+    text: "He passes the strongroom window on Tallow Quay every morning. This morning he counts the bars, and then the steps to the side door."
+  - id: a.s.two-days
+    where: street
+    minDay: 34
+    maxDay: 34
+    text: "The Rise, in the rain. Two more days. He makes himself look at it the whole way to the corner."
+
+  # ---- evening, the flat ----
+  - id: a.e.lamp
+    where: evening
+    minDay: 1
+    maxDay: 2
+    text: "He lights the lamp at seven, as he has every night since. Keep the lamp lit, Wynn said, and look for her sevens. He never asked what she meant. There was no one left to ask."
+  - id: a.e.rook
+    where: evening
+    minDay: 4
+    maxDay: 5
+    text: "Rook's five was a three. A clerk did that with a pen and a steady hand. How many other fives are threes?"
+  - id: a.e.hands
+    where: evening
+    minDay: 8
+    maxDay: 8
+    text: "The mother who came for one letter. He sent her to the tray, as the rules say. He keeps seeing her hands flat on the counter, as if she were holding something down."
+  - id: a.e.board
+    where: evening
+    minDay: 10
+    maxDay: 11
+    text: "Pins, a reel of red thread, a cork board by the window. It looks like a madman's wall in a picture-house thriller. It is very short. It is a start."
+  - id: a.e.reported
+    where: evening
+    minDay: 12
+    maxDay: 12
+    text: "He came home and washed his hands twice before he noticed what he was doing."
+  - id: a.e.memos
+    where: evening
+    minDay: 13
+    maxDay: 13
+    text: "Two memos, opposite orders, the same day, the same office. Someone upstairs is losing an argument with someone else upstairs, about files nobody is meant to open."
+  - id: a.e.apples
+    where: evening
+    minDay: 16
+    maxDay: 17
+    if: knows:clue.march-apples
+    text: "Apples, in March, from Fennick. Nothing grows in Fennick in March. Then they were grown somewhere else, somewhere with a spring of its own."
+  - id: a.e.lullaby
+    where: evening
+    minDay: 18
+    maxDay: 18
+    if: knows:song.up-the-hill
+    text: "Up the Hill. Osmund Tale sang it at the window as if it were nothing: a heron, a cracked bell, an orchard. It is a lullaby. It is also, he thinks, a set of directions."
+  - id: a.e.requisition
+    where: evening
+    minDay: 19
+    maxDay: 19
+    if: knows:clue.seed-requisition
+    text: "Her hand. Her moth. He sits with the requisition on the table and doesn't move, in case it turns back into ordinary paper."
+  - id: a.e.before
+    where: evening
+    minDay: 24
+    maxDay: 25
+    if: knows:clue.ward-c
+    text: "The evening before the fire. Somebody knew the fire was coming. Somebody had a list."
+  - id: a.e.rosters
+    where: evening
+    minDay: 28
+    maxDay: 28
+    if: knows:clue.oske-signed
+    text: "Every page of the rosters signed in the same small, careful hand. He knows that hand. He works under it."
+  - id: a.e.dead
+    where: evening
+    minDay: 29
+    maxDay: 30
+    if: knows:clue.family-alive
+    text: "Recorded dead, 30 November 372. He went to work the next morning. He has been dead for fifteen years and paid the rent every week of it."
+  - id: a.e.mourned
+    where: evening
+    minDay: 31
+    maxDay: 31
+    text: "One of us should stay where she could be mourned properly. He understands it. He hates that he understands it."
+  - id: a.e.tomorrow
+    where: evening
+    minDay: 35
+    maxDay: 35
+    text: "Tomorrow. Four bells. He lays the good shirt over the chair and sits up with the lamp, the way he has every night for fifteen years. Only this time he knows what it is for."
+
+  # ---- night, the Customs House after hours ----
+  - id: a.n.first
+    where: night
+    minDay: 12
+    maxDay: 35
+    text: "The Customs House at night. Every board in the floor has an opinion. If anyone asks, he left his gloves."
+  - id: a.n.pim
+    where: night
+    minDay: 14
+    maxDay: 35
+    if: flag:nightPimDrawer
+    text: "Pim left him something on purpose. Whatever it is, Pim thought it was worth a transfer. Or worse."
+
+# kiosk: Vida Prest keeps the corner kiosk on Coalgate (tea from an urn, papers, the Murmur screens). A line
+# a morning when he stops: the street's talk, and often the next thing worth asking about. note: true pins it.
+kiosk:
+  - { day: 1, text: "\"New? The Customs House? Closed Records!\" Vida Prest pours his tea without asking. \"They keep the dead in there, love. Mind they don't keep you.\"" }
+  - { day: 2, text: "\"Pim Aldercott takes his tea black and his gossip hot. You'll have met him. If he asks you questions, answer slowly.\"" }
+  - { day: 3, note: true, text: "\"A woman's been going round Fennick saying the Ledger killed her. Ruth something. Says she's taking it to the Customs House. Good luck to her.\"" }
+  - { day: 4, note: true, text: "\"Saltmere ferrymen in here this morning, cross as cats. Somebody's been drowning them on paper, for the widows' stamps. Drowned before the boat went down, one of them.\"" }
+  - { day: 5, note: true, text: "\"Lights on the Rise again, they're saying. My nephew says courting couples. On a chained road? Courting couples are keen, love. Not that keen.\"" }
+  - { day: 6, text: "\"Busy Saturday. If you ever want a quiet word with the Wall, go Sunday early. Nobody's there before the bells.\"" }
+  - { day: 7, text: "\"Sunday. You go the long way round the Wall, I've noticed. Everyone's got a long way round something.\"" }
+  - { day: 8, note: true, text: "\"Remembrance season. Queues for certificates already. And only your lot hand them out. Every district had the fever, and only the Customs House keeps the files. Funny, that.\"", learn: [clue.closed-records] }
+  - { day: 9, text: "\"Coal's up again. And Pim says your office sent a memo round its own clerks: don't ask about the Q files. Well. Now everyone's asking.\"" }
+  - { day: 10, text: "\"Somebody's been buying cork boards and red thread at the market. Three this week. Funny what people want, after a while.\"" }
+  - { day: 11, note: true, text: "\"Your Pim's put a question on my screen, bold as brass. The Lantern Row register, 373. Tell him from me: careful. They take questions down here.\"" }
+  - { day: 12, note: true, text: "\"Pim's gone, then. Saltmere, they say. Odd: my cousin's at the Saltmere Port Registry and she says they've no Aldercott. No new clerk at all.\"", learn: [clue.pim-not-saltmere] }
+  - { day: 13, note: true, text: "\"Wren Bridge? Shut the fourteenth of November, 372. I know because it was my mother's birthday and we couldn't get across with the cake. Why d'you ask?\"" }
+  - { day: 14, note: true, text: "\"When Lantern Row School shut, love, its registers went to the Customs House. Into the cellars with everything else nobody wants to read.\"" }
+  - { day: 15, text: "\"Oske came by for his paper. Stood there reading the same page of the Standard for ten minutes. Never seen him like that, and I've sold him a paper every day for fifteen years.\"" }
+  - { day: 16, note: true, text: "\"Fennick apples, in March! A man had a barrow of them. Nothing grows in Fennick in March, my husband would've said, God rest him.\"" }
+  - { day: 17, note: true, text: "\"My grandad used to say there was a village at the top of the Rise. Heights, he called it. I said Grandad, there's nothing up there but the reservoir. He said that's what they want you to say.\"" }
+  - { day: 18, text: "\"The Widowers' Choir practises Thursdays. Osmund Tale's lot. They sing that old one, Up the Hill. Makes me cry every time and I don't know why.\"" }
+  - { day: 19, text: "\"Pim used to say a capsule came out of the tube at the wrong desk about once a month. Always from the same nowhere address. He said it like it was a joke.\"" }
+  - { day: 20, text: "\"Remembrance Day. Lanterns at seven on the canal. You'll be at the Wall tonight? Everyone's at the Wall tonight. Even the ones who never go.\"" }
+  - { day: 21, note: true, text: "\"The Fever Index, they called it. Cards for the children at school. F0 was the good one. My boy was an F2, so he stayed home. I used to think we were the lucky ones.\"" }
+  - { day: 22, text: "\"Census men knocking all week. One house on Cinder Lane, they wrote down four, and there's only ever been the old man.\"" }
+  - { day: 23, note: true, text: "\"Half my screen's gone overnight. Removed for public calm, every one, and Sefa Quill's initials on all of them. She used to buy her tea here. Nice girl. Frightened, lately.\"", learn: [clue.deletions] }
+  - { day: 24, text: "\"A nurse from St. Ide's was in. Hester Vane. Said she's going to the Customs House to put something right, after fifteen years. Shaking, she was.\"" }
+  - { day: 25, note: true, text: "\"Mabry Toll's been talking. Kept Wren Bridge thirty years. Says they paid him to shut it the day before the fever got there. Paid him! Drink talk, my husband would've said.\"" }
+  - { day: 26, text: "\"Lorne Babb dug the lottery graves. He won't come in here any more. Says he can't look people in the eye.\"" }
+  - { day: 27, note: true, text: "\"The 6:10 from Hallow never ran that night, my brother-in-law swears. He was a signalman. They told him he was mistaken and gave him a pension.\"" }
+  - { day: 28, text: "\"Sunday. You look like a man who hasn't slept. Have a tea. On the house, this once.\"" }
+  - { day: 29, text: "\"You're quiet this morning, love. Quieter than usual, and that's saying something.\"" }
+  - { day: 30, note: true, text: "\"Flowers at the chain on the Rise Road, three Mondays running. Fresh ones. Somebody comes down from somewhere to leave them.\"" }
+  - { day: 31, note: true, text: "\"There's to be an Assembly Address on the wireless Sunday night, all kiosks to carry it. Nobody'll be minding the screens that night, I'll tell you that for nothing.\"" }
+  - { day: 32, note: true, text: "\"Fisk's cart goes up at four bells, regular as church. Linen, he says. Linen for what, up a hill with nothing on it?\"" }
+  - { day: 33, note: true, text: "\"My nephew's at the printers. Says there's a heron seal in your strongroom nobody's allowed to touch, and a rhyme about bells that opens it. Printers. They'll say anything.\"" }
+  - { day: 34, text: "\"The Address is tomorrow night. You'll have your wireless on? Everyone will. Every screen in Anselbury and not a soul watching them.\"" }
+  - { day: 35, text: "\"Sunday. Go careful, love. Whatever it is you're doing. Go careful.\"" }
+
+# homeObjects: the things in the flat at 14 Cinder Lane, each with lines that change as he learns more.
+homeObjects:
+  - id: photo-square
+    label: A paler square on the wallpaper
+    lines:
+      - { text: "Where the photograph hung: the five of them on the bridge at Old Weir, squinting into the sun. He took it down the first winter because he couldn't stop looking at it. Then he couldn't stop looking at the square." }
+      - { minDay: 19, if: knows:clue.seed-requisition, text: "The paler square. This morning he catches himself measuring it with his eye, as if the photograph might be going back up." }
+      - { minDay: 29, if: knows:clue.family-alive, text: "The paler square. A new photograph, one day, with {children.count} grown strangers in it. He doesn't let himself finish the thought." }
+  - id: coats
+    label: Two coats on the hook
+    lines:
+      - { text: "His coat, and hers. Every morning he lifts hers aside to reach his own, and hangs it back straight. It still smells of Pryce's seed shop, or he tells himself it does." }
+      - { minDay: 10, text: "Her coat. In the pocket, as always: the stub of a pencil and a receipt from Pryce's. Quince seed, one packet. For when we have a garden. He has never thrown it away." }
+      - { minDay: 29, if: knows:clue.family-alive, text: "Her coat. This morning he takes it down and holds it for a while, and then hangs it back. Not yet. Soon." }
+  - id: heights
+    label: Pencil marks on the door frame
+    lines:
+      - { text: "Pencil lines on the door frame, a name beside each in her hand: {children}. A little higher every birthday, until the autumn of 372. He has painted the flat twice and never that strip of wood." }
+      - { minDay: 20, if: knows:clue.family-on-wall, text: "The marks on the frame, and the names on Panel 22. He puts his thumb on the last line, {eldest.pos}, and tries to guess how tall {eldest.he} would be now." }
+      - { minDay: 29, if: knows:clue.family-alive, text: "The last line, autumn 372. {eldest} is {eldest.age} now. Somewhere up the hill, someone else has been marking a door frame." }
+  - id: bed
+    label: The bed
+    lines:
+      - { text: "He still sleeps on his own side. He makes the other side every morning, tight as a hospital corner, for nobody." }
+      - { minDay: 30, if: knows:clue.family-alive, text: "He made the other side of the bed this morning, as always. His hands were shaking, which is new." }
+  - id: stove
+    label: The stove
+    lines:
+      - { text: "The stove takes a long time to wake. He sets out one plate, one cup, one knife, and eats standing up, the way you do when there's no one to sit down with." }
+      - { minDay: 19, if: knows:clue.seed-requisition, text: "The stove. He catches himself setting out two cups, and puts one back, and then, after a moment, takes it down again." }
+  - id: lamp
+    label: The lamp
+    lines:
+      - { text: "The lamp, cold in daylight. He'll light it at seven, as he does every night. My moth, she called him, for sitting up by it. Keep the lamp lit, Wynn said. He has never once let it go out." }
+      - { minDay: 19, if: knows:clue.seed-requisition, text: "The lamp. A moth instead of a full stop, on a paper from nowhere. He trims the wick this morning with great care, for no reason he could explain." }

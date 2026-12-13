@@ -11,6 +11,11 @@ import { PAL } from '../ui/palette';
 import { addRain } from '../ui/fx';
 import type { DayPlan } from '../sim/story/director';
 import { streetToday } from '../sim/story/innerLife';
+import { choiceCard, offerThought } from '../ui/errands';
+import { askKiosk, kioskLineToday, kioskTea, KIOSK_KEEPER } from '../sim/world/errands';
+import { TUNING } from '../sim/tuning';
+import { toast } from '../ui/widgets';
+import { Coach } from '../ui/Coach';
 
 export class CommuteScene extends RoomScene {
   private plan!: DayPlan;
@@ -35,16 +40,19 @@ export class CommuteScene extends RoomScene {
       const snow = this.add.particles(0, -10, 'fx.lantern', { x: { min: 0, max: 640 }, lifespan: 6000, speedY: { min: 20, max: 45 }, speedX: { min: -10, max: 10 }, scale: { min: 0.1, max: 0.25 }, tint: 0xffffff, alpha: 0.8, frequency: 60 });
       snow.setDepth(600);
     }
+    // The street is grey and the corners fall away: the same quiet as the flat.
+    this.add.image(0, 0, 'fx.vignette').setOrigin(0, 0).setDepth(590).setAlpha(0.35);
     this.setupRoomUI();
 
-    this.hotspot(440, 130, 84, 124, 'The Murmur kiosk', () => this.kiosk());
+    this.hotspot(440, 130, 84, 124, "The corner kiosk (Vida Prest's)", () => this.kiosk());
     // The kiosk's name on its canopy.
     this.txt(480, 138, 'THE MURMUR', { face: 'label', size: 5, color: PAL.paperLight, align: 'center' }).setOrigin(0.5);
     this.hotspot(270, 120, 120, 100, 'The poster wall', () => this.setCaption(this.plan.posters.map((p) => p.text).join(' · ')));
     this.hotspot(470, 80, 70, 70, 'The Rise', () => this.setCaption(this.sim.text('The Rise Road climbs to a chained gate. RESERVOIR LANDS — NO ENTRY. Nobody looks at it for long.')));
     const sunday = this.plan.rest;
     const goLabel = sunday ? 'Walk on, past the Memorial Wall' : 'On to the Customs House';
-    const go = this.button(522, 314, sunday ? 'Walk on ›' : 'To work ›', () => this.onward(), { w: 100, h: 16, size: 8, bg: PAL.sootDark, bgHover: PAL.soot, border: PAL.paperDark, textColor: PAL.paperLight });
+    // Above the caption strip, which grows to three lines on a busy morning (it used to run under the button).
+    const go = this.button(522, 290, sunday ? 'Walk on ›' : 'To work ›', () => this.onward(), { w: 100, h: 16, size: 8, bg: PAL.sootDark, bgHover: PAL.soot, border: PAL.paperDark, textColor: PAL.paperLight });
     go.container.setDepth(950);
     void goLabel;
 
@@ -62,6 +70,11 @@ export class CommuteScene extends RoomScene {
     else if (coat === 'first') lines.push('A man in a grey coat by the lamp post, reading the Corrow Standard. He was not there yesterday. The access log goes upstairs on Fridays.');
     this.setCaption(lines.join(' ') || 'Coalgate. Coal smoke and wet brick.');
     offerSurprise(this, sim, 'commute', 1500, () => !!this.dialogue || !!this.modal);
+    // The first walk past the kiosk: what it's for.
+    const coach = new Coach(this);
+    coach.anchor('kiosk', 438, 128, 88, 128);
+    this.time.delayedCall(2200, () => !this.dialogue && !this.modal && coach.offer('street.kiosk'));
+    offerThought(this, 'street', () => coach.active || !!this.dialogue || !!this.modal || !!this.data.get('surprise'), 2600);
   }
 
   private drawPosters(): void {
@@ -143,7 +156,43 @@ export class CommuteScene extends RoomScene {
     }
   }
 
-  private kiosk(): void {
+  /**
+   * The corner kiosk (docs/ROUND11.md): the Murmur's screens, tea from Vida Prest's urn (less tired at the
+   * desk), and whatever she has heard this morning (a hint worth keeping goes on the board).
+   */
+  kiosk(): void {
+    const sim = this.sim;
+    const t = TUNING.round11.kioskTea;
+    const hadTea = !!sim.state.flags[`kioskTea:${sim.day}`];
+    const free = sim.day === 28;
+    const line = kioskLineToday(sim);
+    choiceCard(
+      this,
+      'The corner kiosk',
+      `${KIOSK_KEEPER} keeps the kiosk: tea from an urn, yesterday's papers, and the Murmur's green screens, where anyone can post and the Moderation Desk can take it down.`,
+      [
+        { label: 'Read the Murmur', note: 'The public message screens.', fn: () => this.murmur() },
+        { label: 'Tea from the urn', note: hadTea ? 'He has had one.' : free ? 'On the house today.' : `${t.cost} crown. Less tired at the desk (${-t.fatigue}).`, disabled: hadTea || (!free && sim.state.meters.money < t.cost), fn: () => this.tea() },
+        { label: `Ask ${KIOSK_KEEPER.split(' ')[0]} what's being said`, note: line ? 'She always knows something.' : 'She is busy with the papers.', disabled: !line, fn: () => this.gossip() },
+        { label: 'Walk on', fn: () => undefined },
+      ],
+    );
+  }
+
+  private tea(): void {
+    if (!kioskTea(this.sim).ok) return;
+    this.setCaption("Tea from the urn, stewed black, in a cup with somebody else's lipstick on the rim. It helps.");
+  }
+
+  /** Ask Vida (public: e2e). */
+  gossip(): void {
+    const r = askKiosk(this.sim);
+    if (!r) return;
+    this.setCaption(r.text);
+    if (r.pinned) this.time.delayedCall(400, () => toast(this, 'He makes a note of it for the board.', 'info', 60));
+  }
+
+  private murmur(): void {
     if (this.scene.manager.keys['Murmur']) {
       this.scene.launch('Murmur', { from: 'Commute' });
       this.scene.pause();
