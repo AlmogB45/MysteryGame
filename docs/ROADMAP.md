@@ -210,4 +210,4 @@ Design: docs/MOBILE.md.
 - [x] Typing: the soft keyboard's input shows as a bar above the keyboard; lock wheels turn by dragging or tapping their face
 - [x] Home-screen app: web manifest, icon (`tools/make-icons.ts`), full screen; `npm run mobile` / `mobile:preview` serve it to a phone on the Wi-Fi
 - [x] Tests: `tests/e2e/mobile.spec.ts` (WebKit, iPhone and iPad), `tests/e2e/mobile-pinch.spec.ts` (two-finger touches), `tests/unit/mobile.test.ts`; `tools/mobile-tour.ts`; bugs B-126…B-130
-- [ ] Reaching the game away from home (docs/MOBILE.md §4) — the maintainer's choice of host
+- [x] Away from home: GitHub Pages from the `gh-pages` branch (the repo made public at the maintainer's request; `npm run deploy:pages`)

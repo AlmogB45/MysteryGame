@@ -60,9 +60,13 @@ From outside the home network, see §4.
 Emulation is not the device: the frame rate, Safari's bars, the real soft keyboard and the feel of the
 fingers are checked on the phone itself.
 
-## 4. Open: reaching the PC from outside
+## 4. Away from home: GitHub Pages
 
-The phone can reach the PC on the same Wi-Fi (§2). Away from home it needs one of: a private network between
-the two devices (Tailscale: free, nothing public, the PC must be on); a tunnel from the PC (Cloudflare quick
-tunnel: a public random https address, no account, changes every run); or a static host for the built game
-(Vercel, Netlify, GitHub Pages: a fixed address, works with the PC off, redeployed after each change).
+**https://almogb45.github.io/MysteryGame/** — the production build (no debug tools), served by GitHub Pages
+from the `gh-pages` branch, which holds nothing but the latest build. `npm run deploy:pages`
+(`tools/deploy-pages.mjs`) builds and replaces it; Pages has it live a minute or two later. The repository was
+made public for this at the maintainer's request (13.XII.2026: Pages needs a public repository on a free
+account). A GitHub Action was the first plan, but the gh login has no `workflow` scope; the branch needs none.
+Pushing stays the maintainer's call: CLAUDE.md's rule (commit locally, never push) still holds unless they ask
+for a push or a deploy. Open the address in Safari and *Add to Home Screen*; after a deploy, close and reopen
+the app (or reload). Saves stay in that address's storage on the device, so they survive updates.

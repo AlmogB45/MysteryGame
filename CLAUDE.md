@@ -33,6 +33,7 @@ Then read `docs/ROADMAP.md` and `docs/DECISIONS.md`, run `git log --oneline -30`
 | `npx tsx tools/vignette-report.ts [seeds]` | Which petitioners with a story of their own come to the window, on which days, over whole saves (Round 8: 2.2 a working day; all 72 come) |
 | `npx tsx tools/desk-tour.ts [url] [--days 1,5,12] [--scale 2]` | With `npm run dev` running: screenshots the desk on those days (case, compare, Handbook, terminal) into `screenshots/tour/` for looking at by eye |
 | `npm run mobile` / `npm run mobile:preview` | Dev server / production build on the LAN (`--host`) for a phone on the same Wi-Fi (docs/MOBILE.md) |
+| `npm run deploy:pages` | Build and publish to GitHub Pages (`gh-pages` branch, https://almogb45.github.io/MysteryGame/) — only when the maintainer asks |
 | `npx tsx tools/mobile-tour.ts [url]` | With `npm run dev` running: whole-screen screenshots as an iPhone and an iPad in WebKit into `screenshots/mobile/` (needs `npx playwright install webkit`) |
 | `npx tsx tools/make-save.ts <day> [seed] [--deduce] > save.json` | A headless save stopped at that day's evening, for `window.__ledger.sessionFromState(state)` |
 | `npx tsx tools/rng-compare.ts [seedA] [seedB]` | Plays whole saves headlessly: seed A twice (must be identical) and seed B (should vary); reports what the RNG changes |

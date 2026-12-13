@@ -143,10 +143,10 @@ icon (`tools/make-icons.ts`). `npm run mobile` serves it to a phone on the Wi-Fi
 names ran together, the family portrait squashed long names (B-126…B-131). Tests: `tests/e2e/mobile.spec.ts`
 (WebKit as iPhone and iPad, by taps), `tests/e2e/mobile-pinch.spec.ts` (real two-finger touches),
 `tests/unit/mobile.test.ts`; `tools/mobile-tour.ts` screenshots both devices.
-Verified: 221 unit, 56/56 e2e (4 new: WebKit as iPhone and iPad, real two-finger touches in Chromium), the UI audit clean (0 flags) at text scale 1 and 1.3, every family name fitting at 1.3, build and desktop smoke; the mobile tour by eye on both devices. Not yet on the real devices.
+Verified: 221 unit, 56/56 e2e (4 new: WebKit as iPhone and iPad, real two-finger touches in Chromium), the UI audit clean (0 flags) at text scale 1 and 1.3, every family name fitting at 1.3, build and desktop smoke; the mobile tour by eye on both devices. Not yet on the real devices. The repo was made public at the maintainer's request; `npm run deploy:pages` publishes the build to GitHub Pages.
 
 ## Exact next step (optional — nothing is broken)
-0. Mobile: play it on the real iPhone and iPad (frame rate, Safari's bars, the soft keyboard, the feel of the pinch), and settle how the phone reaches the game away from home (docs/MOBILE.md §4).
+0. Mobile: play it on the real iPhone and iPad (frame rate, Safari's bars, the soft keyboard, the feel of the pinch), away from home it is at https://almogb45.github.io/MysteryGame/ after `npm run deploy:pages` (docs/MOBILE.md §4).
 1. Bring the Wall up to the finish of the rooms (the booth and archive were done in Round 9; `tools/art/office.ts`).
 2. Replace placeholder art/audio (`npm run assets:swap`, docs/ART_AUDIO.md §3); the margin scrap, journal and dream would benefit most.
 3. Writing pass: more margin thoughts for generated cases, more district voices in petitioner lines.
