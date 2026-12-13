@@ -3,7 +3,7 @@
 > A fresh session should be able to continue from here with no memory of earlier conversations.
 
 ## Current milestone
-**M0–M9 done and tagged; P2 — Playtest Round 2 done and tagged `p2-done`; Playtest Rounds 3 and 4 (full hand play-throughs) done; Rounds 5 and 6 (simpler mechanics, the Handbook, finished rooms) done; Round 7 (booklet + permit, stamps, pins, voices), Round 8 (stories at the window, the evening board, readable text) and Round 9 (the Closing Act, a mechanic every day, the Customs House after hours) done.** The game is complete and playable start to finish.
+**M0–M9 done and tagged; P2 — Playtest Round 2 done and tagged `p2-done`; Playtest Rounds 3 and 4 (full hand play-throughs) done; Rounds 5 and 6 (simpler mechanics, the Handbook, finished rooms) done; Round 7 (booklet + permit, stamps, pins, voices), Round 8 (stories at the window, the evening board, readable text) and Round 9 (the Closing Act, a mechanic every day, the Customs House after hours) done; Rounds 10–13 (mobile, his thoughts and developer mode, clipped text and full screen, reactions and more people) done.** The game is complete and playable start to finish.
 
 ## Last completed step
 P2 (docs/DESK_REDESIGN.md, ROADMAP "P2"):
@@ -176,6 +176,18 @@ at night, the power-cut list's title. **Full screen**: a button on the title, in
 (`src/app/fullscreen.ts`); on iPhone Safari, which cannot put a page full screen, it shows how to Add to Home
 Screen; in the home-screen app there is nothing to do. Tests: `tests/e2e/fullscreen.spec.ts` (3).
 Verified: 235 unit, 62/62 e2e (fullscreen.spec.ts new), the UI audit at 0 flags as an iPhone and an iPad in WebKit and in Chromium at text size A and A++ (with the new clipped, off-paper, covered and spill checks), build.
+
+**Round 13 — what people say to the verdict, more people, a visit to the closed (14.XII.2026)** (D-072, D-073,
+docs/ROUND13.md): a generated petitioner's parting line is now chosen when the clerk acts (`reactionFor`,
+`src/sim/story/reactions.ts`), by what the decision is from their side (recorded, waved through, caught, a good
+permit contested, sent upstairs rightly or for nothing) and in a tone (funny, angry, sad, neutral) their
+personality leans to; `content/dialogue/reactions.yaml` has every outcome × tone and lines for eighteen faults;
+the tone shows in the bubble's ink. Eight new personalities (15 in all: the comedian, the self-important, in
+mourning, suspicious, pedantic, rough and cheerful, devout, the earnest student). A new tray fault from day 16:
+a Visitation Permit to a host the Ledger has closed (`host-dead`, rule `core.host`; the look-up by name is free).
+Text found by the sweep at A++ fixed, and the permit bot's redraw exception narrowed (B-144…B-150).
+Verified: 244 unit (9 new, `round13.test.ts`), 62/62 e2e, the all-days sweep at A++ clean, the permit bot 824/824
+right and EXACT over six saves, the progression audit (every correction ≥2 routes).
 
 ## Exact next step (optional — nothing is broken)
 0. Mobile: play it on the real iPhone and iPad (frame rate, Safari's bars, the soft keyboard, the feel of the pinch), away from home it is at https://almogb45.github.io/MysteryGame/ after `npm run deploy:pages` (docs/MOBILE.md §4).

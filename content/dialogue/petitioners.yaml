@@ -230,11 +230,19 @@ petitionerLines:
     prov-district:
       - Corrow's ration is two ounces heavier. Everyone knows. I've three children and two ounces is two ounces.
       - The depot in my own district shuts at noon. I work till six. What am I meant to do?
+    host-dead:
+      - "My aunt. She writes every Remembrance. The letters come with no stamp. I want to go and see her."
+      - "He's my brother. The Ledger says he died in 372. He sends me a card every winter, so."
+      - "I know what the office says. I know what the letters say. I'd like to go and see which is right."
     census-count:
       - My sister came after the census man did. Where's she to eat, the street?
       - The census man couldn't find our door. He counted next door's and went home.
       - Two more mouths is two more rations. You'd have done the same, sir.
   afterFault:
+    host-dead REFER:
+      - "Upstairs. Because she's dead, is it. She doesn't write like she's dead."
+      - "The tray. Of course. Nobody's allowed to visit the dead in this town. Only to remember them."
+      - "(A long look at the door to the stairs.) I'll keep writing to her, then. Somebody reads them."
     closed-number REFER:
       - "Upstairs. Right. (A look at the door, then at the queue, and gone before the bell.)"
       - "The Deputy Registrar. Will he — no. Never mind. Keep it. Keep it."

@@ -305,10 +305,10 @@ docTypes:
       - { key: ledgerNo, label: Ledger No., attr: ledgerNo, role: lost, x: 28, y: 58, w: 64 }
       - { key: birth, label: Born, attr: birth, role: lost, x: 96, y: 58, w: 64 }
       - { key: deathDate, label: Lost on, attr: deathDate, role: lost, x: 28, y: 76, w: 64 }
-      - { key: place, label: Place, attr: deathPlace, role: lost, x: 96, y: 76, w: 64 }
-      - { key: cause, label: Cause, attr: deathCause, role: lost, x: 28, y: 94, w: 130 }
-      - { key: burial, label: Burial, attr: burial, role: lost, x: 28, y: 112, w: 130 }
-      - { key: class, label: Class, attr: recordClass, role: lost, x: 28, y: 130, w: 64 }
+      - { key: class, label: Class, attr: recordClass, role: lost, x: 96, y: 76, w: 64 }
+      - { key: place, label: Place, attr: deathPlace, role: lost, x: 28, y: 94, w: 130 }
+      - { key: cause, label: Cause, attr: deathCause, role: lost, x: 28, y: 112, w: 130 }
+      - { key: burial, label: Burial, attr: burial, role: lost, x: 28, y: 130, w: 130 }
 
   # Round 9: the census drive (days 22–27). The enumerator's return for the bearer's address, given with a
   # Provision Permit: HOUSEHOLD on the permit must be the persons the census counted.

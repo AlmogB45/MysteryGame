@@ -110,6 +110,8 @@ const PERMIT_ERROR_FROM_DAY: Record<string, number> = {
   barred: 6,
   // The Closing Act's check at the terminal (docs/ROUND9.md §1): from the day Oske's memo says so.
   'closed-number': 5,
+  // Round 13: a visit to someone the Ledger has closed (the host looked up at the terminal).
+  'host-dead': 16,
 };
 const TRADES: [string, string][] = [
   ['Pit hand', 'Kessmoor Colliery'],
@@ -647,13 +649,14 @@ export class CaseGenerator {
       // Day 1 is gentle: nobody is sent to the tray but the one Oske shows you.
       if (outcome === 'REFER' && day < 2 && !opts.outcome) outcome = 'REJECT';
       const rules = this.ctx().rules;
-      const shown = (e: string) => (e === 'barred' ? rules.some((r) => r.bar?.form === form) : e === 'unknown-place' ? rules.some((r) => r.check === 'map') : e === 'permit-prefix' ? rules.some((r) => r.check === 'prefix') : true);
+      const shown = (e: string) => (e === 'barred' ? rules.some((r) => r.bar?.form === form) : e === 'unknown-place' ? rules.some((r) => r.check === 'map') : e === 'permit-prefix' ? rules.some((r) => r.check === 'prefix') : e === 'host-dead' ? rules.some((r) => r.refer.includes('hostDead')) : true);
       // A vignette says who comes (their age, their sex): no fault that would send someone else instead.
       const fits = (e: string) => !((e === 'underage' && opts.age && opts.age[0] >= WORK_MIN_AGE) || (e === 'barred' && (opts.age || opts.sex)) || ((e === 'res-from' || e === 'prov-district') && opts.values?.from));
       const open = (e: string) => (day >= (PERMIT_ERROR_FROM_DAY[e] ?? 0) && shown(e) && fits(e)) || opts.error === e;
       let error: string | null = opts.error ?? null;
       if (!error && outcome !== 'APPROVE') {
-        const own = outcome === 'REJECT' ? PERMIT_OWN[form].filter(open) : [];
+        // A permit's own way to go wrong: its condition broken (REJECT), or a visit to the closed (REFER, VP).
+        const own = outcome === 'REJECT' ? PERMIT_OWN[form].filter(open) : outcome === 'REFER' && form === 'VP' && !opts.values?.host ? ['host-dead'].filter(open) : [];
         const common = (PERMIT_COMMON[outcome as 'AMEND' | 'REJECT' | 'REFER'] ?? []).filter(open);
         const pool = own.length && (rng.chance(0.5) || !common.length) ? own : common;
         if (!pool.length) continue;
@@ -669,7 +672,7 @@ export class CaseGenerator {
         const a = analyzeCase(c, this.ctx(), { handbook: true });
         // A Q booklet is recorded as it stands in the weeks the memo says so (SEAL reads as RECORD).
         // (A closed number is not a Q file: it stays the tray's while Q files are sealed.)
-        const want = outcome === 'REFER' && error !== 'closed-number' && this.ctx().params.seal.has('qclass') ? 'SEAL' : outcome;
+        const want = outcome === 'REFER' && error !== 'closed-number' && error !== 'host-dead' && this.ctx().params.seal.has('qclass') ? 'SEAL' : outcome;
         if (a.expected[0] !== want) {
           this.sink.rollback(mark);
           continue;
@@ -686,7 +689,7 @@ export class CaseGenerator {
           if (error)
             for (const s of ['APPROVE', 'AMEND', 'REJECT', 'REFER'] as Stamp[]) {
               const lines = this.content.petitionerLines.afterFault[`${error} ${s}`];
-              if (lines?.length) c.petitioner.after[s] = render(rng.pick(lines), this.templateCtx());
+              if (lines?.length) (c.petitioner.own ??= {})[s] = render(rng.pick(lines), this.templateCtx());
             }
           const p = this.personality(c.petitioner.personality);
           if (p && a.expected.includes('REJECT') && !a.expected.includes('APPROVE') && rng.chance(p.bribe)) {
@@ -726,6 +729,25 @@ export class CaseGenerator {
       return c;
     }
     throw new Error('No suitable citizen found');
+  }
+
+  private closedNamesCache: Set<string> | null = null;
+  /** Full names the Ledger has closed (DECEASED, CLASS Q), as they would be written on a permit. */
+  private closedNames(): Set<string> {
+    if (!this.closedNamesCache) {
+      const ctx = this.ctx();
+      this.closedNamesCache = new Set(this.pop.records.filter((r) => r.register === 'civic').map((r) => ctx.civic(r.citizenId) ?? r).filter((r) => r.status === 'dead' && r.qclass).map((r) => `${r.given} ${r.surname}`));
+    }
+    return this.closedNamesCache;
+  }
+
+  /** A closed person nobody else in the Ledger shares a name with (so the look-up finds them, and only them). */
+  private closedHost(rng: Rng): string | null {
+    const count = new Map<string, number>();
+    for (const r of this.pop.records) if (r.register === 'civic') count.set(`${r.given} ${r.surname}`, (count.get(`${r.given} ${r.surname}`) ?? 0) + 1);
+    const story = new Set([...this.pop.byId.values()].filter((c) => c.story).map((c) => `${c.given} ${c.surname}`));
+    const pool = [...this.closedNames()].filter((n) => count.get(n) === 1 && !story.has(n));
+    return pool.length ? rng.pick(pool) : null;
   }
 
   private buildPermit(rng: Rng, day: number, form: PermitForm, outcome: Stamp, error: string | null, opts: GenOptions): Case | null {
@@ -787,7 +809,17 @@ export class CaseGenerator {
         // At most 14 days; sometimes exactly 14 (that is allowed: read the dates, don't guess).
         const days = error === 'visit-long' ? rng.int(VISIT_MAX_DAYS + 3, VISIT_MAX_DAYS + 24) : rng.chance(0.2) ? VISIT_MAX_DAYS : rng.int(3, VISIT_MAX_DAYS - 1);
         values.visiting = dest.name;
-        values.host = `${rng.pick(rng.chance(0.5) ? this.content.populationNames.female : this.content.populationNames.male)} ${rng.pick(this.content.populationNames.common)}`;
+        // The host: somebody living (never, by chance, a name the Ledger has closed: that is a fault of its own),
+        // or, for a visit to the closed, the one person of that name, DECEASED and CLASS Q (Round 13).
+        if (error === 'host-dead') {
+          const host = this.closedHost(rng);
+          if (!host) return null;
+          values.host = host;
+        } else
+          for (let k = 0; k < 20; k++) {
+            values.host = `${rng.pick(rng.chance(0.5) ? this.content.populationNames.female : this.content.populationNames.male)} ${rng.pick(this.content.populationNames.common)}`;
+            if (!this.closedNames().has(values.host)) break;
+          }
         values.from = formatOfficial(start);
         values.expiry = formatOfficial(addDays(start, days - 1));
         vars = { newDistrict: dest.name, host: values.host, relation: rng.pick(['mother', 'sister', 'aunt', 'father', 'brother', 'daughter', 'grandmother']) };

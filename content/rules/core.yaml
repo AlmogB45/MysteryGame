@@ -87,6 +87,18 @@ rules:
     refer: [closedNumber]
     memo: { author: H. Oske, date: 6.III.388 }
 
+  # Round 13 (docs/ROUND13.md): a visit to someone the Ledger has closed.
+  - id: core.host
+    from: 16
+    section: Referral
+    title: Visits to the closed
+    short: "Look up a Visitation Permit's host. DECEASED, CLASS Q: Oske's tray."
+    text: |
+      A Visitation Permit names the host the bearer will stay with. Look the host up at the terminal, by name (allowed under the Closing Act; it is logged).
+      If the Ledger has the host DECEASED and CLASS Q, the visit is to someone closed in the Quieting. It is not the counter's to refuse or to record: the permit goes in the Deputy Registrar's tray. People write to the dead in Ostrel. The Office of Closed Records does not ask why.
+    refer: [hostDead]
+    memo: { author: H. Oske, date: 16.III.388 }
+
   - id: power.cut
     from: 11
     until: 11

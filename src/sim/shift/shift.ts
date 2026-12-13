@@ -20,6 +20,7 @@ import { contestableEnd, scoreSlip, type ContestOption, type CorrectionSlip, typ
 import { pullThread, refFromKey, type Thread } from '../cases/thread';
 import { refValue } from '../cases/crossref';
 import { governedKey } from '../cases/permits';
+import { reactionFor, type Tone } from '../story/reactions';
 
 export interface ActResult {
   verdict: Verdict;
@@ -30,6 +31,8 @@ export interface ActResult {
   /** Oske's tray on a case that wasn't his: safe, but noted. */
   passedTheBuck: boolean;
   response: string;
+  /** The tone it is said in (Round 13): funny, angry, sad or neutral. */
+  responseTone?: Tone;
   calls: string[];
   /** Coins left on the counter. */
   tip: number;
@@ -411,11 +414,21 @@ export class Shift {
     return res;
   }
 
-  /** Is this query the Closing Act's check: a Ledger number, and only that, printed on the current case's papers? */
+  /**
+   * Is this query the Closing Act's check: a Ledger number, and only that, printed on the current case's
+   * papers? Or (Round 13) a Visitation Permit's host, by name, while the rule on visits to the closed stands?
+   * (The spaces are taken out: the pattern used to be /s+/, which took out the letter s instead.)
+   */
   closingCheck(q: LedgerQuery): boolean {
-    const no = q.ledgerNo?.replace(/s+/g, '').toUpperCase();
+    const norm = (v: string) => v.replace(/\s+/g, '').toUpperCase();
+    const docs = this.current?.docs ?? [];
+    if (q.name && !q.ledgerNo) {
+      const host = docs.find((d) => d.values.host)?.values.host;
+      return !!host && norm(host) === norm(q.name) && this.game.rules().some((r) => r.refer.includes('hostDead'));
+    }
+    const no = q.ledgerNo ? norm(q.ledgerNo) : '';
     if (!no || q.name) return false;
-    return (this.current?.docs ?? []).some((d) => Object.values(d.values).some((v) => typeof v === 'string' && v.replace(/s+/g, '').toUpperCase() === no));
+    return docs.some((d) => Object.values(d.values).some((v) => typeof v === 'string' && norm(v) === no));
   }
 
   /** Print a Ledger extract for a record onto the desk. */
@@ -561,7 +574,9 @@ export class Shift {
       this.game.addNote({ id: `case:${c.id}`, kind: 'note', title: `${who} (${formatOfficial(this.plan.date)})`, summary: said, day: this.plan.day, entities: [...c.learn] });
     }
     for (const d of c.docs) if (d.entities?.length) this.game.noteDoc(d);
-    const response = c.petitioner?.after[ruling] ?? '';
+    // What they say to it: matched to the decision and whether it was right, in their own tone (Round 13).
+    const said = reactionFor(this.game, c, action, ruling, correct && !passedTheBuck);
+    const response = said.text;
     // Mr Fell's stopwatch: from the bell to the stamp, against the par.
     let fell: FellEntry | undefined;
     if (this.mechanic('stopwatch')) {
@@ -571,7 +586,7 @@ export class Shift {
       this.fellBook.push(fell);
     }
     const watched = this.watched() ? (correct && !passedTheBuck ? 'right' : 'wrong') : undefined;
-    return { verdict, score, bounced: false, passedTheBuck, response, calls: [...this.dueCalls], tip, streakBonus, streak: this.streak, noted, watched, fell };
+    return { verdict, score, bounced: false, passedTheBuck, response, responseTone: said.tone, calls: [...this.dueCalls], tip, streakBonus, streak: this.streak, noted, watched, fell };
   }
 
   /** End the shift (bell or player). Produces the day report and pays wages. */

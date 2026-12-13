@@ -322,7 +322,8 @@ export class DeskScene extends BaseScene implements DeskHost {
     // Speech
     this.speechBg = this.add.graphics();
     this.speech = this.txt(220, 18, '', { face: 'ui', size: 7, color: PAL.ink, wrap: 104, lineSpacing: 1 });
-    this.speech.setDepth(50);
+    // Room either side: its first letter was cut by a pixel, and asides are set in italic (B-144).
+    this.speech.setPadding(1, 0, 3, 1).setDepth(50);
     this.speechBg.setDepth(49);
     this.coach.anchor('window', 20, 10, 320, 110);
     // People are seen through the glass only: they rise from behind the counter and sink behind it again
@@ -823,7 +824,11 @@ export class DeskScene extends BaseScene implements DeskHost {
    * The person at the window speaks: the bubble is sized for the whole line, which types out with their
    * voice muttering under it (src/audio/voice.ts). A click anywhere finishes it. Asides are the clerk's.
    */
-  private say(text: string, aside = false): void {
+  /** The tone of the last thing said at the window (Round 13), for tests. */
+  private speechTone: string | null = null;
+
+  private say(text: string, aside = false, tone?: string): void {
+    this.speechTone = tone ?? null;
     this.speechTyping?.remove();
     this.speechTyping = null;
     this.speechFull = text;
@@ -840,7 +845,9 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.speechBg.fillStyle(aside ? PAL.sootDark : PAL.paperLight, aside ? 0.7 : 0.95).fillRect(216, 14, w, h);
     this.speechBg.lineStyle(1, PAL.ink, aside ? 0 : 1).strokeRect(216.5, 14.5, w - 1, h - 1);
     if (!aside) this.speechBg.fillStyle(PAL.paperLight, 0.95).fillTriangle(216, 30, 216, 38, 208, 34);
-    this.speech.setColor(aside ? '#e6dcc4' : '#2a2e3a');
+    // How they take it shows in the ink: an angry word darker and red, a sad one greyer (Round 13).
+    this.speech.setColor(aside ? '#e6dcc4' : tone === 'angry' ? '#6e1f1a' : tone === 'sad' ? '#3b4656' : '#2a2e3a');
+    if (tone === 'angry' && !services.settings.reducedMotion) this.tweens.add({ targets: this.speech, x: this.speech.x + 1, duration: 40, yoyo: true, repeat: 3 });
     if (!aside && !services.settings.reducedMotion) {
       const mutter = new Mutter(this.petitionerVoice(), { now: () => this.time.now });
       let n = 0;
@@ -2207,7 +2214,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.deskState = 'leaving';
     // A correction that went through is pencilled onto the paper; the papers wait a moment to be seen.
     const linger = slip && res.verdict.correct && (res.score?.result === 'full' || res.score?.result === 'partial') ? this.markCorrection(slip, res.score.result === 'full') : 0;
-    this.time.delayedCall(650 + linger, () => this.dismiss(c, res.response));
+    this.time.delayedCall(650 + linger, () => this.dismiss(c, res.response, res.responseTone));
     this.refreshTally();
     return res;
   }
@@ -2304,8 +2311,8 @@ export class DeskScene extends BaseScene implements DeskHost {
     }
   }
 
-  private dismiss(c: Case, response: string): void {
-    if (response) this.say(response);
+  private dismiss(c: Case, response: string, tone?: string): void {
+    if (response) this.say(response, false, tone);
     for (const d of c.docs) {
       const v = this.docViews.get(d.id);
       if (!v) continue;
@@ -3047,6 +3054,10 @@ export class DeskScene extends BaseScene implements DeskHost {
   }
   testState(): string {
     return this.deskState;
+  }
+  /** What the person at the window last said, and the tone they said it in (Round 13). */
+  testSpeech(): { text: string; tone: string | null } {
+    return { text: this.speechFull, tone: this.speechTone };
   }
   testDismissDialogue(): void {
     this.dialogue?.close();

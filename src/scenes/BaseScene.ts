@@ -39,11 +39,13 @@ export interface UIButton {
  */
 export function fitWrapped(t: Phaser.GameObjects.Text, content: string, box: { x: number; y: number; w: number; h: number }, minK = 0.7): number {
   const shown = t.text;
-  t.setScale(1).setWordWrapWidth(box.w, true).setText(content);
+  // The text's own padding is drawn inside its width: wrap short of the box by that much (B-150).
+  const pad = (t.padding.left ?? 0) + (t.padding.right ?? 0);
+  t.setScale(1).setWordWrapWidth(box.w - pad, true).setText(content);
   let k = 1;
   while (k > minK && t.height * k > box.h) {
     k = Math.max(minK, k - 0.04);
-    t.setWordWrapWidth(box.w / k, true).setText(content);
+    t.setWordWrapWidth(box.w / k - pad, true).setText(content);
   }
   t.setScale(k).setText(shown);
   t.setData('box', box);

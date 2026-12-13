@@ -37,7 +37,7 @@
 | 23 | d23.merrin | identity | `d23-card.office` | paper:pension_slip, notebook:clue.postal-gap |
 | 37 | epi.c3 | identity | `hx545.given` | paper:form_rr1, ledger |
 
-## Seed ROUTES-2 — 84 corrections required
+## Seed ROUTES-2 — 83 corrections required
 
 | Fault | Cases | Fewest routes |
 |---|---|---|
@@ -49,7 +49,7 @@
 | identity | 8 | 2 |
 | missing-doc | 3 | 2 |
 | permit | 1 | 3 |
-| photo | 3 | 2 |
+| photo | 2 | 2 |
 | underage | 3 | 4 |
 | unknown-place | 6 | 2 |
 | unsealed | 3 | 2 |

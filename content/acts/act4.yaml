@@ -30,7 +30,7 @@ days:
             APPROVE: Thank you. And the other paper — keep it. Somebody should.
             REJECT: Keep the other paper anyway.
         extraDocs:
-          - type: statement
+          - type: letter
             title: Statement of H. Vane, formerly nurse, St. Ide's
             noteTitle: "Hester Vane: Ward C emptied the evening before the fire"
             entities: [clue.ward-c, date.stides-eve, cause.carried-out, place.ward-c, person.vane, event.stides]

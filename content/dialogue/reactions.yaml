@@ -1,0 +1,211 @@
+# Round 13 (docs/ROUND13.md): how the person at the window takes the clerk's decision — matched to what was
+# decided and whether it was right, in four tones (funny, angry, sad, neutral). A personality leans to some
+# tones (personalities.yaml `tones`); a story person keeps the lines written for them.
+#   recorded         a good permit recorded
+#   waved-through    a bad permit recorded anyway (some of them know it was bad)
+#   caught           a fault contested (byFault below has their words about that fault)
+#   contested-clean  a good permit contested: there was nothing wrong with it
+#   trayed           sent to the Deputy Registrar's tray, rightly
+#   trayed-needless  sent upstairs for no reason they can see
+reactions:
+  byOutcome:
+    recorded:
+      funny:
+        - Is that it? I brought sandwiches.
+        - "Ta. I'll tell my mother the Ledger and I are on speaking terms again."
+        - That was quick. Are you sure you're from the government?
+        - Lovely. I'm going to frame that stamp and hang it over the fire.
+        - You've made my week. It's only Tuesday, mind, so it wasn't hard.
+        - "Ta. If you ever need a pigeon fancier, I'm in the Ledger. Properly in it, now."
+      angry:
+        - Took you long enough.
+        - Three hours in that hall for a stamp you did in ten seconds.
+        - Good. And somebody should tell your lot the heating's off out there.
+        - Finally. I've grown a beard waiting. My wife hasn't, but she's thought about it.
+        - "You might smile when you do that. It's free."
+      sad:
+        - Thank you. It's the first thing that's gone right since the winter.
+        - "Ta. She'd have liked to see this done. Well."
+        - Good. That's one thing, at least.
+        - "Thank you. I don't know what I'll do there. But I'll be there."
+      neutral:
+        - Thank you.
+        - Ta. Good day.
+        - Right. Thank you.
+        - That's everything, then? Much obliged.
+        - Thank you, sir. I'll be off.
+
+    waved-through:
+      funny:
+        - "Oh! Lovely. No questions? Lovely. I'll just — go. Now. Quickly."
+        - "That's it? My brother said you'd never — never mind what my brother said."
+        - Ta very much. You've a lovely, trusting face. Don't let anyone change it.
+        - Champion. I'll tell the man at the market his work's as good as he said.
+      angry:
+        - See? Nothing wrong with it. I told the last window there was nothing wrong with it.
+        - Good. About time somebody in here didn't make a meal of it.
+        - "Right. Some of your colleagues could learn a thing or two."
+      sad:
+        - "Thank you. You don't know what it — thank you."
+        - I didn't think it would go through. I'd stopped thinking anything would.
+        - Thank you. I'll not forget this. I hope nobody else remembers it.
+      neutral:
+        - Thank you.
+        - Right. That's done, then.
+        - Ta. Good day to you.
+
+    caught:
+      funny:
+        - Wrong? I paid good money for that mistake.
+        - "Back to the district office, then. I'll take a packed lunch. And a tent."
+        - "Well, I'll have words with whoever wrote it. Wait — was it one of you?"
+        - Right you are. I'll come back with it right and a better hat.
+        - If I'd known the spelling counted I'd have brought my cousin. He can spell. He can't do much else.
+      angry:
+        - "Unbelievable. You make the mistakes and we walk back and forth mending them."
+        - I took a day off for this. A day's pay, for a slip of paper.
+        - "Fine. FINE. Give it here."
+        - I'll be writing to somebody about this. I don't know who yet. Somebody.
+        - Every window in this building wants something different.
+      sad:
+        - Right. Back to the start, then.
+        - I'll tell the children it'll be a while longer.
+        - "I thought — never mind what I thought."
+        - Another week, then. Another week.
+        - Of course. Of course it was wrong. It would be.
+      neutral:
+        - I'll have it put right.
+        - Fair enough. What do I bring back?
+        - Understood. Thank you for checking it.
+        - Right. The slip goes to the office that wrote it?
+
+    contested-clean:
+      funny:
+        - "Wrong? Show me. No — show me. Go on. I'll wait. I've all day, apparently."
+        - I had that checked by three clerks and a priest.
+        - That's my name. I've been using it forty years and nobody's complained.
+        - If that's wrong, so am I, and my mother had words with the registrar about that in 341.
+      angry:
+        - There is NOTHING wrong with that permit.
+        - I want to see your supervisor. Now. Today.
+        - You haven't even looked at it properly. I watched you not look at it.
+        - Twenty minutes in that queue and you send it back for nothing?
+        - "I know my rights. I don't know what they are, but I know them."
+      sad:
+        - I don't understand. It was right. I checked it twice.
+        - "I'll go back. I'll just — go back, I suppose."
+        - Everyone keeps telling me it's wrong. Maybe I'm the thing that's wrong.
+      neutral:
+        - I'm quite sure it was correct, but very well.
+        - I'll ask the district office what they make of your slip.
+        - If you say so. I'll be back with the same paper.
+
+    trayed:
+      funny:
+        - Upstairs? Is there a lift? There's never a lift.
+        - The Deputy Registrar! I've never been sent anywhere important before.
+        - Do they give you a cup of tea up there? I'd go for a cup of tea.
+      angry:
+        - Upstairs. Where things go to be lost.
+        - "You're passing me on because you don't want the bother. Say it."
+        - "Upstairs and wait? I've waited fifteen years. What's another floor."
+      sad:
+        - Upstairs. People go upstairs and they don't come back down, do they.
+        - I knew it. I knew there was something about that booklet.
+        - I'll wait as long as it takes. I've got used to waiting.
+      neutral:
+        - Very well. Where do I wait?
+        - I'll wait to be called, then.
+        - The Deputy Registrar. Understood.
+
+    trayed-needless:
+      funny:
+        - Upstairs? For this? What's up there, a better stamp?
+        - I'm honoured. I think. Am I honoured?
+        - I've not been sent to the headmaster since I was nine. It feels just the same.
+      angry:
+        - Why? What's wrong with it? You haven't said what's wrong with it!
+        - "Can't be bothered, can you. Just send it up the stairs."
+        - My permit's fine and you know it's fine.
+      sad:
+        - Is something wrong with me? You can tell me.
+        - "Upstairs. Right. I'll just — wait, then. I suppose I'll wait."
+      neutral:
+        - I'll wait, then. Though I don't see why.
+        - Very well. Is it a long wait, usually?
+
+  # A fault caught (contested), in the bearer's words about that fault. Used most of the time when there is a
+  # line for the tone drawn; otherwise the general "caught" lines.
+  byFault:
+    permit-name:
+      funny: ["Two Ls? My mother gave me one L and I've been making do.", "Whoever spelled it like that owes me a name."]
+      angry: ["It's MY name. I think I'd know how it's spelled better than the district office."]
+      sad: ["Even the paper can't get my name right. Nobody ever does."]
+      neutral: ["I'll have them spell it properly this time."]
+    permit-ledgerNo:
+      funny: ["Two numbers swapped round? They were having a dance."]
+      angry: ["I copied it off my own booklet. So did they. Somebody can't read."]
+      neutral: ["The number, then. I'll have it copied again, slowly."]
+    permit-birth:
+      funny: ["That's not my birthday. I'd remember. There's cake."]
+      sad: ["They put down a stranger's birthday. As if I hadn't one of my own."]
+      neutral: ["I'll have the date put right."]
+    permit-prefix:
+      funny: ["Different letters? I've never even been to Fennick. I don't like the look of it on the map."]
+      angry: ["Born here, lived here, and they gave me some other district's letters."]
+    expired-id:
+      funny: ["Out of date. Like me, then.", "It went off in the drawer. Like the cheese."]
+      angry: ["The renewals office is SHUT. It's been shut since the strike. Where do you suggest I go?"]
+      sad: ["I didn't notice it run out. You don't, do you. Things just run out."]
+      neutral: ["I'll have it renewed and come back."]
+    permit-expired:
+      funny: ["It ran out in my pocket while I queued. Your queue did that."]
+      angry: ["It took them two months to issue it and it's out of date. Of course it is."]
+      sad: ["Expired. I've been carrying it about like it meant something."]
+    permit-other-person:
+      funny: ["Ah. You noticed. My cousin said you wouldn't notice. My cousin's an idiot."]
+      angry: ["It's a permit. It's got the right job on it. What does it matter whose it is?"]
+      sad: ["I needed the work. That's all. I needed the work."]
+      neutral: ["Fair enough. I'll wait for my own."]
+    photo-other:
+      funny: ["That's my sister. We're very alike. In some lights. In the dark."]
+      angry: ["Everybody looks the same in those photographs. They take them in a cupboard."]
+      sad: ["It was hers. She doesn't need it now. I thought I might."]
+    unsealed-permit:
+      funny: ["They ran out of wax. They'll run out of me next."]
+      angry: ["The office forgot its own seal and I'M the one sent back."]
+      neutral: ["Back for a seal, then."]
+    forged-seal:
+      funny: ["A crown, that cost. I want my crown back. From somebody."]
+      angry: ["The man said it was as good as the Registry's. He said it with his hand on his heart."]
+      sad: ["A whole crown. That was a crown."]
+    unknown-place:
+      funny: ["It's a real place. It's just very small. And possibly in a different country."]
+      angry: ["My aunt LIVES there. Are you telling me my aunt lives nowhere?"]
+      sad: ["Not on the map. Maybe that's why nobody ever visits."]
+    missing-id:
+      funny: ["My booklet's with the landlord. He's holding it for ransom. The ransom is rent."]
+      angry: ["Nobody SAID to bring the booklet. Nobody says anything in this town."]
+      neutral: ["I'll fetch the booklet and come back."]
+    res-from:
+      funny: ["I've moved so often the Ledger can't keep up. Neither can my mother."]
+      neutral: ["I'll have the old address sorted first."]
+    barred:
+      angry: ["An Order. Nobody tells you there's an Order until it's stopping you."]
+      sad: ["So I'm to stay where I am. I'd guessed I might be."]
+    underage:
+      funny: ["I'm tall for my age. I'm practically a tree."]
+      sad: ["Mam needs the wage. I'll tell her it'll be summer, then."]
+      angry: ["Everybody works at fourteen. Everybody did."]
+    visit-long:
+      sad: ["Fourteen days isn't long enough to bury a mother. You know it isn't."]
+      angry: ["Fourteen days. Who decided fourteen? Somebody who never visited anyone."]
+      funny: ["Fourteen days. I'll just have to talk faster."]
+    prov-district:
+      funny: ["Two ounces of bread. I'd have been the richest man on my street."]
+      angry: ["Corrow's ration is heavier and everyone knows it. Everyone except you."]
+      sad: ["Two ounces. That's all it was. Two ounces."]
+    census-count:
+      funny: ["The census man couldn't count to four. I can. I've four children. Ask them."]
+      angry: ["So my sister's to eat air because a man with a clipboard missed our door?"]
+      sad: ["They counted one less of us. I suppose that's how it goes, now."]

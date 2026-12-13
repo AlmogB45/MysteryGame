@@ -559,6 +559,20 @@ export const SongSchema = z.object({
 });
 
 // ---------------- strings ----------------
+/**
+ * Round 13 (docs/ROUND13.md): how people take the clerk's decision, in four tones. A personality leans to
+ * some tones more than others; each reaction is drawn by its outcome and tone.
+ */
+export const TONES = ['funny', 'angry', 'sad', 'neutral'] as const;
+export const REACTION_OUTCOMES = ['recorded', 'waved-through', 'caught', 'contested-clean', 'trayed', 'trayed-needless'] as const;
+const TonePool = z.object({ funny: z.array(z.string()).default([]), angry: z.array(z.string()).default([]), sad: z.array(z.string()).default([]), neutral: z.array(z.string()).default([]) });
+export const ReactionsSchema = z.object({
+  /** By what happened: recorded (right), waved-through (a bad permit recorded), caught (a fault contested), contested-clean (a good permit contested), trayed (rightly sent upstairs), trayed-needless. */
+  byOutcome: z.partialRecord(z.enum(REACTION_OUTCOMES), TonePool),
+  /** A fault caught, in the bearer's words about that fault (by generator error). */
+  byFault: z.record(z.string(), TonePool).default({}),
+});
+
 export const PersonalitySchema = z.object({
   id: Id,
   label: z.string(),
@@ -573,6 +587,8 @@ export const PersonalitySchema = z.object({
   /** Answers when questioned about a Finding, by Finding kind (+ default). */
   question: LinePool.default({}),
   after: LinePool.default({}),
+  /** How they lean when they hear the verdict (Round 13): relative weights of funny, angry, sad, neutral. */
+  tones: z.object({ funny: z.number().min(0), angry: z.number().min(0), sad: z.number().min(0), neutral: z.number().min(0) }).partial().default({}),
 });
 
 /**
@@ -891,6 +907,7 @@ export const ContentFileSchema = z
     hands: z.array(HandSchema).optional(),
     songs: z.array(SongSchema).optional(),
     personalities: z.array(PersonalitySchema).optional(),
+    reactions: ReactionsSchema.optional(),
     vignettes: z.array(VignetteSchema).optional(),
     coinLines: CoinLinesSchema.optional(),
     surprises: z.array(SurpriseSchema).optional(),
@@ -939,6 +956,9 @@ export type LetterParts = z.infer<typeof LetterPartsSchema>;
 export type Arc = z.infer<typeof ArcSchema>;
 export type StreetLine = z.infer<typeof StreetLineSchema>;
 export type Broadcast = z.infer<typeof BroadcastSchema>;
+export type Reactions = z.infer<typeof ReactionsSchema>;
+export type Tone = (typeof TONES)[number];
+export type ReactionOutcome = (typeof REACTION_OUTCOMES)[number];
 export type Aside = z.infer<typeof AsideSchema>;
 export type KioskLine = z.infer<typeof KioskLineSchema>;
 export type HomeObject = z.infer<typeof HomeObjectSchema>;

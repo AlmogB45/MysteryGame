@@ -227,3 +227,10 @@ Design: docs/ROUND11.md, docs/DEVMODE.md.
 - [x] The UI audit as an iPhone and an iPad in WebKit; new checks: clipped letters, off the paper / under the dog-ear, under the ☰; the sweep runs them on every case at A++
 - [x] Every clip found fixed (B-136…B-143): padding for descenders and slanted faces, paper headings clear of the corner, Oske's note clear of the ☰, the margin note above the tag, the family caption
 - [x] Full screen: a button on the title, in the pause menu and in Settings; iPhone Safari shows how to Add to Home Screen; nothing on the home-screen app
+
+## P13 — Round 13 (reactions to the verdict, more people, a visit to the closed)
+Design: docs/ROUND13.md.
+- [x] Parting lines chosen at the verdict by outcome (recorded, waved through, caught, contested clean, trayed, trayed needlessly) and tone (funny, angry, sad, neutral); the tone in the bubble's ink
+- [x] Eight new personalities with tone leanings (15 in all)
+- [x] A new tray fault from day 16: a Visitation Permit's host closed in the Ledger (`host-dead`, rule `core.host`), proved by the fairness bot
+- [x] The sweep's remaining text faults fixed, and the permit bot's redraw exception (B-144…B-150); tests `round13.test.ts`

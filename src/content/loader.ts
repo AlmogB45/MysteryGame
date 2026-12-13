@@ -3,7 +3,7 @@
  * Pure: the browser (import.meta.glob), Vitest and Node tools all call `buildContent(files)`.
  */
 import { parse as parseYaml } from 'yaml';
-import { ContentFileSchema, type CitizenDef, type ContentFile, type DocType, type Rule, type PetitionerLines, type Personality, type Vignette, type NightContent, type CoinLines, type Surprise, type Tutorial, type Thought, type JournalDay, type JournalNote, type Memory, type Dream, type LetterParts, type Arc, type StreetLine, type Broadcast, type Aside, type KioskLine, type HomeObject, type Dialogue, type DayScript, type Speaker, type Letter, type Poster, type Headline, type GameEvent, type FeedGrammar, type AuthoredPost, type Entity, type Chapter, type ArchiveSection, type Card, type TubeItem, type MapEdition, type Hand, type Song, type District, type FamilyNames, type PopulationNames } from './schemas';
+import { ContentFileSchema, type CitizenDef, type ContentFile, type DocType, type Rule, type PetitionerLines, type Personality, type Vignette, type NightContent, type CoinLines, type Surprise, type Tutorial, type Thought, type JournalDay, type JournalNote, type Memory, type Dream, type LetterParts, type Arc, type StreetLine, type Broadcast, type Aside, type KioskLine, type HomeObject, type Reactions, REACTION_OUTCOMES, TONES, type Dialogue, type DayScript, type Speaker, type Letter, type Poster, type Headline, type GameEvent, type FeedGrammar, type AuthoredPost, type Entity, type Chapter, type ArchiveSection, type Card, type TubeItem, type MapEdition, type Hand, type Song, type District, type FamilyNames, type PopulationNames } from './schemas';
 import { validateTemplate } from './template';
 
 export interface Content {
@@ -59,6 +59,8 @@ export interface Content {
   asides: Aside[];
   kiosk: KioskLine[];
   homeObjects: Map<string, HomeObject>;
+  /** Round 13: how people take the verdict. */
+  reactions: Reactions;
 }
 
 export class ContentError extends Error {
@@ -300,6 +302,11 @@ export function buildContent(files: Record<string, string>): Content {
   for (const t of merged.thoughts ?? []) if (t.when === 'case' && !t.case) problems.push(`thought ${t.id}: when: case needs a case id`);
   for (const t of merged.thoughts ?? []) if (t.when === 'case' && t.case && !caseIds.includes(t.case)) problems.push(`thought ${t.id}: unknown case ${t.case}`);
   for (const k of ['thoughts', 'journal', 'journalNotes', 'dreams', 'letterParts', 'arcs', 'streetLines', 'broadcasts', 'asides', 'kiosk', 'homeObjects'] as const) collectTemplateProblems(merged[k], k, problems);
+  // Every outcome has something to say in every tone (a tone left empty would fall silent at the window).
+  if (merged.reactions) {
+    for (const o of REACTION_OUTCOMES) for (const t of TONES) if ((merged.reactions.byOutcome[o]?.[t]?.length ?? 0) < 2) problems.push(`reactions: ${o}.${t} needs two lines or more`);
+    collectTemplateProblems(merged.reactions, 'reactions', problems);
+  }
   checkUnique(merged.asides ?? [], (a) => a.id, 'aside', problems);
   checkUnique(merged.homeObjects ?? [], (a) => a.id, 'home object', problems);
   checkUnique(merged.kiosk ?? [], (k) => `${k.day}:${k.if ?? ''}`, 'kiosk line', problems);
@@ -369,6 +376,7 @@ export function buildContent(files: Record<string, string>): Content {
     asides: merged.asides ?? [],
     kiosk: merged.kiosk ?? [],
     homeObjects: new Map((merged.homeObjects ?? []).map((o) => [o.id, o])),
+    reactions: merged.reactions ?? { byOutcome: {}, byFault: {} },
   };
 }
 

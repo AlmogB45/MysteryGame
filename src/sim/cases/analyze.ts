@@ -310,6 +310,17 @@ export function analyzeCase(c: Pick<Case, 'form' | 'docs' | 'people' | 'petition
  * The record a Ledger number belongs to, when it is another person's and that person was closed in the
  * Quieting (dead, Class Q): the Closing Act's check (docs/ROUND9.md §1).
  */
+/** The one person of this full name in the civic Ledger, if the Ledger has them DECEASED and CLASS Q. */
+export function closedByName(ctx: Pick<AnalysisContext, 'pop' | 'civic'>, name: string): LedgerRecord | null {
+  let found: LedgerRecord | null = null;
+  for (const base of ctx.pop.records) {
+    if (base.register !== 'civic' || `${base.given} ${base.surname}` !== name) continue;
+    if (found) return null; // two of that name: not this rule's to decide
+    found = ctx.civic(base.citizenId) ?? base;
+  }
+  return found && found.status === 'dead' && found.qclass ? found : null;
+}
+
 export function closedHolder(ctx: Pick<AnalysisContext, 'pop' | 'civic'>, ledgerNo: string, bearer: string): LedgerRecord | null {
   for (const base of ctx.pop.recordsByNo.get(ledgerNo.trim()) ?? []) {
     if (base.citizenId === bearer || base.register !== 'civic') continue;
@@ -492,6 +503,11 @@ function permitChecks(form: FormCode, permit: Doc, docs: Doc[], ctx: AnalysisCon
       break;
     }
     case 'VP': {
+      // A visit to the closed (Round 13): the host, looked up by name, DECEASED and CLASS Q. Oske's tray.
+      const host = (permit.values.host ?? '').trim();
+      const closed = host && ctx.params.refer.has('hostDead') ? closedByName(ctx, host) : null;
+      if (closed)
+        issues.push({ kind: 'host-dead', severity: 'restricted', category: 'hostDead', refs: [`${permit.id}.host`, `ledger:${closed.key}.status`], text: `The host, ${host}, is closed in the Ledger: DECEASED ${closed.deathDate ? formatOfficial(closed.deathDate) : ''}, Class Q.` });
       const v = visitTooLong(permit.values.from ?? '', permit.values.expiry ?? '');
       if (!v?.tooLong) break;
       issues.push({ kind: 'visit-long', severity: 'substantive', refs: [`${permit.id}.expiry`, `${permit.id}.from`, cond, ...rule], text: `The visit runs ${v.days} days, ${permit.values.from} to ${permit.values.expiry}; ${VISIT_MAX_DAYS} at most.`, wrong: `${permit.id}.expiry`, alsoWrong: [`${permit.id}.from`, `${permit.id}._form`], truth: null, sources: [cond, permit.id, ...rule] });

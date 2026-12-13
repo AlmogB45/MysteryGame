@@ -102,6 +102,7 @@ export type IssueKind =
   | 'visit-long'
   /** The Closing Act (day 5): the booklet carries a number the Ledger closed in the Quieting (a dead person's). */
   | 'closed-number'
+  | 'host-dead'
   /** The census drive (days 22–27): a Provision Permit for more people than the census counted. */
   | 'census';
 
@@ -139,6 +140,8 @@ export interface Petitioner {
   purpose: string;
   ask: string[];
   after: Partial<Record<Stamp, string>>;
+  /** Lines written for this person and this fault (Round 13): said whatever the tone of the day. */
+  own?: Partial<Record<Stamp, string>>;
   /** Personality id (procedural petitioners). */
   personality?: string;
   /** Crowns left on the counter after a correct, favourable verdict. */

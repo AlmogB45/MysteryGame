@@ -20,6 +20,20 @@ Playtest Round 1 (= milestone M9) was complete when this round began.
 
 None.
 
+## Round 13 — reactions, more people, a visit to the closed, 14.XII.2026
+
+Found by the all-days sweep at A++ (the round 12 changes' re-run) and while adding the new check.
+
+| ID | What the player hit | Fix |
+|---|---|---|
+| B-144 | (Sweep, A++) the first letter of a speech at the window cut by a pixel on its left | The speech has a pixel's room on the left and three on the right (asides are italic) |
+| B-145 | (Sweep, A++) Hester Vane's statement (day 24) was a long paragraph on a small slip, shrunk to 55% | It is on letter paper |
+| B-146 | (Sweep, A++) "Wren Bridge quarantine ward" squeezed to half its width on the Remembrance File | The place has a whole row; Class beside the date |
+| B-147 | (Tool) The sweep called fitted speech at A++ "squashed" at 72% though it read larger than at A | Squashed now means under 75% of its size at the normal setting, or out of shape |
+| B-148 | (Latent) The Closing Act's free look-up compared numbers after taking out the letter *s* (`/s+/`) rather than spaces | `/\s+/`; a test spaces a number out |
+| B-149 | (Tool, older than this round) The permit bot contested one ration-district permit for the wrong reason (seed PLAYER4, day 4: permit Corrow, booklet Ostrel, 87 Sallow Street): it excused *any* district mismatch on the redrawn streets | The bot excuses only Ostrel against Hallow Junction there (`boundaryExplained`), as the Handbook says; the case itself was fair. 824/824 EXACT over six saves |
+| B-150 | (Sweep, A++, after B-144) two long speeches ran 3–4 px out of the right of the bubble | `fitWrapped` wraps short of the box by the text's own padding |
+
 ## Round 12 — text that clips, full screen, 14.XII.2026
 
 Found by the UI audit run as an iPhone and an iPad in WebKit and in Chromium at A and A++, with the new checks

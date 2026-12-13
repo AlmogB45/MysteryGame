@@ -25,7 +25,7 @@ import { Game } from '../src/sim/game';
 import { defaultFamily } from '../src/sim/state';
 import { acceptedActions } from '../src/sim/cases/verdict';
 import { scoreSlip, contestableEnd } from '../src/sim/cases/slip';
-import { isPermitForm } from '../src/sim/cases/permits';
+import { boundaryExplained, isPermitForm } from '../src/sim/cases/permits';
 import { solveCase } from '../src/sim/cases/solve';
 import { requestDoc, docType, districtName } from '../src/sim/cases/analyze';
 import { addDays, compareDates, parseOfficial } from '../src/sim/calendar/calendar';
@@ -66,7 +66,12 @@ for (let s = 0; s < seeds; s++) {
       const closingAct = rules.some((r) => r.refer.includes('closedNumber'));
       const looked = closingAct && book?.values.ledgerNo ? shift.query({ ledgerNo: book.values.ledgerNo }) : null;
       const closed = !!looked?.records.some((r) => r.status === 'dead' && r.qclass && `${r.given} ${r.surname}` !== book?.values.name);
-      if ((book?.values.class ?? '').toUpperCase() === 'Q' || closed) action = 'TRAY';
+      // Visits to the closed (Round 13): the host, by name, at the terminal; DECEASED and CLASS Q, and the only one
+      // of that name, goes to the tray.
+      const host = c.form === 'VP' && rules.some((r) => r.refer.includes('hostDead')) ? permit.values.host : undefined;
+      const hostRecs = host ? shift.query({ name: host }).records.filter((r) => `${r.given} ${r.surname}` === host) : [];
+      const hostClosed = hostRecs.length === 1 && hostRecs[0]!.status === 'dead' && !!hostRecs[0]!.qclass;
+      if ((book?.values.class ?? '').toUpperCase() === 'Q' || closed || hostClosed) action = 'TRAY';
       else {
         const pairs: [XRef, XRef][] = [];
         if (book) {
@@ -94,7 +99,9 @@ for (let s = 0; s < seeds; s++) {
         const grace = g.analysisContext().params.grace;
         const innocent = (o: { slip: { field: string }; other: string }): boolean => {
           const ends = [o.slip.field, o.other];
-          if (book && ends.includes(`${book.id}.district`) && /Sallow Street|Towpath/.test(book.values.address ?? '') && ends.some((e) => e === `${permit.id}.from` || e === `${permit.id}.district`)) return true;
+          // (Only Ostrel against Hallow Junction: the redraw moved those streets between those two districts, B-149.)
+          const val = (e: string) => c.docs.find((d) => e.startsWith(`${d.id}.`))?.values[e.slice(e.indexOf('.') + 1)] ?? '';
+          if (book && ends.includes(`${book.id}.district`) && ends.some((e) => e === `${permit.id}.from` || e === `${permit.id}.district`) && boundaryExplained(val(ends[0]!), val(ends[1]!), book.values.address ?? '')) return true;
           if (book && ends.includes(`${book.id}.expiry`)) {
             const gr = grace.find((x) => districtName(x.district).toLowerCase() === (book.values.district ?? '').toLowerCase());
             const exp = parseOfficial(book.values.expiry ?? '');

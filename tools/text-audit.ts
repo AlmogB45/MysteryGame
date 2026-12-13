@@ -83,7 +83,10 @@ export function auditInPage(): Flag[] {
       const m = t.getWorldTransformMatrix();
       const sx = Math.hypot(m.a, m.b),
         sy = Math.hypot(m.c, m.d);
-      if (sx < 0.75 || sy < 0.75 || sx / sy > 1.25 || sy / sx > 1.25) flags.push({ kind: 'squashed', scene: key, text: s, detail: `scale ${sx.toFixed(2)}×${sy.toFixed(2)}` });
+      // Squashed: drawn smaller than three-quarters of its size at the normal text setting (a text fitted to its
+      // box at A++ may shrink back toward, but not far under, the size A shows it at), or pulled out of shape.
+      const ts = window.__ledger?.services?.settings?.textScale ?? 1;
+      if (Math.min(sx, sy) * ts < 0.75 || sx / sy > 1.25 || sy / sx > 1.25) flags.push({ kind: 'squashed', scene: key, text: s, detail: `scale ${sx.toFixed(2)}×${sy.toFixed(2)} at text ×${ts}` });
       const ww = t.style.wordWrapWidth;
       if (ww && t.width > ww + 4) flags.push({ kind: 'overflow', scene: key, text: s, detail: `width ${Math.round(t.width)} > wrap ${ww}` });
       // A letter cut by its own canvas: ink on its outermost rows or columns is only a suspicion (a "T"

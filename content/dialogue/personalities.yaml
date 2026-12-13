@@ -1,4 +1,5 @@
 # Procedural petitioner personalities. Each petitioner rolls one (by weight). It colours the greeting,
+# (Round 13: `tones` leans their reaction to the verdict funny, angry, sad or neutral — reactions.yaml.)
 # the answers when the clerk questions a discrepancy (by Finding kind; falls back to petitionerLines.ask,
 # then the personality's `default`), the reaction to the verdict, and the odds of a tip or a bribe.
 # {@vars}: name, district, field, deceased, relation, newDistrict, lost, n (crowns).
@@ -8,6 +9,7 @@ personalities:
     weight: 3
     tip: 0.08
     bribe: 0.05
+    tones: { funny: 1, angry: 0.3, sad: 4, neutral: 3 }
     greet:
       - S-sorry. Is this the right window? They said window two.
       - Morning. I've never done this before. Any of it.
@@ -42,6 +44,7 @@ personalities:
     weight: 3
     tip: 0.15
     bribe: 0.02
+    tones: { funny: 5, angry: 1, sad: 1, neutral: 2 }
     greet:
       - Morning! Lovely day for it, if you like rain, which I do, as it happens.
       - Hello hello. You're new, aren't you? I've been coming to this window for years. Well. Twice.
@@ -73,6 +76,7 @@ personalities:
     weight: 3
     tip: 0.02
     bribe: 0.06
+    tones: { funny: 0.5, angry: 4, sad: 0.5, neutral: 4 }
     greet:
       - Morning.
       - Window two. Here.
@@ -104,6 +108,7 @@ personalities:
     weight: 3
     tip: 0.2
     bribe: 0.0
+    tones: { funny: 2, angry: 0.3, sad: 3, neutral: 4 }
     age: [60, 120]
     greet:
       - Good morning, young man. I've brought my reading glasses this time.
@@ -135,6 +140,7 @@ personalities:
     weight: 3
     tip: 0.05
     bribe: 0.03
+    tones: { funny: 1, angry: 2, sad: 3, neutral: 3 }
     greet:
       - Morning. I came straight off the night shift.
       - Hello. Sorry. I've been in three queues already today.
@@ -163,6 +169,7 @@ personalities:
     weight: 2
     tip: 0.0
     bribe: 0.08
+    tones: { funny: 1, angry: 6, sad: 0.5, neutral: 1 }
     greet:
       - I have been sent from pillar to post and I would like an explanation.
       - Good morning. I trust THIS window is the right one.
@@ -193,6 +200,7 @@ personalities:
     weight: 2
     tip: 0.1
     bribe: 0.01
+    tones: { funny: 3, angry: 0.3, sad: 3, neutral: 2 }
     greet:
       - Morning! Big day. Well, big day for me.
       - Hello. Mum said wear the good coat, so.
@@ -213,6 +221,226 @@ personalities:
       REJECT: ["Oh. Right. Next time, then."]
       AMEND: [You're a star.]
       REFER: [Upstairs? Like, properly upstairs?]
+
+  # ---- Round 13 (docs/ROUND13.md): more kinds of people at the window
+  - id: joker
+    label: The comedian
+    weight: 2
+    tip: 0.12
+    bribe: 0.02
+    tones: { funny: 7, angry: 0.5, sad: 1, neutral: 1 }
+    greet:
+      - Morning! Is this where I come to be told I don't exist? Only my wife's been telling me for years.
+      - Hello. Two papers, one face, no sense. That's me.
+      - "Morning. I'd tell you a joke about the Ledger, but you'd have to stamp it first."
+    question:
+      clerical:
+        - "Spelt wrong? It's been spelt wrong so long I've started answering to it."
+        - "Ah, that'll be the district office. They had a lad on who learned his letters off a tin of peas."
+      identity:
+        - "Different number? I'm a man of many numbers. Mostly debts."
+        - "That's me. Unless it isn't. In which case, who's this?"
+      expired:
+        - "Expired! So that's why I've felt peaky."
+      default:
+        - "Is it bad? Tell me straight. I've had worse news. I've had my mother-in-law to stay."
+        - Whatever it is, I didn't do it. Unless it's funny. Then it was me.
+    after:
+      APPROVE: ["Smashing. I'll tell everyone you're the nice one.", "Ta. If I'd known it was this easy I'd have come years ago."]
+      REJECT: ["Back I go, like a bad penny. I'm used to it; I am a bad penny."]
+      AMEND: ["Fixed while I watched! Like a magic trick, only slower."]
+      REFER: ["Upstairs! Promoted at last."]
+
+  - id: pompous
+    label: Self-important
+    weight: 2
+    tip: 0.03
+    bribe: 0.04
+    age: [30, 120]
+    tones: { funny: 1, angry: 4, sad: 0.5, neutral: 3 }
+    greet:
+      - "Good morning. I am Assistant Under-Inspector of Drains for Hallow Junction. You may have heard of me."
+      - Morning. I trust I won't be kept. I am expected at a committee.
+      - I'd like this seen to promptly. I have a position to consider.
+    question:
+      clerical:
+        - "A clerical error? Not mine. I have a man for my clerical errors."
+        - Clearly the district office's doing. I shall raise it at the committee.
+      identity:
+        - Do you know who I am? It's written there. Well, nearly there.
+      expired:
+        - "Expired? Nobody informed my secretary."
+      revision:
+        - "The form was supplied by my office. My office does not make mistakes; it delegates them."
+      default:
+        - I'm sure there's a perfectly good explanation, and I'm sure you'll find it.
+        - I shan't be answering that without my secretary present.
+    after:
+      APPROVE: ["Good. I shall mention your efficiency to someone who matters."]
+      REJECT: ["You'll be hearing from the committee.", "I have NEVER been refused at a counter."]
+      AMEND: ["Corrected. As it should have been from the start."]
+      REFER: ["The Deputy Registrar. A man of my level, at last."]
+
+  - id: grieving
+    label: In mourning
+    weight: 2
+    tip: 0.04
+    bribe: 0.0
+    age: [25, 120]
+    tones: { funny: 0.3, angry: 1, sad: 7, neutral: 2 }
+    greet:
+      - Morning. Sorry. It's been a hard month.
+      - "Hello. (A black band on the sleeve, sewn on badly.)"
+      - Good morning. I'll be quick. I'm not much company these days.
+    question:
+      clerical:
+        - I don't know. She always did the papers. I never had to.
+        - "Wrong, is it? Everything's wrong lately."
+      identity:
+        - It's mine. It's all I've got left that's mine.
+      expired:
+        - I hadn't noticed. I haven't noticed much since March.
+      default:
+        - Whatever you need. I don't mind. I don't much mind anything.
+    after:
+      APPROVE: ["Thank you. That's one thing done.", "Ta. One less thing to think about."]
+      REJECT: ["All right. I'll come back. I've nowhere else to be."]
+      AMEND: ["Thank you. You didn't have to be kind about it."]
+      REFER: ["Upstairs. All right."]
+
+  - id: suspicious
+    label: Suspicious of the Ledger
+    weight: 2
+    tip: 0.01
+    bribe: 0.05
+    tones: { funny: 1, angry: 4, sad: 1, neutral: 3 }
+    greet:
+      - Morning. I've written down the time I got here, in case.
+      - Hello. I know what goes on in this building, so don't try anything.
+      - "Morning. I've a copy of everything I'm giving you. Two copies."
+    question:
+      clerical:
+        - I knew it. I knew they'd put something wrong on it so you'd have an excuse.
+      identity:
+        - "That's how they get you. A number here, a number there, and one day you're dead on paper."
+        - Who told you to ask me that?
+      expired:
+        - "Expired. Convenient."
+      default:
+        - Why do you want to know?
+        - "I'll answer that when you tell me who reads what you write."
+    after:
+      APPROVE: ["Hm. Well. I'll be checking it's actually been entered."]
+      REJECT: ["Of course. Of course it is. I knew it would be."]
+      AMEND: ["You've changed it. I'm writing down that you've changed it."]
+      REFER: ["Upstairs. Where they keep the files nobody's allowed to see. I know."]
+
+  - id: pedant
+    label: Pedantic
+    weight: 2
+    tip: 0.06
+    bribe: 0.0
+    tones: { funny: 2, angry: 2, sad: 0.5, neutral: 5 }
+    greet:
+      - "Good morning. Technically it's still early, so good morning stands."
+      - "Hello. Window two of three, though the sign says four. I counted."
+      - Morning. I've read the Handbook. The public edition. Twice.
+    question:
+      clerical:
+        - "I believe you'll find that's a transcription error, not a clerical one. There's a difference."
+        - Ah. A transposition. Yes. I noticed it on the tram but felt it wasn't my place.
+      identity:
+        - "Strictly, the number's the Ledger's, not mine. I merely carry it."
+      expired:
+        - "By two days. Under section four, surely there's a grace for — no? No."
+      revision:
+        - "Revision Three. I asked for Revision Four. They said Three would do. I said it wouldn't."
+      default:
+        - Could you cite the clause? I'd like to note it down.
+        - I'm sure you're right. Could you show me where you're right?
+    after:
+      APPROVE: ["Thank you. Correctly stamped, I see. And level."]
+      REJECT: ["I'll want that in writing. With the clause number."]
+      AMEND: ["A correction. Properly initialled? Good."]
+      REFER: ["Referred under which provision, if I may ask? Never mind. I'll look it up."]
+
+  - id: docker
+    label: Rough and cheerful
+    weight: 2
+    tip: 0.1
+    bribe: 0.03
+    age: [18, 70]
+    tones: { funny: 4, angry: 2, sad: 1, neutral: 2 }
+    greet:
+      - "Morning, chief. Off the boats an hour ago, so forgive the smell."
+      - All right? Quick as you like, I've a shift at two.
+      - "Morning. They said bring papers, so I've brought papers. And a pasty."
+    question:
+      clerical:
+        - "Spelt wrong? The bloke at the office writes like he's on a boat in a gale."
+      identity:
+        - "That's mine, that is. Mostly. Look, it's been a long year."
+      expired:
+        - "Gone off, has it? Like the fish."
+      default:
+        - Dunno, chief. You tell me.
+        - Whatever you reckon.
+    after:
+      APPROVE: ["Champion. Pint's on me if you're ever down the Lock and Key.", "Cheers, chief."]
+      REJECT: ["Back to the office, then. I'll bring the pasty for the walk."]
+      AMEND: ["Sorted. Ta, chief."]
+      REFER: ["Upstairs? Do I need to wash?"]
+
+  - id: devout
+    label: Devout
+    weight: 2
+    tip: 0.15
+    bribe: 0.0
+    tones: { funny: 1, angry: 0.5, sad: 3, neutral: 5 }
+    greet:
+      - Good morning, and peace on the house.
+      - "Saint Ide keep you, clerk. It's a grey one out there."
+      - Morning. I've said a word for whoever's at this window today. That's you, I suppose.
+    question:
+      clerical:
+        - Then it's wrong, and wrong things should be put right. Can you?
+      identity:
+        - It's mine. I've sworn to less on Sundays.
+      expired:
+        - All things run out, the Book says. Even booklets, it seems.
+      default:
+        - I'll trust your judgement. I've little else to trust these days.
+    after:
+      APPROVE: ["Bless you for it.", "Thank you. I'll light a candle."]
+      REJECT: ["Patience, then. I'm told it's a virtue. I'm told a lot of things are."]
+      AMEND: ["Put right. That's a good morning's work, clerk."]
+      REFER: ["Upstairs, then. I've been sent to worse places by better people."]
+
+  - id: student
+    label: Earnest student
+    weight: 1.5
+    tip: 0.05
+    bribe: 0.0
+    age: [16, 24]
+    tones: { funny: 2, angry: 2, sad: 2, neutral: 3 }
+    greet:
+      - Hello. I'm writing a paper on the Ledger. Is it all right if I watch how you do it?
+      - "Morning. I've read the Closing Act. All of it. Is it true there's a section nobody's allowed to read?"
+      - Hi. I filled it in myself. I've never filled anything in myself before.
+    question:
+      clerical:
+        - "Oh! Is that a transposition? We did those in class. I didn't think I'd ever see one."
+      identity:
+        - That's my number. Isn't it? It's what my mother told me.
+      expired:
+        - "It's out of date? Does that mean I'm out of date?"
+      default:
+        - What should I have done differently? I want to get it right.
+    after:
+      APPROVE: ["Brilliant. That's going in the paper.", "Thank you! Is it always this exciting?"]
+      REJECT: ["Oh. That's fine. That's useful, actually. For the paper."]
+      AMEND: ["You corrected it! Could I write down how?"]
+      REFER: ["Upstairs? To the Closed Records? Can I come too?"]
 
 # Tips and bribes: what gets said when coins change hands.
 coinLines:
