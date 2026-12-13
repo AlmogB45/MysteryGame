@@ -36,7 +36,7 @@ asides:
     where: morning
     minDay: 6
     maxDay: 6
-    text: "Saturday. In the old days, Saturday was the lock: {children} on the balance beam, {spouse} with the flask. He goes the other way round on Saturdays now."
+    text: "Saturday. In the old days tomorrow would have been the lock: {children} on the balance beam, {spouse} with the bread in a cloth. He has not been to Old Weir since."
   - id: a.m.why-ours
     where: morning
     minDay: 8
@@ -240,7 +240,7 @@ asides:
     where: evening
     minDay: 10
     maxDay: 11
-    text: "Pins, a reel of red thread, a cork board by the window. It looks like a madman's wall in a picture-house thriller. It is very short. It is a start."
+    text: "Pins, a reel of red thread, a cork board by the window. It looks like a madman's wall in a picture-house thriller. There is hardly anything on it yet. It is a start."
   - id: a.e.reported
     where: evening
     minDay: 12
@@ -335,7 +335,7 @@ kiosk:
   - { day: 19, text: "\"Pim used to say a capsule came out of the tube at the wrong desk about once a month. Always from the same nowhere address. He said it like it was a joke.\"" }
   - { day: 20, text: "\"Remembrance Day. Lanterns at seven on the canal. You'll be at the Wall tonight? Everyone's at the Wall tonight. Even the ones who never go.\"" }
   - { day: 21, note: true, text: "\"The Fever Index, they called it. Cards for the children at school. F0 was the good one. My boy was an F2, so he stayed home. I used to think we were the lucky ones.\"" }
-  - { day: 22, text: "\"Census men knocking all week. One house on Cinder Lane, they wrote down four, and there's only ever been the old man.\"" }
+  - { day: 22, text: "\"Census men knocking all week. At number 9 Cinder Lane they wrote down the old man and nobody else. I remember when there were five in that house. I remember the winter there stopped being.\"" }
   - { day: 23, note: true, text: "\"Half my screen's gone overnight. Removed for public calm, every one, and Sefa Quill's initials on all of them. She used to buy her tea here. Nice girl. Frightened, lately.\"", learn: [clue.deletions] }
   - { day: 24, text: "\"A nurse from St. Ide's was in. Hester Vane. Said she's going to the Customs House to put something right, after fifteen years. Shaking, she was.\"" }
   - { day: 25, note: true, text: "\"Mabry Toll's been talking. Kept Wren Bridge thirty years. Says they paid him to shut it the day before the fever got there. Paid him! Drink talk, my husband would've said.\"" }
@@ -355,7 +355,7 @@ homeObjects:
   - id: photo-square
     label: A paler square on the wallpaper
     lines:
-      - { text: "Where the photograph hung: the five of them on the bridge at Old Weir, squinting into the sun. He took it down the first winter because he couldn't stop looking at it. Then he couldn't stop looking at the square." }
+      - { text: "Where the photograph hung: all of them on the bridge at Old Weir, squinting into the sun. He took it down the first winter because he couldn't stop looking at it. Then he couldn't stop looking at the square." }
       - { minDay: 19, if: knows:clue.seed-requisition, text: "The paler square. This morning he catches himself measuring it with his eye, as if the photograph might be going back up." }
       - { minDay: 29, if: knows:clue.family-alive, text: "The paler square. A new photograph, one day, with {children.count} grown strangers in it. He doesn't let himself finish the thought." }
   - id: coats

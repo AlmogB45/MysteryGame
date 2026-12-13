@@ -326,7 +326,7 @@ dialogues:
       - { who: oske, text: "We don't decide what's true. We decide whether the paper agrees with itself." }
       - { who: oske, text: "Anything marked Q goes in my tray, there, by the door. You'll find it quiet work." }
       - { who: oske, text: "Each permit has its own colour and its own condition, printed along the foot. The Handbook on your left has the rest." }
-      - { who: oske, text: "Where two entries ought to agree, take up the red thread — the spool, in the box by the Handbook — and pin the one to the other. The thread doesn't lie. People do, and paper does. The bell goes at five." }
+      - { who: oske, text: "Where two entries ought to agree, take up the red thread — the spool, in the box by the Handbook — and pin the one to the other. The thread doesn't lie. People do, and paper does. The bell goes at half past four." }
       - { who: narrator, text: "He folded the slip once, and then again, and put it in his waistcoat pocket." }
     effects:
       learn: [office.provision, office.closed-records]

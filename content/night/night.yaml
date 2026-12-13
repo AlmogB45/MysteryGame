@@ -33,12 +33,22 @@ night:
     - id: maps
       name: The Map Room
       floor: upper
-      map: [388, 44, 212, 84]
+      map: [388, 44, 120, 84]
       image: night.maps
-      doors: { landing: [0, 120, 46, 200] }
+      doors: { landing: [0, 120, 46, 200], clock: [430, 96, 44, 190] }
       walk: 1
       enter: "The Map Room. Paper breathing in the dark: every Revision of Anselbury, flat in its drawer."
       hide: { at: [520, 150, 104, 150], label: "Down behind the light table, among the rolled maps." }
+    # Round 15 (docs/ROUND15.md): up the narrow stair from the Map Room, the back of the great clock over the quay.
+    - id: clock
+      name: The clock room
+      floor: upper
+      map: [512, 44, 88, 84]
+      image: night.clock
+      doors: { maps: [0, 110, 50, 196] }
+      walk: 2
+      enter: "The clock room, at the top of the narrow stair. The great dial over the quay is a white moon seen from behind, the numbers backwards. The clock has not ticked in fifteen years."
+      hide: { at: [70, 150, 90, 150], label: "Behind the hanging weights, in the dust." }
 
     # ---------------------------------------------------------------- ground floor
     - id: lodge
@@ -92,19 +102,30 @@ night:
       floor: basement
       map: [234, 228, 150, 84]
       image: night.cellar
-      doors: { archive: [58, 126, 104, 194], strong: [436, 126, 126, 194], hall: [274, 116, 92, 204] }
+      doors: { archive: [58, 126, 104, 194], strong: [436, 126, 126, 194], hall: [274, 116, 92, 204], boiler: [582, 146, 54, 174] }
       walk: 2
       enter: "The cellar passage. Brick, damp, and Brannock's light under the Archive door."
       hide: { at: [176, 196, 80, 120], label: "In the coal recess under the stairs." }
     - id: strong
       name: The Strongroom
       floor: basement
-      map: [388, 228, 212, 84]
+      map: [488, 228, 112, 84]
       image: night.strong
       doors: { cellar: [0, 120, 46, 200] }
       walk: 1
       enter: "The Strongroom: the Office's seals, its presses, its spare dies, each in its numbered place."
       locked: { flag: nightStrongOpen, text: "The strongroom door: steel, and four brass bells on dials where a handle should be." }
+    # Round 15: the boiler room, off the cellar passage. Banked right, she lets the coal chute open onto the quay.
+    - id: boiler
+      name: The boiler room
+      floor: basement
+      map: [388, 228, 96, 84]
+      image: night.boiler
+      doors: { cellar: [0, 118, 48, 196] }
+      walk: 1
+      exit: "flag:night:open:boiler.valves"
+      enter: "The boiler room. Heat, and the smell of hot iron and coal dust. She ticks as she cools, like something thinking."
+      hide: { at: [470, 170, 150, 140], label: "Down in the coal bunker, black on black." }
 
   # Arno's round, three-quarters of an hour: tea in the Lodge, the ground floor, upstairs, the cellars.
   round:
@@ -123,6 +144,8 @@ night:
     - { room: cellar, minutes: 1 }
     - { room: strong, minutes: 2 }
     - { room: cellar, minutes: 1 }
+    - { room: boiler, minutes: 2 }
+    - { room: cellar, minutes: 1 }
     - { room: archive, minutes: 2 }
     - { room: cellar, minutes: 1 }
     - { room: hall, minutes: 2 }
@@ -131,6 +154,7 @@ night:
     - { id: rule, name: "his steel rule", text: "Eighteen inches, Corrow Ministry issue. Thin enough to go where fingers can't." }
     - { id: key.oske, name: "the Deputy Registrar's key", text: "Brass, on a tag stamped {@oskeRoom}." }
     - { id: key.s, name: "a heavy key stamped S", text: "Iron, with a heron's head for a bow. It was under Liesl's certificate." }
+    - { id: pim.notebook, name: "Pim's notebook", text: "Cloth cover, a pencil in the spine. On the last page, in a box: «my drawer — {@pimCapsule}»." }
     - { id: key.spare, name: "Arno's spare strongroom key", text: "On a loop of string, in the tea caddy, where every porter keeps the spare." }
 
   hotspots:
@@ -431,6 +455,101 @@ night:
       minutes: 1
       text: "The case. Whatever was in it is in the plan now."
 
+    # ---------------------------------------------------------------- the clock room (Round 15): an escape room
+    # Everything to set the clock is in the room (the winder's book, the cutting); knowing the hour of the
+    # fire beforehand only saves the minutes. Behind the face: Pim's notebook, and in it the number for his drawer.
+    - id: clock.log
+      room: clock
+      at: [176, 214, 96, 26]
+      label: The winder's book
+      dark: true
+      minutes: 1
+      text: "The winder's book, in the porter's hand and his father's before him: «Wound Sunday.» Week on week, for thirty years. The last line: «3.XII.372. STOPPED, by order of the Board. Not to be wound. — T. Tibb.»"
+    - id: clock.cutting
+      room: clock
+      at: [470, 64, 82, 58]
+      label: A cutting pinned to the beam
+      dark: true
+      minutes: 1
+      text: "A cutting from The Ostrel Lamp, gone the colour of tea: ST. IDE'S BURNS. «The fire was first seen at two o'clock in the morning.» Somebody has underlined the hour, twice."
+    - id: clock.chimes
+      room: clock
+      at: [470, 176, 120, 40]
+      label: The chime levers, and a card
+      minutes: 1
+      text: "The chime levers, and above them a card in an old copperplate hand: «THE CHIMES, AS SET IN 361. Four at the bread hour. Nine for the gate. One for the heron, at noon. None for the late.»"
+      effects: { learn: [motif.four-bells] }
+    - id: clock.view
+      room: clock
+      at: [262, 70, 116, 116]
+      label: Through the white glass
+      minutes: 1
+      text: "Through the dial, backwards: the quay, the black canal, and up on the Rise the row of lights the Board calls reservoir lamps. From up here they are windows."
+    - id: clock.face
+      room: clock
+      at: [236, 196, 168, 38]
+      label: The hands, hanging loose
+      minutes: 2
+      noise: 1
+      once: true
+      take: pim.notebook
+      lock: { label: "The hands hang loose on their arbour, waiting to be set. A brass plate under the dial: SET ME TO THE HOUR I STOPPED. Hours in Roman figures; the minute hand in quarters.", wheels: [[I, II, III, IV, V, VI, VII, VIII, IX, X, XI, XII], ["00", "15", "30", "45"]], answer: "II 00", style: dials, wrong: "He sets them and waits. Nothing. The hands swing back to hang where they were." }
+      text: "He sets the hands to two o'clock. Something in the case gives a soft click, and a little door at the foot of the dial swings open. Behind it, wrapped in a duster: a notebook in a cloth cover. Pim's."
+      after: "The little door at the foot of the dial, open, and the clock's hands at two."
+      effects: { learn: [person.pim, cause.questions] }
+      note: { title: "Pim's notebook, behind the clock face", text: "Hidden behind the stopped clock: Pim's notebook. «Asked Lantern Row for their 372 registers, 11.III. If they move me, it was that.» «The clock stopped the night of the fire. Nobody winds it. Nobody asks why.» On the last page, in a box: «my drawer — {@pimCapsule}»." }
+
+    # ---------------------------------------------------------------- the boiler room (Round 15): an escape room
+    # Bank her right (MAIN, DRUM, DAMPER) and the coal chute opens: a way out onto the quay that isn't the Hall.
+    # Every figure is in the room; a wrong setting knocks through every pipe in the building.
+    - id: boiler.chart
+      room: boiler
+      at: [64, 40, 150, 84]
+      label: A chart chalked on the bricks
+      minutes: 1
+      text: "Chalk on the bricks, in capitals: «BANKING HER FOR THE NIGHT. MAIN — to the floors she heats. DRUM — to the day the flues were last done. DAMPER — to the hour she is banked.»"
+    - id: boiler.plate
+      room: boiler
+      at: [248, 236, 76, 22]
+      label: The maker's plate
+      dark: true
+      minutes: 1
+      text: "A cast-iron plate on her belly: «CORROW IRONWORKS · No. 351 · HEATS THREE FLOORS.»"
+    - id: boiler.card
+      room: boiler
+      at: [520, 118, 72, 40]
+      label: A card on the bunker door
+      dark: true
+      minutes: 1
+      text: "A sweep's card, sooty at the edges: «BELL & SONS, SWEEPS. Flues done the 6th of every month, without fail.»"
+    - id: boiler.note
+      room: boiler
+      at: [372, 58, 62, 34]
+      label: A note tied to a pipe
+      minutes: 1
+      text: "A note on string, round the flue pipe, in the porter's hand: «Bank her at 9 sharp or she sulks all night. — A.T.»"
+    - id: boiler.book
+      room: boiler
+      at: [590, 52, 44, 44]
+      label: The stoker's book, on a nail
+      dark: true
+      minutes: 2
+      once: true
+      text: "The stoker's book. Deliveries in, by the hundredweight: eight a week for the Customs House. And every week since 373, in the same hand, forty more «on the Board's account — to Depot 9, by the Rise Spur.» Forty hundredweight of coal a week, for a depot on no list, up a line that carries nothing."
+      after: "Forty hundredweight a week, to Depot 9, by the Rise Spur."
+      effects: { learn: [place.depot9, place.rise-spur] }
+      note: { title: "The stoker's book: coal to Depot 9", text: "The boiler room's book: eight hundredweight of coal a week for the Customs House, and forty more every week since 373 «on the Board's account — to Depot 9, by the Rise Spur.» Enough to heat a village." }
+    - id: boiler.valves
+      room: boiler
+      at: [322, 150, 128, 64]
+      label: Three valve wheels
+      minutes: 1
+      noise: 2
+      once: true
+      lock: { label: "Three valve wheels in a row, MAIN, DRUM and DAMPER, each ringed with figures one to nine.", wheels: [["1", "2", "3", "4", "5", "6", "7", "8", "9"], ["1", "2", "3", "4", "5", "6", "7", "8", "9"], ["1", "2", "3", "4", "5", "6", "7", "8", "9"]], answer: "3 6 9", style: dials, wrong: "The pipes knock, all the way up the building. Somewhere above, a radiator answers. Too loud." }
+      text: "MAIN to three, DRUM to six, DAMPER to nine. She settles with a long sigh, and the iron hatch of the coal chute, held shut all evening by her draught, drops open on its chain: a square of night air, and the quay."
+      after: "The chute stands open: a way out onto the quay."
+
   # Round 14 (docs/ROUND14.md): TONIGHT, in the HUD and as a mark on the plan. What he has come back for, as
   # far as he knows it; each goes when it is done.
   leads:
@@ -462,6 +581,14 @@ night:
       if: "flag:night:open:tube.diverter"
       done: "flag:night:done:tube.send"
       text: "The line upstairs is open. Something could go up it."
+    - id: clock.face
+      room: clock
+      done: "flag:night:open:clock.face"
+      text: "The great clock over the quay has stood still since 372. Pim used to say it was the only honest thing in the building."
+    - id: boiler.valves
+      room: boiler
+      done: "flag:night:open:boiler.valves"
+      text: "The boiler room, off the cellar. Banked right, she lets the coal chute open: a way out that isn't the Hall."
     - id: cellar.bells
       room: cellar
       if: "day>=32"
@@ -491,6 +618,7 @@ night:
     nowhere: ["There's nowhere in here to hide."]
     noWay: ["No way through from here tonight."]
     leave: ["Out by the quay door, the way Brannock leaves it on the latch. The canal smells of rain."]
+    chute: ["Out by the coal chute, on hands and knees, into the cold. The quay smells of rain and he smells of coal. Nobody sees him go."]
     lastTram: ["The bell for the last tram. Time to go, while the going is quiet."]
     stamp: ["The Heron stamp, in his coat. Nobody saw."]
 

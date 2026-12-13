@@ -94,3 +94,19 @@ strings:
   archive.plate.amber: board of health
   archive.plate.crimson: closed records
   archive.plate.heron: no label
+  archive.caption.a1: The Customs House basement. One bulb. The smell of cold paper.
+  archive.caption.a2: The basement. Four cabinets, one bulb, and Mother Brannock, who files.
+  archive.caption.a3: The basement. More of Ostrel is down here than up there.
+  archive.caption.a4: Every name the town lost is in this room. Some of them are not lost.
+  archive.caption.a5: The most important room in Anselbury, and it smells of damp.
+  archive.rule.title: Brannock's card
+  archive.rule.text: "Pinned over her chair, in her small upright hand: «What is filed is kept. What is kept is not lost. The cabinets in the order their colours were set; the tabs say the rest.»"
+  archive.drawer0.title: A drawer with no number
+  archive.drawer0.lock: "Low in the plinth under the Heron cabinet: no number, no label, a ring of four brass letters for a lock."
+  archive.drawer0.hint: Tap a ring to turn it.
+  archive.drawer0.try: Try the drawer
+  archive.drawer0.wrong: The rings click; the drawer stays shut. Somewhere a pen writes a line in the log.
+  archive.drawer0.noteTitle: "The Ledger's first fair copy, 372"
+  archive.drawer0.note: "In Brannock's drawer with no number: the Ledger of Ostrel as it was first written in the winter of 372. {spouse} and the children: «removed to the Heights, by order of the Board». The word deceased was added later, in another ink. «Kept. Not lost. — M.B.»"
+  archive.firstCopy.title: The Ledger of Ostrel · fair copy · winter 372
+  archive.firstCopy.text: "Brown ink, a clerk's careful round hand: every entry of that winter as it was first written down, before anyone typed it again.\n\n{spouse} {surname}, and {children}: removed, with others of Ward C, to the Heights, by order of the Board, 21.XI.372.\n\nBeside each name, later, in black ink and another hand, the one word: DECEASED. And a date in December.\n\nAt the foot of the page, in pencil, so small he has to hold it to the bulb: «Kept. Not lost. — M.B.»"

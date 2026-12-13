@@ -141,6 +141,9 @@ const shots: [string, (p: Page) => Promise<void>][] = [
     },
   ],
   ['21-archive', async (p) => void (await session(p, 15, 'Archive'), await quiet(p))],
+  ['21b-archive-act4', async (p) => void (await session(p, 28, 'Archive', `s.state.flags.metBrannock = true; s.state.flags['said:brannock.a4'] = true;`), await quiet(p))],
+  ['21c-archive-drawer-lock', async (p) => void (await session(p, 28, 'Archive', `s.state.flags.metBrannock = true; s.state.flags['said:brannock.a4'] = true;`), await quiet(p), await ev(p, `window.__ledger.game.scene.getScene('Archive').ringsLock()`), await wait(p, 500))],
+  ['21d-archive-first-copy', async (p) => void (await session(p, 28, 'Archive', `s.state.flags.metBrannock = true; s.state.flags['said:brannock.a4'] = true;`), await quiet(p), await ev(p, `window.__ledger.game.scene.getScene('Archive').readFirstCopy()`), await wait(p, 500))],
   ['22-night-plan', async (p) => void (await session(p, 16, 'AfterHours', `s.state.flags.nightFirst = true;`), await quiet(p))],
   [
     '23-night-room',
@@ -149,6 +152,36 @@ const shots: [string, (p: Page) => Promise<void>][] = [
       await quiet(p);
       await ev(p, `(() => { const n = window.__ledger.game.scene.getScene('AfterHours'); n.run.room = 'clerks'; n.show('room'); n.lamp(); })()`);
       await p.mouse.move(470 * scale, 220 * scale, { steps: 4 });
+      await wait(p, 900);
+    },
+  ],
+  [
+    '23b-night-clock',
+    async (p) => {
+      await session(p, 16, 'AfterHours', `s.state.flags.nightFirst = true;`);
+      await quiet(p);
+      await ev(p, `(() => { const n = window.__ledger.game.scene.getScene('AfterHours'); n.run.room = 'clock'; n.show('room'); n.lamp(); })()`);
+      await p.mouse.move(300 * scale, 200 * scale, { steps: 4 });
+      await wait(p, 900);
+    },
+  ],
+  [
+    '23c-night-boiler',
+    async (p) => {
+      await session(p, 16, 'AfterHours', `s.state.flags.nightFirst = true;`);
+      await quiet(p);
+      await ev(p, `(() => { const n = window.__ledger.game.scene.getScene('AfterHours'); n.run.room = 'boiler'; n.show('room'); n.lamp(); })()`);
+      await p.mouse.move(380 * scale, 180 * scale, { steps: 4 });
+      await wait(p, 900);
+    },
+  ],
+  [
+    '23d-night-oske',
+    async (p) => {
+      await session(p, 16, 'AfterHours', `s.state.flags.nightFirst = true;`);
+      await quiet(p);
+      await ev(p, `(() => { const n = window.__ledger.game.scene.getScene('AfterHours'); n.run.room = 'oske'; n.show('room'); n.lamp(); })()`);
+      await p.mouse.move(380 * scale, 200 * scale, { steps: 4 });
       await wait(p, 900);
     },
   ],

@@ -88,7 +88,9 @@ export function auditInPage(): Flag[] {
       const ts = window.__ledger?.services?.settings?.textScale ?? 1;
       if (Math.min(sx, sy) * ts < 0.75 || sx / sy > 1.25 || sy / sx > 1.25) flags.push({ kind: 'squashed', scene: key, text: s, detail: `scale ${sx.toFixed(2)}×${sy.toFixed(2)} at text ×${ts}` });
       const ww = t.style.wordWrapWidth;
-      if (ww && t.width > ww + 4) flags.push({ kind: 'overflow', scene: key, text: s, detail: `width ${Math.round(t.width)} > wrap ${ww}` });
+      // (The text's own padding is drawn inside its width: speech has a pixel left and three right, B-158.)
+      const padX = (t.padding?.left ?? 0) + (t.padding?.right ?? 0);
+      if (ww && t.width > ww + padX + 2) flags.push({ kind: 'overflow', scene: key, text: s, detail: `width ${Math.round(t.width)} > wrap ${ww}` });
       // A letter cut by its own canvas: ink on its outermost rows or columns is only a suspicion (a "T"
       // starts at the edge without losing anything). Drawn again with room to spare: if ink now lies outside
       // where the old canvas ended, that ink was being cut off. (A text with a background colour fills its

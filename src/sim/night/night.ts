@@ -316,8 +316,18 @@ export class NightRun {
   }
 
   /** Leave by the quay door (from wherever he is: he walks to it first). */
+  /** A way out from where he stands (the coal chute, Round 15), without crossing to the quay door. */
+  canLeaveHere(): boolean {
+    const r = this.roomDef(this.room);
+    return !!r?.exit && this.g.test(r.exit);
+  }
+
   leave(): NightEvent[] {
     if (this.over) return [];
+    if (this.canLeaveHere()) {
+      this.over = true;
+      return [{ kind: 'end', text: this.g.text(this.line('chute') || this.line('leave')) }];
+    }
     const out = this.room === this.def.arrive ? [] : this.walkTo(this.def.arrive);
     if (this.over || this.room !== this.def.arrive) return out;
     this.over = true;

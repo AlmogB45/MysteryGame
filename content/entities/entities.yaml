@@ -157,6 +157,7 @@ entities:
   - { id: motif.four-bells, type: motif, label: "four bells for bread" }
   - { id: motif.lantern-pear, type: motif, label: "a pear called Lantern" }
   - { id: clue.four-bells, type: clue, label: "'four, nine, one, none'" }
+  - { id: clue.first-ledger, type: clue, label: the Ledger's first fair copy of 372, in the Archive }
   - { id: clue.heron-paper, type: clue, label: heron watermark on a Fennick invoice }
   - { id: clue.census-gap, type: clue, label: "the census districts don't add up (4,100 short)" }
   - { id: clue.tonnage, type: clue, label: coal leaves Ostrel for a depot that isn't listed }

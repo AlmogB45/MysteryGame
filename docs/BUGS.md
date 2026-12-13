@@ -20,6 +20,16 @@ Playtest Round 1 (= milestone M9) was complete when this round began.
 
 None.
 
+## Round 15 — escape rooms after hours, the Archive's secret, text, 14.XII.2026
+
+| ID | What the player hit | Fix |
+|---|---|---|
+| B-158 | (Sweep, A++) the audit called a long greeting "overflowing" by half a pixel: its 4 px tolerance was the speech's own padding | The overflow check allows for the text's own padding |
+| B-159 | Oske, the tutorial and the epilogue still said the bell goes at five | Half past four |
+| B-160 | Margin thoughts that didn't make sense: Ruth Coyle "given someone else's name"; "Two Ls, like a bell" | Rewritten |
+| B-161 | Asides at odds with the story: Saturday as the lock day (it was Sunday); "the five of them" in the photograph for any family; a cork board "very short"; the census over-counting a house; "on the block" | Rewritten |
+| B-162 | At night the rooms were too dark to read and plain; the strongroom's code could only be learned outside the building | Rooms re-dressed and lit; the clock room's chime card gives the bells |
+
 ## Round 14 — more to catch, the lamp, days with meaning, the night, Help, 14.XII.2026
 
 | ID | What the player hit | Fix |

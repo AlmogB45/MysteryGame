@@ -166,5 +166,5 @@ dialogues:
 
   - id: epi.outro
     lines:
-      - { who: narrator, text: "The bell at five. Nobody goes home. The queue is still there." }
+      - { who: narrator, text: "The bell at half past four. Nobody goes home. The queue is still there." }
       - { who: narrator, text: "Outside, on the towpath, the masons have been at the Wall since seven." }

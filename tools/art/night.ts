@@ -8,9 +8,10 @@ import { Rng } from '../../src/sim/rng/rng';
 import { PAL, mix } from '../../src/ui/palette';
 import { bricks, planks, person, vignette } from './paint';
 import { bevelEdges, contactShadow, glow } from './rooms';
+import { dressCellar, dressClerks, dressHall, dressLanding, dressLodge, dressMaps, dressOske, dressStrong, dressTube } from './night2';
 
 /** Night: everything indoors sinks toward a cold blue-black (Round 14: a little less, so things read). */
-const N = (c: number, k = 0.47) => mix(c, PAL.night, k);
+const N = (c: number, k = 0.42) => mix(c, PAL.night, k);
 const MOON = mix(PAL.coldLight, PAL.paperLight, 0.3);
 
 function nightWall(r: Raster, rng: Rng, y0 = 0, y1 = 250, base = mix(PAL.paperShadow, PAL.green, 0.32)): void {
@@ -110,7 +111,8 @@ export function paintCutaway(w: number, h: number, rng: Rng): Raster {
   // upper: Oske's office, landing, the Map Room
   room(40, 44, 190, 84, mix(green, PAL.woodDark, 0.3), 0);
   room(234, 44, 150, 84, green, 40);
-  room(388, 44, 212, 84, mix(PAL.paperShadow, PAL.cold, 0.3), 0);
+  room(388, 44, 120, 84, mix(PAL.paperShadow, PAL.cold, 0.3), 0);
+  room(512, 44, 88, 84, mix(PAL.brickDark, PAL.woodDark, 0.3), 0); // the clock room (Round 15)
   // ground: the Lodge, the Hall, the Clerks' Room, the Tube Room
   room(16, 136, 110, 84, mix(PAL.paperShadow, PAL.woodDark, 0.3), 70);
   room(130, 136, 254, 84, mix(PAL.paperShadow, PAL.cold, 0.4), 18);
@@ -119,7 +121,8 @@ export function paintCutaway(w: number, h: number, rng: Rng): Raster {
   // basement: the Archive, the passage, the Strongroom
   room(40, 228, 190, 84, mix(PAL.brickDark, PAL.soot, 0.4), 60);
   room(234, 228, 150, 84, mix(PAL.brickDark, PAL.soot, 0.3), 0);
-  room(388, 228, 212, 84, mix(PAL.steelDark, PAL.soot, 0.4), 0);
+  room(388, 228, 96, 84, mix(PAL.brickDark, PAL.stampRed, 0.15), 30); // the boiler room (Round 15)
+  room(488, 228, 112, 84, mix(PAL.steelDark, PAL.soot, 0.4), 0);
   // the stairs in the middle column: a dog-leg flight from cellar to landing
   for (let k = 0; k < 2; k++) {
     const y0 = 128 + k * 92;
@@ -129,15 +132,33 @@ export function paintCutaway(w: number, h: number, rng: Rng): Raster {
   const sil = N(PAL.sootDark, 0.1);
   r.rect(120, 100, 70, 18, sil); // Oske's desk
   r.rect(60, 54, 30, 64, sil); // his bookcase
-  r.rect(440, 104, 120, 14, sil); // plan chest
-  r.rect(420, 60, 100, 34, N(PAL.paperShadow, 0.5)); // a framed map
+  r.rect(400, 104, 96, 14, sil); // plan chest
+  r.rect(404, 60, 80, 34, N(PAL.paperShadow, 0.5)); // a framed map
+  // the clock room: the back of the great dial, lit from the quay, and its weights
+  r.circle(556, 84, 30, mix(MOON, PAL.paperLight, 0.3));
+  r.ring(556, 84, 30, N(PAL.steelDark, 0.3), 2);
+  r.rect(555, 62, 2, 24, N(PAL.ink, 0.3));
+  r.rect(522, 60, 3, 50, N(PAL.steel, 0.4));
+  // the boiler: a drum and its fire
+  glow(r, 430, 300, 60, 24, mix(PAL.lamp, PAL.stampRed, 0.45), 80, 388, 228, 484, 312);
+  r.ellipse(430, 278, 34, 18, N(PAL.steelDark, 0.35));
+  r.rect(420, 290, 18, 8, mix(PAL.lamp, PAL.stampRed, 0.45));
+  // the great clock on the gable over the quay
+  r.circle(556, 22, 13, mix(MOON, PAL.paperLight, 0.4));
+  r.ring(556, 22, 13, N(PAL.steelDark, 0.2), 2);
+  r.rect(555, 13, 2, 9, N(PAL.ink, 0.2));
+  r.rect(555, 22, 2, 7, N(PAL.ink, 0.2));
   r.rect(24, 160, 50, 34, N(PAL.brass, 0.6)); // key board
   r.rect(160, 200, 150, 6, sil); // benches
   r.rect(400, 196, 40, 14, sil);
   r.rect(460, 196, 40, 14, sil); // two desks
   for (let x = 520; x < 620; x += 10) r.rect(x, 140, 3, 40, N(PAL.brass, 0.4)); // tubes
   for (let s = 0; s < 4; s++) r.rect(50 + s * 44, 244, 36, 58, N(PAL.wood, 0.55)); // archive cabinets
-  r.rect(470, 250, 40, 50, N(PAL.steel, 0.5)); // strongroom safe
+  r.rect(530, 250, 40, 50, N(PAL.steel, 0.5)); // strongroom safe
+  for (const [px, py] of [[134, 44], [310, 44], [448, 44], [70, 136], [256, 136], [448, 136], [568, 136]] as [number, number][]) {
+    r.rect(px, py, 1, 12, N(PAL.sootDark, 0.3));
+    r.rect(px - 4, py + 12, 9, 3, N(PAL.green, 0.4));
+  }
   // windows on the façade at each floor end, moonlit
   for (const y of [56, 148]) {
     r.rect(12, y, 6, 40, MOON);
@@ -204,6 +225,7 @@ export function paintNightHall(w: number, h: number, rng: Rng): Raster {
   }
   // a street lamp outside throws a square of yellow through the fanlight
   glow(r, 330, 300, 80, 20, PAL.lamp, 40);
+  dressHall(r, rng); // Round 15
   vignette(r, 150);
   return r;
 }
@@ -254,6 +276,7 @@ export function paintNightLodge(w: number, h: number, rng: Rng): Raster {
   door(r, 598, 124, 42, 156);
   skirting(r, 250);
   nightFloor(r, rng, 258);
+  dressLodge(r, rng); // Round 15
   vignette(r, 120);
   return r;
 }
@@ -302,6 +325,7 @@ export function paintNightClerks(w: number, h: number, rng: Rng): Raster {
   door(r, 596, 124, 44, 156, mix(PAL.woodDark, PAL.green, 0.25), true);
   skirting(r, 240);
   nightFloor(r, rng, 248);
+  dressClerks(r, rng); // Round 15
   vignette(r, 160);
   return r;
 }
@@ -349,6 +373,7 @@ export function paintNightTube(w: number, h: number, rng: Rng): Raster {
   door(r, 0, 124, 44, 156);
   skirting(r, 240);
   nightFloor(r, rng, 248);
+  dressTube(r, rng); // Round 15
   vignette(r, 160);
   return r;
 }
@@ -372,6 +397,7 @@ export function paintNightLanding(w: number, h: number, rng: Rng): Raster {
   r.line(266, 150, 374, 150, N(PAL.brass, 0.4));
   skirting(r, 300);
   nightFloor(r, rng, 308);
+  dressLanding(r, rng); // Round 15
   vignette(r, 150);
   return r;
 }
@@ -415,6 +441,7 @@ export function paintNightOske(w: number, h: number, rng: Rng): Raster {
   // a red carpet, worn
   r.rect(180, 276, 300, 60, N(mix(PAL.stampRed, PAL.wood, 0.4), 0.55));
   r.outline(184, 280, 292, 52, N(PAL.gold, 0.6));
+  dressOske(r, rng); // Round 15
   vignette(r, 160);
   return r;
 }
@@ -453,6 +480,7 @@ export function paintNightMaps(w: number, h: number, rng: Rng): Raster {
   door(r, 0, 124, 44, 156);
   skirting(r, 250);
   nightFloor(r, rng, 258);
+  dressMaps(r, rng); // Round 15
   vignette(r, 160);
   return r;
 }
@@ -488,6 +516,7 @@ export function paintNightCellar(w: number, h: number, rng: Rng): Raster {
   r.rect(0, 30, w, 3, N(PAL.brass, 0.5));
   r.rect(0, 300, w, 60, N(PAL.stoneDark, 0.45));
   for (let x = 0; x < w; x += 40) r.rect(x, 300, 1, 60, N(PAL.sootDark, 0.3));
+  dressCellar(r, rng); // Round 15
   vignette(r, 170);
   return r;
 }
@@ -522,6 +551,7 @@ export function paintNightStrong(w: number, h: number, rng: Rng): Raster {
   // a torch-pool of cold light from the open door
   glow(r, 60, 300, 180, 40, MOON, 40);
   void rng;
+  dressStrong(r, rng); // Round 15
   vignette(r, 170);
   return r;
 }

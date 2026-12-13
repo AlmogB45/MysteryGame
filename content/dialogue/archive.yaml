@@ -16,3 +16,28 @@ dialogues:
       - { who: narrator, text: "He had meant only to read in the basement. But the building after hours is a different building: the offices that are shut to him by day stand open to the dark, and nobody is watching but the porter." }
       - { who: narrator, text: "Pim's desk. Oske's office. The Map Room. The tube that brought him a letter in her hand. Whatever this office does to people, it does it in these rooms." }
       - { who: narrator, text: "The plan shows the building. A mark by a room means something he has come for; TONIGHT at the foot says what. The porter walks his round on the three-quarter hour. The last tram is at ten." }
+
+  # Round 15: the room, a little more each act; and what she kept.
+  - id: brannock.a2
+    lines:
+      - { who: brannock, text: "Back again. Most stop coming after the first time. Paper's dull, they say. Paper's patient, I say." }
+  - id: brannock.a3
+    lines:
+      - { who: narrator, text: "Brannock is re-tying a bundle with the same knot it had before, as if the knot were part of the record." }
+      - { who: brannock, text: "Every office in Anselbury sends its dead down here in the end. Births go to the districts. Marriages go to the churches. The dead come to me." }
+      - { who: brannock, text: "Up there they decide what's true. Down here we only keep what was written. It's not the same thing, child. It took me thirty years to see it isn't." }
+  - id: brannock.a4
+    lines:
+      - { who: narrator, text: "She doesn't look up. She has started leaving the second chair pulled out for him." }
+      - { who: brannock, text: "They retyped the winter of 372. Every page of it, clean, the spring after. Clean copies are very restful to read." }
+      - { who: brannock, text: "I was told to send the old ones to be pulped. I file things. I don't pulp them." }
+  - id: brannock.a5
+    lines:
+      - { who: brannock, text: "You'll be going up, then. I can see it on you. You walk like a man who's read the end." }
+      - { who: brannock, text: "When they come down that hill, and they will, they'll come here first. Everyone does, in the end. Somebody ought to have kept the right page for them." }
+  - id: brannock.drawer0
+    lines:
+      - { who: brannock, text: "So you found my drawer. I wondered which of you would. Pim nearly did." }
+      - { who: brannock, text: "That's the first copy. Written the night they were taken, before anyone decided they'd died. They typed it again in the spring and called the new one the Ledger." }
+      - { who: brannock, text: "I stay till ten because somebody has to sit with it. Now you know what the Archive is. It's the only place in this town where nobody is dead who isn't." }
+

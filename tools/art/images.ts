@@ -9,6 +9,7 @@ import { paintFlat, paintKioskScreen, paintStreet } from './rooms';
 import { paintArchive, paintBooth, paintDeskSurface } from './office';
 import { paintCemetery, paintHeadstone, paintMourner } from './cemetery';
 import { paintCutaway, paintNightCellar, paintNightClerks, paintNightHall, paintNightLanding, paintNightLodge, paintNightMaps, paintNightOske, paintNightStrong, paintNightTube } from './night';
+import { paintNightBoiler, paintNightClock } from './night2';
 import { bricks, planks, terraces, smoke, person, tree, paper, heron, vignette } from './paint';
 import {
   PORTRAIT_W,
@@ -1256,6 +1257,8 @@ export const IMAGE_GENERATORS: Record<string, ImageGen> = {
   'night.maps': paintNightMaps,
   'night.cellar': paintNightCellar,
   'night.strong': paintNightStrong,
+  'night.clock': paintNightClock,
+  'night.boiler': paintNightBoiler,
   'bg.fiche_reader': bgFicheReader,
   'bg.wall_night': bgWallNight,
   'img.wall_panel': imgWallPanel,

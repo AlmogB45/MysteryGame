@@ -749,6 +749,15 @@
       "status": "placeholder"
     },
     {
+      "key": "night.boiler",
+      "kind": "image",
+      "file": "img/night_boiler.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Round 15: the boiler room: a riveted drum with its fire, three valve wheels, a chalk chart, the coal bunker and its chute hatch, the stoker's book.",
+      "status": "placeholder"
+    },
+    {
       "key": "night.cellar",
       "kind": "image",
       "file": "img/night_cellar.png",
@@ -764,6 +773,15 @@
       "width": 640,
       "height": 360,
       "notes": "The clerks' room at night: his desk and pen tray, Pim's desk with its blotter and drawer lock, the hatch.",
+      "status": "placeholder"
+    },
+    {
+      "key": "night.clock",
+      "kind": "image",
+      "file": "img/night_clock.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Round 15: the clock room behind the great dial over the quay: the milky dial from behind, the movement and weights, the winder's book, a cutting on a beam, the chime levers and their card.",
       "status": "placeholder"
     },
     {

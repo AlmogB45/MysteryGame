@@ -245,3 +245,11 @@ Design: docs/ROUND14.md.
 - [x] Prologue dialogue rewritten where it made no sense
 - [x] Screenshot tour of every part (`tools/segment-tour.ts`); tests `round14.test.ts`; bugs B-151…B-157
 
+## P15 — Round 15 (escape rooms after hours, the Archive's secret, a text pass)
+Design: docs/ROUND15.md.
+- [x] Every night lock answerable from clues in the building; knowing beforehand only saves time
+- [x] Two new rooms: the clock room (set the stopped clock; Pim's notebook; the chime card) and the boiler room (bank the valves; the coal chute out; the stoker's book)
+- [x] Night rooms re-dressed and lit; the plan redrawn with the new rooms
+- [x] The Archive deepens act by act; Drawer 0 (KEPT) and the Ledger's first fair copy of 372
+- [x] Text that didn't make sense fixed (B-159…B-161); screenshot tour of 33 parts; tests round15.test.ts
+

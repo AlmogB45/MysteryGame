@@ -825,6 +825,8 @@ export const NightRoomSchema = z.object({
   locked: z.object({ item: z.string().optional(), flag: z.string().optional(), text: z.string() }).optional(),
   /** Shown (and open) only when this holds. */
   if: z.string().optional(),
+  /** Round 15: a way out from this room (the coal chute), once this holds. */
+  exit: z.string().optional(),
 });
 export const NightLockSchema = z.object({
   label: z.string(),

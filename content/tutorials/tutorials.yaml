@@ -34,7 +34,7 @@ tutorials:
       Ring the bell on the counter (or press [key:next]) to call the next person. They say what they want, a tag on the counter sums it up, and their papers come under the glass one at a time.
     steps:
       - { text: "This is your window. People come up to the glass, say what they want and slide their papers under it.", target: window }
-      - { text: "The clock runs while you work, and the bell goes at five. Your quota is pinned up here, with a key to the permit colours.", target: quota }
+      - { text: "The clock runs while you work, and the bell goes at half past four. Your quota is pinned up here, with a key to the permit colours.", target: quota }
       - { text: "Ring the bell on the counter, or press [key:next], to call the first person.", target: bell, wait: bell }
 
   - id: desk.powers

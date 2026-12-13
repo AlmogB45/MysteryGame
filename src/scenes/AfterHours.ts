@@ -23,7 +23,7 @@ import { fitWrapped, fitLabel, type UIButton } from './BaseScene';
 type View = 'plan' | 'room';
 
 const HUD_Y = 316;
-const LIGHT_R = 74;
+const LIGHT_R = 86;
 
 function clock(minute: number): string {
   const h = Math.floor(minute / 60),
@@ -159,6 +159,8 @@ export class AfterHoursScene extends RoomScene {
       this.hotspot(x, y, w, h, `${other.name}${this.run.lockedText(to) ? ' (locked)' : ''}`, () => this.walk(to));
     }
     if (room.id === this.run.def.arrive) this.hotspot(296, 146, 68, 134, 'The quay door: go home', () => this.leave());
+    // The coal chute, open (Round 15): out onto the quay from down here.
+    if (this.run.canLeaveHere()) this.hotspot(478, 30, 120, 60, 'The coal chute: out onto the quay', () => this.leave());
     if (room.hide) {
       const [x, y, w, h] = room.hide.at;
       this.hotspot(x, y, w, h, this.run.hidden ? 'Come out' : 'Hide here', () => this.hideOrCome());
@@ -207,7 +209,8 @@ export class AfterHoursScene extends RoomScene {
     // In a room: dark unless lit; the lamp is a pool that follows the hand.
     const room = this.run.here();
     this.dark.clear();
-    const alpha = room.dark ? (this.run.lamp ? 0.74 : 0.6) : 0.22;
+    // Round 15: a little less black, so the room reads (the lamp is still what shows the small print).
+    const alpha = room.dark ? (this.run.lamp ? 0.62 : 0.5) : 0.14;
     this.dark.fill(0x04060c, alpha);
     if (this.run.lamp && room.dark) {
       const p = this.input.activePointer;

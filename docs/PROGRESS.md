@@ -204,7 +204,18 @@ little more) when the story has stood still two days or after four idle minutes 
 assertion). The prologue rewritten where it made no sense (the baby, his work at Hallow, "Thursdays", the river).
 `tools/segment-tour.ts` screenshots every part of the game. Tests: `tests/unit/round14.test.ts` (11). Bugs B-151…B-157.
 Verified: 255 unit, 62/62 e2e, the permit bot 824/824 right and EXACT over six saves, the progression audit (every
-correction ≥2 routes), the UI audit as an iPhone in WebKit at 0 flags, the all-days sweep at A++ (see below).
+correction ≥2 routes), the UI audit as an iPhone in WebKit at 0 flags, the all-days sweep at A++ clean after B-158.
+
+**Round 15 — the Customs House as escape rooms, the Archive's secret, a text pass (14.XII.2026)** (D-077, D-078,
+docs/ROUND15.md): every night lock can now be opened from clues inside the building, with prior knowledge only
+saving time; two new rooms — the **clock room** (set the clock stopped since the fire; behind the face, Pim's notebook
+with his drawer's number; the chime card gives the strongroom bells) and the **boiler room** (bank three valves from a
+chalk chart, a plate, a card and a note; the coal chute opens as a second way out; a wrong setting is loud; the
+stoker's book) — and every night room re-dressed and lit, the plan redrawn. The **Archive** deepens act by act (its
+caption, Brannock's lines) and from day 24 its plinth holds **Drawer 0** (KEPT, from the cabinet tabs): the Ledger's first
+fair copy of 372, where the family is written *removed*, not dead. Sentences that made no sense rewritten (B-159…B-161).
+Tests: `tests/unit/round15.test.ts` (6); the night bot in `tests/unit/nightbot.ts`.
+Verified: 261 unit, 62/62 e2e, the all-days sweep at A++ clean, the screenshot tour (33 parts, no page errors).
 
 ## Exact next step (optional — nothing is broken)
 0. Mobile: play it on the real iPhone and iPad (frame rate, Safari's bars, the soft keyboard, the feel of the pinch), away from home it is at https://almogb45.github.io/MysteryGame/ after `npm run deploy:pages` (docs/MOBILE.md §4).

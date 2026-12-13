@@ -81,8 +81,8 @@ thoughts:
   - id: t.d11-coyle
     when: case
     case: d11.coyle
-    text: "Back from the dead, and given someone else's name for her trouble."
-    linger: "Somewhere in Saltmere there's a sailor who still doesn't know his mother died. The Ledger made them one woman. It will take two letters to make them two again."
+    text: "Back from the dead, and all it took was a bed number."
+    linger: "Somewhere there is a family who were never told about Mrs Coyne, because the Ledger had made two women into one. It will take two letters to make them two again."
 
   - id: t.d8-marrow
     when: case
@@ -105,7 +105,7 @@ thoughts:
   - id: t.d26-pella
     when: case
     case: d26.marrow
-    text: "Two Ls, like a bell. He would correct it with his own hand if he could."
+    text: "Pella, with two Ls. He would correct it with his own hand if he could."
 
   - id: t.d29-rook
     when: case
