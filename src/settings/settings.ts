@@ -94,8 +94,9 @@ export function defaultSettings(): Settings {
 
 const KEY = 'ledger.settings';
 
-export function loadSettings(): Settings {
-  const base = defaultSettings();
+/** Stored settings over the defaults; `device` adjusts a default for this screen (a phone reads larger). */
+export function loadSettings(device: Partial<Settings> = {}): Settings {
+  const base = { ...defaultSettings(), ...device };
   try {
     const raw = globalThis.localStorage?.getItem(KEY);
     if (!raw) return base;

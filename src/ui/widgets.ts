@@ -7,17 +7,26 @@ import { PAL } from './palette';
 import type { TextOpts } from './fonts';
 import { isTouchDevice } from '../app/viewport';
 
-/** One hidden DOM input shared by every TextInput on a touch device (the soft keyboard types into it). */
+/**
+ * One DOM input shared by every TextInput on a touch device: the soft keyboard types into it. While it is
+ * open it shows as a bar across the top of the screen (`#soft-input` in index.html), above the keyboard,
+ * which on a phone held sideways covers half the game: what is typed can always be seen. At the top, iOS
+ * has no reason to scroll the page to show it (at the bottom it used to push the game up).
+ */
 let domInput: HTMLInputElement | null = null;
 function softKeyboardInput(): HTMLInputElement {
   if (domInput) return domInput;
   const el = document.createElement('input');
+  el.id = 'soft-input';
   el.type = 'text';
   el.autocomplete = 'off';
   el.setAttribute('autocorrect', 'off');
+  el.enterKeyHint = 'go';
   el.spellcheck = false;
-  // 16px stops iOS zooming the page; off to the side, nearly invisible, but focusable.
-  el.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0.01;font-size:16px;border:0;padding:0;z-index:-1;';
+  el.addEventListener('blur', () => {
+    el.classList.remove('open');
+    if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+  });
   document.body.appendChild(el);
   domInput = el;
   return el;
@@ -96,6 +105,7 @@ export class TextInput {
     const el = softKeyboardInput();
     this.soft = true;
     el.value = this.value;
+    el.placeholder = this.opts.placeholder ?? '';
     el.maxLength = this.opts.maxLength ?? 40;
     el.autocapitalize = this.opts.uppercase ? 'characters' : 'words';
     el.oninput = () => {
@@ -114,6 +124,8 @@ export class TextInput {
     el.onblur = () => {
       if (this.soft && this.focused) this.soft = false;
     };
+    // Shown first: iOS will not focus a hidden input (and only does so inside the tap itself).
+    el.classList.add('open');
     el.focus();
   }
 

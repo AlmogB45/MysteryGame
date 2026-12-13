@@ -20,6 +20,20 @@ Playtest Round 1 (= milestone M9) was complete when this round began.
 
 None.
 
+## Round 10 — mobile, 13.XII.2026
+
+Found by playing in WebKit as an iPhone 14 Pro Max and an iPad, sideways, with touch (`tools/mobile-tour.ts`,
+`tests/e2e/mobile.spec.ts`, `tests/e2e/mobile-pinch.spec.ts`).
+
+| ID | What the player hit | Fix |
+|---|---|---|
+| B-126 | On an iPhone or iPad every letter was soft: the canvas was drawn at 640×360 and stretched 3.8× over a Retina screen | The touch-screen zoom counts device pixels (1920×1080) |
+| B-127 | Labels and tutorials named keys a touch screen hasn't got: LAMP (L), COMPARE (TAB), "press 2", "LOOK (ENTER)" | Keys dropped on touch screens; tutorials say tap; case hints use [key:] marks |
+| B-128 | The soft keyboard's hidden input sat at the foot of the page: iOS could scroll the game up to show it, and what was typed was under the keyboard | A visible input bar across the top while typing |
+| B-129 | At text size A++ (a phone's default) the stamp names ran together ("SO RECORDEDCONTESTED") and HANDBOOK touched LAMP | The names nudged apart on the lip (`NAME_NUDGE`); HANDBOOK a pixel higher |
+| B-131 | (Found by the text audit at A++) the family portrait squashed long names: Merriweather to 0.63 in the narrow maiden-name slot, any surname to 0.74 by height | The name slots two pixels taller; the maiden name gets the wider slot of its card (80, the given name 66) |
+| B-130 | (Found in testing) a pinch zoom was undone a moment later: the first tap's full-screen request runs the resize handler | The zoom resets only when the window's size really changed |
+
 ## Round 9 — the office's lore, a mechanic every day, after hours, 12.XII.2026
 
 Found by touring the desk at ten days at 2× (`tools/desk-tour.ts`), the night scene room by room, the unit

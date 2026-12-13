@@ -201,3 +201,13 @@ Design: docs/ROUND9.md.
 - [x] Day mechanics: the power cut (11), under Oske's eye (15), the census return (22–27), Mr Fell's stopwatch (27–34), two ledgers (33); every working day named with its mechanic (docs/ROUND9.md §2)
 - [x] After Hours: the Customs House at night (`AfterHours`, `src/sim/night/`, `content/night/night.yaml`): the porter's round, hiding, the lamp, five escape-room puzzles; a bot proves each solvable unseen in one night
 - [x] Tests: `tests/unit/round9.test.ts`, `tests/e2e/round9.spec.ts`; the fairness bot (census, closed numbers); UI audit steps for the night and the day mechanics; bugs B-115…B-125
+
+## P10 — Round 10 (mobile: iPhone and iPad)
+Design: docs/MOBILE.md.
+- [x] Sharp on Retina: the touch-screen canvas is drawn in device pixels (1920×1080 on both targets)
+- [x] Two fingers look closer: a pinch zoom of the whole canvas in every scene; one finger keeps playing; a pinch never clicks; 1× resets
+- [x] No keys on a touch screen: labels, stamp plates, tutorials and case hints; "tap"; a phone starts at text size A++
+- [x] Typing: the soft keyboard's input shows as a bar above the keyboard; lock wheels turn by dragging or tapping their face
+- [x] Home-screen app: web manifest, icon (`tools/make-icons.ts`), full screen; `npm run mobile` / `mobile:preview` serve it to a phone on the Wi-Fi
+- [x] Tests: `tests/e2e/mobile.spec.ts` (WebKit, iPhone and iPad), `tests/e2e/mobile-pinch.spec.ts` (two-finger touches), `tests/unit/mobile.test.ts`; `tools/mobile-tour.ts`; bugs B-126…B-130
+- [ ] Reaching the game away from home (docs/MOBILE.md §4) — the maintainer's choice of host

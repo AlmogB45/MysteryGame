@@ -32,6 +32,21 @@ export function isTouchDevice(): boolean {
   return typeof window !== 'undefined' && ('ontouchstart' in window || (navigator.maxTouchPoints ?? 0) > 0) && !window.matchMedia?.('(pointer: fine)').matches;
 }
 
+/** A phone rather than a tablet: a touch screen whose short side is under 500 CSS pixels. */
+export function isPhone(): boolean {
+  return isTouchDevice() && Math.min(window.screen?.width ?? window.innerWidth, window.screen?.height ?? window.innerHeight) < 500;
+}
+
+/** The most the canvas is ever drawn at on a touch screen (3 = 1920×1080: sharp on a Retina phone or iPad). */
+export const TOUCH_MAX_ZOOM = 3;
+
+/**
+ * The integer zoom the canvas is drawn at. A desktop window counts CSS pixels (the canvas is shown 1:1).
+ * A touch screen counts device pixels, since the canvas is then scaled by CSS to fill it: an iPhone's
+ * 640×360 canvas used to be stretched 3.8× over its Retina screen, and every letter was soft.
+ */
 export function windowZoom(): number {
-  return computeZoom(window.innerWidth, window.innerHeight);
+  if (!isTouchDevice()) return computeZoom(window.innerWidth, window.innerHeight);
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  return Math.min(TOUCH_MAX_ZOOM, computeZoom(window.innerWidth * dpr, window.innerHeight * dpr));
 }

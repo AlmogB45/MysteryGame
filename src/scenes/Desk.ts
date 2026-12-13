@@ -30,6 +30,8 @@ import { makePortrait } from '../ui/portrait';
 import { makeWalker, type WalkerSpec } from '../ui/walker';
 import { PORTRAIT_W } from '../ui/portraitLayout';
 import { toast } from '../ui/widgets';
+import { keyHint, keyed } from '../ui/keys';
+import { t } from '../i18n/i18n';
 import { isTouchDevice } from '../app/viewport';
 import { PAL } from '../ui/palette';
 import { TUNING } from '../sim/tuning';
@@ -53,6 +55,8 @@ type DeskState = 'intro' | 'idle' | 'arriving' | 'serving' | 'leaving' | 'closin
 const STAMP_FRAME: Record<'RECORD' | 'CONTEST' | 'HERON', number> = { RECORD: 3, CONTEST: 2, HERON: 5 };
 const RACK_X = 466;
 const RACK_Y = 311;
+/** The stamps' names on the rack's lip, nudged apart so the widest still leave a gap at text size A++. */
+const NAME_NUDGE = { RECORD: -3, CONTEST: 1, HERON: 3 } as const;
 /** How high the carried stamp hovers over the desk. */
 const STAMP_HOVER = 10;
 /** A thread's pin takes this long to go in; the thread this long to be drawn out to it. */
@@ -356,7 +360,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     if (this.sim.hasTool('rulebook')) {
       const binder = this.add.image(12, 156, 'desk.binder_closed').setOrigin(0, 0).setInteractive({ useHandCursor: true });
       binder.on('pointerup', () => this.openRulebook());
-      this.txt(47, 244, `HANDBOOK (${shownKey(services.settings.keys.rulebook)})`, { face: 'label', size: 5, color: PAL.paperLight, align: 'center' }).setOrigin(0.5, 0);
+      this.txt(47, 243, `HANDBOOK${keyHint(services.settings.keys.rulebook)}`, { face: 'label', size: 5, color: PAL.paperLight, align: 'center' }).setOrigin(0.5, 0);
       this.coach.anchor('rulebook', 10, 154, 76, 100);
     }
     const K = services.settings.keys;
@@ -367,10 +371,10 @@ export class DeskScene extends BaseScene implements DeskHost {
       this.coach.anchor(id, 8, y - 2, 78, 17);
     };
     // The pen comes out when a contest needs it; the red thread has its own spool (COMPARE).
-    tool('lamp', 252, `LAMP (${K.lamp})`, () => this.tools.cycleLamp(), true);
-    tool('notebook', 266, `NOTEBOOK (${K.notebook})`, () => this.tools.openNotebook(), true);
+    tool('lamp', 252, `LAMP${keyHint(K.lamp)}`, () => this.tools.cycleLamp(), true);
+    tool('notebook', 266, `NOTEBOOK${keyHint(K.notebook)}`, () => this.tools.openNotebook(), true);
     tool('drawer', 280, 'DRAWER', () => this.tools.openDrawer(), true);
-    tool('tidy', 294, `TIDY (${K.tidy})`, () => this.tidy(), true);
+    tool('tidy', 294, `TIDY${keyHint(K.tidy)}`, () => this.tidy(), true);
     this.buildSpool();
     this.coach.anchor('thread', 148, 146, 336, 212);
     this.coach.anchor('pen', 148, 146, 336, 212);
@@ -392,7 +396,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     if (this.sim.hasTool('terminal')) {
       const term = this.add.image(500, 150, 'desk.terminal').setOrigin(0, 0).setInteractive({ useHandCursor: true });
       term.on('pointerup', () => this.openTerminal());
-      this.txt(566, 170, `CIVIC\nLEDGER\n\n(${K.terminal})`, { face: 'terminal', size: 8, color: PAL.terminalGreen, align: 'center' }).setOrigin(0.5, 0);
+      this.txt(566, 170, `CIVIC\nLEDGER${keyHint(K.terminal) ? `\n\n(${K.terminal})` : ''}`, { face: 'terminal', size: 8, color: PAL.terminalGreen, align: 'center' }).setOrigin(0.5, 0);
       this.coach.anchor('terminal', 498, 148, 138, 104);
     }
     // The pad: threads pulled, or the correction slip when one is clipped.
@@ -421,11 +425,15 @@ export class DeskScene extends BaseScene implements DeskHost {
       const img = this.add.image(x, RACK_Y, 'desk.stamps', STAMP_FRAME[s]).setOrigin(0, 0).setDepth(RACK_DEPTH).setInteractive({ useHandCursor: true, pixelPerfect: false });
       if (s === 'HERON') img.setTint(0xb8e0d0);
       // The key, lettered on the stamp's ivory plate; its name, on the rack's lip below.
-      const key = this.txt(x + 17, RACK_Y + 30.5, shownKey(keyFor[s]), { face: 'label', size: 5, color: PAL.ink, align: 'center' }).setOrigin(0.5).setDepth(RACK_DEPTH + 1);
+      // No keyboard on a touch screen: the plate is left blank.
+      const key = this.txt(x + 17, RACK_Y + 30.5, keyHint(keyFor[s]) ? shownKey(keyFor[s]) : '', { face: 'label', size: 5, color: PAL.ink, align: 'center' }).setOrigin(0.5).setDepth(RACK_DEPTH + 1);
       fitLabel(key, 16, 6);
+      // No keyboard on a touch screen: the plate stays blank.
+      key.setVisible(!keyHint(keyFor[s]) === false);
       this.rackKeys.set(s, key);
-      const name = this.txt(x + 17, 354, names[s], { face: 'label', size: 5, color: PAL.paperLight, align: 'center' }).setOrigin(0.5).setDepth(RACK_DEPTH + 1);
-      // "SO RECORDED" may use the width its shorter neighbour leaves free (it squashed at text scale 1.3).
+      const name = this.txt(x + 17 + NAME_NUDGE[s], 354, names[s], { face: 'label', size: 5, color: PAL.paperLight, align: 'center' }).setOrigin(0.5).setDepth(RACK_DEPTH + 1);
+      // "SO RECORDED" may use the width its shorter neighbour leaves free (it squashed at text scale 1.3);
+      // the names stand a little apart (NAME_NUDGE), or at 1.3 they ran together on a phone.
       fitLabel(name, s === 'RECORD' ? 40 : 34, 6);
       img.on('pointerdown', (p: Phaser.Input.Pointer) => {
         p.event.stopPropagation();
@@ -525,6 +533,13 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.input.on('pointerup', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
       const grab = this.rackGrab;
       this.rackGrab = null;
+      // A second finger came down (a pinch to look closer, src/app/touchZoom.ts): this touch never happened.
+      // A stamp held up comes back down unpressed; a thread end held stays held.
+      if (p.wasCanceled) {
+        if (this.windingUp) this.lowerStamp();
+        this.pressedEnd = null;
+        return;
+      }
       if (this.held && this.windingUp) this.slam(p.worldX, p.worldY);
       // Taken from the rack and carried to a paper with the button still down: let go, and it comes down there.
       else if (this.held && grab && Phaser.Math.Distance.Between(grab.x, grab.y, p.worldX, p.worldY) > 40 && this.topDocAt(p.worldX, p.worldY)) {
@@ -693,6 +708,18 @@ export class DeskScene extends BaseScene implements DeskHost {
     });
   }
 
+  /** Once on a touch screen, when the first papers are down: two fingers look closer (src/app/touchZoom.ts). */
+  private pinchHint(): void {
+    if (!isTouchDevice()) return;
+    try {
+      if (localStorage.getItem('ledger.pinchHint')) return;
+      localStorage.setItem('ledger.pinchHint', '1');
+    } catch {
+      return;
+    }
+    this.time.delayedCall(1600, () => toast(this, t('touch.pinchHint'), 'info', 196));
+  }
+
   private arrive(c: Case): void {
     this.deskState = 'serving';
     if (c.petitioner) {
@@ -721,6 +748,7 @@ export class DeskScene extends BaseScene implements DeskHost {
       this.placeDoc(d, 318 + (i % 2) * 14, Math.max(150 + i * 30, Math.round(y)), true, 300 + i * 220);
     });
     if (c.tutorial.length) this.showTutorial(c.tutorial);
+    this.pinchHint();
     this.refreshPad();
     this.refreshQuestion();
     this.refreshTruth();
@@ -1119,7 +1147,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     for (let y = 2; y < 11; y += 2) spool.fillRect(10, y, 16, 1);
     spool.fillStyle(PAL.ink, 0.4).fillRect(10, 1, 2, 10);
     c.add(spool);
-    const label = this.txt(SPOOL.w / 2, 27, `COMPARE (${shownKey(services.settings.keys.thread)})`, { face: 'label', size: 5, color: PAL.paperLight, align: 'center' }).setOrigin(0.5, 0.5);
+    const label = this.txt(SPOOL.w / 2, 27, `COMPARE${keyHint(services.settings.keys.thread)}`, { face: 'label', size: 5, color: PAL.paperLight, align: 'center' }).setOrigin(0.5, 0.5);
     fitLabel(label, SPOOL.w - 4, 7);
     c.add(label);
     c.setSize(SPOOL.w, 36);
@@ -1166,7 +1194,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     const s = this.spool;
     if (!s || this.held) return;
     this.tweens.add({ targets: s.c, x: { from: SPOOL.x - 2, to: SPOOL.x }, duration: 50, yoyo: true, repeat: 2 });
-    if (this.compareNudges++ < 2) toast(this, `To compare two entries, take up the red thread first: the Compare box, or ${shownKey(services.settings.keys.thread)}.`, 'info', 150);
+    if (this.compareNudges++ < 2) toast(this, keyed('To compare two entries, take up the red thread first: the Compare box, or [key:thread].'), 'info', 150);
   }
 
   /** A thread end off the paper (a rulebook clause, a known hand from the notebook). */
@@ -1388,7 +1416,7 @@ export class DeskScene extends BaseScene implements DeskHost {
       y += 20;
     }
     const K = services.settings.keys;
-    const penBtn = this.button(x0 + 10, y, `Circle it myself (${K.pen})`, () => this.penFromCard(), { w: 150, h: 15, size: 6, face: 'ui', bg: PAL.paperLight, bgHover: PAL.paper, border: PAL.stampRed });
+    const penBtn = this.button(x0 + 10, y, `Circle it myself${keyHint(K.pen)}`, () => this.penFromCard(), { w: 150, h: 15, size: 6, face: 'ui', bg: PAL.paperLight, bgHover: PAL.paper, border: PAL.stampRed });
     const notYet = this.button(x0 + W - 80, y, 'Not yet', () => this.closeContestCard(), { w: 70, h: 15, size: 6, face: 'ui', bg: PAL.paperLight, bgHover: PAL.paper, border: PAL.ink });
     body.add([penBtn.container, notYet.container]);
     y += 21;
@@ -1629,7 +1657,7 @@ export class DeskScene extends BaseScene implements DeskHost {
       const special: Record<string, string> = { _seal: v.doc.sealed === false ? 'no seal' : 'the seal', _photo: 'the photograph', _cond: v.docType?.condition?.text ?? '', _form: 'the whole paper', _rev: `Rev. ${v.doc.revision ?? 1}`, _sig: 'the signature' };
       const value = field.startsWith('_') ? (special[field] ?? '') : (v.doc.values[field] ?? '');
       const start = this.threadStart;
-      const action = this.pen ? 'click: circle it' : !this.comparing ? `${shownKey(services.settings.keys.thread)}: compare it with another` : !start ? 'click: pin the thread here' : refKey(start) === key ? 'click: pull the pin out' : 'click: tie the thread here — do they agree?';
+      const action = keyed(this.pen ? 'click: circle it' : !this.comparing ? '[key:thread]: compare it with another' : !start ? 'click: pin the thread here' : refKey(start) === key ? 'click: pull the pin out' : 'click: tie the thread here — do they agree?');
       const c = this.add.container(0, 0).setDepth(7800);
       const t1 = this.txt(5, 3, (v.docType?.title ? `${v.docType.title} · ${label}` : label).toUpperCase(), { face: 'label', size: 4.5, color: PAL.inkSoft });
       const t2 = this.txt(5, 10, value || '—', { face: field === '_cond' ? 'ui' : 'type', size: field === '_cond' ? 7 : 9, color: PAL.ink, wrap: 200 });
@@ -1725,7 +1753,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     const mark = (t: Thread) => (t.result === 'match' ? '=' : t.result === 'mismatch' && !t.explained ? '≠' : '·');
     let ty = SLIP.y + 10;
     const shown = threads.slice(-3);
-    if (!shown.length && open) L.add(this.txt(SLIP.x + 4, ty, this.sim.hasTool('crossref') ? (this.comparing ? 'Click an entry, then another: do they agree?' : `Take up the red thread (COMPARE, ${shownKey(services.settings.keys.thread)}) to compare two entries.`) : '—', { face: 'hand', size: 5.5, color: PAL.inkFaded, wrap: SLIP.w - 8 }));
+    if (!shown.length && open) L.add(this.txt(SLIP.x + 4, ty, this.sim.hasTool('crossref') ? keyed(this.comparing ? 'Click an entry, then another: do they agree?' : 'Take up the red thread (COMPARE, [key:thread]) to compare two entries.') : '—', { face: 'hand', size: 5.5, color: PAL.inkFaded, wrap: SLIP.w - 8 }));
     for (const t of shown) {
       const line = this.txt(SLIP.x + 4, ty, `${mark(t)} ${this.shortRef(t.a)} / ${this.shortRef(t.b)}`, { face: 'hand', size: 5.5, color: t.result === 'mismatch' && !t.explained ? PAL.stampRed : t.result === 'match' ? PAL.stampGreen : PAL.inkFaded });
       if (line.width > SLIP.w - 8) line.setScale((SLIP.w - 8) / line.width, 1);
@@ -1734,7 +1762,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     }
     if (open && !this.shift.currentSlip() && this.shift.contestOptions().length) {
       const K = services.settings.keys;
-      L.add(this.txt(SLIP.x + 4, SLIP.y + SLIP.h - 15, `To contest: pick up CONTESTED (${shownKey(K.stampContest)}).`, { face: 'label', size: 5, color: PAL.inkSoft }));
+      L.add(this.txt(SLIP.x + 4, SLIP.y + SLIP.h - 15, `To contest: pick up CONTESTED${keyHint(K.stampContest)}.`, { face: 'label', size: 5, color: PAL.inkSoft }));
     }
     if (threads.length) {
       const clr = this.txt(SLIP.x + SLIP.w - 30, SLIP.y + 2, 'clear', { face: 'label', size: 4.5, color: PAL.inkFaded }).setInteractive({ useHandCursor: true });
@@ -1834,7 +1862,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     const show = this.deskState === 'serving' && !!c?.petitioner && this.shift.unasked().length > 0;
     if (show && !this.questionBtn) {
       const K = services.settings.keys;
-      this.questionBtn = this.button(256, 104, `QUESTION (${K.question})`, () => this.question(), { w: 58, h: 12, size: 5.5, face: 'label', bg: PAL.lamp, bgHover: PAL.highlight, border: PAL.stampRed });
+      this.questionBtn = this.button(256, 104, `QUESTION${keyHint(K.question)}`, () => this.question(), { w: 58, h: 12, size: 5.5, face: 'label', bg: PAL.lamp, bgHover: PAL.highlight, border: PAL.stampRed });
       this.questionBtn.container.setDepth(60);
       this.coach.anchor('question', 254, 102, 62, 16);
     } else if (!show && this.questionBtn) {
@@ -1974,6 +2002,20 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.tweens.add({ targets: this.stampShadow, scaleX: 1.45, scaleY: 1.45, alpha: 0.15, x: 7, y: 5, duration: 200 });
     // Held up, the arm trembles a little with the weight of it.
     if (!reduced) this.windTremble = this.tweens.add({ targets: img, x: { from: -0.4, to: 0.4 }, duration: 45, yoyo: true, repeat: -1, delay: 200 });
+  }
+
+  /** Held up, then not brought down after all (a pinch began): it settles back to hovering. */
+  private lowerStamp(): void {
+    this.windingUp = false;
+    this.windTremble?.stop();
+    this.windTremble = null;
+    const img = this.stampImg;
+    if (img) {
+      this.tweens.killTweensOf(img);
+      const k = this.held === 'HERON' ? 1.12 : 1;
+      this.tweens.add({ targets: img, x: 0, y: -STAMP_HOVER, scaleX: k, scaleY: k, duration: 150, ease: 'Sine.easeOut' });
+    }
+    if (this.stampShadow) this.tweens.add({ targets: this.stampShadow, scaleX: 1, scaleY: 1, alpha: 0.3, x: 3, y: 2, duration: 150 });
   }
 
   /** Let go: it comes down hard where the cursor is. */
@@ -2240,7 +2282,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     const key = `${c.id}:${tier}`;
     if (this.hintsShown.has(key)) return;
     this.hintsShown.add(key);
-    if (tier === 1) this.oskeNote(`A mismatch is only a mismatch. If it matters, pick up CONTESTED (${shownKey(services.settings.keys.stampContest)}) and say which end of your thread is wrong.`);
+    if (tier === 1) this.oskeNote(keyed('A mismatch is only a mismatch. If it matters, pick up CONTESTED ([key:stampContest]) and say which end of your thread is wrong.'));
     else if (tier === 2) this.oskeNote('A contest carries a slip: which entry is wrong, what is true, and what proves it. A thread between the two gives you all three.');
     else {
       // The last hint names the thread to pull, if one can show it; otherwise what to circle and cite.
@@ -2397,7 +2439,7 @@ export class DeskScene extends BaseScene implements DeskHost {
   private showTutorial(lines: string[]): void {
     this.tutorialCard?.destroy();
     const c = this.add.container(338, 82).setDepth(1500);
-    const text = this.txt(8, 6, lines.map((l) => `• ${l}`).join('\n'), { face: 'hand', size: 6.5, color: PAL.inkBlue, wrap: 268, lineSpacing: 1 });
+    const text = this.txt(8, 6, lines.map((l) => `• ${keyed(l)}`).join('\n'), { face: 'hand', size: 6.5, color: PAL.inkBlue, wrap: 268, lineSpacing: 1 });
     const h = Math.min(160, text.height + 14);
     // Pinned on the wall above the desk, its foot on the dado rail: over the clock and the board, never
     // over the papers it is talking about (it used to hide the booklet's head and the terminal).

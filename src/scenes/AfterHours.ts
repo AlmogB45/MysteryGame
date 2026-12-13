@@ -12,6 +12,7 @@ import { Coach } from '../ui/Coach';
 import { services } from '../app/services';
 import { PAL } from '../ui/palette';
 import { toast } from '../ui/widgets';
+import { keyHint } from '../ui/keys';
 import { NightRun, hasItem, type NightEvent } from '../sim/night/night';
 import type { NightHotspot, NightLock } from '../content/schemas';
 import { TUNING } from '../sim/tuning';
@@ -148,7 +149,7 @@ export class AfterHoursScene extends RoomScene {
       const done = h.once && this.run.isDone(h);
       this.hotspot(x, y, w, hh, `${h.label}${done ? ' (done)' : h.lock && !this.run.isOpen(h) ? ' (locked)' : ''}`, () => this.use(h));
     }
-    const back = this.button(560, 6, 'PLAN (M)', () => this.show('plan'), { w: 72, h: 14, size: 6, face: 'label', bg: PAL.sootDark, bgHover: PAL.soot, border: PAL.paperDark, textColor: PAL.paperLight });
+    const back = this.button(560, 6, `PLAN${keyHint('M')}`, () => this.show('plan'), { w: 72, h: 14, size: 6, face: 'label', bg: PAL.sootDark, bgHover: PAL.soot, border: PAL.paperDark, textColor: PAL.paperLight });
     this.layer.add(back.container);
   }
 
@@ -216,10 +217,10 @@ export class AfterHoursScene extends RoomScene {
     this.hud = this.txt(8, HUD_Y + 4, '', { face: 'label', size: 6, color: PAL.paperLight }).setDepth(901);
     this.bag = this.txt(8, HUD_Y + 15, '', { face: 'ui', size: 6, color: PAL.paperShadow, wrap: 300 }).setDepth(901);
     const o = { w: 62, h: 15, size: 6, face: 'label' as const, bg: PAL.sootDark, bgHover: PAL.soot, border: PAL.paperDark, textColor: PAL.paperLight };
-    this.btn.look = this.button(318, HUD_Y + 4, 'LOOK (ENTER)', () => this.show(this.view === 'plan' ? 'room' : 'plan'), o);
-    this.btn.lamp = this.button(382, HUD_Y + 4, 'LAMP (L)', () => this.lamp(), o);
-    this.btn.hide = this.button(446, HUD_Y + 4, 'HIDE (H)', () => this.hideOrCome(), o);
-    this.btn.wait = this.button(510, HUD_Y + 4, 'WAIT (W)', () => this.wait(), o);
+    this.btn.look = this.button(318, HUD_Y + 4, `LOOK${keyHint('ENTER')}`, () => this.show(this.view === 'plan' ? 'room' : 'plan'), o);
+    this.btn.lamp = this.button(382, HUD_Y + 4, `LAMP${keyHint('L')}`, () => this.lamp(), o);
+    this.btn.hide = this.button(446, HUD_Y + 4, `HIDE${keyHint('H')}`, () => this.hideOrCome(), o);
+    this.btn.wait = this.button(510, HUD_Y + 4, `WAIT${keyHint('W')}`, () => this.wait(), o);
     this.btn.leave = this.button(574, HUD_Y + 4, 'GO HOME', () => this.leave(), o);
     for (const b of Object.values(this.btn)) b.container.setDepth(902);
     // The caption sits above the HUD.
@@ -246,9 +247,9 @@ export class AfterHoursScene extends RoomScene {
     const items = r.def.items.filter((i) => hasItem(this.sim, i.id)).map((i) => this.sim.text(i.name));
     this.bag.setText(items.length ? `In his pockets: ${items.join('; ')}.` : 'In his pockets: the lamp, a pencil, his notebook.');
     fitLabel(this.bag, 300, 22);
-    this.btn.look.setLabel(this.view === 'plan' ? 'LOOK (ENTER)' : 'PLAN (M)');
-    this.btn.lamp.setLabel(r.lamp ? 'LAMP OUT (L)' : 'LAMP (L)');
-    this.btn.hide.setLabel(r.hidden ? 'COME OUT (H)' : 'HIDE (H)');
+    this.btn.look.setLabel(this.view === 'plan' ? `LOOK${keyHint('ENTER')}` : `PLAN${keyHint('M')}`);
+    this.btn.lamp.setLabel(r.lamp ? `LAMP OUT${keyHint('L')}` : `LAMP${keyHint('L')}`);
+    this.btn.hide.setLabel(r.hidden ? `COME OUT${keyHint('H')}` : `HIDE${keyHint('H')}`);
     this.btn.hide.setDisabled(!here.hide && !r.hidden);
     for (const b of Object.values(this.btn)) b.setDisabled(this.ending || (b === this.btn.hide && !here.hide && !r.hidden));
   }
@@ -396,6 +397,30 @@ export class AfterHoursScene extends RoomScene {
       const dn = this.button(cx - 11, y0 + 96, '▼', () => turn(-1), { w: 22, h: 13, size: 7, bg: PAL.sootDark, bgHover: PAL.soot, border: PAL.brass, textColor: PAL.paperLight });
       c.add([up.container, dn.container]);
       tx.setInteractive({ useHandCursor: true }).on('wheel', (_p: unknown, _dx: number, dy: number) => turn(dy > 0 ? -1 : 1));
+      // A finger (or the mouse) on the wheel's face: drag up or down to turn it a notch every few pixels,
+      // or tap its upper or lower half for one notch. The ▲/▼ buttons are small on a phone.
+      const faceZone = this.add.zone(cx - 16, y0 + 50, 32, 42).setOrigin(0, 0).setInteractive({ useHandCursor: true, draggable: true });
+      let dragFrom: number | null = null,
+        dragged = false;
+      faceZone.on('dragstart', (p: Phaser.Input.Pointer) => {
+        dragFrom = p.worldY;
+        dragged = false;
+      });
+      faceZone.on('drag', (p: Phaser.Input.Pointer) => {
+        if (dragFrom === null) return;
+        const steps = Math.trunc((dragFrom - p.worldY) / 8);
+        if (!steps) return;
+        dragged = true;
+        turn(steps > 0 ? 1 : -1);
+        dragFrom -= Math.sign(steps) * 8;
+      });
+      faceZone.on('dragend', () => (dragFrom = null));
+      faceZone.on('wheel', (_p: unknown, _dx: number, dy: number) => turn(dy > 0 ? -1 : 1));
+      faceZone.on('pointerup', (p: Phaser.Input.Pointer) => {
+        if (!dragged && !p.wasCanceled) turn(p.worldY < y0 + 71 ? 1 : -1);
+        dragged = false;
+      });
+      c.add(faceZone);
     });
     const tryIt = this.button(x0 + W - 96, y0 + H - 24, 'TRY IT', () => {
       const ev = this.run.tryLock(h.id, pos.map((p, i) => wheels[i]![p] as string));

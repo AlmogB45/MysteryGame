@@ -7,6 +7,7 @@ import { loadSettings, saveSettings, type Settings } from '../settings/settings'
 import { LocalStorageAdapter, SaveManager } from '../sim/save/save';
 import { AudioManager } from '../audio/audio';
 import { setStringTable } from '../i18n/i18n';
+import { isPhone } from './viewport';
 import { indexManifest, type Manifest, type ManifestEntry } from '../assets/manifest';
 import type { Session } from './session';
 
@@ -22,7 +23,8 @@ class Services {
   init(manifest: Manifest): void {
     this.content = buildContent(contentFiles());
     setStringTable(this.content.strings);
-    this.settings = loadSettings();
+    // A phone shows the 640×360 desk about six inches wide: its text starts a size larger (A++).
+    this.settings = loadSettings(isPhone() ? { textScale: 1.3 } : {});
     this.saves = new SaveManager(new LocalStorageAdapter(), (s) => this.session?.describeAct(s) ?? `Day ${s.day}`);
     this.manifest = indexManifest(manifest);
   }

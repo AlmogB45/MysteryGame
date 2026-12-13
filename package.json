@@ -8,6 +8,8 @@
     "dev": "vite",
     "build": "npm run validate && tsc --noEmit && vite build",
     "preview": "vite preview",
+    "mobile": "vite --host",
+    "mobile:preview": "npm run build && vite preview --host",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",

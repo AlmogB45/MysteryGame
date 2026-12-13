@@ -1,0 +1,68 @@
+# Mobile — iPhone and iPad (Round 10)
+
+The game plays on a phone or a tablet held sideways, in Safari or as a home-screen app. Targets the
+maintainer tests on: **iPhone 14 Pro Max** (932×430 pt sideways, 3× Retina) and **iPad Air 11" (M2)**
+(1180×820 pt, 2×). Decision: D-067.
+
+## 1. What changes on a touch screen
+
+| Area | Desktop | Touch screen |
+|---|---|---|
+| Canvas resolution | Integer zoom of the window in CSS pixels (D-002) | Integer zoom in **device** pixels, capped at 3: both targets draw at 1920×1080 and CSS-scale it to the screen (`windowZoom`, `src/app/viewport.ts`). Before, a 640×360 canvas was stretched 3.8× and every letter was soft |
+| Looking closer | — | **Two fingers pinch** the canvas up to 3× and drag it about; one finger goes on playing on the enlarged canvas. A **1×** button (top left) or pinching back out shows the whole screen (`src/app/touchZoom.ts`) |
+| Text size | A (1.0) by default | A phone (short side < 500 pt) starts at **A++ (1.3)**; an iPad at A. Either can be changed in Settings |
+| Keys | Labels name their key: LAMP (L), COMPARE (TAB) | No key named anywhere: labels, the stamp plates, tutorials, case hints. Tutorials say *tap*, and "press L twice" reads "tap LAMP twice" (`keyed`, `keyHint`, `src/ui/keys.ts`) |
+| ESC / right-click | Cancels a held stamp, thread or overlay | The ☰ button in the corner (desk, rooms) does the same |
+| Typing | Into the canvas field | The soft keyboard types into a **bar across the top of the screen**, above the keyboard (which covers half a sideways phone); the game's field follows as you type (`#soft-input`, `src/ui/widgets.ts`) |
+| Lock wheels (after hours) | ▲/▼, mouse wheel, typing | Also: drag a wheel's face up or down, or tap its upper or lower half |
+| Lists (board, Handbook, Murmur) | Wheel | Drag a finger up or down (since Round 6) |
+
+The first time papers come to the window on a touch screen, a note says how to pinch.
+
+### How the pinch works
+The zoom is a CSS transform on the canvas, so every scene and overlay gets it without knowing. Phaser maps
+touches through the canvas's on-screen box (`getBoundingClientRect`, transform included), so after each change
+`TouchZoom` updates the Scale Manager's bounds and taps land where they look. A second finger's touches are
+prevented in the capture phase (Phaser skips prevented events); the first finger's touch, already begun, is
+cancelled as if lifted far off the canvas, so a pinch never clicks a button, drops a paper or slams a held
+stamp (the desk lowers it again: `Desk.lowerStamp`). The pointer's position is put back afterwards, so a
+stamp or thread following the finger doesn't jump.
+
+## 2. Playing it on the phone
+
+**Home-screen app (best):** in Safari, Share → *Add to Home Screen*. The game then opens full screen with no
+Safari bars (`app.webmanifest`, `apple-mobile-web-app-capable`), with its own icon (`assets/icons/`, drawn by
+`npx tsx tools/make-icons.ts`). Saves live in that app's own storage, which iOS keeps (Safari's
+website storage can be cleared after weeks without a visit).
+
+**In Safari:** works the same with Safari's bars taking a little height. iPhone Safari has no full-screen mode;
+an iPad's first tap asks for full screen.
+
+**Hold it sideways.** Upright, a card asks you to turn the phone.
+
+### Serving it to the phone
+| Command | What |
+|---|---|
+| `npm run mobile` | The dev server on every network interface (`vite --host`): open `http://<this PC's address>:5173` on a phone on the same Wi-Fi. Edits reload on the phone |
+| `npm run mobile:preview` | Builds, then serves the production build the same way on port 4173 (no debug tools; closest to a release) |
+
+From outside the home network, see §4.
+
+## 3. Testing it
+
+| Test | What it proves |
+|---|---|
+| `tests/e2e/mobile.spec.ts` (WebKit, Safari's engine, with touch) | iPhone 14 Pro Max sideways: canvas 1920×1080 at full height, text at A++, no key named on the desk, the bell / COMPARE / two entries by **taps** make a thread. iPad: the terminal's field opens the soft-keyboard bar at the top, typing reaches the game, Enter closes it |
+| `tests/e2e/mobile-pinch.spec.ts` (Chromium as the same iPhone, real two-finger touches) | A pinch zooms past 2× about the fingers and rings nothing; a tap on the zoomed bell rings it; 1× and pinching out reset; a pinch begun on a paper neither drags it nor drops the thread end held |
+| `tests/unit/mobile.test.ts` | Every tutorial page, step and case hint reads right on a touch screen (no key, no empty brackets, no dangling commas, "tap"); the zoom both devices get |
+| `npx tsx tools/mobile-tour.ts [url]` | With `npm run dev` running: screenshots the whole screen as an iPhone and an iPad in WebKit, scene by scene, into `screenshots/mobile/` |
+
+Emulation is not the device: the frame rate, Safari's bars, the real soft keyboard and the feel of the
+fingers are checked on the phone itself.
+
+## 4. Open: reaching the PC from outside
+
+The phone can reach the PC on the same Wi-Fi (§2). Away from home it needs one of: a private network between
+the two devices (Tailscale: free, nothing public, the PC must be on); a tunnel from the PC (Cloudflare quick
+tunnel: a public random https address, no account, changes every run); or a static host for the built game
+(Vercel, Netlify, GitHub Pages: a fixed address, works with the PC off, redeployed after each change).

@@ -132,7 +132,21 @@ and the Heron stamp), codes per save. Tests: `tests/unit/round9.test.ts` (a care
 can be done unseen in one night), `tests/e2e/round9.spec.ts`; `tools/desk-tour.ts` screenshots the desk.
 Verified: 217 unit, 52/52 e2e (+ the Round 9 specs re-run after the last fixes), the all-days sweep (26.9 min, now also every night room from day 12 to 35; no errors, every paper on screen), the UI audit clean (0 flags) at text scale 1 and 1.3 with the night and the day mechanics added, the progression audit (census corrections 2 routes), the fairness bot 553/553 right and EXACT (closed numbers and the census included), a replayed seed identical, build and desktop smoke.
 
+**Round 10 — mobile: iPhone and iPad (13.XII.2026)** (docs/MOBILE.md, D-067): the game plays on a phone or tablet
+held sideways, in Safari or as a home-screen app. On a touch screen the canvas is drawn in device pixels (1920×1080
+on an iPhone 14 Pro Max and an iPad Air; it used to be 640×360 stretched 3.8×, every letter soft). **Two fingers
+look closer**: a pinch zooms the whole canvas up to 3× in any scene and one finger keeps playing; a pinch never
+clicks or drops anything (`src/app/touchZoom.ts`); 1× resets. No key is named on a touch screen (labels, stamp
+plates, tutorials, case hints; `src/ui/keys.ts`), tutorials say tap, and a phone starts at text size A++. The soft
+keyboard types into a bar above it; lock wheels turn by dragging their face. Home-screen install: web manifest and
+icon (`tools/make-icons.ts`). `npm run mobile` serves it to a phone on the Wi-Fi. Fixes found at A++: the stamp
+names ran together, the family portrait squashed long names (B-126…B-131). Tests: `tests/e2e/mobile.spec.ts`
+(WebKit as iPhone and iPad, by taps), `tests/e2e/mobile-pinch.spec.ts` (real two-finger touches),
+`tests/unit/mobile.test.ts`; `tools/mobile-tour.ts` screenshots both devices.
+Verified: 221 unit, 56/56 e2e (4 new: WebKit as iPhone and iPad, real two-finger touches in Chromium), the UI audit clean (0 flags) at text scale 1 and 1.3, every family name fitting at 1.3, build and desktop smoke; the mobile tour by eye on both devices. Not yet on the real devices.
+
 ## Exact next step (optional — nothing is broken)
+0. Mobile: play it on the real iPhone and iPad (frame rate, Safari's bars, the soft keyboard, the feel of the pinch), and settle how the phone reaches the game away from home (docs/MOBILE.md §4).
 1. Bring the Wall up to the finish of the rooms (the booth and archive were done in Round 9; `tools/art/office.ts`).
 2. Replace placeholder art/audio (`npm run assets:swap`, docs/ART_AUDIO.md §3); the margin scrap, journal and dream would benefit most.
 3. Writing pass: more margin thoughts for generated cases, more district voices in petitioner lines.

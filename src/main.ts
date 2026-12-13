@@ -4,6 +4,7 @@
 import Phaser from 'phaser';
 import { services } from './app/services';
 import { VIEW_W, VIEW_H, getZoom, setZoom, windowZoom, isTouchDevice } from './app/viewport';
+import { TouchZoom } from './app/touchZoom';
 import { BootScene } from './scenes/Boot';
 import { TitleScene } from './scenes/Title';
 import { ResumeScene, DevJumpScene } from './scenes/Router';
@@ -103,7 +104,8 @@ const game = new Phaser.Game({
 
 /**
  * The canvas keeps its integer zoom (crisp pixels), and is then scaled by CSS to fit the window when it
- * doesn't fit (a phone: 640×360 is wider than most screens) — or, on a touch screen, to fill it.
+ * doesn't fit — or, on a touch screen, to fill it. On a touch screen the zoom counts device pixels
+ * (`windowZoom`), so an iPhone draws the desk at 1920×1080 and shows it at its own 3× density.
  * Phaser maps the pointer through the canvas's on-screen size, so taps land where they look.
  */
 function fitCanvas(): void {
@@ -117,7 +119,17 @@ function fitCanvas(): void {
   game.scale.refresh();
 }
 
+/** Two fingers look closer (src/app/touchZoom.ts); touch screens only. */
+const touchZoom = isTouchDevice() ? new TouchZoom(game) : null;
+
+let lastSize = `${window.innerWidth}x${window.innerHeight}`;
 function onResize(): void {
+  // iOS can leave the page scrolled after its keyboard closes: the game would sit off-centre.
+  if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+  // A pinch zoom is kept unless the screen really changed (the first tap's full-screen request calls here too).
+  const size = `${window.innerWidth}x${window.innerHeight}`;
+  if (size !== lastSize) touchZoom?.reset();
+  lastSize = size;
   const z = windowZoom();
   if (z !== getZoom() || game.scale.width !== VIEW_W * z) {
     game.scale.resize(VIEW_W * z, VIEW_H * z);
@@ -157,6 +169,7 @@ declare global {
       newDebugSession(seed?: string): void;
       sessionFromState: typeof sessionFromState;
       activeScenes(): string[];
+      touchZoom: TouchZoom | null;
     };
   }
 }
@@ -173,5 +186,6 @@ if (__DEV_TOOLS__) {
     },
     sessionFromState,
     activeScenes: () => game.scene.getScenes(true).map((s) => s.scene.key),
+    touchZoom,
   };
 }

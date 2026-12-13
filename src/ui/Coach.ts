@@ -7,7 +7,7 @@
 import Phaser from 'phaser';
 import type { BaseScene } from '../scenes/BaseScene';
 import { services } from '../app/services';
-import { shownKey } from '../settings/settings';
+import { keyed } from './keys';
 import type { Tutorial } from '../content/schemas';
 import { PAL } from './palette';
 
@@ -126,9 +126,8 @@ export class Coach {
 
   private text(s: string): string {
     const g = services.session;
-    const K = services.settings.keys;
-    const keyed = s.replace(/\[key:(\w+)\]/g, (_, k: string) => shownKey((K as unknown as Record<string, string>)[k] ?? k));
-    return g ? g.text(keyed) : keyed;
+    const k = keyed(s);
+    return g ? g.text(k) : k;
   }
 
   private render(): void {

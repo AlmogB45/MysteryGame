@@ -116,12 +116,14 @@ export class FamilyPortraitScene extends BaseScene {
       this.refreshPhoto();
     };
     const left = this.button(x, y, '‹', () => step(-1), { w: 14, h: 14, bg: PAL.cream, bgHover: PAL.paperLight, border: PAL.paperShadow, textColor: PAL.sepiaDark, size: 10, sfx: false });
-    const name = this.button(x + 16, y, get(), () => this.openPicker(list, get(), (v) => {
+    // Two pixels taller than its arrows: a long name in the hand face at text size A++ (a phone's default) was
+    // squashed to fit the height.
+    const name = this.button(x + 16, y - 1, get(), () => this.openPicker(list, get(), (v) => {
       set(v);
       this.dedupeChildren();
       this.buildCards();
       this.refreshPhoto();
-    }), { w: width, h: 14, bg: PAL.cream, bgHover: PAL.paperLight, border: PAL.cream, textColor: PAL.ink, face: 'hand', size: 11, sfx: false });
+    }), { w: width, h: 16, bg: PAL.cream, bgHover: PAL.paperLight, border: PAL.cream, textColor: PAL.ink, face: 'hand', size: 11, sfx: false });
     const right = this.button(x + 18 + width, y, '›', () => step(1), { w: 14, h: 14, bg: PAL.cream, bgHover: PAL.paperLight, border: PAL.paperShadow, textColor: PAL.sepiaDark, size: 10, sfx: false });
     this.cardLayer.add([left.container, name.container, right.container]);
   }
@@ -138,9 +140,10 @@ export class FamilyPortraitScene extends BaseScene {
     this.cardBg(y, h);
     this.cardLayer.add(this.txt(CARD_X + 6, y + 2, label.toUpperCase(), { face: 'label', size: 7, color: PAL.sepia }));
     if (second) {
-      this.arrowPair(CARD_X + 6, y + 15, list, get, set, 76);
-      this.cardLayer.add(this.txt(CARD_X + 128, y + 17, second.label, { face: 'hand', size: 10, color: PAL.sepia }));
-      this.arrowPair(CARD_X + 150, y + 15, second.list, second.get, second.set, 62);
+      // A given name, then a maiden name: the surnames run longer (Merriweather), so they get the wider slot.
+      this.arrowPair(CARD_X + 6, y + 15, list, get, set, 66);
+      this.cardLayer.add(this.txt(CARD_X + 112, y + 17, second.label, { face: 'hand', size: 10, color: PAL.sepia }));
+      this.arrowPair(CARD_X + 134, y + 15, second.list, second.get, second.set, 80);
     } else {
       this.arrowPair(CARD_X + 6, y + 15, list, get, set, 120);
     }

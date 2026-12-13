@@ -32,6 +32,8 @@ Then read `docs/ROADMAP.md` and `docs/DECISIONS.md`, run `git log --oneline -30`
 | `npx tsx tools/permit-player.ts [seeds]` | A player who follows only the Handbook's stated rules plays every permit case of whole saves (Round 7: 557/557 right and EXACT) |
 | `npx tsx tools/vignette-report.ts [seeds]` | Which petitioners with a story of their own come to the window, on which days, over whole saves (Round 8: 2.2 a working day; all 72 come) |
 | `npx tsx tools/desk-tour.ts [url] [--days 1,5,12] [--scale 2]` | With `npm run dev` running: screenshots the desk on those days (case, compare, Handbook, terminal) into `screenshots/tour/` for looking at by eye |
+| `npm run mobile` / `npm run mobile:preview` | Dev server / production build on the LAN (`--host`) for a phone on the same Wi-Fi (docs/MOBILE.md) |
+| `npx tsx tools/mobile-tour.ts [url]` | With `npm run dev` running: whole-screen screenshots as an iPhone and an iPad in WebKit into `screenshots/mobile/` (needs `npx playwright install webkit`) |
 | `npx tsx tools/make-save.ts <day> [seed] [--deduce] > save.json` | A headless save stopped at that day's evening, for `window.__ledger.sessionFromState(state)` |
 | `npx tsx tools/rng-compare.ts [seedA] [seedB]` | Plays whole saves headlessly: seed A twice (must be identical) and seed B (should vary); reports what the RNG changes |
 | `npm run check` | validate + typecheck + lint + unit tests (run before every commit) |
@@ -62,6 +64,7 @@ Then read `docs/ROADMAP.md` and `docs/DECISIONS.md`, run `git log --oneline -30`
 - Story conditions use a small language (`src/sim/conditions.ts`): `flag:x=v`, `knows:`, `day>=`, `act>=`, `ally:`, `&`, `|`. `var:` flags are exposed to templates as `{@x}`.
 - E2E tests drive scenes through `window.__ledger` and public `test*()` hooks on scenes (e.g. `Desk.testState()`, `testInk()`); add a hook rather than poking private state.
 - Playwright starts its own Vite on **port 5174** with HMR and file watching off (`LEDGER_E2E=1`, see `vite.config.ts`), so editing while e2e runs is safe and `npm run dev` (5173) can run alongside. Edits made mid-run only reach the next run.
+- **Touch screens** (D-067, docs/MOBILE.md): the canvas zoom counts device pixels; a two-finger pinch is a CSS transform on the canvas (`src/app/touchZoom.ts`) that cancels the first finger's Phaser touch, so handlers that care check `pointer.wasCanceled`. Never write a key into a label or text: use `keyHint(key)` for labels and `[key:action]` marks rendered through `keyed()` (`src/ui/keys.ts`) for prose; on touch both vanish and "click" reads "tap".
 - The desk is not a `RoomScene`; its ESC pause launches `Pause` with `noSave` — shift progress lives in the scene, so mid-shift saves would replay the day's tips and standing.
 
 ## Conventions

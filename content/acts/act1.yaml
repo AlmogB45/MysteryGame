@@ -29,8 +29,8 @@ days:
         district: ostrel
         tutorial:
           - "What they want is on the tag on the counter. Two papers: the Identity Booklet (who they are) and a green Residence Permit (what they want)."
-          - "COMPARE: take up the red thread (the box bottom left, or TAB). Click the permit's Name, then the booklet's Name. Do they match?"
-          - "The permit's condition is printed along its foot: FROM must be the booklet's District. If everything agrees, stamp SO RECORDED (1) on the permit."
+          - "COMPARE: take up the red thread (the box bottom left, or [key:thread]). Click the permit's Name, then the booklet's Name. Do they match?"
+          - "The permit's condition is printed along its foot: FROM must be the booklet's District. If everything agrees, stamp SO RECORDED ([key:stampRecord]) on the permit."
       - id: d1.c2
         order: 2
         form: RP
@@ -38,9 +38,9 @@ days:
         error: permit-name
         district: ostrel
         tutorial:
-          - "Take up the thread (TAB) and compare the Name on the permit with the Name on the booklet."
-          - "A mismatch. The booklet says who they are, so the permit is wrong. Pick up CONTESTED (2) and choose the permit's end. The slip fills itself from the booklet."
-          - QUESTION (Q) asks the petitioner about a mismatch first, if you want to hear it.
+          - "Take up the thread ([key:thread]) and compare the Name on the permit with the Name on the booklet."
+          - "A mismatch. The booklet says who they are, so the permit is wrong. Pick up CONTESTED ([key:stampContest]) and choose the permit's end. The slip fills itself from the booklet."
+          - QUESTION ([key:question]) asks the petitioner about a mismatch first, if you want to hear it.
       - id: d1.c3
         order: 3
         form: RP
@@ -243,7 +243,7 @@ days:
             sealed: true
             values: { name: Moira Rook, ledgerNo: SM 6604-1290, birth: 7.VII.344, district: Saltmere, expiry: 2.II.392, address: 9 Kipper Lane }
         tutorial:
-          - Look closely at the date of death. Hold the lamp (L) over it — it shows figures that have been written over.
+          - Look closely at the date of death. Hold the lamp ([key:lamp]) over it — it shows figures that have been written over.
           - A certificate written over goes to Oske's tray — it may be fraud.
           - The archive can send things up by tube — the request forms are in the DRAWER. The Saltmere ferry log for 385 is SM-FL/385.
         onStamp:
@@ -273,7 +273,7 @@ days:
         outcome: REFER
         error: closed-number
         tutorial:
-          - "Today's memo: look up every bearer's Ledger number at the terminal (T). On the terminal, the number is one click: it is under ON THE PAPERS."
+          - "Today's memo: look up every bearer's Ledger number at the terminal ([key:terminal]). On the terminal, the number is one click: it is under ON THE PAPERS."
           - "The Ledger has this number as someone else's, DECEASED, CLASS Q: closed in the Quieting. The booklet is a dead person's number, however alive the bearer is."
           - Closed numbers go in Oske's tray, with the permit. Not CONTESTED. Not your business whose it was.
         onStamp:

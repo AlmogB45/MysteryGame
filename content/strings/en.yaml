@@ -1,6 +1,10 @@
 # UI string table (English). Keys are dotted; values may use name tokens and {@vars}.
 strings:
   game.title: THE LEDGER OF OSTREL
+  # Touch screens (src/app/touchZoom.ts, docs/MOBILE.md).
+  touch.zoomReset: "1×"
+  touch.zoomResetLabel: Show the whole screen again
+  touch.pinchHint: "Two fingers to look closer: pinch the desk larger, drag it about. One finger goes on working. 1× (top left) shows it all again."
   # Round 9: the day's own way of working (src/ui/DeskMechanics.ts).
   mech.lights: A bang from the basement, a flicker, and the lights. The terminal hums awake.
   mech.watch.right.0: Oske, at his door, nods once.
