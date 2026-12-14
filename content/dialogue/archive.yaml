@@ -3,7 +3,7 @@ dialogues:
     lines:
       - { who: narrator, text: "A small woman in two cardigans sits by the bulb with a magnifying glass on a ribbon. She does not look up." }
       - { who: brannock, text: "You'll be the new one. The one who reads. Pim said you might come down." }
-      - { who: narrator, text: "The Customs House basement: everything the Ledger Office filed before the Closing Act, and everything the Hall of Records has filed since, in four cabinets the colours of old ribbons." }
+      - { who: narrator, text: "The Customs House basement: everything the Ledger Office filed before the Recording Act, and everything the Hall of Records has filed since, in four cabinets the colours of old ribbons." }
       - { who: brannock, text: "By old custom a clerk may read here in his own time, after six. Nobody does. You're welcome to the chair." }
       - { who: brannock, text: "Grey is the public record of the bad years: notices, registers, the Board's orders. Open to anyone with a key to the building. Amber is the Board of Health's. Crimson is this office's own. The other cabinets have numbers. I don't give numbers, child. I file things." }
       - { who: brannock, text: "Every drawer you open goes in the log. Mind that. The log goes upstairs on Fridays." }

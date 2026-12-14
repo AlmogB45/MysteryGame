@@ -105,7 +105,6 @@ export type IssueKind =
   /** A Visitation Permit for longer than a visit may last. */
   | 'visit-long'
   /** The Closing Act (day 5): the booklet carries a number the Ledger closed in the Quieting (a dead person's). */
-  | 'closed-number'
   | 'host-dead'
   /** The census drive (days 22–27): a Provision Permit for more people than the census counted. */
   | 'census'

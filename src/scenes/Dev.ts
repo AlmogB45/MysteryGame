@@ -32,7 +32,7 @@ export const DEV_DAYS: Record<number, string> = {
   8: 'Edda Marrow: Pela or Pella. The first Remembrance file',
   9: 'The Q memo. The carbon tray',
   10: 'Known hands. The Private Ledger (cork board)',
-  11: 'Power cut: the desk by lamplight, the printed Closed List',
+  11: 'Power cut: the desk by lamplight till noon',
   12: 'Pim is gone: report or protect. Archive and After Hours open',
   13: 'Two memos. The blotter: the Amber code',
   14: 'Sunday. The Lantern Row register',

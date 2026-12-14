@@ -131,8 +131,8 @@ thoughts:
     when: day
     minDay: 5
     maxDay: 5
-    text: "A dead person's number in a living booklet. Sold at the Coalgate market, Oske says. So the dead are worth something to somebody."
-    linger: "A booklet is worth bread, and coal, and a room. He has wondered, every winter, what his family's booklets would have been worth. He has never wondered who kept them."
+    text: "A booklet marked Q, into Oske's tray, unread. Above the counter, he says. He did not say how far above."
+    linger: "There is a weight to the tray at the end of the day that the day's papers don't account for. He tells himself it is the light."
 
   - id: t.d9-memo
     when: day

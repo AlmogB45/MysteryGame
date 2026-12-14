@@ -63,15 +63,12 @@ for (let s = 0; s < seeds; s++) {
       const book = c.docs.find((d) => d.type === 'id_booklet');
       const t = docType(content, permit)!;
       let action: 'RECORD' | 'CONTEST' | 'TRAY' = 'RECORD';
-      const closingAct = rules.some((r) => r.refer.includes('closedNumber'));
-      const looked = closingAct && book?.values.ledgerNo ? shift.query({ ledgerNo: book.values.ledgerNo }) : null;
-      const closed = !!looked?.records.some((r) => r.status === 'dead' && r.qclass && `${r.given} ${r.surname}` !== book?.values.name);
       // Visits to the closed (Round 13): the host, by name, at the terminal; DECEASED and CLASS Q, and the only one
       // of that name, goes to the tray.
       const host = c.form === 'VP' && rules.some((r) => r.refer.includes('hostDead')) ? permit.values.host : undefined;
       const hostRecs = host ? shift.query({ name: host }).records.filter((r) => `${r.given} ${r.surname}` === host) : [];
       const hostClosed = hostRecs.length === 1 && hostRecs[0]!.status === 'dead' && !!hostRecs[0]!.qclass;
-      if ((book?.values.class ?? '').toUpperCase() === 'Q' || closed || hostClosed) action = 'TRAY';
+      if ((book?.values.class ?? '').toUpperCase() === 'Q' || hostClosed) action = 'TRAY';
       else {
         const pairs: [XRef, XRef][] = [];
         if (book) {

@@ -8,8 +8,7 @@ import { contentFiles } from '../../src/content/sources';
 import { Game } from '../../src/sim/game';
 import { defaultFamily } from '../../src/sim/state';
 import { Rng } from '../../src/sim/rng/rng';
-import { acceptedActions } from '../../src/sim/cases/verdict';
-import { analyzeCase, closedHolder, requestDoc } from '../../src/sim/cases/analyze';
+import { analyzeCase, requestDoc } from '../../src/sim/cases/analyze';
 import type { Case, Doc } from '../../src/sim/cases/types';
 import type { Shift } from '../../src/sim/shift/shift';
 import { TUNING } from '../../src/sim/tuning';
@@ -22,18 +21,9 @@ function serve(s: Shift, c: Case): void {
   s.next();
 }
 
-function closedCase(seed: string, day: number) {
-  const g = Game.newGame(content, seed, defaultFamily());
-  g.debugJumpToDay(day, 'Desk');
-  const s = g.startShift();
-  const c = g.generator.generate(new Rng(`${seed}:closed`), day, 2, { form: 'RP', outcome: 'REFER', error: 'closed-number' });
-  serve(s, c);
-  return { g, s, c };
-}
-
-describe('the Closing Act: why permits come to Closed Records', () => {
+describe('the Recording Act: why everything comes to the Hall of Records', () => {
   it('the Handbook says why, what a stamp does, and why papers come wrong — pages to read, not to cross-reference', () => {
-    for (const id of ['duty.closing', 'duty.stamps', 'duty.why']) {
+    for (const id of ['duty.recording', 'duty.stamps', 'duty.why']) {
       const r = content.rules.find((x) => x.id === id)!;
       expect(r, id).toBeDefined();
       expect(r.lore).toBe(true);
@@ -41,52 +31,20 @@ describe('the Closing Act: why permits come to Closed Records', () => {
     }
   });
 
-  it('a closed number is a dead person’s number in a living booklet: Oske’s tray, from day 5', () => {
-    for (const seed of ['R9CA', 'R9CB', 'R9CC']) {
-      const { g, c } = closedCase(seed, 6);
-      const booklet = c.docs.find((d) => d.type === 'id_booklet')!;
-      const dead = closedHolder(g.analysisContext(), booklet.values.ledgerNo!, c.subjectId);
-      expect(dead, seed).not.toBeNull();
-      expect(dead!.status).toBe('dead');
-      expect(dead!.qclass).toBe(true);
-      // The names are the bearer's own: only the Ledger shows it.
-      expect(booklet.values.name).toBe(requestDoc(c)!.values.name);
-      expect(booklet.values.ledgerNo).toBe(requestDoc(c)!.values.ledgerNo);
-      expect(c.expected).toEqual(['REFER']);
-      expect(c.issues.map((i) => i.kind)).toEqual(['closed-number']);
-      expect(acceptedActions(c)).toEqual(['TRAY']);
-    }
-  });
-
-  it('the check itself is allowed: looking up the bearer’s number costs no Scrutiny, even under the Q memo', () => {
-    const { g, s, c } = closedCase('R9CQ', 10);
-    g.setFlag('qQueriesForbidden', true);
-    const before = g.state.meters.scrutiny;
-    const no = c.docs.find((d) => d.type === 'id_booklet')!.values.ledgerNo!;
-    const res = s.query({ ledgerNo: no });
-    expect(res.records.some((r) => r.status === 'dead' && r.qclass)).toBe(true);
-    expect(g.state.meters.scrutiny).toBe(before);
-    // …but looking into a closed name by itself is still the memo's business.
-    const name = `${res.records[0]!.given} ${res.records[0]!.surname}`;
-    s.query({ name });
-    expect(g.state.meters.scrutiny).toBe(before + TUNING.scrutiny.qclassQuery);
-  });
-
-  it('day 5 brings one, with the memo that explains it', () => {
+  it('day 5 brings a matter above the counter, with the memo that says so (vaguely)', () => {
     const g = Game.newGame(content, 'R9D5', defaultFamily());
     g.debugJumpToDay(5, 'Desk');
     const plan = g.planFor();
-    const c = plan.cases.find((x) => x.authored === 'd5.closed' || x.id.startsWith('d5.closed'));
+    const c = plan.cases.find((x) => x.authored === 'd5.tray' || x.id.startsWith('d5.tray'));
     expect(c).toBeDefined();
     expect(c!.expected).toEqual(['REFER']);
     expect(plan.script?.shiftIntro).toBe('oske.d5.intro');
-    expect(analyzeCase(c!, g.analysisContext(), { handbook: true }).issues[0]?.kind).toBe('closed-number');
+    expect(analyzeCase(c!, g.analysisContext(), { handbook: true }).issues[0]?.kind).toBe('qclass');
+    const memo = content.dialogues.get('oske.d5.intro')!.lines.map((l) => l.text).join(' ');
+    expect(memo).not.toMatch(/379|Quieting|dead/);
   });
 
   it('asked about it, a bearer says why the papers are wrong, in words that fit the fault', () => {
-    // A closed number shows no mismatch: ASK is where its story is told.
-    const { c } = closedCase('R9WHY', 8);
-    expect(content.petitionerLines.motive['closed-number']).toContain(c.petitioner!.ask[0]);
     // A slip of the pen: QUESTION the mismatch, and hear about the tired clerk who made it.
     const g = Game.newGame(content, 'R9WHY2', defaultFamily());
     g.debugJumpToDay(8, 'Desk');
@@ -254,16 +212,10 @@ describe('a mechanic for every working day', () => {
     for (const [d, m] of Object.entries(want)) expect(content.days.get(Number(d))?.mechanics, `day ${d}`).toContain(m);
   });
 
-  it('the power cut: dark and no terminal till noon; the printed Closed List carries the day’s closed number', () => {
+  it('the power cut: dark and no terminal till noon', () => {
     const { g, s } = shiftOn('R9PC', 11);
     expect(s.dark()).toBe(true);
     expect(g.state.flags.powerCut).toBe(11);
-    const list = s.plan.deskDocs.find((d) => d.id === 'closed-list');
-    expect(list).toBeDefined();
-    const closed = s.plan.cases.find((c) => c.intent.error === 'closed-number');
-    expect(closed).toBeDefined();
-    expect(closed!.expected).toEqual(['REFER']);
-    expect(list!.body).toContain(closed!.docs.find((d) => d.type === 'id_booklet')!.values.ledgerNo);
     s.tick(TUNING.round9.noon - s.clock);
     expect(s.dark()).toBe(false);
   });

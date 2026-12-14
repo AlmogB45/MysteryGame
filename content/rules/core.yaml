@@ -71,31 +71,22 @@ rules:
   - id: core.q
     from: 1
     section: Referral
-    title: the Hall of Records (Q)
-    short: "Anything marked Q goes in Oske's tray — a booklet's Class too."
-    text: Any record marked Q belongs to the Hall of Records. It goes in the Deputy Registrar's tray. Clerks do not contest Q files.
+    title: Matters above the counter
+    short: "Anything marked Q, or sealed: the Deputy Registrar's tray, unread."
+    text: |
+      Some matters are above the counter: a booklet or a record marked Q, a sealed file, a name the Ledger will not show. The counter does not decide them, does not open them, and does not ask about them. They go in the Deputy Registrar's tray.
+      There is more to some papers than one counter can carry. That is all the counter needs to know.
     refer: [qclass]
 
-  - id: core.closed
-    from: 5
-    section: Referral
-    title: Closed numbers (the Closing Act)
-    short: "Look up the bearer's number. CLOSED in the Ledger: Oske's tray."
-    text: |
-      Under the Closing Act every bearer's Ledger number is looked up at the terminal before a permit is recorded (one query; it is logged and allowed).
-      If the Ledger has the number as someone else's, DECEASED and CLASS Q, it was closed in the Quieting: a dead person's number in a living person's booklet. It goes in the Deputy Registrar's tray with the permit. It is not contested, and the clerk does not ask whose it was.
-    refer: [closedNumber]
-    memo: { author: H. Oske, date: 6.III.388 }
 
-  # Round 13 (docs/ROUND13.md): a visit to someone the Ledger has closed.
   - id: core.host
     from: 16
     section: Referral
-    title: Visits to the closed
+    title: Visits to the recorded dead
     short: "Look up a Visitation Permit's host. DECEASED, CLASS Q: Oske's tray."
     text: |
-      A Visitation Permit names the host the bearer will stay with. Look the host up at the terminal, by name (allowed under the Closing Act; it is logged).
-      If the Ledger has the host DECEASED and CLASS Q, the visit is to someone closed in the Quieting. It is not the counter's to refuse or to record: the permit goes in the Deputy Registrar's tray. People write to the dead in Ostrel. The Hall of Records does not ask why.
+      A Visitation Permit names the host the bearer will stay with. Look the host up at the terminal, by name (the counter's own look-up; it is logged).
+      If the Ledger has the host DECEASED and CLASS Q, the visit is a matter above the counter. It is not the counter's to refuse or to record: the permit goes in the Deputy Registrar's tray. The counter does not ask why anyone would want to visit the dead.
     refer: [hostDead]
     memo: { author: H. Oske, date: 16.III.388 }
 
@@ -147,10 +138,10 @@ rules:
     section: The Ledger
     lore: true
     title: "The strike: no current till noon"
-    short: "The terminal is dark till noon. Check numbers against the printed Closed List."
+    short: "The terminal is dark till noon. The counter works by lamplight."
     text: |
       The coal strike has reached the Customs House: the generator is started at noon and not before. Until then the desk is lit by its own lamp and the terminal is dark.
-      The Closing Act is not suspended for want of a light. The printed Closed List is on the desk: a bearer's number on that list is a closed number, and goes in the tray.
+      The Recording Act is not suspended for want of a light. Anything that needs the Ledger can wait for noon, or go in the tray.
     memo: { author: H. Oske, date: 12.III.388 }
 
   - id: census.return
@@ -175,14 +166,14 @@ rules:
       From Corrow, with the Ministry's compliments: every case at the window is timed from the bell to the stamp against a par (shown on Mr Fell's watch on the wall). Ticks under par, crosses over it. Three crosses in a day go in a note to Corrow; a clean book is mentioned favourably.
       A right answer slowly is still a right answer. A wrong one quickly is not.
 
-  - id: duty.closing
+  - id: duty.recording
     from: 1
     section: The Ledger
     lore: true
-    title: Why the permits come here
-    short: "No permit takes effect in Ostrel until the Hall of Records has entered it."
+    title: The Recording Act
+    short: "Nothing in Anselbury takes effect until the Hall of Records has written it down."
     text: |
-      The Closing Act, 374. After the Quieting the booklets of the closed were never all handed in: they were sold at the Coalgate market, lent to cousins, kept in drawers, and a dead child's ration fed a family through the winter of 380. So no permit to live, work, visit or draw bread in Ostrel, or held on an Ostrel booklet, takes effect until it is entered at the Hall of Records, the only office that keeps the closed names.
+      The Recording Act. The Hall of Records keeps the Ledger: every birth, marriage, move, trade, ration and death in Anselbury, and every house that changes hands. No permit to reside, work, visit or draw rations, and no sale of property, takes effect until it is recorded and approved here.
       Permits are issued elsewhere: a district office, a colliery board, the Ministry of Provision. This office grants nothing. It enters what agrees and sends back what does not.
 
   - id: duty.stamps
@@ -205,7 +196,7 @@ rules:
     text: |
       The district offices lost a third of their clerks in the Quieting and never had them back. A permit clerk in Fennick writes forty a day, so names lose letters and numbers turn round. Renewals offices shut for strikes and floods, and booklets run out without anyone noticing.
       Then there is need. A boy of fourteen is tall enough for the pit if nobody counts. Fourteen days is not long enough to bury a mother. Corrow's ration is said to be two ounces heavier. A brother's permit came through and yours did not.
-      And there is the Coalgate market, where a seal costs a crown, a dead man's booklet two, and a town nobody has heard of costs nothing at all.
+      And there is the Coalgate market, where a seal costs a crown, a deed with a made-up seller two, and a town nobody has heard of costs nothing at all.
       QUESTION them about a mismatch. They will usually tell you which it was.
 
   - id: core.dead

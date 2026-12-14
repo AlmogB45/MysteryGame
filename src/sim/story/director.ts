@@ -209,35 +209,9 @@ export class StoryDirector {
       shiftEnd: script?.shiftEnd ?? TUNING.shift.endMinute,
       deskDocs: [
         ...(script?.deskDocs ?? []).map((d) => ({ ...this.buildDoc(d, date), reference: true, persistent: true })),
-        ...(script?.mechanics.includes('power-cut') ? [this.closedList(cases, rng.fork('closed-list'), date)] : []),
         // The day's circular (Round 14), where the day has no memo of its own.
         ...(!script?.deskDocs?.length && this.content.circulars.get(day) ? [this.circular(day, date)] : []),
       ],
-    };
-  }
-
-  /**
-   * The power cut (Round 9): with the terminal dark, the Closing Act check is made against the printed
-   * Closed List — every closed number at today's window among a column of others, in number order.
-   */
-  private closedList(cases: Case[], rng: Rng, date: GameDate): Doc {
-    const today = cases.filter((c) => c.intent.error === 'closed-number').map((c) => c.docs.find((d) => d.type === 'id_booklet')?.values.ledgerNo).filter((n): n is string => !!n);
-    const pool = this.pop.records.filter((r) => r.register === 'civic' && r.status === 'dead' && r.qclass && r.ledgerNo.startsWith('OS ') && !today.includes(r.ledgerNo));
-    const others = rng.shuffle([...pool]).slice(0, Math.max(0, 18 - today.length)).map((r) => r.ledgerNo);
-    const all = [...new Set([...today, ...others])].sort();
-    const half = Math.ceil(all.length / 2);
-    const rows = all.slice(0, half).map((n, i) => `${n}      ${all[half + i] ?? ''}`);
-    return {
-      id: 'closed-list',
-      type: 'sheet',
-      title: 'CLOSED NUMBERS · EXTRACT FOR THE COUNTER',
-      roles: {},
-      values: {},
-      body: [`Printed ${formatOfficial(date)} for use while the terminal is dark (Closing Act, s.4).`, '', ...rows, '', "A bearer's number on this list: the Deputy Registrar's tray."].join('\n'),
-      stamps: [],
-      reference: true,
-      persistent: true,
-      noteTitle: 'The printed Closed List (the day of the power cut)',
     };
   }
 

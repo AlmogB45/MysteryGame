@@ -209,11 +209,6 @@ petitionerLines:
     qclass-id:
       - That Q's been on there since my wife went. Since the fever. Nobody's ever said what it means.
       - They put the Q on in 380. I asked once. The man said it was nothing and to stop asking.
-    closed-number:
-      - It was my brother's booklet. He went up in 379. Mine was lost in the flood and the office wanted a month.
-      - The man in the market said the number was clean. Two crowns, he said, clean as a whistle.
-      - That's the number they gave me in the district office. I didn't choose it. Do you get to choose?
-      - It was in a drawer at my mother's. A whole booklet, nobody using it. It seemed a waste.
     res-from:
       - I moved twice since then. The first move never got recorded; the landlord said not to bother.
       - I've lived there two years. The booklet's just behind the times.
@@ -259,9 +254,6 @@ petitionerLines:
       - "Upstairs. Because she's dead, is it. She doesn't sign for things like she's dead."
       - "The tray. Of course. Nobody's allowed to visit the dead in this town. Only to remember them."
       - "(A long look at the door to the stairs.) I'll keep the slip, then. Somebody up there signed it."
-    closed-number REFER:
-      - "Upstairs. Right. (A look at the door, then at the queue, and gone before the bell.)"
-      - "The Deputy Registrar. Will he — no. Never mind. Keep it. Keep it."
     underage REJECT:
       - "I'll be sixteen in the summer. I'll come back in the summer."
     visit-long REJECT:

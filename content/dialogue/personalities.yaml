@@ -425,7 +425,7 @@ personalities:
     tones: { funny: 2, angry: 2, sad: 2, neutral: 3 }
     greet:
       - Hello. I'm writing a paper on the Ledger. Is it all right if I watch how you do it?
-      - "Morning. I've read the Closing Act. All of it. Is it true there's a section nobody's allowed to read?"
+      - "Morning. I've read the Recording Act. All of it. Is it true there's a section nobody's allowed to read?"
       - Hi. I filled it in myself. I've never filled anything in myself before.
     question:
       clerical:

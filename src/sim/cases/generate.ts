@@ -92,7 +92,7 @@ const PERMIT_OUTCOMES: [Stamp, number][] = [['APPROVE', 32], ['AMEND', 22], ['RE
 const PERMIT_COMMON: Record<'AMEND' | 'REJECT' | 'REFER', string[]> = {
   AMEND: ['permit-name', 'permit-ledgerNo', 'permit-birth', 'permit-prefix'],
   REJECT: ['expired-id', 'permit-expired', 'permit-other-person', 'photo-other', 'unsealed-permit', 'forged-seal', 'unknown-place', 'missing-id', 'altered', 'outlasts', 'void'],
-  REFER: ['qclass-id', 'closed-number'],
+  REFER: ['qclass-id'],
 };
 /** Each permit's own condition broken (picked about half the time a permit is refused, so its rule matters). */
 const PERMIT_OWN: Record<PermitForm, string[]> = { RP: ['res-from', 'barred', 'quarantine'], WP: ['underage'], VP: ['visit-long', 'quarantine'], PP: ['prov-district', 'barred', 'census-count'] };
@@ -108,8 +108,6 @@ const PERMIT_ERROR_FROM_DAY: Record<string, number> = {
   'forged-seal': 9,
   'unknown-place': 7,
   barred: 6,
-  // The Closing Act's check at the terminal (docs/ROUND9.md §1): from the day Oske's memo says so.
-  'closed-number': 5,
   // Round 13: a visit to someone the Ledger has closed (the host looked up at the terminal).
   'host-dead': 16,
   // Round 14 (docs/ROUND14.md): a figure written over (the lamp, from day 3), a permit outlasting its booklet,
@@ -678,7 +676,7 @@ export class CaseGenerator {
         const a = analyzeCase(c, this.ctx(), { handbook: true });
         // A Q booklet is recorded as it stands in the weeks the memo says so (SEAL reads as RECORD).
         // (A closed number is not a Q file: it stays the tray's while Q files are sealed.)
-        const want = outcome === 'REFER' && error !== 'closed-number' && error !== 'host-dead' && this.ctx().params.seal.has('qclass') ? 'SEAL' : outcome;
+        const want = outcome === 'REFER' && error !== 'host-dead' && this.ctx().params.seal.has('qclass') ? 'SEAL' : outcome;
         if (a.expected[0] !== want) {
           this.sink.rollback(mark);
           continue;
@@ -770,7 +768,6 @@ export class CaseGenerator {
     else if (error === 'barred') subject = this.barred(rng, form, today);
     // A closed number is always Ostrel's (it was Ostrel that was closed): the bearer is of Ostrel too, so the
     // letters agree and only the Ledger shows it.
-    else if (error === 'closed-number') subject = this.adults(rng, 'ostrel', today, (c) => !BOUNDARY_380.some((st) => c.street.includes(st)));
     else if (opts.age) subject = this.ofAge(rng, opts.district, today, opts.age[0], opts.age[1], (c, r) => sexOk(c) && (form !== 'WP' || clearOfBirthday(c, r)));
     else if (opts.sex) subject = this.adults(rng, opts.district, today, (c) => sexOk(c));
     else if (form === 'WP' && error === 'underage') subject = this.ofAge(rng, opts.district, today, 13, WORK_MIN_AGE - 1, clearOfBirthday);
@@ -942,17 +939,6 @@ export class CaseGenerator {
         permit.voided = true;
         permit.uv = [...(permit.uv ?? []), { text: 'VOID', x: 64, y: 40, size: 26, angle: -12 }, { text: `REISSUED ${formatOfficial(addDays(today, -rng.int(3, 40)))}`, x: 74, y: 76, size: 7, angle: -12 }];
         break;
-      case 'closed-number': {
-        // A dead person's number in a living bearer's booklet: bought at the Coalgate market, kept from a
-        // brother who went up in 379, or reissued by an office that ran short of numbers. The permit was
-        // issued on the booklet, so it carries the same number; the names are the bearer's own.
-        const closed = this.pop.records.filter((r) => r.register === 'civic' && r.status === 'dead' && r.qclass && r.ledgerNo.startsWith('OS ') && r.citizenId !== subject.id && !this.pop.byId.get(r.citizenId)?.story);
-        if (!closed.length) return null;
-        const dead = rng.pick(closed);
-        idDoc.values.ledgerNo = dead.ledgerNo;
-        values.ledgerNo = dead.ledgerNo;
-        break;
-      }
       case 'res-from':
       case 'prov-district':
         values[form === 'RP' ? 'from' : 'district'] = elsewhere().name;

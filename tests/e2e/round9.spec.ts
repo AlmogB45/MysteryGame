@@ -117,12 +117,10 @@ async function toDesk(page: Page, day: number, seed: string): Promise<void> {
   });
 }
 
-test('the power cut: a dark desk and a printed Closed List till noon', async ({ page }) => {
+test('the power cut: a dark desk till noon', async ({ page }) => {
   await toDesk(page, 11, 'ROUND9P');
   const d = await desk(page);
   expect(await d.evaluate((x) => x.shift.dark())).toBe(true);
-  const docs = await d.evaluate((x) => x.testDeskDocs());
-  expect(docs.some((x) => x.id === 'closed-list')).toBe(true);
   const p = await point(page, 300, 260);
   await page.mouse.move(p.x, p.y);
   await page.waitForTimeout(300);

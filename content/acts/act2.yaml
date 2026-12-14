@@ -174,11 +174,11 @@ days:
       sub: Long Hall to open to schoolchildren
     procedural: 6
     cases:
-      - id: d11.closed
+      - id: d11.tray
         order: 5
         form: PP
         outcome: REFER
-        error: closed-number
+        error: qclass-id
       - id: d11.coyle
         order: 3
         form: P-4

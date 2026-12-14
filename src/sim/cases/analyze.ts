@@ -227,7 +227,6 @@ export function analyzeCase(c: Pick<Case, 'form' | 'docs' | 'people' | 'petition
 
   // --- identity against the Ledger, per person
   const correctionAttr = form === 'L-12' && req ? correctionAttrOf(req.values.field ?? '') : null;
-  let closed = false;
   for (const [role, cid] of Object.entries(c.people)) {
     const rec = ctx.civic(cid);
     if (!rec) continue;
@@ -236,21 +235,6 @@ export function analyzeCase(c: Pick<Case, 'form' | 'docs' | 'people' | 'petition
         if (f.role !== role || !IDENTITY_ATTRS.includes(f.attr)) continue;
         if (correctionAttr && f.attr === correctionAttr && role === 'subject') continue; // handled below
         const shown = d.values[f.key];
-        // The Closing Act: a number the Ledger closed in the Quieting, on a living bearer's papers. Not a
-        // slip to contest: a dead person's number, and Closed Records' own business (Oske's tray).
-        const dead = f.attr === 'ledgerNo' && shown ? closedHolder(ctx, shown, cid) : null;
-        if (dead) {
-          if (!closed)
-            issues.push({
-              kind: 'closed-number',
-              severity: 'restricted',
-              category: 'closedNumber',
-              refs: [`${d.id}.${f.key}`, `ledger:${dead.key}.status`],
-              text: `${shown} is a closed number: the Ledger closed it on ${dead.deathDate ? formatOfficial(dead.deathDate) : 'an unrecorded day'} (${dead.given} ${dead.surname}, Class Q).`,
-            });
-          closed = true;
-          continue;
-        }
         const truth = recordValue(rec, f.attr);
         if (shown === undefined || truth === null) continue;
         const diff = difference(f.attr, shown, truth);
@@ -322,14 +306,6 @@ export function closedByName(ctx: Pick<AnalysisContext, 'pop' | 'civic'>, name: 
   return found && found.status === 'dead' && found.qclass ? found : null;
 }
 
-export function closedHolder(ctx: Pick<AnalysisContext, 'pop' | 'civic'>, ledgerNo: string, bearer: string): LedgerRecord | null {
-  for (const base of ctx.pop.recordsByNo.get(ledgerNo.trim()) ?? []) {
-    if (base.citizenId === bearer || base.register !== 'civic') continue;
-    const r = ctx.civic(base.citizenId) ?? base;
-    if (r.status === 'dead' && r.qclass) return r;
-  }
-  return null;
-}
 
 export function correctionAttrOf(fieldLabel: string): string | null {
   const v = fieldLabel.toLowerCase();

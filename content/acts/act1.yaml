@@ -267,17 +267,16 @@ days:
     shiftIntro: oske.d5.intro
     procedural: 5
     cases:
-      - id: d5.closed
+      - id: d5.tray
         order: 2
         form: RP
         outcome: REFER
-        error: closed-number
+        error: qclass-id
         tutorial:
-          - "Today's memo: look up every bearer's Ledger number at the terminal ([key:terminal]). On the terminal, the number is one click: it is under ON THE PAPERS."
-          - "The Ledger has this number as someone else's, DECEASED, CLASS Q: closed in the Quieting. The booklet is a dead person's number, however alive the bearer is."
-          - Closed numbers go in Oske's tray, with the permit. Not CONTESTED. Not your business whose it was.
+          - "Today's memo is about the tray. This booklet's Class is Q: a matter above the counter."
+          - "Not CONTESTED, not SO RECORDED. Drag the permit into Oske's tray, unread. Not your business why."
         onStamp:
-          REFER: { flags: { d5ClosedReferred: true }, relationship: { oske: 1 } }
+          REFER: { flags: { d5TrayReferred: true }, relationship: { oske: 1 } }
     calls:
       - id: d5.call.rook
         at: 540
@@ -320,8 +319,8 @@ dialogues:
       - { who: oske, text: "Provision Records, your slip says." }
       - { who: narrator, text: "Deputy Registrar Oske looked at the routing slip for longer than it took to read it." }
       - { who: oske, text: "Well. The slip has brought you here, and here you are. The Hall of Records." }
-      - { who: oske, text: "Permits, mostly. You'll wonder why permits come to the office that keeps the dead. The Closing Act. After the Quieting, the booklets of the closed were never all handed in. Sold at the market. Lent to cousins. Kept in drawers." }
-      - { who: oske, text: "So nothing that lets a person live, work, visit or draw bread in Ostrel takes effect until it is entered here. We are the only office that knows who is closed. They bring their booklet and the permit some other office issued, and you read the two together." }
+      - { who: oske, text: "Permits, mostly. The Recording Act: nothing in Anselbury happens until it is written down here. A move, a job, a visit, a ration, a house changing hands." }
+      - { who: oske, text: "They bring their booklet and the paper some other office gave them, and you read the two together, and both against the law. Your booklet has the map, and the eight laws. That is all the law you need at a counter." }
       - { who: oske, text: "You have two stamps. Two powers. SO RECORDED, in black: the papers agree, and it is entered in the Ledger. From that minute it's law; the depot will serve bread on it. CONTESTED, in red: they don't, and it goes back to whoever issued it with a slip to say where, and what's true, and how you know." }
       - { who: oske, text: "We don't decide what's true. We decide whether the paper agrees with itself." }
       - { who: oske, text: "Anything marked Q goes in my tray, there, by the door. You'll find it quiet work." }
@@ -372,12 +371,12 @@ dialogues:
   - id: oske.d5.intro
     lines:
       - { who: narrator, text: "A memo on the blotter, in Oske's square capitals, weighted with the stapler." }
-      - { who: oske, text: "THE CLOSING ACT, S.4. From today every bearer's number is to be looked up before a permit is recorded. One query. It is logged, and it is allowed." }
-      - { who: oske, text: "A number the Ledger shows as closed is a dead person's number. Do not contest it. Do not ask whose. It comes to my tray with the permit." }
-      - { who: narrator, text: "Underneath, smaller, in pencil: People are hungry. Most of them aren't wicked. — H.O." }
+      - { who: oske, text: "MATTERS ABOVE THE COUNTER. Some papers are not the counter's to decide: a booklet marked Q, a sealed file, a name the Ledger will not show you. They come to my tray, unread." }
+      - { who: oske, text: "You will want to know why. Everyone does, at first. It is not that there is anything to hide. It is that there is more to it than one counter can carry." }
+      - { who: narrator, text: "Underneath, smaller, in pencil: The tray is not a judgement on anyone. — H.O." }
     effects:
       learn: [office.closed-records]
-      note: { title: "The Closing Act", text: "Every bearer's number looked up at the terminal. A number the Ledger closed in the Quieting is a dead person's: Oske's tray. \"People are hungry. Most of them aren't wicked.\"" }
+      note: { title: "Matters above the counter", text: "Oske's memo: a booklet marked Q, a sealed file, a name the Ledger will not show: into his tray, unread. \"It is not that there is anything to hide. It is that there is more to it than one counter can carry.\"" }
 
   - id: oske.d5.rook
     lines:
