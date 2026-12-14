@@ -7,7 +7,7 @@ rules:
     title: The clerk's two powers
     short: "SO RECORDED if the papers agree. CONTESTED if they do not."
     text: |
-      A clerk of Closed Records may AFFIRM a record or CONTEST it. Nothing else. What is true is the Ledger's business; the clerk decides only whether the paper agrees with itself.
+      A clerk of the Hall of Records may AFFIRM a record or CONTEST it. Nothing else. What is true is the Ledger's business; the clerk decides only whether the paper agrees with itself.
       SO RECORDED (black) — the papers agree. The request goes to the Ledger as written.
       CONTESTED (red) — the papers do not agree. Every contest carries a correction slip: the entry at fault, the true value, and the paper that proves it. A contest without a slip is sent back.
       Matters restricted to the Deputy Registrar go in his tray, untouched.
@@ -71,9 +71,9 @@ rules:
   - id: core.q
     from: 1
     section: Referral
-    title: Closed Records (Q)
+    title: the Hall of Records (Q)
     short: "Anything marked Q goes in Oske's tray — a booklet's Class too."
-    text: Any record marked Q belongs to the Office of Closed Records. It goes in the Deputy Registrar's tray. Clerks do not contest Q files.
+    text: Any record marked Q belongs to the Hall of Records. It goes in the Deputy Registrar's tray. Clerks do not contest Q files.
     refer: [qclass]
 
   - id: core.closed
@@ -95,7 +95,7 @@ rules:
     short: "Look up a Visitation Permit's host. DECEASED, CLASS Q: Oske's tray."
     text: |
       A Visitation Permit names the host the bearer will stay with. Look the host up at the terminal, by name (allowed under the Closing Act; it is logged).
-      If the Ledger has the host DECEASED and CLASS Q, the visit is to someone closed in the Quieting. It is not the counter's to refuse or to record: the permit goes in the Deputy Registrar's tray. People write to the dead in Ostrel. The Office of Closed Records does not ask why.
+      If the Ledger has the host DECEASED and CLASS Q, the visit is to someone closed in the Quieting. It is not the counter's to refuse or to record: the permit goes in the Deputy Registrar's tray. People write to the dead in Ostrel. The Hall of Records does not ask why.
     refer: [hostDead]
     memo: { author: H. Oske, date: 16.III.388 }
 
@@ -180,9 +180,9 @@ rules:
     section: The Ledger
     lore: true
     title: Why the permits come here
-    short: "No permit takes effect in Ostrel until Closed Records has entered it."
+    short: "No permit takes effect in Ostrel until the Hall of Records has entered it."
     text: |
-      The Closing Act, 374. After the Quieting the booklets of the closed were never all handed in: they were sold at the Coalgate market, lent to cousins, kept in drawers, and a dead child's ration fed a family through the winter of 373. So no permit to live, work, visit or draw bread in Ostrel, or held on an Ostrel booklet, takes effect until it is entered at the Office of Closed Records, the only office that keeps the closed names.
+      The Closing Act, 374. After the Quieting the booklets of the closed were never all handed in: they were sold at the Coalgate market, lent to cousins, kept in drawers, and a dead child's ration fed a family through the winter of 380. So no permit to live, work, visit or draw bread in Ostrel, or held on an Ostrel booklet, takes effect until it is entered at the Hall of Records, the only office that keeps the closed names.
       Permits are issued elsewhere: a district office, a colliery board, the Ministry of Provision. This office grants nothing. It enters what agrees and sends back what does not.
 
   - id: duty.stamps
@@ -351,8 +351,8 @@ rules:
     forms: [Q-9]
     section: Referral
     title: Ration-era dates
-    short: "Deaths of 373–376 are dated to the quarter-day. Not a fault."
-    text: Deaths registered between 373 and 376 were dated to the quarter-day of registration. A family's date and the file's date may differ by up to three months. This is not a discrepancy.
+    short: "Deaths of 380–376 are dated to the quarter-day. Not a fault."
+    text: Deaths registered between 380 and 376 were dated to the quarter-day of registration. A family's date and the file's date may differ by up to three months. This is not a discrepancy.
 
   - id: flood.grace
     from: 24

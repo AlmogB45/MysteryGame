@@ -1,7 +1,7 @@
 /**
  * Anselbury calendar: years A.L. (Anno Ledgeri). Ordinary months and weekdays.
  * Official format `2.III.388`; Upper Ostrel ("Garden") format `2 March, G.15`, where the Garden
- * year turns on the Quiet Morning (21 March) and G.1 began on 21.III.373.
+ * year turns on the Quiet Morning (21 March) and G.1 began on 21.III.380.
  */
 
 export interface GameDate {
@@ -33,7 +33,8 @@ const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'
 export const GAME_START: GameDate = { y: 388, m: 3, d: 2 };
 /** The Quiet Morning: Remembrance Day and the turn of the Garden year. */
 export const QUIET_MORNING = { m: 3, d: 21 } as const;
-export const GARDEN_EPOCH_YEAR = 373;
+/** Upper Ostrel counts its years from its first spring (21.III.380 began G.1): March 388 is G.8 until the Quiet Morning. */
+export const GARDEN_EPOCH_YEAR = 380;
 
 export function isLeap(y: number): boolean {
   return y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0);

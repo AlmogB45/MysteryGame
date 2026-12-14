@@ -433,7 +433,7 @@ export class CaseGenerator {
         const request = rng.pick(['Place of burial', 'A Remembrance certificate', 'Circumstances of death', 'Any effects returned']);
         docs.push(formDoc({ name: `${irec.given} ${irec.surname}`, ledgerNo: irec.ledgerNo, relation, lostName: `${lrec.given} ${lrec.surname}`, lostDate: lrec.deathDate ? formatOfficial(lrec.deathDate) : '', request }, { inquirer: inq.id, lost: lost.id }, `${irec.given} ${irec.surname}`));
         docs.push(idBooklet(irec, inq, today, rng));
-        docs.push(remembranceFile(lrec, lrec.deathDate?.y === 373 && lrec.deathDate.m === 1 ? `Lottery Ground, plot ${rng.int(1, 40)}-${rng.int(1, 90)}` : `Ostrel Cemetery, row ${rng.int(1, 60)}`));
+        docs.push(remembranceFile(lrec, lrec.deathDate?.y === 380 && lrec.deathDate.m === 1 ? `the winter ground, row ${rng.int(1, 40)}-${rng.int(1, 90)}` : `Ostrel Cemetery, row ${rng.int(1, 60)}`));
         vars = { lost: `${lrec.given} ${lrec.surname}`, relation: lostIs.toLowerCase(), request };
         void STAGED;
         break;
@@ -944,7 +944,7 @@ export class CaseGenerator {
         break;
       case 'closed-number': {
         // A dead person's number in a living bearer's booklet: bought at the Coalgate market, kept from a
-        // brother who went up in 372, or reissued by an office that ran short of numbers. The permit was
+        // brother who went up in 379, or reissued by an office that ran short of numbers. The permit was
         // issued on the booklet, so it carries the same number; the names are the bearer's own.
         const closed = this.pop.records.filter((r) => r.register === 'civic' && r.status === 'dead' && r.qclass && r.ledgerNo.startsWith('OS ') && r.citizenId !== subject.id && !this.pop.byId.get(r.citizenId)?.story);
         if (!closed.length) return null;
@@ -1037,9 +1037,9 @@ export class CaseGenerator {
     }
     if (form === 'Q-9' && day >= 9) {
       const file = docs.find((d) => d.type === 'remembrance_file');
-      const m = /\.(I|II|III)\.373$/.exec(file?.values.deathDate ?? '');
+      const m = /\.(I|II|III)\.380$/.exec(file?.values.deathDate ?? '');
       if (file && m && rng.chance(0.8)) {
-        file.values.deathDate = '25.III.373';
+        file.values.deathDate = '25.III.380';
         out.push('ration-quarter-day');
       }
     }

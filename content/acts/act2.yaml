@@ -150,7 +150,7 @@ days:
             id: d10-permit
             roles: { subject: wexley }
             sealed: true
-            signature: { name: "for Closed Records — H. Oske", hand: clerk }
+            signature: { name: "for the Hall of Records — H. Oske", hand: clerk }
             values: { name: Celia Wexley, ledgerNo: OS 8841-0356, district: Corrow, expiry: 1.XII.388 }
         tutorial:
           - This permit carries the Deputy Registrar's name. Is it his hand?
@@ -251,7 +251,7 @@ days:
       - type: carbon
         title: Pim's blotter
         body: "The green blotter from Pim's desk, inked all over with the backs of other papers. Most of it is nonsense the wrong way round."
-        carbon: "… 212 entered / 61 under twelve …\n… Lantern Row, spring term 373 — G-4 ask Brannock …\n… {@amberHint}. Don't write it down, Pim …\n… CR → HR ??"
+        carbon: "… 212 entered / 61 under twelve …\n… Lantern Row, spring term 380 — G-4 ask Brannock …\n… {@amberHint}. Don't write it down, Pim …\n… CR → HR ??"
         noteTitle: Pim's blotter (carbon)
         entities: [clue.pim-blotter]
 
@@ -278,7 +278,7 @@ days:
           name: Mabry Toll
           greet: Morning. You're new. Good. The last one would only say "quite".
           purpose: "My daughter Annis. Taught at the little school on the Rise side of Wren Bridge. They say she died behind the bridge, of the fever, in the quarantine. I'd like the certificate. And to know where she's buried."
-          ask: ["I kept Wren Bridge thirty years. They paid me to close it on the fourteenth of November, the day before the fever got there. Nobody on that side was sick. Nobody. I'd know. I was there."]
+          ask: ["I kept Wren Bridge thirty years. They paid me to close it on the fourteenth of November, the minute the Jubilee special was over and gone up. I watched it go. It never came back down. There was no accident in the cutting. I'd know. I was there all night."]
           after:
             REFER: Upstairs. It's always upstairs.
             APPROVE: A certificate. Well. It's paper.
@@ -287,14 +287,14 @@ days:
           - type: form_q9
             revision: 2
             roles: { inquirer: toll, lost: annis_toll }
-            values: { name: Mabry Toll, ledgerNo: OS 6120-0320, relation: Mother, lostName: Annis Toll, lostDate: 14.XI.372, request: "A Remembrance certificate, and the place of burial.", date: "@today", signature: M. Toll }
+            values: { name: Mabry Toll, ledgerNo: OS 6120-0320, relation: Mother, lostName: Annis Toll, lostDate: 14.XI.379, request: "A Remembrance certificate, and the place of burial.", date: "@today", signature: M. Toll }
           - type: id_booklet
             roles: { subject: toll }
             sealed: true
             values: { name: Mabry Toll, ledgerNo: OS 6120-0320, birth: 1.I.320, district: Ostrel, expiry: 12.VII.389, address: 1 Old Weir Road }
           - type: remembrance_file
             roles: { lost: annis_toll }
-            values: { name: Annis Toll, ledgerNo: OS 6120-0344, birth: 2.II.344, deathDate: 14.XI.372, place: Wren Bridge quarantine ward, cause: Grey Fever, burial: Not recorded, class: Q }
+            values: { name: Annis Toll, ledgerNo: OS 6120-0344, birth: 2.II.344, deathDate: 14.XI.379, place: Wren Cutting (the 6:10 Excursion Special), cause: Railway accident, burial: Not recorded, class: Q }
         onStamp:
           REFER: { flags: { tollReferred: true } }
           APPROVE: { flags: { tollIssued: true } }
@@ -345,7 +345,7 @@ dialogues:
   - id: night.d8
     lines:
       - { who: narrator, text: "He sat at the lamp until two." }
-      - { who: narrator, text: "The Marrow girl died in the St. Ide's fire. So did {spouse}. So did {children}. Fifteen years, and he had never asked which ward." }
+      - { who: narrator, text: "The Marrow girl died in the St. Ide's fire. So did {spouse}. So did {children}. Nine years, and he had never asked which ward." }
 
   - id: pim.d9.face
     lines:
@@ -359,12 +359,12 @@ dialogues:
   - id: pim.d10
     lines:
       - { who: pim, text: "Two hundred and twelve on the St. Ide's list. Sixty-one of them under twelve." }
-      - { who: pim, text: "St. Ide's didn't have a children's ward. It had a Ward C that was being painted. I asked the old porter. Painted, the whole of that winter." }
+      - { who: pim, text: "Ward C, at St. Ide's. I asked the old porter. He says they painted it that winter. All winter, with the blinds down. You don't paint a ward full of burned people." }
       - { who: pim, text: "Where do you put sixty-one children in a ward that's being painted?" }
 
   - id: pim.d11
     lines:
-      - { who: pim, text: "I've asked Brannock for the Lantern Row registers. Spring term, 373. She said 'G-4' and looked at me like I'd asked for her teeth." }
+      - { who: pim, text: "I've asked Brannock for the Lantern Row registers. Spring term, 380. She said 'G-4' and looked at me like I'd asked for her teeth." }
       - { who: pim, text: "If the children were dead in December, they won't be on the register in January. If they're on it…" }
       - { who: pim, text: "I've put a notice up on the Murmur. Somebody's mum will have kept a class photograph. Somebody always does." }
     effects: { learn: [clue.school-registers] }
@@ -408,7 +408,7 @@ dialogues:
       - { who: oske, text: "A word, before you start." }
       - { who: oske, text: "Your work is good. Very good. I've put you up a grade — ten crowns, and a little more each week." }
       - { who: oske, text: "And I'll say this once, because I liked Mr Aldercott, and I like you." }
-      - { who: oske, text: "Some files are closed because opening them hurts people who've only just stopped bleeding. Fifteen years is not very long. Not for that." }
+      - { who: oske, text: "Some files are closed because opening them hurts people who've only just stopped bleeding. Nine years is not very long. Not for that." }
       - { who: oske, text: "Leave the Q files to me. Please." }
       - { who: oske, text: "I'll stand at my door this morning, if you don't mind. I like to see the window work. Carry on as if I weren't there." }
       - { who: narrator, text: "Nobody in the history of offices has ever carried on as if someone weren't there." }

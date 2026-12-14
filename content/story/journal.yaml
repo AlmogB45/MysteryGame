@@ -4,7 +4,7 @@
 journal:
   # ---- Act I: numb. Short sentences. Facts, money, weather. He doesn't write their names.
   - day: 1
-    text: "Monday. A job. Office of Closed Records, Tallow Quay. Deputy Registrar Oske, who was kind, and looked at my routing slip longer than he needed to. We don't decide what's true, he said. We decide whether the paper agrees with itself. I can do that. I have been doing that for fifteen years."
+    text: "Monday. A job. Hall of Records, Tallow Quay. Deputy Registrar Oske, who was kind, and looked at my routing slip longer than he needed to. We don't decide what's true, he said. We decide whether the paper agrees with itself. I can do that. I have been doing that for nine years."
   - day: 2
     text: "Two stamps, one pen, a red thread. A man from Kessmoor said the Ledger had him twice, and I let it go wrong. The citation came back by the afternoon post: two digits swapped. I had looked straight at them. Ate. Slept badly."
     variants:
@@ -27,7 +27,7 @@ journal:
   - day: 9
     text: "A new memo in Oske's own hand: no Ledger queries on Q-class records. I have read it eleven times. It is a perfectly ordinary memo. ~~I don't believe it~~ I have read it eleven times."
   - day: 10
-    text: "Bought a cork board at the Coalgate market, and pins, and a reel of red thread. I have begun keeping a second ledger, at home, of things I can prove. It is very short. It is the first thing I've made in fifteen years."
+    text: "Bought a cork board at the Coalgate market, and pins, and a reel of red thread. I have begun keeping a second ledger, at home, of things I can prove. It is very short. It is the first thing I've made in nine years."
   - day: 11
     text: "Pim asked the Murmur for the Lantern Row register. A small question. People ask small questions every day."
   - day: 12
@@ -44,7 +44,7 @@ journal:
 
   # ---- Act III: hope. Longer lines. He lets himself picture things. He writes their names.
   - day: 16
-    text: "Apples in March, from Fennick. Keepers, he said, bought off a lorry at the depot. Nobody in Anselbury has planted an orchard in fifteen years. Somebody has."
+    text: "Apples in March, from Fennick. Keepers, he said, bought off a lorry at the depot. Nobody in Anselbury has planted an orchard in nine years. Somebody has."
     variants:
       - if: knows:clue.heron-paper
         text: "Apples in March, from Fennick. Under the lamp the farmer's invoice had a heron in it, thin as breath. There is no heron paper in Anselbury. Someone is making it."
@@ -63,7 +63,7 @@ journal:
       - if: "!flag:seedReqArrived"
         text: "Quarter day. Half of Ostrel moving house, and the other half queueing to tell me about it. The tube rattled all afternoon and I never once looked in the basket."
   - day: 20
-    text: "Remembrance Day. Every year I float a lantern; this year I didn't, and nobody stopped me at the Wall to ask why. Fifteen years of lanterns, and the one year I don't, I find her handwriting."
+    text: "Remembrance Day. Every year I float a lantern; this year I didn't, and nobody stopped me at the Wall to ask why. Nine years of lanterns, and the one year I don't, I find her handwriting."
     variants:
       - if: flag:floatedLantern&knows:clue.oske-liesl
         text: "Remembrance Day. I floated a lantern and for the first time it did not feel like goodbye. Oske was at Panel {@oskePanel}, with his hand on one name. We are not so different, he and I. That frightens me more than if we were."
@@ -75,11 +75,11 @@ journal:
     text: "Sunday. The Amber cabinet stayed shut. A young man who liked bridges set it, Brannock says. I sat with the grey drawers instead and read the same lists of the dead until they stopped being lists."
     variants:
       - if: knows:cause.selection
-        text: "Sunday. I read it again, the order from the cabinet I had no business opening, signed for the Assembly. Each party recorded deceased to the other. A bridge, a fire, a lottery, a train: four ways to be dead on paper. I read it three times. My hands have not stopped."
+        text: "Sunday. I read it again, the order from the cabinet I had no business opening, signed for the Assembly. Each party recorded deceased to the other. An excursion, an accident that never happened, a ward nobody was in, a fire: four ways to be dead on paper. I read it three times. My hands have not stopped."
       - if: knows:criterion.f0
         text: "The Fever Index registers. I laid the chosen beside the left-behind and the pattern stood up off the page: the children, their mothers, the trades a town needs to start again. And the fathers left behind. The fathers left behind."
   - day: 22
-    text: "Dorran Fisk's cart goes up at four bells and comes down empty. He has done it for fifteen years. He looked at me as if he'd been waiting for me to ask."
+    text: "Dorran Fisk's cart goes up at four bells and comes down empty. He has done it for nine years. He looked at me as if he'd been waiting for me to ask."
   - day: 23
     text: "Sun on the canal, and people smiling at the window, which is unsettling. A widow's ration card came in the post at Christmas with a quince in the parcel, and a scrap of paper that said 'from the hill'. Who sends a widow a quince?"
     variants:
@@ -94,7 +94,7 @@ journal:
   - day: 25
     text: "Wren Bridge was closed the day before the fever reached it. Someone knew where the fever was going. Someone paid a bridgekeeper to know."
   - day: 26
-    text: "Sand in the lottery coffins. One light coffin, I remember thinking, at the time. One light coffin. I thought it was because they were small."
+    text: "Ash in the winter coffins. I carried ours. I remember thinking it weighed nothing, and then not letting myself think it. Nine years of not letting myself."
   - day: 27
     text: "The 6:10 was never in the yard book. Ninety-four people went up the Spur in the dark, and the whole country has been mourning a train that never left."
   - day: 28
@@ -105,10 +105,10 @@ journal:
       - if: knows:code.crimson
         text: "Sunday. Panel {@oskePanel}, row {@oskeRow}: I have used his grief as a key, and I am not proud of it. Lists of the dead in the Crimson cabinet, every one amended, not one amendment reversed. There are drawers in there I have not had the stomach to open."
   - day: 29
-    text: "They are alive. {spouse}, under her own name, {maiden}. {children}. Alive. And there is a record for me too, up there: dead, 30 November 372, in a careful upright hand I have seen somewhere. She has been told I am dead. She has been mourning me properly."
+    text: "They are alive. {spouse}, under her own name, {maiden}. {children}. Alive. And there is a record for me too, up there: dead, 30 November 379, in a careful upright hand I have seen somewhere. She has been told I am dead. She has been mourning me properly."
     variants:
       - if: knows:clue.oske-signed
-        text: "They are alive. {spouse}, under her own name, {maiden}. {children}. Alive. And there is a record for me too, up there: dead, 30 November 372, signed H. Oske. She has been told I am dead. She has been mourning me properly."
+        text: "They are alive. {spouse}, under her own name, {maiden}. {children}. Alive. And there is a record for me too, up there: dead, 30 November 379, signed H. Oske. She has been told I am dead. She has been mourning me properly."
       - if: "!flag:familyFileArrived"
         text: "Moira Rook's date, put right at last: the fifth, not the third. The tube rattled all morning and I never looked in the basket. I don't know why. Yes I do."
   - day: 30
@@ -121,13 +121,13 @@ journal:
 
   # ---- Act V: resolve. Plain. Lists. He is going.
   - day: 32
-    text: "The office's old Tellmark could be mine, after hours, if I asked nobody. I have spent fifteen years making sure paper agreed with itself. It turns out that is exactly the skill you need to make it lie."
+    text: "The office's old Tellmark could be mine, after hours, if I asked nobody. I have spent nine years making sure paper agreed with itself. It turns out that is exactly the skill you need to make it lie."
   - day: 33
     text: "Lists. What I have: a typewriter, a pen, the Heron paper, the cart, the people who'll help. What I need: one more day, one steady hand, one bell."
   - day: 34
-    text: "Bel Harrowgate asked for her brother through the proper channels, fifteen years on. I did what I could. The paper will say what it says. I have stopped believing it is the last word."
+    text: "Bel Harrowgate asked for her brother through the proper channels, nine years on. I did what I could. The paper will say what it says. I have stopped believing it is the last word."
   - day: 35
-    text: "Sunday. The Assembly Address. The whole country listening to the wireless, and nobody listening to the Murmur. Tomorrow at four bells. I laid out my good shirt. I have not laid out a good shirt in fifteen years."
+    text: "Sunday. The Assembly Address. The whole country listening to the wireless, and nobody listening to the Murmur. Tomorrow at four bells. I laid out my good shirt. I have not laid out a good shirt in nine years."
   - day: 36
     text: "Moth."
 
@@ -135,7 +135,7 @@ journalNotes:
   # In story order: the notebook on the table (src/sim/world/errands.ts whatIKnow) reads them top to bottom.
   - id: j.slip
     if: day>=2
-    text: "(I applied to Provision Records. Someone sent me to Closed Records instead, and Oske read the slip for a long time.)"
+    text: "(I applied to Provision Records. Someone sent me to the Hall of Records instead, and Oske read the slip for a long time.)"
   - id: j.coyle
     if: knows:person.coyle
     text: "(What I know: a woman can stand in front of you and be dead on paper. The paper wins. That is the law.)"
@@ -147,7 +147,7 @@ journalNotes:
     text: "(Only our office handles Remembrance files. Every district had fever deaths. Only ours.)"
   - id: j.withdrawn
     if: knows:clue.withdrawn-order
-    text: "(Withdrawn, Board of Health Order 372/118. Not deceased.)"
+    text: "(Withdrawn, Board of Health Order 379/118. Not deceased.)"
   - id: j.pim
     if: knows:clue.pim-taken
     text: "(Pim asked one question and was gone the next morning.)"
@@ -183,7 +183,7 @@ journalNotes:
     text: "(Heron paper. Somewhere, someone has a paper mill.)"
   - id: j.seed
     if: knows:clue.seed-requisition
-    text: "(Her sevens. Her moth. G.15: they count the years from us.)"
+    text: "(Her sevens. Her moth. G.8: they count the years from us.)"
   - id: j.family-on-wall
     if: knows:clue.family-on-wall
     text: "(Panel 22: their names, cut in stone. Oske's daughter on Panel 7.)"

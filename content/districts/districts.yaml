@@ -75,7 +75,7 @@ districts:
     postal: [[10, 39], [50, 59]]
     blurb: A canal town of brick terraces under the long ridge called the Rise. The schools are half-empty.
     dialect: '"Gone up" or "lost", never "died". "Ta" for thanks.'
-    economy: Canal haulage, the coal yard, the depot, the Office of Closed Records.
+    economy: Canal haulage, the coal yard, the depot, the Hall of Records.
     streets: [Tallow Quay, Coalgate, Lantern Row, Cinder Lane, Mercy Street, Canal Terrace, Rook Yard, Sallow Street, Old Weir Road, Towpath Walk, Customs Lane, Rise Road]
     occupations: { canal hand: 4, coal yard man: 3, depot hand: 2, clerk: 2, laundress: 2, seamstress: 2, shopkeeper: 2, lock keeper: 1, teacher: 1, nurse: 1, retired: 3 }
     mortality: 0.22

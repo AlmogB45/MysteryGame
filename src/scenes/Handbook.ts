@@ -34,7 +34,7 @@ export class HandbookScene extends BaseScene {
     g.fillStyle(PAL.paperShadow, 1).fillRect(318, 26, 4, 308);
     for (let y = 40; y < 330; y += 36) g.fillStyle(PAL.steel, 1).fillCircle(320, y, 3);
     this.txt(48, 32, 'NOTES FOR A NEW CLERK', { face: 'label', size: 7, color: PAL.stampRed });
-    this.txt(48, 42, 'Office of Closed Records · for internal use', { face: 'type', size: 5, color: PAL.inkFaded });
+    this.txt(48, 42, 'Hall of Records · for internal use', { face: 'type', size: 5, color: PAL.inkFaded });
     this.listLayer = this.add.container(0, 0);
     this.pageLayer = this.add.container(0, 0);
     const pages = this.pages();

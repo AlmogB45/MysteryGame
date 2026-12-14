@@ -65,11 +65,11 @@ describe('the journal', () => {
     g.state.knowledge.push('clue.withdrawn-order');
     const text = writeJournal(g);
     expect(text).toMatch(/Withdrawn/);
-    expect(text).toMatch(/Order 372\/118/);
+    expect(text).toMatch(/Order 379\/118/);
     expect(writeJournal(g)).toBe(text);
     expect(g.state.journal).toHaveLength(1);
     g.state.day = 15;
-    expect(writeJournal(g)).not.toMatch(/372\/118\.\)/); // recap lines are written once
+    expect(writeJournal(g)).not.toMatch(/379\/118\.\)/); // recap lines are written once
   });
 
   it('the tone moves with the act: numb, doubt, hope, dread, resolve', () => {

@@ -1,7 +1,7 @@
 dialogues:
   - id: wall.family
     lines:
-      - { who: narrator, text: "He had not looked at Panel {@familyPanel} in fifteen years. He had walked the long way round to avoid it." }
+      - { who: narrator, text: "He had not looked at Panel {@familyPanel} in nine years. He had walked the long way round to avoid it." }
       - { who: narrator, text: "{spouse} {surname}. {children}. The letters are shallow and very clean; somebody washed them this week." }
       - { who: narrator, text: "Withdrawn, the school register said. Not deceased. He put his hand flat on the stone, which was cold, which was only stone." }
 
@@ -29,4 +29,4 @@ dialogues:
   - id: wall.lantern
     lines:
       - { who: narrator, text: "He lit the lantern with his second match and set it on the water. It turned once, the way they all do, and went off towards the weir." }
-      - { who: narrator, text: "For {spouse}. For {children}. For the first time in fifteen years it did not feel like goodbye." }
+      - { who: narrator, text: "For {spouse}. For {children}. For the first time in nine years it did not feel like goodbye." }

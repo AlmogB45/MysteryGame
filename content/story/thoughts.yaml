@@ -42,7 +42,7 @@ thoughts:
   - id: t.cinder
     when: cinderLane
     text: "Cinder Lane. Three doors down from the flat."
-    linger: "He has walked past that number every day for fifteen years. He couldn't have told you who lives there."
+    linger: "He has walked past that number every day for nine years. He couldn't have told you who lives there."
 
   - id: t.lantern
     when: lanternRow
@@ -58,7 +58,7 @@ thoughts:
   - id: t.qchild
     when: qChild
     minDay: 8
-    text: "A child, in 372. One of the many."
+    text: "A child, in 379. One of the many."
     linger: "Pure, the nurse had said. F-nought. The good one. He has never once asked what it was good for."
 
   - id: t.heron
@@ -117,7 +117,7 @@ thoughts:
     when: case
     case: d34.teo
     text: "Bel asked for her brother. Of course she did."
-    linger: "Somewhere up the hill Bel Harrowgate filled in a form and waited. Fifteen years, and she still thought a form might work. So did he, once."
+    linger: "Somewhere up the hill Bel Harrowgate filled in a form and waited. Nine years, and she still thought a form might work. So did he, once."
 
   # ---- Round 11 (docs/ROUND11.md): the first case of a day, when something about the day is amiss
   - id: t.d2-slip

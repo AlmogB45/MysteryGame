@@ -137,11 +137,11 @@ days:
           AMEND:
             flags: { penhallowMerged: true }
             learn: [cause.transposed-number]
-            amend: [{ citizen: penhallow, field: 'civic:penhallow:x0:note', to: 'Duplicate. Merged into KM 3318-2049 by Closed Records.' }]
+            amend: [{ citizen: penhallow, field: 'civic:penhallow:x0:note', to: 'Duplicate. Merged into KM 3318-2049 by the Hall of Records.' }]
           APPROVE:
             flags: { penhallowMerged: true }
             learn: [cause.transposed-number]
-            amend: [{ citizen: penhallow, field: 'civic:penhallow:x0:note', to: 'Duplicate. Merged into KM 3318-2049 by Closed Records.' }]
+            amend: [{ citizen: penhallow, field: 'civic:penhallow:x0:note', to: 'Duplicate. Merged into KM 3318-2049 by the Hall of Records.' }]
 
   # ------------------------------------------------------------------ Day 3
   - day: 3
@@ -319,7 +319,7 @@ dialogues:
       - { who: oske, text: "You'll be the new clerk. Sit, sit. That chair wobbles; everyone in this office has sat in it at least once." }
       - { who: oske, text: "Provision Records, your slip says." }
       - { who: narrator, text: "Deputy Registrar Oske looked at the routing slip for longer than it took to read it." }
-      - { who: oske, text: "Well. The slip has brought you here, and here you are. The Office of Closed Records." }
+      - { who: oske, text: "Well. The slip has brought you here, and here you are. The Hall of Records." }
       - { who: oske, text: "Permits, mostly. You'll wonder why permits come to the office that keeps the dead. The Closing Act. After the Quieting, the booklets of the closed were never all handed in. Sold at the market. Lent to cousins. Kept in drawers." }
       - { who: oske, text: "So nothing that lets a person live, work, visit or draw bread in Ostrel takes effect until it is entered here. We are the only office that knows who is closed. They bring their booklet and the permit some other office issued, and you read the two together." }
       - { who: oske, text: "You have two stamps. Two powers. SO RECORDED, in black: the papers agree, and it is entered in the Ledger. From that minute it's law; the depot will serve bread on it. CONTESTED, in red: they don't, and it goes back to whoever issued it with a slip to say where, and what's true, and how you know." }
@@ -330,7 +330,7 @@ dialogues:
       - { who: narrator, text: "He folded the slip once, and then again, and put it in his waistcoat pocket." }
     effects:
       learn: [office.provision, office.closed-records]
-      note: { title: "The routing slip", text: "I applied to Provision Records. The slip sent me to Closed Records, Tallow Quay. Oske read it for longer than it takes to read a slip. \"Well. The slip has brought you here, and here you are.\"" }
+      note: { title: "The routing slip", text: "I applied to Provision Records. The slip sent me to the Hall of Records, Tallow Quay. Oske read it for longer than it takes to read a slip. \"Well. The slip has brought you here, and here you are.\"" }
 
   - id: oske.d1.qcall
     lines:
@@ -350,7 +350,7 @@ dialogues:
   - id: pim.d2.intro
     lines:
       - { who: narrator, text: "A face at the hatch between the clerks' room and the hall: young, ink on the cuff, a tie done up by someone in a hurry." }
-      - { who: pim, text: "You're the new one. Pim Aldercott, the other half of Closed Records. Well, the other third. Oske's the big third." }
+      - { who: pim, text: "You're the new one. Pim Aldercott, the other half of the Hall of Records. Well, the other third. Oske's the big third." }
       - { who: pim, text: "Tip: when somebody says the Ledger's got them twice, believe them. Search the name, not the number. Numbers lie. People mostly only exaggerate." }
       - { who: pim, text: "And when Oske says 'quiet work', he means it. I've been here two years. It's very quiet." }
       - { who: narrator, text: "He was gone before {protagonist} could say his own name, which seemed, on reflection, a kindness." }
@@ -408,7 +408,7 @@ dialogues:
 
   - id: wynn.d7
     lines:
-      - { who: narrator, text: "A knock. Mrs Harrowgate from across the landing. Fifteen years on the same stairs and they had spoken perhaps forty words, most of them about the coal." }
+      - { who: narrator, text: "A knock. Mrs Harrowgate from across the landing. Nine years on the same stairs and they had spoken perhaps forty words, most of them about the coal." }
       - { who: wynn, text: "I'm sorry to bother you on a Sunday. It's Teo. His chest." }
       - { who: wynn, text: "Have you any of the linctus left? Sallow's? I'd pay you back. The chemist on Coalgate won't give credit, not since the winter." }
     choices:

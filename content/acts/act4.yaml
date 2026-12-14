@@ -25,16 +25,16 @@ days:
           name: Hester Vane
           greet: Morning. From Varrow. Ever so long a journey for one letter.
           purpose: My birthday. In the wrong box since the mill took me on. But that's not why I came, not really. I've written something down. I want it in your files, where it can't be lost.
-          ask: ["I nursed at St. Ide's in 372. Ward C. Nobody's asked me about it in fifteen years. Read it. Please."]
+          ask: ["I nursed at St. Ide's in 379. Ward C. Nobody's asked me about it in nine years. Read it. Please."]
           after:
             APPROVE: Thank you. And the other paper — keep it. Somebody should.
             REJECT: Keep the other paper anyway.
         extraDocs:
           - type: letter
             title: Statement of H. Vane, formerly nurse, St. Ide's
-            noteTitle: "Hester Vane: Ward C emptied the evening before the fire"
+            noteTitle: "Hester Vane: nobody was ever brought to Ward C"
             entities: [clue.ward-c, date.stides-eve, cause.carried-out, place.ward-c, person.vane, event.stides]
-            body: "On 2.XII.372 at nine in the evening the children of Ward C were carried down the back stairs to carts in Mercy Street, with their mothers, by order of Dr. Venn and a gentleman from Closed Records. Ward C was empty when we came on at ten. The fire was at two. Nobody was in Ward C. — H. Vane"
+            body: "I nursed at St. Ide's that winter. On the fifteenth of November Ward C was made up for the survivors of the excursion, by order of Dr. Venn and a gentleman from the Hall of Records: beds turned down, blinds drawn, a list on the door. Nobody was ever brought in. Not one. We were paid to tell the families they were too badly burned for visitors. On the third of December the fire was in an empty ward. — H. Vane"
 
   # ------------------------------------------------------------------ Day 25 — Wren Bridge
   - day: 25
@@ -62,7 +62,7 @@ days:
           name: Mabry Toll
           greet: You again. Good.
           purpose: "Annis's certificate. Again. And I found this in the tea caddy. My pay, for closing the bridge. Look at the date."
-          ask: ["Paid the day before. Twenty crowns and 'for silence'. I've been silent fifteen years. I'm seventy-one. I'm done being silent."]
+          ask: ["Paid the day before. Twenty crowns and 'for silence'. I've been silent nine years. I'm seventy-one. I'm done being silent."]
           after:
             SEAL: Sealed. Like a jar. Well, I've kept the pay slip.
             REFER: Upstairs again.
@@ -71,23 +71,23 @@ days:
           - type: form_q9
             revision: 2
             roles: { inquirer: toll, lost: annis_toll }
-            values: { name: Mabry Toll, ledgerNo: OS 6120-0320, relation: Mother, lostName: Annis Toll, lostDate: 14.XI.372, request: "A Remembrance certificate.", date: "@today", signature: M. Toll }
+            values: { name: Mabry Toll, ledgerNo: OS 6120-0320, relation: Mother, lostName: Annis Toll, lostDate: 14.XI.379, request: "A Remembrance certificate.", date: "@today", signature: M. Toll }
           - type: id_booklet
             roles: { subject: toll }
             sealed: true
             values: { name: Mabry Toll, ledgerNo: OS 6120-0320, birth: 1.I.320, district: Ostrel, expiry: 12.VII.389, address: 1 Old Weir Road }
           - type: remembrance_file
             roles: { lost: annis_toll }
-            values: { name: Annis Toll, ledgerNo: OS 6120-0344, birth: 2.II.344, deathDate: 14.XI.372, place: Wren Bridge quarantine ward, cause: Grey Fever, burial: Not recorded, class: Q }
+            values: { name: Annis Toll, ledgerNo: OS 6120-0344, birth: 2.II.344, deathDate: 14.XI.379, place: Wren Cutting (the 6:10 Excursion Special), cause: Railway accident, burial: Not recorded, class: Q }
           - type: statement
             title: Pay slip
             noteTitle: "Mabry Toll's pay slip — paid the day before"
             entities: [clue.toll-paid, date.wren, office.board-of-health, person.toll]
-            body: "BOARD OF HEALTH — PAID to M. Toll, keeper, Wren Bridge: twenty crowns, for closing the bridge at dawn on the 14th inst., and for silence.\nDated 13.XI.372."
+            body: "BOARD OF HEALTH — PAID to M. Toll, keeper, Wren Bridge: twenty crowns, for closing the bridge at dawn on the 14th inst., and for silence.\nDated 13.XI.379."
         onStamp:
           any: { flags: { tollPaySlip: true } }
 
-  # ------------------------------------------------------------------ Day 26 — The Lottery
+  # ------------------------------------------------------------------ Day 26 — The burials
   - day: 26
     title: Sand
     mechanics: [census]
@@ -162,9 +162,9 @@ days:
           - type: form_s1
             revision: 1
             roles: { subject: babb }
-            values: { name: Lorne Babb, ledgerNo: OS 6001-0325, concerning: "The Lottery Ground, January 373", date: "@today" }
+            values: { name: Lorne Babb, ledgerNo: OS 6001-0325, concerning: "The winter ground, December 379", date: "@today" }
             entities: [clue.sand-coffins, cause.sand, person.babb, event.lottery, place.lottery-ground]
-            body: "I dug the Lottery Ground in January 373. Forty graves myself. The coffins came from Closed Records sealed, and every one weighed the same, child or man. I opened one when nobody looked. Sand. I filled it in again. I have said nothing in fifteen years because the Ledger says they are dead, and who am I."
+            body: "I dug the winter ground that December. Forty graves myself, in rows, before the frost. The coffins came from the Hall of Records sealed, and every one weighed the same, child or man. I opened one when nobody looked. Ash. Boiler-house ash, with the clinker still in it. I filled it in again. I have said nothing in nine years because the Ledger says they are dead, and who am I."
           - type: id_booklet
             roles: { subject: babb }
             sealed: true
@@ -182,7 +182,7 @@ days:
     newspaper:
       paper: The Corrow Standard
       headline: GARROW CUTTING MEMORIAL "TO BE REPAIRED"
-      sub: Ninety-four names, fifteen years on
+      sub: Ninety-four names, nine years on
     procedural: 7
     cases:
       - id: d27.garrity
@@ -206,9 +206,9 @@ days:
           - type: form_s1
             revision: 1
             roles: { subject: garrity }
-            values: { name: Abel Garrity, ledgerNo: HJ 2201-0330, concerning: "The 6:10 from Hallow Junction, 6.II.373", date: "@today" }
+            values: { name: Abel Garrity, ledgerNo: HJ 2201-0330, concerning: "The 6:10 Excursion Special, 14.XI.379", date: "@today" }
             entities: [clue.never-ran, event.train, place.rise-spur, person.garrity, date.train]
-            body: "I was in Box 2 at Hallow Junction the night of 5–6 February 373. No 6:10 passenger train ran; it is not in the yard book. At 23:40 on the 5th a goods train of closed vans left the down sidings for the Rise Spur under special orders. Garrow Cutting was quiet all night."
+            body: "I was in the Wren box the evening of 14 November 379. The Jubilee special went up the Rise Spur at 8.52 that morning. No 6:10 came down; there is no 6:10 in the yard book that day, and nothing passed my box after dark. At nine the bridge gates were chained. There was no derailment in the cutting. I would have heard it. I would have been the one to send for help."
           - type: id_booklet
             roles: { subject: garrity }
             sealed: true
@@ -335,7 +335,7 @@ tubeItems:
       beat: hand.oske.family
       noteTitle: "Heron Register: {spouse} and {children}, alive"
       entities: [clue.family-alive, clue.oske-signed, name.spouse.heron, name.child1.heron, district.upper, person.oske]
-      body: "{spouse} {maiden} — ALIVE — Seed Room, Orchard Square — 6 Bell Lane, OS 44.\n{child1} {maiden} — ALIVE — 6 Bell Lane, OS 44.{?child2}\n{child2} {maiden} — ALIVE — 6 Bell Lane, OS 44.{/}{?child3}\n{child3} {maiden} — ALIVE — 6 Bell Lane, OS 44.{/}\n\n{protagonist} {surname} (husband, father) — DECEASED 30.XI.372, Ostrel (below), of the fever.\nRecorded for the family. Certified: Office of Closed Records."
+      body: "{spouse} {maiden} — ALIVE — Seed Room, Orchard Square — 6 Bell Lane, OS 44.\n{child1} {maiden} — ALIVE — 6 Bell Lane, OS 44.{?child2}\n{child2} {maiden} — ALIVE — 6 Bell Lane, OS 44.{/}{?child3}\n{child3} {maiden} — ALIVE — 6 Bell Lane, OS 44.{/}\n\n{protagonist} {surname} (husband, father) — DECEASED 30.XI.379, Ostrel (below), of the fever.\nRecorded for the family. Certified: Hall of Records."
 
   - id: tube.pim-note
     ref: HR/NOTE/P
@@ -385,7 +385,7 @@ dialogues:
   - id: hand.oske.family
     lines:
       - { who: narrator, text: "Upright capitals. The H with its long tail. The figures boxed." }
-      - { who: narrator, text: "His own death, fifteen years ago, certified in the hand that signs his wages." }
+      - { who: narrator, text: "His own death, nine years ago, certified in the hand that signs his wages." }
       - { who: narrator, text: "Six Bell Lane. {spouse} {maiden}. {children}. Alive." }
       - { who: narrator, text: "{protagonist} sat at the desk until the bell, and stamped every case correctly, and could not afterwards remember one of them." }
     effects: { flags: { knowsOskeSigned: true, knowsFamilyAlive: true }, learn: [clue.oske-signed, clue.family-alive] }
@@ -431,6 +431,6 @@ dialogues:
     lines:
       - { who: brannock, if: "!knows:code.crimson", text: "I'll tell you what's in the Crimson cabinet, child, since you won't open it." }
       - { who: brannock, if: "knows:code.crimson", text: "You opened Crimson. The log says so. Then I'll say aloud what you read there, child, since you won't say it to yourself." }
-      - { who: brannock, text: "Ward C was emptied at nine the evening before St. Ide's burned. The bridge-keeper was paid the day before. The Lottery coffins were sand. The 6:10 never ran; the Hallow families went up the Spur by night." }
+      - { who: brannock, text: "Nobody was ever brought to Ward C. The bridge-keeper was paid to shut the bridge behind the special. The winter coffins held boiler ash. The 6:10 never ran: the special went up the Spur and stayed." }
       - { who: brannock, text: "And your wife and your children are in Bell Lane, under her old name. And your death up there is in his hand." }
     effects: { learn: [date.stides-eve, cause.carried-out, place.ward-c, person.vane, person.toll, person.annis, cause.sand, person.babb, event.train, place.rise-spur, person.garrity, name.spouse.heron, name.child1.heron, district.upper, person.liesl, clue.family-alive, clue.oske-signed] }

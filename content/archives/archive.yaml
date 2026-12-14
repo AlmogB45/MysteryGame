@@ -20,16 +20,16 @@ archive:
                 title: REMEMBRANCE CERTIFICATES ISSUED — 387
                 columns: [Cert., Name of the lost, Lost, Issued to]
                 rows:
-                  - ['387/001', Abel Crane, '3.XII.372', 'E. Crane (wife)']
-                  - ['387/002', Dot Lockett, '18.I.373', 'J. Lockett (father)']
-                  - ['387/003', Tilda Weir, '3.XII.372', 'M. Weir (father)']
-                  - ['387/004', Hal Quayle, '14.XI.372', 'R. Quayle (brother)']
-                  - ['387/005', Netta Barge, '3.XII.372', 'F. Barge (father)']
-                  - ['387/006', Signe Tallis, '18.I.373', 'C. Tallis (husband)']
+                  - ['387/001', Abel Crane, '3.XII.379', 'E. Crane (wife)']
+                  - ['387/002', Dot Lockett, '18.I.380', 'J. Lockett (father)']
+                  - ['387/003', Tilda Weir, '3.XII.379', 'M. Weir (father)']
+                  - ['387/004', Hal Quayle, '14.XI.379', 'R. Quayle (brother)']
+                  - ['387/005', Netta Barge, '3.XII.379', 'F. Barge (father)']
+                  - ['387/006', Signe Tallis, '18.I.380', 'C. Tallis (husband)']
                 caption: "Six hundred and twelve certificates issued. Not one inquiry about a body."
 
         - id: g2
-          label: G-2 · Public notices, 372–373
+          label: G-2 · Public notices, 379–380
           cards:
             - id: g.wren-notice
               ref: G-2/0114
@@ -39,13 +39,13 @@ archive:
                 kind: text
                 title: PUBLIC NOTICE · BOARD OF HEALTH
                 body: |
-                  WREN BRIDGE (Ostrel–Rise) is CLOSED to all traffic from 14.XI.372 for the purpose of fever containment, until further notice.
+                  WREN BRIDGE (Ostrel–Rise) is CLOSED to all traffic from 14.XI.379 for the purpose of fever containment, until further notice.
 
                   Persons on the far side are to remain where they are. Provisions will be supplied.
 
                   The Rise Road beyond the bridge is closed. The Reservoir Lands are closed.
 
-                  By order. Posted 13.XI.372.
+                  By order. Posted 13.XI.379.
             - id: g.stides-notice
               ref: G-2/0130
               title: Notice — St. Ide's Hospital fire
@@ -54,9 +54,9 @@ archive:
                 kind: text
                 title: PUBLIC NOTICE · OFFICE OF CLOSED RECORDS
                 body: |
-                  The fire at St. Ide's Hospital, Mercy Street, in the early hours of 3.XII.372, took the lives of two hundred and twelve patients, many of them children recovering from the fever.
+                  The fire at St. Ide's Hospital, Mercy Street, in the early hours of 3.XII.379, took the lives of two hundred and twelve patients, many of them children recovering from the fever.
 
-                  The Office of Closed Records will register the dead. Families are asked not to attend the site. Remains will be interred together at the Office's expense.
+                  The Hall of Records will register the dead. Families are asked not to attend the site. Remains will be interred together at the Office's expense.
 
                   — H. Oske, Deputy Registrar
 
@@ -70,7 +70,7 @@ archive:
               weight: 1
               fiche:
                 kind: table
-                title: "ST. IDE'S HOSPITAL · 3.XII.372 · THE DEAD (extract, sheets 1–4 of 14)"
+                title: "ST. IDE'S HOSPITAL · 3.XII.379 · THE DEAD (extract, sheets 1–4 of 14)"
                 columns: [No., Name, Born, Ward]
                 rows:
                   - ['014', 'Bel Harrowgate', '367', 'Children (C)']
@@ -86,57 +86,57 @@ archive:
                   - ['078', 'Annis Coleman', '366', 'Children (C)']
                   - ['102', 'Gabriel Weir', '330', 'Men (M)']
                   - ['130', 'Dot Lockett', '366', 'Children (C)']
-                caption: "212 entered. Of these, 61 under twelve years of age. Every child listed was in Children's Ward C. Ward C was empty of beds that week: see Hospital requisition 372/90."
+                caption: "212 entered. Of these, 61 under fourteen years of age. Every name listed was in Ward C, \"survivors of the Wren cutting\". Ward C admitted no patients that winter: see Hospital requisition 379/90."
             - id: g.lottery-list
               ref: G-3/0518
-              title: The Burial Lottery — allotments
+              title: The winter burials — rows and plots
               learn: [event.lottery, date.lottery, place.lottery-ground]
               fiche:
                 kind: table
-                title: "BURIAL BY LOTTERY · 18.I.373 · ALLOTMENT OF PLOTS"
+                title: "BURIAL BY LOTTERY · 18.I.380 · ALLOTMENT OF PLOTS"
                 columns: [Plot, Name, Drawn by]
                 rows:
-                  - ['A-07', 'Dot Lockett', 'Office of Closed Records']
-                  - ['A-08', 'Signe Tallis', 'Office of Closed Records']
-                  - ['B-22', 'Tilda Weir', 'Office of Closed Records']
-                  - ['C-03', 'Rowan Canning', 'Office of Closed Records']
+                  - ['A-07', 'Dot Lockett', 'Hall of Records']
+                  - ['A-08', 'Signe Tallis', 'Hall of Records']
+                  - ['B-22', 'Tilda Weir', 'Hall of Records']
+                  - ['C-03', 'Rowan Canning', 'Hall of Records']
                 caption: "\"To prevent crowding at the cemeteries, families will not attend.\" Every plot was drawn by the Office, not by a family."
             - id: g.train-list
               ref: G-3/0601
-              title: "The 6:10 from Hallow Junction — the dead"
+              title: "The 6:10 Excursion Special — the dead"
               learn: [event.train, date.train, place.garrow-cutting]
               fiche:
                 kind: table
-                title: "DERAILMENT AT GARROW CUTTING · 6.II.373 · 94 DEAD"
+                title: "DERAILMENT IN THE WREN CUTTING · 14.XI.379 · 94 DEAD"
                 columns: [Name, From, Born]
                 rows:
-                  - ['Ada Bramwell', 'Hallow Junction', '366']
-                  - ['Joan Bramwell', 'Hallow Junction', '339']
-                  - ['Piet Yardley', 'Hallow Junction', '368']
-                  - ['Mabel Yardley', 'Hallow Junction', '343']
-                  - ['Kit Coupland', 'Hallow Junction', '364']
-                caption: "All ninety-four from Hallow Junction. No crew are listed. The driver's name is not recorded."
+                  - ['Ada Bramwell', 'Lantern Row, Ostrel', '369']
+                  - ['Joan Bramwell', 'Lantern Row, Ostrel', '343']
+                  - ['Piet Yardley', 'Mercy Street, Ostrel', '371']
+                  - ['Mabel Yardley', 'Mercy Street, Ostrel', '346']
+                  - ['Kit Coupland', 'Cinder Lane, Ostrel', '367']
+                caption: "All ninety-four were Jubilee ticket-holders. No crew are listed. The driver's name is not recorded. No engine was ever sent for repair."
 
         - id: g4
           label: G-4 · School registers, Ostrel
           cards:
             - id: g.lantern-register
               ref: G-4/0773
-              title: "Lantern Row School — register, spring term 373"
+              title: "Lantern Row School — register, spring term 380"
               learn: [place.lantern-row-school, cause.transfer, clue.withdrawn-order]
               weight: 2
               fiche:
                 kind: register
-                title: "LANTERN ROW SCHOOL · JUNIOR CLASSES · SPRING TERM 373"
-                columns: [Pupil, Autumn 372, Spring 373]
+                title: "LANTERN ROW SCHOOL · JUNIOR CLASSES · SPRING TERM 380"
+                columns: [Pupil, Autumn 379, Spring 380]
                 rows:
-                  - ['Coleman, A.', present, 'withdrawn — B.o.H. Order 372/118']
-                  - ['Fisk, N.', present, 'withdrawn — B.o.H. Order 372/118']
-                  - ['Harrowgate, B.', present, 'withdrawn — B.o.H. Order 372/118']
-                  - ['Lockett, D.', present, 'withdrawn — B.o.H. Order 372/118']
-                  - ['Marrow, P.', present, 'withdrawn — B.o.H. Order 372/118']
-                  - ['Oske, L.', present, 'withdrawn — B.o.H. Order 372/118']
-                  - ['{surname}, {child1.initial}.', present, 'withdrawn — B.o.H. Order 372/118']
+                  - ['Coleman, A.', present, 'withdrawn — B.o.H. Order 379/118']
+                  - ['Fisk, N.', present, 'withdrawn — B.o.H. Order 379/118']
+                  - ['Harrowgate, B.', present, 'withdrawn — B.o.H. Order 379/118']
+                  - ['Lockett, D.', present, 'withdrawn — B.o.H. Order 379/118']
+                  - ['Marrow, P.', present, 'withdrawn — B.o.H. Order 379/118']
+                  - ['Oske, L.', present, 'withdrawn — B.o.H. Order 379/118']
+                  - ['{surname}, {child1.initial}.', present, 'withdrawn — B.o.H. Order 379/118']
                   - ['Weir, R.', present, deceased]
                 caption: "The register for the spring term was ruled in December. The St. Ide's fire was on the third of December. Only one child on this page is marked deceased."
 
@@ -152,7 +152,7 @@ archive:
                 body: |
                   Applicant: {protagonist} {surname}, OS 22.
                   Post applied for: Clerk IV, Provision Records (PR).
-                  Routed to: Clerk IV, Closed Records (CR).
+                  Routed to: Clerk IV, the Hall of Records (CR).
 
                   Note in pencil, initialled H.O.: "Not vetted. Family deceased (Q). Leave him be. Keep him on corrections."
               learn: []
@@ -165,7 +165,7 @@ archive:
                 kind: text
                 title: STAFF DIVISION · TRANSFER
                 body: |
-                  P. Aldercott, Clerk IV, Closed Records, Ostrel.
+                  P. Aldercott, Clerk IV, the Hall of Records, Ostrel.
                   To: Saltmere Port Registry. Effective 12.III.388.
                   Authorised: H. Oske, D.R.
 
@@ -179,7 +179,7 @@ archive:
       code: '{@amberCode}'
       drawers:
         - id: a1
-          label: A-1 · Fever Index survey, Ostrel schools, Oct. 372
+          label: A-1 · Fever Index survey, Ostrel schools, Oct. 379
           cards:
             - id: a.findex-lantern
               ref: A-1/0201
@@ -188,7 +188,7 @@ archive:
               weight: 2
               fiche:
                 kind: table
-                title: "FEVER INDEX SURVEY · LANTERN ROW · 17.X.372"
+                title: "FEVER INDEX SURVEY · LANTERN ROW · 17.X.379"
                 columns: [Pupil, Born, Index, Mark]
                 rows:
                   - ['Annis Coleman', '366', F0, 'S']
@@ -211,7 +211,7 @@ archive:
                 columns: [Child (S), Guardian to accompany, Other parent]
                 rows:
                   - ['Annis Coleman', 'Hetty Coleman (mother)', 'not required']
-                  - ['Nell Fisk', 'Ruth Fisk (mother) — deceased X.372; aunt instead', 'D. Fisk — not required']
+                  - ['Nell Fisk', 'Ruth Fisk (mother) — deceased X.379; aunt instead', 'D. Fisk — not required']
                   - ['Pella Marrow', 'Ivy Marrow (aunt) — mother F4, unfit', 'not required']
                   - ['Liesl Oske', 'Marit Oske (mother)', 'H. Oske — remains, by own request']
                   - ['{child1} {surname}', '{spouse} {surname} (mother)', '{protagonist} {surname} — not required']
@@ -246,24 +246,24 @@ archive:
                   - ['Maud Thornbury', F2, 'Board of Health']
                 caption: "None of these children is F0. All are listed as \"Pure\" above."
         - id: a2
-          label: A-2 · Board of Health orders, 372
+          label: A-2 · Board of Health orders, 379
           cards:
             - id: a.order-118
               ref: A-2/0118
-              title: "Order 372/118 — withdrawal from schools"
+              title: "Order 379/118 — withdrawal from schools"
               learn: [cause.transfer, office.board-of-health]
               weight: 2
               fiche:
                 kind: text
-                title: BOARD OF HEALTH · ORDER 372/118
+                title: BOARD OF HEALTH · ORDER 379/118
                 body: |
-                  Children classified F0 in the October survey are to be withdrawn from schools at once, for their own protection, pending relocation to clean air.
+                  Children classified F0 at the summer health checks are to be withdrawn from the school rolls on 7.XI, ahead of the Founders' Jubilee excursion.
 
-                  Families are to be informed in person, and are not to discuss the matter.
+                  Families are not to be informed. Teachers are to say nothing.
 
-                  Relocation will be recorded according to the instructions of the Office of Closed Records.
+                  Relocation will be recorded according to the instructions of the Hall of Records.
 
-                  For the Board: Dr. A. Venn. 30.X.372.
+                  For the Board: Dr. A. Venn. 30.X.379.
             - id: a.heights
               ref: A-2/0121
               title: "Ostrel Heights — preparations"
@@ -305,17 +305,17 @@ archive:
               weight: 3
               fiche:
                 kind: text
-                title: THE SELECTION ORDER · 9.XI.372 · MOST SECRET
+                title: THE SELECTION ORDER · 7.XI.379 · MOST SECRET
                 body: |
-                  The fever will take the children who cannot resist it. Those who can are the country's future and must not be lost to it, nor to the famine.
+                  The Grey Fever is ashore at Saltmere and will reach Ostrel by winter. It will take the children who cannot resist it. Those who can are the country's future and must not be lost to it, nor to the famine after.
 
-                  Children classed F0, with one guardian each and the trades needed to keep them, are to be removed to Ostrel Heights.
+                  Children classed F0 at the summer health checks, with one guardian each and the trades needed to keep them, are to be removed to Ostrel Heights under cover of the Founders' Jubilee excursion, 14.XI.
 
-                  To prevent searching, flight and contagion, each party is to be recorded DECEASED to the other. Those removed are to be entered dead in the Civic Ledger; those who remain are to be entered dead in the register kept above. The Ledger is law; it will hold.
+                  To prevent searching, flight and contagion, each party is to be recorded DECEASED to the other. Those removed are to be entered dead in the Civic Ledger; those who remain are to be entered dead, of the fever, in the register kept above. The Ledger is law; it will hold.
 
-                  Deaths are to be recorded through public events: the closing of Wren Bridge; a fire at St. Ide's; a lottery for burial; an accident on the railway.
+                  The deaths are to be recorded through public events: an accident to the returning special in the Wren cutting; the survivors to St. Ide's, without visitors; a fire.
 
-                  Signed for the Assembly. Countersigned: H. Oske, Deputy Registrar, Closed Records.
+                  Signed for the Assembly. Countersigned: H. Oske, Deputy Registrar, the Hall of Records.
             - id: c.staging
               ref: C-1/0004
               title: The staging plan
@@ -324,15 +324,15 @@ archive:
               weight: 3
               fiche:
                 kind: text
-                title: CLOSED RECORDS · ARRANGEMENTS (H.O.)
+                title: THE HALL OF RECORDS · ARRANGEMENTS (H.O.)
                 body: |
-                  Wren Bridge: close 14.XI at dawn. Families above the bridge to remain; record them on the Wren list.
+                  Wren Bridge: to close behind the special on 14.XI, by nine in the evening. The bridge-keeper to be paid.
 
-                  St. Ide's: Ward C to be cleared by nine in the evening of 2.XII; children and guardians up the Rise Road by cart. Fire after midnight. Nobody to be in the building.
+                  The 6:10: no return train to run. A derailment to be reported in the Wren cutting at 6.40: ninety-four dead outright, the rest to St. Ide's.
 
-                  The Lottery: plots drawn by this Office; sand in the coffins; families not to attend.
+                  St. Ide's: Ward C to be made up for survivors and closed to visitors. Fire on the night of 2–3.XII, after midnight. Nobody to be in the building.
 
-                  The 6:10: Hallow families by night goods train up the Rise Spur on 5.II. No passenger train to run. Garrow Cutting to be reported.
+                  Burials: by the Board, in rows, before the frost. Coffins sealed and weighted with ash from the boiler houses. Families not to open them.
             - id: c.roster
               ref: C-1/0002
               title: The Selection roster — Ostrel (extract)
@@ -361,12 +361,12 @@ archive:
               title: Register of amended records
               fiche:
                 kind: table
-                title: "AMENDED RECORDS · CLOSED RECORDS · 372–373"
+                title: "AMENDED RECORDS · CLOSED RECORDS · 379–380"
                 columns: [Record, Amendment, By]
                 rows:
                   - ['OS (St. Ide’s, 212 entries)', 'status → deceased', 'H. Oske']
                   - ['OS (Wren list, 340 entries)', 'status → deceased', 'H. Oske']
-                  - ['OS (Lottery, 1,108 entries)', 'status → deceased', 'H. Oske']
+                  - ['OS (winter burials, 1,108 entries)', 'status → deceased', 'H. Oske']
                   - ['HJ (6:10, 94 entries)', 'status → deceased', 'H. Oske']
                 caption: "Not one amendment has been reversed."
 
@@ -402,7 +402,7 @@ archive:
                 hand: carrow
                 body: |
                   "The bearer, re-examined and found PURE, is to be admitted at Gate Nine and entered in the Heron Register."
-                  Countersigned below by the Office of Closed Records. Admitted at four bells only.
+                  Countersigned below by the Hall of Records. Admitted at four bells only.
             - id: h.register-others
               ref: H-1/0009
               title: "Heron Register — copies kept below (extract)"

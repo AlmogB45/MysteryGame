@@ -51,8 +51,8 @@ strings:
   portrait.random: Surprise me
   portrait.confirm: Begin
   portrait.childCount: How many little ones?
-  cemetery.line: Fifteen years, on Sunday. {protagonist} brought daffodils; they were cheaper than roses.
-  cemetery.line2: Nobody ever brought him a body. The list on the Customs House door said the fire; the lottery gave him a coffin that weighed too little to carry. He comes anyway. There is nowhere else to come.
+  cemetery.line: Nine years, on Sunday. {protagonist} brought daffodils; they were cheaper than roses.
+  cemetery.line2: Nobody ever brought him a body. The list on the Customs House door said the fire; the Board gave him a coffin that weighed nothing like it should. He comes anyway. There is nowhere else to come.
   cemetery.continue: Continue
   common.continue: Continue
   common.close: Close
@@ -92,7 +92,7 @@ strings:
   help.ok: Thanks
   archive.plate.grey: general files
   archive.plate.amber: board of health
-  archive.plate.crimson: closed records
+  archive.plate.crimson: the hall's own
   archive.plate.heron: no label
   archive.caption.a1: The Customs House basement. One bulb. The smell of cold paper.
   archive.caption.a2: The basement. Four cabinets, one bulb, and Mother Brannock, who files.
@@ -106,7 +106,7 @@ strings:
   archive.drawer0.hint: Tap a ring to turn it.
   archive.drawer0.try: Try the drawer
   archive.drawer0.wrong: The rings click; the drawer stays shut. Somewhere a pen writes a line in the log.
-  archive.drawer0.noteTitle: "The Ledger's first fair copy, 372"
-  archive.drawer0.note: "In Brannock's drawer with no number: the Ledger of Ostrel as it was first written in the winter of 372. {spouse} and the children: «removed to the Heights, by order of the Board». The word deceased was added later, in another ink. «Kept. Not lost. — M.B.»"
-  archive.firstCopy.title: The Ledger of Ostrel · fair copy · winter 372
-  archive.firstCopy.text: "Brown ink, a clerk's careful round hand: every entry of that winter as it was first written down, before anyone typed it again.\n\n{spouse} {surname}, and {children}: removed, with others of Ward C, to the Heights, by order of the Board, 21.XI.372.\n\nBeside each name, later, in black ink and another hand, the one word: DECEASED. And a date in December.\n\nAt the foot of the page, in pencil, so small he has to hold it to the bulb: «Kept. Not lost. — M.B.»"
+  archive.drawer0.noteTitle: "The Ledger's first fair copy, 379"
+  archive.drawer0.note: "In Brannock's drawer with no number: the Ledger of Ostrel as it was first written in the winter of 379. {spouse} and the children: «removed to the Heights, by order of the Board». The word deceased was added later, in another ink. «Kept. Not lost. — M.B.»"
+  archive.firstCopy.title: The Ledger of Ostrel · fair copy · winter 379
+  archive.firstCopy.text: "Brown ink, a clerk's careful round hand: every entry of that winter as it was first written down, before anyone typed it again.\n\n{spouse} {surname}, and {children}: removed, with others of Ward C, to the Heights, by order of the Board, 21.XI.379.\n\nBeside each name, later, in black ink and another hand, the one word: DECEASED. And a date in December.\n\nAt the foot of the page, in pencil, so small he has to hold it to the bulb: «Kept. Not lost. — M.B.»"

@@ -7,12 +7,11 @@ chapters:
     blurb: The fire that killed two hundred and twelve.
     assertions:
       - id: ch4a.when
-        text: "The children were taken out of [0] on [1]."
+        text: "Nobody was ever brought to [0]."
         slots:
           - { type: place, answer: place.ward-c }
-          - { type: date, answer: date.stides-eve }
       - id: ch4a.who
-        text: "[0] carried them down to the carts herself."
+        text: "[0] made up the beds, and was paid to turn the families away."
         slots:
           - { type: person, answer: person.vane }
       - id: ch4a.staged
@@ -28,7 +27,7 @@ chapters:
     blurb: The bridge that was closed against a fever that hadn't come.
     assertions:
       - id: ch4b.paid
-        text: "[0] was paid to close the bridge the day before the fever."
+        text: "[0] was paid to close the bridge behind the excursion special."
         slots:
           - { type: person, answer: person.toll }
       - id: ch4b.order
@@ -37,19 +36,19 @@ chapters:
           - { type: date, answer: date.wren }
           - { type: office, answer: office.board-of-health }
       - id: ch4b.annis
-        text: "[0] was recorded dead behind the bridge, though nobody there was sick."
+        text: "[0] was recorded dead in the cutting, though the special never came back down."
         slots:
           - { type: person, answer: person.annis }
 
   - id: ch4c
-    title: The Burial Lottery
+    title: The winter burials
     act: 4
     gate: true
     opens: tool:pinboard&day>=26
     blurb: Graves drawn by lot, so that no family attended.
     assertions:
       - id: ch4c.sand
-        text: "The Lottery coffins were filled with [0]."
+        text: "The winter coffins held [0]."
         slots:
           - { type: cause, answer: cause.sand }
       - id: ch4c.digger
@@ -57,7 +56,7 @@ chapters:
         slots:
           - { type: person, answer: person.babb }
       - id: ch4c.drawn
-        text: "The plots were drawn by [0], not by the families."
+        text: "The coffins were sealed by [0], and the families told not to open them."
         slots:
           - { type: office, answer: office.closed-records }
 
@@ -69,15 +68,15 @@ chapters:
     blurb: A railway accident with ninety-four dead and no train.
     assertions:
       - id: ch4d.never
-        text: "[0] never left the yard."
+        text: "[0] never ran."
         slots:
           - { type: event, answer: event.train }
       - id: ch4d.spur
-        text: "Its ninety-four went up [0] by night, in closed vans."
+        text: "The special went up [0] and never came back down."
         slots:
           - { type: place, answer: place.rise-spur }
       - id: ch4d.box
-        text: "[0] was in the signal box and saw them go."
+        text: "[0] was in the signal box and saw it go up."
         slots:
           - { type: person, answer: person.garrity }
 
@@ -110,8 +109,8 @@ chapters:
           - { type: person, answer: person.oske }
         reveal:
           - "Up there, he is the one who died."
-          - "Thirtieth of November, 372. Certified H. Oske, in the same small hand that signs his memos."
-          - "For fifteen years she has been mourning him up there, while he lit a lamp for her down here."
+          - "Thirtieth of November, 379. Certified H. Oske, in the same small hand that signs his memos."
+          - "For nine years she has been mourning him up there, while he lit a lamp for her down here."
           - "Each of them was told the other was dead. The Ledger is law. They were."
 
       - id: ch4f.liesl

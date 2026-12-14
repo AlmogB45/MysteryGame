@@ -85,7 +85,7 @@ export function thoughtFor(g: Game, c: Case): MarginThought | null {
         return false;
       }
       case 'quietingDate':
-        return values.some((v) => /\.(XI|XII)\.372|\.(I|II|III)\.373/.test(v));
+        return values.some((v) => /\.(XI|XII)\.379|\.(I|II|III)\.380/.test(v));
       case 'maiden':
         return values.some((v) => new RegExp(`\\b${fam.maiden}\\b`).test(v));
       case 'cinderLane':

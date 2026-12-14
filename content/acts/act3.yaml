@@ -127,7 +127,7 @@ days:
           portrait: portrait.tale
           name: Osmund Tale
           greet: Good morning. Tale. I run the Widowers' Choir, if you've heard us. Most people have heard us; it's a small town.
-          purpose: "A certificate for Hilda. My wife. Lottery Ground. I've had one every year for fourteen years — I like to have it new for the Wall."
+          purpose: "A certificate for Hilda. My wife. The winter ground. I've had one every year for nine years — I like to have it new for the Wall."
           ask: ["Do you know the old songs? 'Up the Hill'? There's a verse nobody sings now — the bell rings flat, the gate shut at nine. Who'd put a gate in a lullaby? Here — I copy them out for anyone who'll take them."]
           after:
             REFER: Upstairs. Ah well. Take the songs anyway.
@@ -137,14 +137,14 @@ days:
           - type: form_q9
             revision: 2
             roles: { inquirer: tale, lost: tale_wife }
-            values: { name: Osmund Tale, ledgerNo: OS 4410-0022, relation: Husband, lostName: Hilda Tale, lostDate: 18.I.373, request: A Remembrance certificate (yearly), date: "@today", signature: O. Tale }
+            values: { name: Osmund Tale, ledgerNo: OS 4410-0022, relation: Husband, lostName: Hilda Tale, lostDate: 18.I.380, request: A Remembrance certificate (yearly), date: "@today", signature: O. Tale }
           - type: id_booklet
             roles: { subject: tale }
             sealed: true
             values: { name: Osmund Tale, ledgerNo: OS 4410-0022, birth: 1.I.322, district: Ostrel, expiry: 15.V.389, address: 2 Canal Terrace }
           - type: remembrance_file
             roles: { lost: tale_wife }
-            values: { name: Hilda Tale, ledgerNo: OS 4410-0029, birth: 9.IX.326, deathDate: 18.I.373, place: Ostrel (Lottery Ground), cause: Grey Fever, burial: Lottery Ground plot D-14, class: Q }
+            values: { name: Hilda Tale, ledgerNo: OS 4410-0029, birth: 9.IX.326, deathDate: 18.I.380, place: Ostrel (the winter ground), cause: Grey Fever, burial: the winter ground plot D-14, class: Q }
         onStamp:
           any: { flags: { metTale: true }, relationship: { tale: 1 }, collect: ['song:up-the-hill', 'song:cracked-bell', 'song:nine-steps', 'song:dawn-carts', 'song:widowers-hymn'], learn: [song.up-the-hill, motif.heron-still, motif.cracked-bell, motif.no-frost, motif.green-gate, motif.nine-steps, rumour.dawn-cart, motif.four-bells] }
 
@@ -171,8 +171,8 @@ days:
     newspaper:
       paper: The Ostrel Lamp
       headline: REMEMBRANCE DAY
-      sub: Fifteen years since the Quiet Morning. Lanterns from dusk.
-      stories: [The Widowers' Choir will sing at the Wall at seven., The Office of Closed Records closes at three.]
+      sub: Nine years since the Quiet Morning. Lanterns from dusk.
+      stories: [The Widowers' Choir will sing at the Wall at seven., The Hall of Records closes at three.]
     posters: [lanterns, choir]
     shiftIntro: oske.d20
     flags: { quiet: true, certificatesDay: 20 }
@@ -221,7 +221,7 @@ days:
           name: Dorran Fisk
           greet: Licence.
           purpose: "Carter's licence. Renewal. The Ministry sends us to any Ledger counter now. Saves them a counter."
-          ask: ["Fifteen years I've driven that cart. Up at four, down by six. I don't go past the green gate. They take it from me at the top.", "There's a girl at the linen store up at the gate. Grown woman now. She — no. Nothing. Stamp it, please."]
+          ask: ["Nine years I've driven that cart. Up at four, down by six. I don't go past the green gate. They take it from me at the top.", "There's a girl at the linen store up at the gate. Grown woman now. She — no. Nothing. Stamp it, please."]
           after:
             APPROVE: Right.
             REJECT: Then who drives the cart.
@@ -319,9 +319,9 @@ tubeItems:
       image: photo.seed_packet
       signature: { name: '{spouse.initial}', hand: spouse }
       beat: hand.spouse
-      noteTitle: "Seed requisition, Orchard Square — the nineteenth of March, G.15"
+      noteTitle: "Seed requisition, Orchard Square — the nineteenth of March, G.8"
       entities: [clue.seed-requisition, place.seed-room, place.orchard-square, motif.lantern-pear]
-      body: "To the Depot, below.\n\nquince stock (Portugal) — 7 bundles\nmedlar — 2\npear, 'Lantern' — 4 grafts\nsweet pea — 1 packet, for the school\n\nwritten the nineteenth of March, G.15\n\n(On the back, in the same hand: 'somebody down there's reading still.')"
+      body: "To the Depot, below.\n\nquince stock (Portugal) — 7 bundles\nmedlar — 2\npear, 'Lantern' — 4 grafts\nsweet pea — 1 packet, for the school\n\nwritten the nineteenth of March, G.8\n\n(On the back, in the same hand: 'somebody down there's reading still.')"
 
 dialogues:
   - id: hand.spouse

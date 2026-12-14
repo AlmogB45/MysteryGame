@@ -19,13 +19,13 @@ dialogues:
     lines:
       - { who: narrator, text: "Sundays at the Old Weir lock. The heron in the shallows by the sluice, one leg up, so still the children thought it was painted." }
       - { who: narrator, text: "\"Why doesn't it drink?\" {eldest} asked. \"It's waiting,\" said {spouse}. \"For what?\" \"For the right fish. It's very patient. It's like your father.\"" }
-      - { who: narrator, text: "He had laughed. He has been standing very still for fifteen years. He had not thought of it as waiting." }
+      - { who: narrator, text: "He had laughed. He has been standing very still for nine years. He had not thought of it as waiting." }
     effects: { learn: [motif.heron-still] }
 
   - id: memory.oranges
     lines:
       - { who: narrator, text: "At the Coalgate market a barrow had a single crate of oranges, Corrow price, with a man guarding it like a bank." }
-      - { who: narrator, text: "Winter, 371. {spouse} sending him out with the ration book: \"Bring oranges if you see any. You won't see any.\" He didn't. He brought a tin of pilchards and she laughed so hard she had to sit down." }
+      - { who: narrator, text: "Winter, 379. {spouse} sending him out with the ration book: \"Bring oranges if you see any. You won't see any.\" He didn't. He brought a tin of pilchards and she laughed so hard she had to sit down." }
       - { who: narrator, text: "He stood in front of the barrow until the man asked if he was all right. He bought one. It is on the table at home. He hasn't peeled it." }
 
   - id: memory.lullaby

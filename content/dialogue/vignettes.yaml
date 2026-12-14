@@ -274,9 +274,9 @@ vignettes:
     purpose: "Provision permit. Me and my boy. He's in the top class at Lantern Row. There's nine of them in it. Nine! I had forty-one in mine, and a strap for every one."
     ask: ["Nine, I said. Where'd they all go, the children my age had? The fever, I suppose. Everyone says the fever."]
     after: { APPROVE: "Nine. I keep saying it. Thank you." }
-    note: { title: "Nine in the top class", text: "A mother from Lantern Row: \"There's nine in the top class. I had forty-one in mine.\" The children of 372 would be in that class now." }
+    note: { title: "Nine in the top class", text: "A mother from Lantern Row: \"There's nine in the top class. I had forty-one in mine.\" The children of 379 would be in that class now." }
     learn: [clue.missing-generation, place.lantern-row-school]
-    thought: { any: "Lantern Row. {child1} was in the infant class there, in the spring of 372." }
+    thought: { any: "Lantern Row. {child1} was in the infant class there, in the spring of 379." }
 
   - id: v.six-ten
     tone: tragic
@@ -442,7 +442,7 @@ vignettes:
     days: [16, 24]
     series: ebb
     follows: v.ebb.1
-    purpose: "It's me again — Ebb, from the Old Weir lock. The heron's gone. Fifteen years it stood at that lock and never drank, and on Tuesday it went up off the water and away over the Rise. I'm going to my granddaughter's. I don't like the lock without it."
+    purpose: "It's me again — Ebb, from the Old Weir lock. The heron's gone. Nine years it stood at that lock and never drank, and on Tuesday it went up off the water and away over the Rise. I'm going to my granddaughter's. I don't like the lock without it."
     after: { APPROVE: "Up over the Rise. As if it knew where it was going. Herons do, I suppose." }
     note: { title: "Old Ebb and the heron", text: "The heron at the Old Weir lock — the one that never drinks — flew up off the water and away over the Rise. \"As if it knew where it was going.\"" }
     learn: [clue.heron-gone, motif.heron]
@@ -525,7 +525,7 @@ vignettes:
     age: [60, 80]
     outcome: AMEND
     error: permit-birth
-    purpose: "Provision permit. I dug at the Lottery Ground thirty years. My back's gone. Ask me anything about graves; I'll not tell you. You don't want to know what's in a grave. Or what isn't."
+    purpose: "Provision permit. I dug at Ostrel cemetery thirty years. My back's gone. Ask me anything about graves; I'll not tell you. You don't want to know what's in a grave. Or what isn't."
     after:
       AMEND: "Wrong birthday? Ha. Put whatever you like. I've buried better men with worse dates."
       APPROVE: "Thank you. Mind how you go."
@@ -543,7 +543,7 @@ vignettes:
     after: { APPROVE: "Daffodils are cheaper than roses. That's what the lady wrote, once, on the order." }
     note: { title: "Flowers up the Rise", text: "Pryce's on Coalgate sends daffodils up the Rise every week, for a dead man. The order is signed with a little moth. \"Daffodils are cheaper than roses.\"" }
     learn: [clue.flowers]
-    thought: { any: "Daffodils. They were cheaper than roses. He had said that, at the grave, fifteen years running." }
+    thought: { any: "Daffodils. They were cheaper than roses. He had said that, at the grave, nine years running." }
 
   - id: v.signal-son
     tone: tragic
@@ -673,12 +673,12 @@ vignettes:
     age: [40, 65]
     outcome: REFER
     error: qclass-id
-    purpose: "Residence permit. I'm leaving Ostrel. There's a letter on my booklet — a Q. It's been there since the winter of 372. They put it on when they took my children's names off the register."
+    purpose: "Residence permit. I'm leaving Ostrel. There's a letter on my booklet — a Q. It's been there since the winter of 379. They put it on when they took my children's names off the register."
     ask: ["What does the Q mean? Nobody will say. It means you send me somewhere else, doesn't it. Everyone does."]
     after:
       REFER: "Upstairs. They always send me upstairs. There's never anybody upstairs."
       APPROVE: "You stamped it. Nobody stamps it. Thank you."
-    thought: { any: "Since the winter of 372. His own booklet had no Q on it. He had never looked to see why not." }
+    thought: { any: "Since the winter of 379. His own booklet had no Q on it. He had never looked to see why not." }
 
   # ================================================================== the later weeks
   - id: v.postman
@@ -701,10 +701,10 @@ vignettes:
     must: true
     sex: f
     age: [45, 65]
-    purpose: "I'm leaving Ostrel. I taught at Lantern Row thirty years. In 372 a man came round with cards. Teachers, nurses, bakers, seedsmen, he said: we need you. Then he looked at my card, and it said F2, and he walked on."
+    purpose: "I'm leaving Ostrel. I taught at Lantern Row thirty years. In 379 a man came round with cards. Teachers, nurses, bakers, seedsmen, he said: we need you. Then he looked at my card, and it said F2, and he walked on."
     ask: ["F2. I never knew what it meant. Only that it wasn't what he wanted."]
     after: { APPROVE: "Thank you. I'll miss the children. There aren't many to miss." }
-    note: { title: "The teacher who was passed over", text: "In 372 a man with cards said: teachers, nurses, bakers, seedsmen — \"we need you\". Then he saw F2 on her card and walked on." }
+    note: { title: "The teacher who was passed over", text: "In 379 a man with cards said: teachers, nurses, bakers, seedsmen — \"we need you\". Then he saw F2 on her card and walked on." }
     learn: [criterion.trades, clue.fever-index-card]
     thought: { any: "Seedsmen. {spouse} worked at Pryce's, weighing out seed. They needed her. Of course they needed her." }
 
@@ -716,12 +716,12 @@ vignettes:
     age: [40, 60]
     outcome: AMEND
     error: permit-name
-    purpose: "I'm giving up the rooms. My wife and my boy went in the fever winter; I wasn't let see them. Fifteen years I've kept his bed made. A man can't keep a bed made forever. Can he?"
+    purpose: "I'm giving up the rooms. My wife and my boy went in the fever winter; I wasn't let see them. Nine years I've kept his bed made. A man can't keep a bed made forever. Can he?"
     ask: ["The name? I wrote it badly. My hand shakes, signing things away."]
     after:
       AMEND: "Thank you for putting it right. I should like to leave it right, at least."
       APPROVE: "Thank you. I'll leave the bed. Somebody will want a good bed."
-    thought: { any: "The fathers stayed. The fathers were let stay. He had thought, for fifteen years, that he was the only one." }
+    thought: { any: "The fathers stayed. The fathers were let stay. He had thought, for nine years, that he was the only one." }
 
   - id: v.official-wife
     tone: lore

@@ -19,18 +19,21 @@ export interface FamilyDates {
   protagonistRecordedDeath: GameDate;
 }
 
-/** Eldest-first birth years for 1–3 children, all young at the Quieting (372). */
+/**
+ * Eldest-first birth years for 1–3 children (Round 16): old enough in 379 to remember their father (the eldest
+ * twelve to fourteen, the youngest at least six), and grown at the reunion in 388.
+ */
 const CHILD_YEAR_PLANS: Record<number, number[][]> = {
-  1: [[364], [365], [364]],
+  1: [[366], [367], [365]],
   2: [
-    [364, 367],
     [365, 368],
-    [364, 368],
+    [366, 369],
+    [365, 369],
   ],
   3: [
-    [364, 367, 370],
-    [365, 367, 370],
-    [364, 366, 369],
+    [365, 368, 372],
+    [366, 369, 372],
+    [365, 367, 371],
   ],
 };
 
@@ -42,14 +45,14 @@ export function familyDates(seed: string, family: FamilyConfig): FamilyDates {
   const protagonistBirth = { y: rng.int(342, 344), ...day() };
   const spouseBirth = { y: rng.int(344, 346), ...day() };
   const marriage = { y: 363, m: rng.int(4, 9), d: rng.int(1, 28) };
-  const childBirths = family.children.map((_, i) => ({ y: plan[i] ?? 364 + i * 3, ...day() }));
+  const childBirths = family.children.map((_, i) => ({ y: plan[i] ?? 366 + i * 3, ...day() }));
   return {
     protagonistBirth,
     spouseBirth,
     marriage,
     childBirths,
-    recordedDeath: { y: 372, m: 12, d: 3 },
-    protagonistRecordedDeath: { y: 372, m: 11, d: 30 },
+    recordedDeath: { y: 379, m: 12, d: 3 },
+    protagonistRecordedDeath: { y: 379, m: 11, d: 30 },
   };
 }
 

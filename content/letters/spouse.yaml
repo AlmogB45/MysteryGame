@@ -1,5 +1,5 @@
 # The wife's letters, kept in a biscuit tin and reread at night. Written when he worked the
-# Hallow Junction secondment four nights a week (365–372). Her habits (the reference samples):
+# Hallow Junction secondment four nights a week (365–379). Her habits (the reference samples):
 #   - she writes dates out in words ("the second of March")
 #   - she crosses her sevens
 #   - she signs with her initial and a small drawn moth instead of a full stop
@@ -114,7 +114,7 @@ letters:
 
   - id: wife.07
     from: spouse
-    year: 371
+    year: 379
     date: the twenty-first of March
     title: The almanac
     traits: [words-for-dates, moth-signature, moth-name]
@@ -129,7 +129,7 @@ letters:
 
   - id: wife.08
     from: spouse
-    year: 372
+    year: 379
     date: the twelfth of September
     title: The mills
     traits: [words-for-dates, moth-signature, moth-name]
@@ -147,7 +147,7 @@ letters:
 
   - id: wife.09
     from: spouse
-    year: 372
+    year: 379
     date: the seventeenth of October
     title: The test
     traits: [words-for-dates, crossed-sevens, moth-signature, moth-name]
@@ -165,7 +165,7 @@ letters:
 
   - id: wife.10
     from: spouse
-    year: 372
+    year: 379
     date: the eighth of November
     title: The last letter
     traits: [words-for-dates, moth-signature, moth-name]

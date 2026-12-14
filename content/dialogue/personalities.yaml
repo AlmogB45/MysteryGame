@@ -440,7 +440,7 @@ personalities:
       APPROVE: ["Brilliant. That's going in the paper.", "Thank you! Is it always this exciting?"]
       REJECT: ["Oh. That's fine. That's useful, actually. For the paper."]
       AMEND: ["You corrected it! Could I write down how?"]
-      REFER: ["Upstairs? To the Closed Records? Can I come too?"]
+      REFER: ["Upstairs? To the Hall of Records? Can I come too?"]
 
 # Tips and bribes: what gets said when coins change hands.
 coinLines:

@@ -57,7 +57,7 @@ feedGrammar:
       tags: [remembrance]
       templates:
         - "Bought [remembrance_thing] for the Wall already. Early this year."
-        - "Fifteen years. Some days it's a long time and some days it's this morning."
+        - "Nine years. Some days it's a long time and some days it's this morning."
         - "The school on Lantern Row has nine in the top class. Nine."
         - "Walked past the Wall. Somebody's tied a ribbon to every name on panel twelve."
     - id: ledger
@@ -98,7 +98,7 @@ feedGrammar:
       weight: 0
       tags: [hallow]
       templates:
-        - "Signal failure at the Junction. Two hours on the block outside Garrow Cutting. Nobody would look out the window."
+        - "Signal failure at the Junction. Two hours on the block outside the Wren cutting. Nobody would look out the window."
         - "Hallow delays again. Running a railway on hope and string."
     - id: coal
       weight: 0

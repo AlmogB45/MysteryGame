@@ -70,9 +70,7 @@ export class PrologueScene extends RoomScene {
     this.check();
     const d = services.content.dialogues.get(id);
     if (!d) return Promise.resolve();
-    // The third child is the baby: a baby's line, not a schoolchild's (Round 14: "the baby, who wanted to be a lock-keeper").
-    const baby = new Rng(this.sim.state.seed).fork('prologue-baby').pick(services.content.dialogues.get('prologue.traits.baby')?.lines.map((l) => l.text) ?? ['']);
-    const fill = (t: string) => t.replace(/\{@trait(\d)\}/g, (_, n: string) => (n === '3' ? baby : (this.traits[Number(n) - 1] ?? '')));
+    const fill = (t: string) => t.replace(/\{@trait(\d)\}/g, (_, n: string) => this.traits[Number(n) - 1] ?? '');
     const lines = d.lines.map((l) => ({ ...l, text: fill(l.text) })).filter((l) => this.sim.text(l.text).trim() !== '');
     if (!lines.length) return Promise.resolve();
     const dlg: Dialogue = { ...d, lines };
@@ -166,7 +164,7 @@ export class PrologueScene extends RoomScene {
     services.audio.stopAll(800);
     this.stageName = 'remember';
     await this.say('prologue.remember');
-    await this.card('Anselbury, 371 A.L.');
+    await this.card('Anselbury, 379 A.L.');
 
     // The world and its book.
     this.stageName = 'world';
@@ -174,7 +172,7 @@ export class PrologueScene extends RoomScene {
     services.audio.ambience('ambience.canal_night', { fadeMs: 2000 });
     await this.say('prologue.world');
 
-    // The flat, spring 371: look around.
+    // The flat, spring 379: look around.
     this.stageName = 'flat';
     await this.scene_('bg.home_morning', WARM);
     services.audio.stop('ambience', 800);
@@ -192,25 +190,27 @@ export class PrologueScene extends RoomScene {
     services.audio.stop('music', 2500);
     services.audio.stop('ambience', 2500);
 
-    // The fever autumn.
+    // The health checks, the tickets (Round 16: nothing about any of it looked wrong).
     this.stageName = 'fever';
-    await this.card('Autumn, 372.');
-    await this.scene_('bg.street', COLD);
-    services.audio.ambience('ambience.rain', { fadeMs: 1500 });
+    await this.card('Summer, 379.');
+    await this.scene_('bg.street', WARM);
     services.audio.music('music.strings_low', { fadeMs: 3000 });
-    await this.paper('The Ostrel Lamp — 19 September 372', 'FEVER IN THE VARROW MILLS\nBoard of Health "watching closely"\n\nTwo cases on Mercy Street. Residents are asked to boil milk and water and to report any fever without delay.');
+    await this.paper('Lantern Row School · Health Check', f.children.map((c) => `${c.given} ${f.surname} ...... eyes good · teeth good · F0`).join('\n') + '\n\nChecked 12.VII.379. A note for the parents.\nNothing to worry about.', { w: 240, stamp: 'F0' });
     await this.say('prologue.fever');
-    await this.paper('Board of Health · Fever Index', f.children.map((c) => `${c.given} ${f.surname} ............ F0`).join('\n') + '\n\nTested at school, 17.X.372.\nKeep this card safe.', { w: 220, stamp: 'F0' });
+    await this.card('November, 379.');
     await this.say('prologue.ledgerman');
-    await this.paper('The Corrow Standard — 15 November 372', 'WREN BRIDGE CLOSED\nRise Road sealed "for fever containment"\n\nThe Board of Health has closed Wren Bridge and the Rise Road to all traffic until further notice. Trains from Hallow Junction are suspended.');
+    await this.paper('The Founders\' Jubilee · Complimentary Excursion', `ADMIT ${f.children.map((c) => c.given.toUpperCase()).join(', ')}\nAND ONE GUARDIAN\n\nThe Heights Pleasure Gardens, Ostrel Heights.\nFriday 14 November. The special leaves Ostrel 8.20;\nreturns 6.10.\n\nWith the compliments of the Board.`, { w: 250, stamp: 'ADMIT' });
 
-    // The door.
+    // The morning they went, and the train that never came.
     this.stageName = 'door';
-    await this.scene_('bg.home_night', COLD);
+    await this.scene_('bg.home_morning', COLD);
     services.audio.stop('ambience', 500);
     await this.say('prologue.door');
-    await this.paper('Board of Health — Notice of Removal', 'The occupants of 14 Cinder Lane, flat 3, are removed to ST. IDE\'S HOSPITAL, WARD C, for isolation, by order, 17.XI.372.\n\nNo visitors. Correspondence care of the Hospital.\nDo not remove this notice.', { w: 240, stamp: 'BY ORDER' });
+    await this.paper('A note on the table', `Gone for the 8.20! Pies in the safe.\nKeep the lamp lit for us, Moth.\nWe'll be on the 6.10, meet us at the bridge.\n\n— ${f.spouse.slice(0, 1)}.`, { w: 220 });
+    await this.scene_('bg.street', COLD);
+    services.audio.ambience('ambience.rain', { fadeMs: 1500 });
     await this.say('prologue.door.after');
+    await this.paper('The Corrow Standard — 15 November 379', 'EXCURSION SPECIAL DERAILED IN WREN CUTTING\nNinety-four feared dead · survivors to St. Ide\'s\n\nThe returning Jubilee special left the rails in the Wren cutting at 6.40 last evening. Wren Bridge is closed for the inquiry. The Board asks families not to come to the hospital.');
 
     // St. Ide's.
     this.stageName = 'stides';
@@ -221,7 +221,7 @@ export class PrologueScene extends RoomScene {
     await this.say('prologue.stides');
     rain.stop();
     this.stageName = 'fire';
-    await this.card('3 December 372. Two in the morning.', 1200);
+    await this.card('3 December 379. Two in the morning.', 1200);
     await this.scene_('bg.st_ides', 0xc8b8b0);
     this.fire();
     services.audio.music('music.strings_tense', { fadeMs: 1500 });
@@ -243,19 +243,19 @@ export class PrologueScene extends RoomScene {
       'OSKE, Liesl',
       `… and ${205 - f.children.length} others`,
     ];
-    await this.paper("St. Ide's Hospital, 3.XII.372 — the Dead", `By order of the Office of Closed Records.\n\n${names.join('\n')}\n\nRemains not recovered.`, { w: 250 });
+    await this.paper("St. Ide's Hospital, 3.XII.379 — the Dead", `By order of the Hall of Records.\n\n${names.join('\n')}\n\nRemains not recovered.`, { w: 250 });
     await this.say('prologue.list.after');
 
-    // The Lottery.
+    // The burials.
     this.stageName = 'lottery';
     await this.scene_('bg.cemetery', 0xb8c0c8);
     services.audio.ambience('ambience.rain_heavy', { fadeMs: 2000 });
     this.stage.add(addRain(this, { count: 200, alpha: 0.5, speed: 420, angle: 25 }));
     await this.say('prologue.lottery');
 
-    // Fifteen years.
+    // Nine years.
     this.stageName = 'years';
-    await this.card('Fifteen years.');
+    await this.card('Nine years.');
     await this.scene_('bg.home_night');
     services.audio.music('music.strings_low', { fadeMs: 3000 });
     this.lampGlow();

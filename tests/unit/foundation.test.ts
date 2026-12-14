@@ -108,10 +108,11 @@ describe('calendar', () => {
   });
 
   it('Garden year turns on the Quiet Morning', () => {
-    expect(gardenYear({ y: 388, m: 3, d: 19 })).toBe(15);
-    expect(gardenYear({ y: 388, m: 3, d: 21 })).toBe(16);
-    expect(formatGarden({ y: 388, m: 3, d: 19 })).toBe('19 March, G.15');
-    expect(gardenYear({ y: 373, m: 3, d: 21 })).toBe(1);
+    // Round 16: G.1 began on 21.III.380, the first spring above.
+    expect(gardenYear({ y: 388, m: 3, d: 19 })).toBe(8);
+    expect(gardenYear({ y: 388, m: 3, d: 21 })).toBe(9);
+    expect(formatGarden({ y: 388, m: 3, d: 19 })).toBe('19 March, G.8');
+    expect(gardenYear({ y: 380, m: 3, d: 21 })).toBe(1);
   });
 
   it('formats dates in words, and computes ages', () => {

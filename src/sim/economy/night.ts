@@ -53,7 +53,7 @@ export const EXTRAS: Extra[] = [
   {
     id: 'lantern',
     label: 'A Remembrance lantern',
-    ask: "Paper lanterns at the corner shop for Remembrance, two crowns, with a candle stub. Fifteen years he has bought one, and fifteen years he has carried it to the canal.",
+    ask: "Paper lanterns at the corner shop for Remembrance, two crowns, with a candle stub. Nine years he has bought one, and nine years he has carried it to the canal.",
     yes: 'Buy a lantern',
     no: 'Not this year',
     cost: 2,

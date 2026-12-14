@@ -10,17 +10,17 @@ asides:
     where: morning
     minDay: 1
     maxDay: 1
-    text: "Provision Records, he applied for. The envelope says Closed Records. Somewhere a clerk read his name and chose another door for him. He would like to know why."
+    text: "Provision Records, he applied for. The envelope says the Hall of Records. Somewhere a clerk read his name and chose another door for him. He would like to know why."
   - id: a.m.one-cup
     where: morning
     minDay: 2
     maxDay: 3
-    text: "One cup. Fifteen years, and his hand still goes to the shelf for four."
+    text: "One cup. Nine years, and his hand still goes to the shelf for four."
   - id: a.m.calendar
     where: morning
     minDay: 3
     maxDay: 3
-    text: "He has to look at the calendar now. For fifteen years the days didn't need names. Now each one has a quota."
+    text: "He has to look at the calendar now. For nine years the days didn't need names. Now each one has a quota."
   - id: a.m.sunday
     where: morning
     minDay: 7
@@ -95,7 +95,7 @@ asides:
     where: morning
     minDay: 24
     maxDay: 24
-    text: "He has started counting backwards from things: from the fire, from the list, from the lottery. Every count lands in the same fortnight of 372."
+    text: "He has started counting backwards from things: from the fire, from the list, from the burials. Every count lands in the same few weeks of 379."
   - id: a.m.evening-before
     where: morning
     minDay: 25
@@ -125,7 +125,7 @@ asides:
     minDay: 31
     maxDay: 32
     if: knows:clue.plaque
-    text: "His own name on a plaque up the hill, and fresh flowers under it. Somebody up there has been mourning him for fifteen years. Somebody up there has been as wrong as he was."
+    text: "His own name on a plaque up the hill, and fresh flowers under it. Somebody up there has been mourning him for nine years. Somebody up there has been as wrong as he was."
   - id: a.m.both-true
     where: morning
     minDay: 32
@@ -136,7 +136,7 @@ asides:
     where: morning
     minDay: 34
     maxDay: 35
-    text: "The good shirt, ironed and hung on the door. He has not had a reason to iron it since 372."
+    text: "The good shirt, ironed and hung on the door. He has not had a reason to iron it since 379."
 
   # ---- street, Coalgate ----
   - id: a.s.rise
@@ -183,7 +183,7 @@ asides:
     where: street
     minDay: 17
     maxDay: 17
-    text: "The official map in the kiosk window, Revision 11. The Rise is a blank, pale as a scar. He has walked under it every day for fifteen years."
+    text: "The official map in the kiosk window, Revision 11. The Rise is a blank, pale as a scar. He has walked under it every day for nine years."
   - id: a.s.looking
     where: street
     minDay: 19
@@ -208,7 +208,7 @@ asides:
     where: street
     minDay: 29
     maxDay: 31
-    text: "Fisk's cart, going up at four bells as it has every morning for fifteen years. He always thought it was coal."
+    text: "Fisk's cart, going up at four bells as it has every morning for nine years. He always thought it was coal."
   - id: a.s.bars
     where: street
     minDay: 33
@@ -225,7 +225,7 @@ asides:
     where: evening
     minDay: 1
     maxDay: 2
-    text: "He lights the lamp at seven, as he has every night since. Keep the lamp lit, Wynn said, and look for her sevens. He never asked what she meant. There was no one left to ask."
+    text: "He lights the lamp at seven, as he has every night since. Keep the lamp lit for us, Moth, her note said. The note is in the biscuit tin. He has never once let the lamp go out."
   - id: a.e.rook
     where: evening
     minDay: 4
@@ -286,7 +286,7 @@ asides:
     minDay: 29
     maxDay: 30
     if: knows:clue.family-alive
-    text: "Recorded dead, 30 November 372. He went to work the next morning. He has been dead for fifteen years and paid the rent every week of it."
+    text: "Recorded dead, 30 November 379. He went to work the next morning. He has been dead for nine years and paid the rent every week of it."
   - id: a.e.mourned
     where: evening
     minDay: 31
@@ -296,7 +296,7 @@ asides:
     where: evening
     minDay: 35
     maxDay: 35
-    text: "Tomorrow. Four bells. He lays the good shirt over the chair and sits up with the lamp, the way he has every night for fifteen years. Only this time he knows what it is for."
+    text: "Tomorrow. Four bells. He lays the good shirt over the chair and sits up with the lamp, the way he has every night for nine years. Only this time he knows what it is for."
 
   # ---- night, the Customs House after hours ----
   - id: a.n.first
@@ -314,7 +314,7 @@ asides:
 # kiosk: Vida Prest keeps the corner kiosk on Coalgate (tea from an urn, papers, the Murmur screens). A line
 # a morning when he stops: the street's talk, and often the next thing worth asking about. note: true pins it.
 kiosk:
-  - { day: 1, text: "\"New? The Customs House? Closed Records!\" Vida Prest pours his tea without asking. \"They keep the dead in there, love. Mind they don't keep you.\"" }
+  - { day: 1, text: "\"New? The Customs House? the Hall of Records!\" Vida Prest pours his tea without asking. \"They keep the dead in there, love. Mind they don't keep you.\"" }
   - { day: 2, text: "\"Pim Aldercott takes his tea black and his gossip hot. You'll have met him. If he asks you questions, answer slowly.\"" }
   - { day: 3, note: true, text: "\"A woman's been going round Fennick saying the Ledger killed her. Ruth something. Says she's taking it to the Customs House. Good luck to her.\"" }
   - { day: 4, note: true, text: "\"Saltmere ferrymen in here this morning, cross as cats. Somebody's been drowning them on paper, for the widows' stamps. Drowned before the boat went down, one of them.\"" }
@@ -324,11 +324,11 @@ kiosk:
   - { day: 8, note: true, text: "\"Remembrance season. Queues for certificates already. And only your lot hand them out. Every district had the fever, and only the Customs House keeps the files. Funny, that.\"", learn: [clue.closed-records] }
   - { day: 9, text: "\"Coal's up again. And Pim says your office sent a memo round its own clerks: don't ask about the Q files. Well. Now everyone's asking.\"" }
   - { day: 10, text: "\"Somebody's been buying cork boards and red thread at the market. Three this week. Funny what people want, after a while.\"" }
-  - { day: 11, note: true, text: "\"Your Pim's put a question on my screen, bold as brass. The Lantern Row register, 373. Tell him from me: careful. They take questions down here.\"" }
+  - { day: 11, note: true, text: "\"Your Pim's put a question on my screen, bold as brass. The Lantern Row register, 380. Tell him from me: careful. They take questions down here.\"" }
   - { day: 12, note: true, text: "\"Pim's gone, then. Saltmere, they say. Odd: my cousin's at the Saltmere Port Registry and she says they've no Aldercott. No new clerk at all.\"", learn: [clue.pim-not-saltmere] }
-  - { day: 13, note: true, text: "\"Wren Bridge? Shut the fourteenth of November, 372. I know because it was my mother's birthday and we couldn't get across with the cake. Why d'you ask?\"" }
+  - { day: 13, note: true, text: "\"Wren Bridge? Shut the fourteenth of November, 379. I know because it was my mother's birthday and we couldn't get across with the cake. Why d'you ask?\"" }
   - { day: 14, note: true, text: "\"When Lantern Row School shut, love, its registers went to the Customs House. Into the cellars with everything else nobody wants to read.\"" }
-  - { day: 15, text: "\"Oske came by for his paper. Stood there reading the same page of the Standard for ten minutes. Never seen him like that, and I've sold him a paper every day for fifteen years.\"" }
+  - { day: 15, text: "\"Oske came by for his paper. Stood there reading the same page of the Standard for ten minutes. Never seen him like that, and I've sold him a paper every day for nine years.\"" }
   - { day: 16, note: true, text: "\"Fennick apples, in March! A man had a barrow of them. Nothing grows in Fennick in March, my husband would've said, God rest him.\"" }
   - { day: 17, note: true, text: "\"My grandad used to say there was a village at the top of the Rise. Heights, he called it. I said Grandad, there's nothing up there but the reservoir. He said that's what they want you to say.\"" }
   - { day: 18, text: "\"The Widowers' Choir practises Thursdays. Osmund Tale's lot. They sing that old one, Up the Hill. Makes me cry every time and I don't know why.\"" }
@@ -337,9 +337,9 @@ kiosk:
   - { day: 21, note: true, text: "\"The Fever Index, they called it. Cards for the children at school. F0 was the good one. My boy was an F2, so he stayed home. I used to think we were the lucky ones.\"" }
   - { day: 22, text: "\"Census men knocking all week. At number 9 Cinder Lane they wrote down the old man and nobody else. I remember when there were five in that house. I remember the winter there stopped being.\"" }
   - { day: 23, note: true, text: "\"Half my screen's gone overnight. Removed for public calm, every one, and Sefa Quill's initials on all of them. She used to buy her tea here. Nice girl. Frightened, lately.\"", learn: [clue.deletions] }
-  - { day: 24, text: "\"A nurse from St. Ide's was in. Hester Vane. Said she's going to the Customs House to put something right, after fifteen years. Shaking, she was.\"" }
+  - { day: 24, text: "\"A nurse from St. Ide's was in. Hester Vane. Said she's going to the Customs House to put something right, after nine years. Shaking, she was.\"" }
   - { day: 25, note: true, text: "\"Mabry Toll's been talking. Kept Wren Bridge thirty years. Says they paid him to shut it the day before the fever got there. Paid him! Drink talk, my husband would've said.\"" }
-  - { day: 26, text: "\"Lorne Babb dug the lottery graves. He won't come in here any more. Says he can't look people in the eye.\"" }
+  - { day: 26, text: "\"Lorne Babb dug the winter graves. He won't come in here any more. Says he can't look people in the eye.\"" }
   - { day: 27, note: true, text: "\"The 6:10 from Hallow never ran that night, my brother-in-law swears. He was a signalman. They told him he was mistaken and gave him a pension.\"" }
   - { day: 28, text: "\"Sunday. You look like a man who hasn't slept. Have a tea. On the house, this once.\"" }
   - { day: 29, text: "\"You're quiet this morning, love. Quieter than usual, and that's saying something.\"" }
@@ -367,9 +367,9 @@ homeObjects:
   - id: heights
     label: Pencil marks on the door frame
     lines:
-      - { text: "Pencil lines on the door frame, a name beside each in her hand: {children}. A little higher every birthday, until the autumn of 372. He has painted the flat twice and never that strip of wood." }
+      - { text: "Pencil lines on the door frame, a name beside each in her hand: {children}. A little higher every birthday, until the autumn of 379. He has painted the flat twice and never that strip of wood." }
       - { minDay: 20, if: knows:clue.family-on-wall, text: "The marks on the frame, and the names on Panel 22. He puts his thumb on the last line, {eldest.pos}, and tries to guess how tall {eldest.he} would be now." }
-      - { minDay: 29, if: knows:clue.family-alive, text: "The last line, autumn 372. {eldest} is {eldest.age} now. Somewhere up the hill, someone else has been marking a door frame." }
+      - { minDay: 29, if: knows:clue.family-alive, text: "The last line, autumn 379. {eldest} is {eldest.age} now. Somewhere up the hill, someone else has been marking a door frame." }
   - id: bed
     label: The bed
     lines:
@@ -383,5 +383,5 @@ homeObjects:
   - id: lamp
     label: The lamp
     lines:
-      - { text: "The lamp, cold in daylight. He'll light it at seven, as he does every night. My moth, she called him, for sitting up by it. Keep the lamp lit, Wynn said. He has never once let it go out." }
+      - { text: "The lamp, cold in daylight. He'll light it at seven, as he does every night. My moth, she called him, for sitting up by it. Keep the lamp lit for us, her note said. He has never once let it go out." }
       - { minDay: 19, if: knows:clue.seed-requisition, text: "The lamp. A moth instead of a full stop, on a paper from nowhere. He trims the wick this morning with great care, for no reason he could explain." }

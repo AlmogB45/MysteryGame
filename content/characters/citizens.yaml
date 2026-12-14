@@ -89,7 +89,7 @@ citizens:
     ledgerNo: OS 1002-0417
     fever: 2
     spouse: marit_oske
-    heron: { status: dead, deathDate: 2.XII.372, cause: Grey Fever, place: Ostrel (below), notes: ['Recorded for the family, at his own request.'] }
+    heron: { status: dead, deathDate: 2.XII.379, cause: Grey Fever, place: Ostrel (below), notes: ['Recorded for the family, at his own request.'] }
 
   - id: marit_oske
     given: Marit
@@ -105,7 +105,7 @@ citizens:
     truth: upper
     maiden: Brandt
     spouse: oske
-    ledger: { status: dead, deathDate: 3.XII.372, cause: Fire, place: "St. Ide's Hospital, Ostrel", qclass: true }
+    ledger: { status: dead, deathDate: 3.XII.379, cause: Fire, place: "St. Ide's Hospital, Ostrel", qclass: true }
     heron: { surname: Brandt, address: 5 Bell Lane, postal: OS 44, ledgerNo: HR 5501-0331 }
 
   - id: liesl_oske
@@ -121,7 +121,7 @@ citizens:
     fever: 0
     truth: upper
     parents: [oske, marit_oske]
-    ledger: { status: dead, deathDate: 3.XII.372, cause: Fire, place: "St. Ide's Hospital, Ostrel", qclass: true }
+    ledger: { status: dead, deathDate: 3.XII.379, cause: Fire, place: "St. Ide's Hospital, Ostrel", qclass: true }
     heron: { surname: Brandt, address: 5 Bell Lane, postal: OS 44, ledgerNo: HR 5501-0365, notes: ['Teacher, the Garden school.'] }
 
   - id: pim
@@ -136,7 +136,7 @@ citizens:
     ledgerNo: OS 7713-2045
     fever: 1
     handle: aldercott
-    heron: { status: alive, address: 'Heron Office, Orchard Square', postal: OS 40, ledgerNo: HR 9000-0388, notes: ['Admitted 12.III.388 by order of the Office of Closed Records. Clerk, Heron Office.'] }
+    heron: { status: alive, address: 'Heron Office, Orchard Square', postal: OS 40, ledgerNo: HR 9000-0388, notes: ['Admitted 12.III.388 by order of the Hall of Records. Clerk, Heron Office.'] }
 
   - id: brannock
     given: Ilse
@@ -189,7 +189,7 @@ citizens:
     fever: 0
     truth: upper
     parents: [marrow]
-    ledger: { status: dead, given: Pela, deathDate: 3.XII.372, cause: Fire, place: "St. Ide's Hospital, Ostrel", qclass: true }
+    ledger: { status: dead, given: Pela, deathDate: 3.XII.379, cause: Fire, place: "St. Ide's Hospital, Ostrel", qclass: true }
     heron: { given: Pella, address: 12 Quince Rows, postal: OS 41, ledgerNo: HR 5521-0365, notes: ['Garden choir.'] }
 
   - id: fisk
@@ -203,7 +203,7 @@ citizens:
     occupation: carter
     ledgerNo: OS 3090-1214
     fever: 2
-    heron: { status: dead, deathDate: 30.XI.372, cause: Grey Fever, place: Ostrel (below) }
+    heron: { status: dead, deathDate: 30.XI.379, cause: Grey Fever, place: Ostrel (below) }
 
   - id: nell_fisk
     given: Nell
@@ -218,7 +218,7 @@ citizens:
     fever: 0
     truth: upper
     parents: [fisk]
-    ledger: { status: dead, deathDate: 3.XII.372, cause: Fire, place: "St. Ide's Hospital, Ostrel", qclass: true }
+    ledger: { status: dead, deathDate: 3.XII.379, cause: Fire, place: "St. Ide's Hospital, Ostrel", qclass: true }
     heron: { surname: Ashdown, address: 'Gate Nine linen store', postal: OS 49, ledgerNo: HR 3090-1363 }
 
   - id: wynn
@@ -238,7 +238,7 @@ citizens:
     given: Teo
     surname: Harrowgate
     sex: m
-    born: 3.I.371
+    born: 3.I.379
     district: ostrel
     address: 14 Cinder Lane, flat 4
     postal: OS 22
@@ -260,7 +260,7 @@ citizens:
     fever: 0
     truth: upper
     parents: [wynn]
-    ledger: { status: dead, deathDate: 3.XII.372, cause: Fire, place: "St. Ide's Hospital, Ostrel", qclass: true }
+    ledger: { status: dead, deathDate: 3.XII.379, cause: Fire, place: "St. Ide's Hospital, Ostrel", qclass: true }
     heron: { surname: Corey, address: 3 Quince Rows, postal: OS 41, ledgerNo: HR 2240-0367, notes: ['Orchard apprentice.'] }
 
   - id: tale
@@ -321,7 +321,7 @@ citizens:
     fever: 1
     parents: [toll]
     truth: upper
-    ledger: { status: dead, deathDate: 14.XI.372, cause: Grey Fever, place: Wren Bridge quarantine ward, qclass: true }
+    ledger: { status: dead, deathDate: 14.XI.379, cause: Railway accident, place: Wren Cutting (the 6:10 Excursion Special), qclass: true }
     heron: { address: 'The Garden school', postal: OS 42, ledgerNo: HR 6120-0344, notes: ['Teacher (trade).'] }
 
   - id: wexley
@@ -403,6 +403,6 @@ citizens:
     ledgerNo: OS 4410-0029
     spouse: tale
     truth: dead
-    trueDeath: 18.I.373
+    trueDeath: 18.I.380
     trueCause: Grey Fever
-    ledger: { status: dead, deathDate: 18.I.373, cause: Grey Fever, place: Ostrel (Lottery Ground), qclass: true }
+    ledger: { status: dead, deathDate: 18.I.380, cause: Grey Fever, place: Ostrel (the winter ground), qclass: true }

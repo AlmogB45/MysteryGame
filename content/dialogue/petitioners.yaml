@@ -6,7 +6,7 @@ petitionerLines:
       - Morning.
       - Good morning, sir.
       - Afternoon. I hope I'm in the right place.
-      - Is this Closed Records? They sent me round from the front desk.
+      - Is this the Hall of Records? They sent me round from the front desk.
       - I've been in the queue since seven.
       - Sorry. My hands are cold.
     # Someone registering a death or asking after the lost: quiet openings, whatever their district.
@@ -76,7 +76,7 @@ petitionerLines:
       - It's about {@lost}. My {@relation}. I was told you keep the files.
     Q-9 Place of burial:
       - I'd like to know where {@lost} is buried. That's all.
-      - Fifteen years and I still don't know which ground they put {@lost} in.
+      - Nine years and I still don't know which ground they put {@lost} in.
     Q-9 A Remembrance certificate:
       - A certificate for {@lost}. My {@relation}. Something with a seal on it, for the Wall.
       - I've come for {@lost}'s Remembrance certificate. I should have come years ago.
@@ -208,9 +208,9 @@ petitionerLines:
       - I didn't know I needed it. The permit's the important thing, isn't it?
     qclass-id:
       - That Q's been on there since my wife went. Since the fever. Nobody's ever said what it means.
-      - They put the Q on in 373. I asked once. The man said it was nothing and to stop asking.
+      - They put the Q on in 380. I asked once. The man said it was nothing and to stop asking.
     closed-number:
-      - It was my brother's booklet. He went up in 372. Mine was lost in the flood and the office wanted a month.
+      - It was my brother's booklet. He went up in 379. Mine was lost in the flood and the office wanted a month.
       - The man in the market said the number was clean. Two crowns, he said, clean as a whistle.
       - That's the number they gave me in the district office. I didn't choose it. Do you get to choose?
       - It was in a drawer at my mother's. A whole booklet, nobody using it. It seemed a waste.
@@ -248,7 +248,7 @@ petitionerLines:
       - "I've a job in the mills from Monday. The fever doesn't care about permits, mister. It never did."
     host-dead:
       - "My aunt. She writes every Remembrance. The letters come with no stamp. I want to go and see her."
-      - "He's my brother. The Ledger says he died in 372. He sends me a card every winter, so."
+      - "He's my brother. The Ledger says he died in 379. He sends me a card every winter, so."
       - "I know what the office says. I know what the letters say. I'd like to go and see which is right."
     census-count:
       - My sister came after the census man did. Where's she to eat, the street?

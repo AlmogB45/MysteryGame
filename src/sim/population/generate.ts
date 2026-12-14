@@ -12,17 +12,22 @@ import { familyDates } from '../family/family';
 import { TUNING } from '../tuning';
 import type { Citizen, Household, LedgerRecord, Population, StagedEvent, Clearance } from './types';
 
-/** The staged events used to record the selected as dead in the civic Ledger. */
+/**
+ * The deaths of the winter of 379 (Round 16, docs/STORY_BIBLE.md). The selected were recorded dead in one of two
+ * ways: killed outright when "the 6:10 Excursion Special came off the line in the Wren cutting" (14.XI.379), or
+ * among the "survivors" lost in the St. Ide's fire (3.XII.379). The fever and the famine came after, for real.
+ */
 export const STAGED: Record<StagedEvent, { date: GameDate; cause: string; place: string }> = {
-  wren: { date: { y: 372, m: 11, d: 14 }, cause: 'Grey Fever', place: 'Wren Bridge quarantine ward' },
-  stides: { date: { y: 372, m: 12, d: 3 }, cause: 'Fire', place: "St. Ide's Hospital, Ostrel" },
-  lottery: { date: { y: 373, m: 1, d: 18 }, cause: 'Grey Fever', place: 'Ostrel (Lottery Ground)' },
-  train: { date: { y: 373, m: 2, d: 6 }, cause: 'Railway accident', place: 'Garrow Cutting (the 6:10 from Hallow Junction)' },
-  corrow: { date: { y: 372, m: 12, d: 19 }, cause: 'Grey Fever', place: 'Corrow General Hospital' },
+  train: { date: { y: 379, m: 11, d: 14 }, cause: 'Railway accident', place: 'Wren Cutting (the 6:10 Excursion Special)' },
+  stides: { date: { y: 379, m: 12, d: 3 }, cause: 'Fire', place: "St. Ide's Hospital, Ostrel" },
+  wren: { date: { y: 379, m: 12, d: 20 }, cause: 'Grey Fever', place: 'Wren Bridge quarantine ward' },
+  lottery: { date: { y: 380, m: 1, d: 18 }, cause: 'Grey Fever', place: 'Ostrel (the winter ground)' },
+  corrow: { date: { y: 379, m: 12, d: 19 }, cause: 'Grey Fever', place: 'Corrow General Hospital' },
 };
 
 export const ESSENTIAL_TRADES = ['teacher', 'nurse', 'baker', 'seedsman'];
-const SELECTION_DATE: GameDate = { y: 372, m: 11, d: 9 };
+/** The week before the Jubilee excursion: the Board's order withdrawing the chosen from the school rolls. */
+const SELECTION_DATE: GameDate = { y: 379, m: 11, d: 7 };
 
 export const PLAYER_IDS = {
   protagonist: 'player',
@@ -183,7 +188,7 @@ function genHousehold(b: Builder, district: string, hid: string): void {
       const sex: Sex = rng.chance(0.5) ? 'm' : 'f';
       const birth = { y, m: rng.int(1, 12), d: rng.int(1, 28) };
       // Ostrel tested its children first and most broadly: many more were classed F0.
-      const fi = district === 'ostrel' && birth.y >= 361 && birth.y <= 372 ? rng.weighted([0, 1, 2, 3, 4], (q) => [35, 20, 22, 14, 9][q] as number) : fever();
+      const fi = district === 'ostrel' && birth.y >= 365 && birth.y <= 374 ? rng.weighted([0, 1, 2, 3, 4], (q) => [35, 20, 22, 14, 9][q] as number) : fever();
       const kid = b.add({ ...base, given: rng.pick(sex === 'm' ? names.male : names.female), surname, sex, birth, occupation: occupationFor(b, district, ageOn(birth, { y: 388, m: 3, d: 2 }), sex), feverIndex: fi, parentIds: [father.id, mother.id] });
       father.childIds.push(kid.id);
       mother.childIds.push(kid.id);
@@ -211,13 +216,14 @@ function genHousehold(b: Builder, district: string, hid: string): void {
 /** Apply real Quieting deaths (fever, famine) and later natural deaths. */
 function applyMortality(b: Builder): void {
   const rng = b.rng.fork('mortality');
-  const q0: GameDate = { y: 372, m: 9, d: 1 },
-    q1: GameDate = { y: 373, m: 3, d: 20 };
+  // The fever and the famine came after the excursion, that winter (Round 16).
+  const q0: GameDate = { y: 379, m: 12, d: 1 },
+    q1: GameDate = { y: 380, m: 3, d: 20 };
   for (const c of b.citizens) {
     if (c.story) continue;
     const d = b.content.districtById.get(c.district);
-    const alive372 = c.birth.y < 372 || (c.birth.y === 372 && c.birth.m < 9);
-    if (alive372 && rng.chance((d?.mortality ?? 0.1) * (c.feverIndex >= 3 ? 1.4 : 0.7))) {
+    const aliveThen = c.birth.y < 379 || (c.birth.y === 379 && c.birth.m < 12);
+    if (aliveThen && rng.chance((d?.mortality ?? 0.1) * (c.feverIndex >= 3 ? 1.4 : 0.7))) {
       c.truth = 'dead';
       c.trueDeath = dateBetween(rng, q0, q1);
       c.trueDeathCause = rng.pick(['Grey Fever', 'Grey Fever', 'Grey Fever', 'Want of food', 'Fever complications']);
@@ -234,21 +240,22 @@ function applyMortality(b: Builder): void {
 /** The Selection: F0 children under 12 (and their mothers), essential trades, and a corrupt few. */
 function applySelection(b: Builder): void {
   const rng = b.rng.fork('selection');
-  const under12 = (c: Citizen) => c.birth.y >= 361 && (c.birth.y < 372 || (c.birth.y === 372 && c.birth.m <= 10));
+  // School age at the health checks of summer 379 (four to fourteen).
+  const under12 = (c: Citizen) => c.birth.y >= 365 && (c.birth.y < 375 || (c.birth.y === 375 && c.birth.m <= 6));
   for (const hh of b.households) {
     const members = hh.memberIds.map((id) => b.byId.get(id) as Citizen).filter((c) => !c.story);
     const alive = (c: Citizen) => c.truth === 'alive';
     if (hh.district === 'ostrel' || hh.district === 'hallow') {
       const pure = members.filter((c) => under12(c) && c.feverIndex === 0 && alive(c));
       if (pure.length) {
-        const event: StagedEvent = hh.district === 'hallow' ? 'train' : rng.pick(['stides', 'stides', 'wren', 'lottery'] as StagedEvent[]);
+        const event: StagedEvent = rng.pick(['stides', 'stides', 'train'] as StagedEvent[]);
         for (const kid of pure) kid.selection = { event, reason: 'pure' };
         const mother = members.find((c) => c.sex === 'f' && c.childIds.includes(pure[0]!.id) && alive(c));
         if (mother) mother.selection = { event, reason: 'guardian' };
       }
       for (const c of members) {
         if (!c.selection && alive(c) && ESSENTIAL_TRADES.includes(c.occupation) && c.birth.y >= 322 && c.birth.y <= 352 && rng.chance(0.3)) {
-          c.selection = { event: hh.district === 'hallow' ? 'train' : rng.pick(['stides', 'lottery'] as StagedEvent[]), reason: 'trade' };
+          c.selection = { event: rng.pick(['stides', 'train'] as StagedEvent[]), reason: 'trade' };
         }
       }
     } else if (hh.district === 'corrow') {
@@ -322,7 +329,7 @@ function buildRecords(b: Builder): LedgerRecord[] {
       rec.qclass = c.district === 'ostrel';
       rec.clearance = 'grey';
     }
-    const qDeath = rec.status === 'dead' && rec.deathDate && rec.deathDate.y >= 372 && rec.deathDate.y <= 373 && c.district === 'ostrel';
+    const qDeath = rec.status === 'dead' && rec.deathDate && rec.deathDate.y >= 379 && rec.deathDate.y <= 380 && c.district === 'ostrel';
     if (qDeath) rec.qclass = true;
     records.push(rec);
 
@@ -362,7 +369,7 @@ function buildRecords(b: Builder): LedgerRecord[] {
       register: 'heron',
       ledgerNo: heronNo(),
       status: 'dead',
-      deathDate: { y: 372, m: 11, d: rng.int(10, 30) },
+      deathDate: { y: 379, m: 12, d: rng.int(10, 30) },
       deathCause: 'Grey Fever',
       deathPlace: 'Ostrel (below)',
       qclass: false,
@@ -528,8 +535,8 @@ function injectFamily(b: Builder, seed: string, family: FamilyConfig, records: L
   // house number is kept, so every number dealt after it stays as it was in existing saves.
   rng.int(2, 30);
   const heronAddr = '6 Bell Lane';
-  records.push({ ...base(she, heronNo()), key: `heron:${she.id}`, register: 'heron', surname: family.maiden, district: 'upper', address: heronAddr, postal: 'OS 44', occupation: 'seed room hand', clearance: 'heron', notes: ['Selected 9.XI.372 (guardian).', 'Seed Room, Orchard Square.'] });
-  for (const k of kids) records.push({ ...base(k, heronNo()), key: `heron:${k.id}`, register: 'heron', surname: family.maiden, district: 'upper', address: heronAddr, postal: 'OS 44', occupation: k.birth.y <= 367 ? 'Heron Office runner' : 'student', clearance: 'heron', notes: ['Selected 9.XI.372 (pure).'] });
+  records.push({ ...base(she, heronNo()), key: `heron:${she.id}`, register: 'heron', surname: family.maiden, district: 'upper', address: heronAddr, postal: 'OS 44', occupation: 'seed room hand', clearance: 'heron', notes: ['Selected 7.XI.379 (guardian).', 'Seed Room, Orchard Square.'] });
+  for (const k of kids) records.push({ ...base(k, heronNo()), key: `heron:${k.id}`, register: 'heron', surname: family.maiden, district: 'upper', address: heronAddr, postal: 'OS 44', occupation: k.birth.y <= 369 ? 'Heron Office runner' : 'student', clearance: 'heron', notes: ['Selected 7.XI.379 (pure).'] });
   records.push({
     ...heCivic,
     key: `heron:${he.id}`,

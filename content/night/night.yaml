@@ -47,7 +47,7 @@ night:
       image: night.clock
       doors: { maps: [0, 110, 50, 196] }
       walk: 2
-      enter: "The clock room, at the top of the narrow stair. The great dial over the quay is a white moon seen from behind, the numbers backwards. The clock has not ticked in fifteen years."
+      enter: "The clock room, at the top of the narrow stair. The great dial over the quay is a white moon seen from behind, the numbers backwards. The clock has not ticked in nine years."
       hide: { at: [70, 150, 90, 150], label: "Behind the hanging weights, in the dust." }
 
     # ---------------------------------------------------------------- ground floor
@@ -217,10 +217,10 @@ night:
       minutes: 2
       once: true
       lock: { label: "A small brass lock, three wheels of numbers.", digits: 3, answer: "{@pimCapsule}", style: brass, wrong: "The wheels click round. The drawer stays shut." }
-      text: "Under a bag of humbugs: a carbon of his letter to Lantern Row School asking for the spring register of 373, and a page torn from his notebook — «61 under twelve. All Ward C. Ward C had no beds that week. Why only Ostrel?» And a transfer stub: SALTMERE PORT REGISTRY, the line for the receiving officer's signature left blank."
+      text: "Under a bag of humbugs: a carbon of his letter to Lantern Row School asking for the spring register of 380, and a page torn from his notebook — «61 under twelve. All Ward C. Ward C had no beds that week. Why only Ostrel?» And a transfer stub: SALTMERE PORT REGISTRY, the line for the receiving officer's signature left blank."
       after: "The humbugs. He leaves them for Pim."
       effects: { learn: [person.pim, clue.school-registers, clue.pim-not-saltmere], flags: { nightPimDrawer: true } }
-      note: { title: "Pim's drawer", text: "His letter to Lantern Row School for the 373 register; \"61 under twelve. All Ward C. Ward C had no beds that week. Why only Ostrel?\"; a Saltmere transfer stub that nobody at Saltmere signed." }
+      note: { title: "Pim's drawer", text: "His letter to Lantern Row School for the 380 register; \"61 under twelve. All Ward C. Ward C had no beds that week. Why only Ostrel?\"; a Saltmere transfer stub that nobody at Saltmere signed." }
 
     # ---------------------------------------------------------------- the tube room: the capsule book; the diverter
     - id: tube.book
@@ -328,7 +328,7 @@ night:
       label: A photograph on the desk
       dark: true
       minutes: 1
-      text: "In a silver frame: a girl of six or seven on the lock gate at Old Weir, squinting into the sun, a heron at the edge of the picture. He turns it over. In pencil: «Liesl. Old Weir, summer 371.»"
+      text: "In a silver frame: a girl of six or seven on the lock gate at Old Weir, squinting into the sun, a heron at the edge of the picture. He turns it over. In pencil: «Liesl. Old Weir, summer 379.»"
       effects: { learn: [person.liesl] }
     - id: oske.calendar
       room: oske
@@ -336,7 +336,7 @@ night:
       label: The desk calendar
       dark: true
       minutes: 1
-      text: "A desk calendar that has not been turned since December 372. The third is circled, and then the pencil went through the paper."
+      text: "A desk calendar that has not been turned since December 379. The third is circled, and then the pencil went through the paper."
       effects: { learn: [date.stides] }
     - id: oske.shelf
       room: oske
@@ -344,7 +344,7 @@ night:
       label: The bookcase
       dark: true
       minutes: 1
-      text: "Ledger law, bound in green. The Board of Health's Fever Index, 372. A railway timetable for the winter of 373, with the 6:10 from Hallow Junction underlined, twice, and a question mark."
+      text: "Ledger law, bound in green. The Board of Health's Fever Index, 379. A railway timetable for the winter of 380, with the 6:10 from Hallow Junction underlined, twice, and a question mark."
     - id: oske.drawer
       room: oske
       at: [286, 218, 78, 26]
@@ -354,10 +354,10 @@ night:
       once: true
       lock: { label: "A letter lock, five brass rings of letters. A word, then.", letters: 5, answer: LIESL, style: letters, wrong: "The rings turn and turn. Not that word." }
       take: key.s
-      text: "A certificate of Remembrance, filled in, signed, sealed, never sent: «Liesl Marit Oske, aged seven, lost 3.XII.372.» Under it, a heavy iron key with a heron's head for a bow, stamped S."
+      text: "A certificate of Remembrance, filled in, signed, sealed, never sent: «Liesl Marit Oske, aged seven, lost 3.XII.379.» Under it, a heavy iron key with a heron's head for a bow, stamped S."
       after: "The certificate. He leaves it as it was."
       effects: { learn: [person.liesl, person.oske, clue.oske-liesl], flags: { nightOskeDrawer: true } }
-      note: { title: "Oske's drawer", text: "A Remembrance certificate for Liesl Marit Oske, aged seven, lost 3.XII.372: signed and sealed, never sent. And a heavy key stamped S, with a heron's head." }
+      note: { title: "Oske's drawer", text: "A Remembrance certificate for Liesl Marit Oske, aged seven, lost 3.XII.379: signed and sealed, never sent. And a heavy key stamped S, with a heron's head." }
 
     # ---------------------------------------------------------------- the map room
     - id: maps.wall
@@ -464,7 +464,7 @@ night:
       label: The winder's book
       dark: true
       minutes: 1
-      text: "The winder's book, in the porter's hand and his father's before him: «Wound Sunday.» Week on week, for thirty years. The last line: «3.XII.372. STOPPED, by order of the Board. Not to be wound. — T. Tibb.»"
+      text: "The winder's book, in the porter's hand and his father's before him: «Wound Sunday.» Week on week, for thirty years. The last line: «3.XII.379. STOPPED, by order of the Board. Not to be wound. — T. Tibb.»"
     - id: clock.cutting
       room: clock
       at: [470, 64, 82, 58]
@@ -497,7 +497,7 @@ night:
       text: "He sets the hands to two o'clock. Something in the case gives a soft click, and a little door at the foot of the dial swings open. Behind it, wrapped in a duster: a notebook in a cloth cover. Pim's."
       after: "The little door at the foot of the dial, open, and the clock's hands at two."
       effects: { learn: [person.pim, cause.questions] }
-      note: { title: "Pim's notebook, behind the clock face", text: "Hidden behind the stopped clock: Pim's notebook. «Asked Lantern Row for their 372 registers, 11.III. If they move me, it was that.» «The clock stopped the night of the fire. Nobody winds it. Nobody asks why.» On the last page, in a box: «my drawer — {@pimCapsule}»." }
+      note: { title: "Pim's notebook, behind the clock face", text: "Hidden behind the stopped clock: Pim's notebook. «Asked Lantern Row for their 379 registers, 11.III. If they move me, it was that.» «The clock stopped the night of the fire. Nobody winds it. Nobody asks why.» On the last page, in a box: «my drawer — {@pimCapsule}»." }
 
     # ---------------------------------------------------------------- the boiler room (Round 15): an escape room
     # Bank her right (MAIN, DRUM, DAMPER) and the coal chute opens: a way out onto the quay that isn't the Hall.
@@ -524,7 +524,7 @@ night:
       text: "A sweep's card, sooty at the edges: «BELL & SONS, SWEEPS. Flues done the 6th of every month, without fail.»"
     - id: boiler.note
       room: boiler
-      at: [372, 58, 62, 34]
+      at: [379, 58, 62, 34]
       label: A note tied to a pipe
       minutes: 1
       text: "A note on string, round the flue pipe, in the porter's hand: «Bank her at 9 sharp or she sulks all night. — A.T.»"
@@ -535,10 +535,10 @@ night:
       dark: true
       minutes: 2
       once: true
-      text: "The stoker's book. Deliveries in, by the hundredweight: eight a week for the Customs House. And every week since 373, in the same hand, forty more «on the Board's account — to Depot 9, by the Rise Spur.» Forty hundredweight of coal a week, for a depot on no list, up a line that carries nothing."
+      text: "The stoker's book. Deliveries in, by the hundredweight: eight a week for the Customs House. And every week since 380, in the same hand, forty more «on the Board's account — to Depot 9, by the Rise Spur.» Forty hundredweight of coal a week, for a depot on no list, up a line that carries nothing."
       after: "Forty hundredweight a week, to Depot 9, by the Rise Spur."
       effects: { learn: [place.depot9, place.rise-spur] }
-      note: { title: "The stoker's book: coal to Depot 9", text: "The boiler room's book: eight hundredweight of coal a week for the Customs House, and forty more every week since 373 «on the Board's account — to Depot 9, by the Rise Spur.» Enough to heat a village." }
+      note: { title: "The stoker's book: coal to Depot 9", text: "The boiler room's book: eight hundredweight of coal a week for the Customs House, and forty more every week since 380 «on the Board's account — to Depot 9, by the Rise Spur.» Enough to heat a village." }
     - id: boiler.valves
       room: boiler
       at: [322, 150, 128, 64]
@@ -584,7 +584,7 @@ night:
     - id: clock.face
       room: clock
       done: "flag:night:open:clock.face"
-      text: "The great clock over the quay has stood still since 372. Pim used to say it was the only honest thing in the building."
+      text: "The great clock over the quay has stood still since 379. Pim used to say it was the only honest thing in the building."
     - id: boiler.valves
       room: boiler
       done: "flag:night:open:boiler.valves"
@@ -602,7 +602,7 @@ night:
   lines:
     caught.arno: ["Arno's lantern finds him. «Mr {surname}? Forgot your umbrella, sir? I'll see you out.» He does, all the way to the quay, talking about Dilys."]
     caught.arno.again: ["«Again, Mr {surname}?» Arno doesn't smile this time. «I'll have to put it in the book, sir. I'm sorry.»"]
-    caught.ashe: ["A torch in his face, and behind it a grey coat. «Closed Records works late,» says Inspector Ashe, and writes something down, and lets him go, which is worse."]
+    caught.ashe: ["A torch in his face, and behind it a grey coat. «the Hall of Records works late,» says Inspector Ashe, and writes something down, and lets him go, which is worse."]
     pass.arno: ["Arno comes in, swings his lantern round once, hums two bars of the Lantern Carol. «Only the pipes.» He goes.", "The lantern goes round the room and back. Arno yawns. The door closes."]
     pass.ashe: ["The grey coat stands in the doorway for a long time, not moving his torch. Then the door closes."]
     coming.arno: ["Footsteps, and keys. Arno is coming in here.", "Humming outside the door. Arno is coming in."]

@@ -114,7 +114,7 @@ export class Murmur {
         handle: rel.handle,
         district: rel.district,
         authorId: rel.id,
-        text: rng.pick([`${c.given} would have been ${age} today. Lanterned.`, `${age} today, our ${c.given}. Gone up, fifteen years. Cake on the table anyway.`, `Happy birthday ${c.given}. ${age}. Your father still sets your place.`]),
+        text: rng.pick([`${c.given} would have been ${age} today. Lanterned.`, `${age} today, our ${c.given}. Gone up, nine years. Cake on the table anyway.`, `Happy birthday ${c.given}. ${age}. Your father still sets your place.`]),
         tags: ['remembrance', 'anniversary', rel.district],
         clue: [],
         authored: false,

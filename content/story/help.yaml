@@ -40,7 +40,7 @@ help:
     hint: "Every district had fever deaths. Only one office keeps them."
     more: "A circular on your desk said so plainly. So did Pim."
   - id: ch2.wren
-    hint: "A bridge was closed against a fever. When, exactly?"
+    hint: "A bridge was closed after an accident. When, exactly, and before what?"
     more: "The Grey cabinet keeps the closure notice. Its date may open more than a drawer."
 
   # Chapter 3 — The Garden
@@ -74,38 +74,38 @@ help:
 
   # Chapter 4 — Your family
   - id: ch4a.when
-    hint: "The fire was at two in the morning. Where were the children at ten the evening before?"
-    more: "Hester Vane's statement says it in her own words."
+    hint: "Survivors were taken to Ward C, everyone was told. Did anyone ever see one?"
+    more: "Hester Vane nursed there that winter. Her statement says it in her own words."
   - id: ch4a.who
-    hint: "Someone was on duty that night and saw the ward empty."
+    hint: "Someone made up the beds in that ward, and was told what to say."
     more: "The nurse who wrote the statement."
   - id: ch4a.staged
-    hint: "An empty ward cannot burn its children."
+    hint: "An empty ward cannot burn anyone."
     more: "What does that make of the fire of St. Ide's?"
   - id: ch4b.paid
-    hint: "A bridge closed the day before the fever reached it."
+    hint: "A bridge closed the night the special went up."
     more: "The bridgekeeper's own papers say who paid him."
   - id: ch4b.order
     hint: "Whose order closed the bridge, and on what date?"
-    more: "The same date as the Grey cabinet's notice. The same office as the removal notice on your door."
+    more: "The same date as the Grey cabinet's notice: the day of the Jubilee."
   - id: ch4b.annis
     hint: "The bridgekeeper's family is on a Remembrance File of its own."
     more: "Read the Remembrance File that came with Mabry Toll."
   - id: ch4c.sand
-    hint: "The Lottery coffins were light. What made up the weight?"
+    hint: "The winter coffins were light. What made up the weight?"
     more: "Lorne Babb dug them. Ask what he found."
   - id: ch4c.digger
-    hint: "Who dug the Lottery graves?"
-    more: "The gravedigger who came to the window on the day of the Lottery's case."
+    hint: "Who dug the winter graves?"
+    more: "The gravedigger who came to the window with a statement."
   - id: ch4c.drawn
-    hint: "A lottery is fair only if the lots are."
-    more: "Whose lists match the Lottery's winners, name for name?"
+    hint: "Families were told not to open the coffins. Who told them?"
+    more: "Whose seal was on every coffin?"
   - id: ch4d.never
-    hint: "Everyone remembers waiting for the 6:10. Nobody remembers it arriving."
+    hint: "Everyone remembers waiting for the 6:10. Nobody remembers it coming off the rails."
     more: "Abel Garrity's yard book lists every train. Look for the 6:10."
   - id: ch4d.spur
-    hint: "Trains that are not in the book still run somewhere."
-    more: "Goods only, night work, on a line that goes up the hill."
+    hint: "The special went somewhere. Not back down."
+    more: "A line goes up the hill from the cutting. Goods only, they say."
   - id: ch4d.box
     hint: "A signalman kept the book."
     more: "The man from the signal box who came about the yard book."

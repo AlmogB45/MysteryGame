@@ -1,0 +1,57 @@
+# Round 16 — the story streamlined: the Jubilee excursion, the Hall of Records, nine years
+
+Request (14.XII.2026): make the key events consistent. The F0 children were tested secretly before the
+fever, as routine checks; a mundane pretext gathered them; the families were told of a deadly accident, the few
+survivors in hospital with no visitors until a staged fire; hasty burials, some only ash, his family's coffin too
+light; the bridge closed right behind them; the train that "crashed" never ran; those taken were told their
+families died of the fever and famine; nine years, not fifteen; the children older. The office is the **Hall of
+Records** (it records everything; nothing takes effect until recorded) and there is no black market in dead
+people's booklets. The clerk checks requests against his booklet (a Map and a Lawbook of eight laws); property
+deeds; forgeries under UV; a vaguer, better reason for Oske's tray; the key anomalies randomized but always coming
+and harder to ignore; the truth through dialogue, document secrets, rule-breaking, After Hours and the Board.
+
+## Phase 1 — canon (done)
+- **docs/STORY_BIBLE.md rewritten** to the new plot.
+- **Timeline:** the Quieting is 379; the game is 388, nine years on (all content: 371–373 → 379–380; "fifteen
+  years" → "nine years"; the Garden year G.1 began 21.III.380, so March 388 is G.8).
+- **The excursion:** summer health checks (a pinprick: F0); complimentary tickets to the **Founders' Jubilee** at
+  the Heights Pleasure Gardens, Friday 14.XI.379; the 8.20 special up over Wren Bridge; her note (*"Keep the lamp
+  lit for us, Moth. We'll be on the 6.10"*); the derailment "in the Wren cutting" that never happened; survivors to
+  **St. Ide's Ward C**, no visitors; the fire on 3.XII; the list; the Board's burials in rows, coffins of boiler ash,
+  his family's weighing nothing like it should. Then the fever and famine, for real; the Rise closed.
+- **The witnesses re-told:** Hester Vane (nobody was ever brought to Ward C); Mabry Toll (paid to close the bridge
+  behind the special); Lorne Babb (ash, not sand); Abel Garrity (no 6:10 in the yard book; the special went up the
+  Spur and stayed). The Selection Order, the staging plan, the school order, the board's Chapter 4 sentences, the
+  entities and the Help hints follow.
+- **The population:** the selected are recorded dead either in the cutting (14.XI.379) or the fire (3.XII.379); the
+  fever deaths come after (Dec 379–Mar 380); those above were told their families died of the fever (Dec 379).
+- **The family:** the children are 6–14 in 379 (eldest born 365–367), grown at the reunion. The youngest is no
+  longer "the baby".
+- **The office** is the Hall of Records everywhere in the text.
+
+## Phase 2 — the desk (next)
+The clerk's booklet as **Map + Lawbook of eight laws** (with day notices), **property registration with deeds**,
+**forgeries under UV**, Oske's tray explained, and the Closing Act / dead-booklet market removed (closed numbers,
+the day-5 memo, the power-cut Closed List) in favour of the **Recording Act**.
+
+## Phase 3 — how he finds out (next)
+A pool of **anomalies** drawn per save, scheduled to rise in intensity act by act, always enough of them; the
+reveal through dialogue, papers, liberties, After Hours and the Board.
+
+## Problems found in the story, and suggestions
+1. **Why test for fever resistance before the fever?** Suggested (now canon): the fever came ashore at Saltmere
+   that spring from a quarantined ship and was hushed up; the Board's physicians knew it would reach Ostrel by winter.
+2. **Upper Ostrel existed before** (Ostrel Heights: a reservoir, a sanatorium, villas, Wendel's Rise). People in
+   Ostrel would remember it. Suggested: it was closed "for quarantine" that winter and its people moved down
+   (on paper), and the Pleasure Gardens were a real summer attraction; the maps dropped it in stages (Rev. 7 → 9 → 11).
+3. **"Letters from the dead":** some lines have the closed writing down to Ostrel. That contradicts "they were told
+   their families died". Suggested: keep it to *misroutings* (the seed requisition, capsules on the wrong line),
+   never letters addressed to the living.
+4. **The tray and Class Q** came from the Closing Act. Suggested (to do in phase 2): Q stays as the Hall's mark
+   for sealed files of 379; the tray is for "matters above the counter".
+5. **The Varrow quarantine of 388** ("there is no fever") now echoes the lie of 379 nicely; worth a line from Oske.
+6. **Nell Fisk "in Ward B"** and other wards: everyone "survived" into Ward C now.
+7. **Hallow Junction families**: the old story had a Hallow train of their own. Now the special carried
+   Ostrel's chosen; Hallow's F0 children could be on it too (they changed at the Junction). Not yet written.
+8. **His job in 379:** a junior Ledger clerk at Hallow four nights a week. That's why he wasn't on the excursion
+   and why he could not face the Ledger Office afterwards. Kept.

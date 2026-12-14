@@ -56,7 +56,7 @@ describe('population', () => {
   });
 
   it('leaves Ostrel schools half-empty', () => {
-    const ostrelKids = pop.citizens.filter((c) => c.district === 'ostrel' && c.birth.y >= 361 && c.birth.y <= 372 && !c.story);
+    const ostrelKids = pop.citizens.filter((c) => c.district === 'ostrel' && c.birth.y >= 365 && c.birth.y <= 374 && !c.story);
     const gone = ostrelKids.filter((c) => c.truth !== 'alive').length;
     expect(gone / ostrelKids.length).toBeGreaterThan(0.4);
   });

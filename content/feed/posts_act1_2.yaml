@@ -18,7 +18,7 @@ posts:
     time: 340
     handle: towpath_annie
     district: ostrel
-    text: Same old man, same cart, same time. Up the Rise Road at four with coal and bread and linen. Comes down empty at six. Fifteen years. Where's it all going?
+    text: Same old man, same cart, same time. Up the Rise Road at four with coal and bread and linen. Comes down empty at six. Nine years. Where's it all going?
     tags: [rise, carts]
     clue: [rumour.dawn-cart, person.fisk]
 
@@ -54,7 +54,7 @@ posts:
     time: 1290
     handle: aldercott
     district: ostrel
-    text: Does anyone still have the class register for Lantern Row School, spring term 373? Or remember who was in the top two classes in the autumn of 372? For a record I'm checking. Write to the kiosk.
+    text: Does anyone still have the class register for Lantern Row School, spring term 380? Or remember who was in the top two classes in the autumn of 379? For a record I'm checking. Write to the kiosk.
     tags: [ledger, school, quieting]
     clue: [clue.school-registers, person.pim]
     delete: { afterDays: 1 }
@@ -119,7 +119,7 @@ posts:
     time: 1260
     handle: old_weir_mabry
     district: ostrel
-    text: Kept Wren Bridge thirty years. They had me close it the day BEFORE the fever got there. I've said it for fifteen years and I'll say it in the kiosk. Nobody on the Rise side was sick.
+    text: Kept Wren Bridge thirty years. They had me close it the day BEFORE the fever got there. I've said it for nine years and I'll say it in the kiosk. Nobody on the Rise side was sick.
     tags: [wren, quieting, rise]
     clue: [place.wren-bridge, event.wren]
     delete: { afterDays: 1 }

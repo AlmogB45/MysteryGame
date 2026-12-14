@@ -164,9 +164,8 @@ describe('the night made clearer', () => {
 });
 
 describe('the prologue', () => {
-  it('the baby has a baby’s line', () => {
-    const baby = content.dialogues.get('prologue.traits.baby')?.lines ?? [];
-    expect(baby.length).toBeGreaterThanOrEqual(3);
-    expect(baby.some((l) => /lock-keeper|school|drew/.test(l.text))).toBe(false);
+  it('the youngest is a child, not a baby (Round 16: the children are older in 379)', () => {
+    const lines = content.dialogues.get('prologue.flat.child3')?.lines.map((l) => l.text).join(' ') ?? '';
+    expect(lines).not.toMatch(/the baby/);
   });
 });

@@ -1,6 +1,6 @@
 # The prologue: a memory, told at the grave. Played by src/scenes/Prologue.ts in this order:
-# world → the flat (371, interactive) → the lock → the fever autumn → the door → St. Ide's → the list →
-# the Lottery → fifteen years. The family's names come from the player; never hardcode them.
+# world → the flat (379, interactive) → the lock → the fever autumn → the door → St. Ide's → the list →
+# the burials → nine years. The family's names come from the player; never hardcode them.
 speakers:
   - { id: nurse, name: A nurse from the Board of Health, face: ui, color: '#d8d8d0' }
   - { id: official, name: A man from the Ledger Office, face: ui, color: '#c0c4cc' }
@@ -16,12 +16,12 @@ dialogues:
       - { who: narrator, text: "Anselbury. Seven districts strung along a cold coast and a canal: Saltmere's port, Kessmoor's mines, Fennick's fens, the Varrow mills, Hallow Junction's railway, Corrow the capital — and Ostrel, under the hill they call the Rise." }
       - { who: narrator, text: "And one book. The Civic Ledger records every birth, every marriage, every change of address and every death in Anselbury." }
       - { who: narrator, text: "What the Ledger records is law. If it says a man is married, he is married. If it says a child was born, she was. If it says a woman is dead, she is dead, and that is the end of it." }
-      - { who: narrator, text: "In 371 {protagonist} {surname} was a junior clerk of the Ledger Office, sent four nights a week to its branch at Hallow Junction. He believed in the Ledger the way he believed in the tide." }
+      - { who: narrator, text: "In 379 {protagonist} {surname} was a junior clerk of the Ledger Office, sent four nights a week to its branch at Hallow Junction. He believed in the Ledger the way he believed in the tide." }
 
-  # ---------------------------------------------------------------- the flat, spring 371
+  # ---------------------------------------------------------------- the flat, spring 379
   - id: prologue.flat.intro
     lines:
-      - { who: narrator, text: "14 Cinder Lane, flat 3. Two rooms over a cobbler's, a stove that smoked, a window onto the canal. Spring, 371." }
+      - { who: narrator, text: "14 Cinder Lane, flat 3. Two rooms over a cobbler's, a stove that smoked, a window onto the canal. Spring, 379." }
       - { who: narrator, text: "He remembers it as full. Coats on every hook. Somebody always talking." }
 
   - id: prologue.flat.spouse
@@ -33,7 +33,7 @@ dialogues:
   - id: prologue.flat.child1
     lines:
       - { who: narrator, text: "{child1}, the eldest, {@trait1}" }
-      - { who: child1, text: "Papa. Papa. The heron's back at the lock. The one with the bent feather. Can we go Sunday? Can we?" }
+      - { who: child1, text: "Papa. The heron's back at the lock, the one with the bent feather. I timed it on Sunday: forty minutes, and it never drank once. I wrote it down. Can we go again?" }
 
   - id: prologue.flat.child2
     lines:
@@ -42,8 +42,8 @@ dialogues:
 
   - id: prologue.flat.child3
     lines:
-      - { who: narrator, text: "{?child3}{child3}, the baby, who {@trait3}{/}" }
-      - { who: narrator, text: "{?child3}{spouse} said {child3} had his ears. He chose to take it as a compliment.{/}" }
+      - { who: narrator, text: "{?child3}{child3}, the youngest, who {@trait3}{/}" }
+      - { who: narrator, text: "{?child3}{child3} had his ears, {spouse} said, and his habit of reading over people's shoulders. He chose to take both as compliments.{/}" }
 
   - id: prologue.flat.saucer
     lines:
@@ -62,13 +62,13 @@ dialogues:
 
   - id: prologue.flat.door
     lines:
-      - { who: narrator, text: "A knock. Mrs Harrowgate from across the landing, with her girl Bel by the hand and the new baby, Teo, asleep on her shoulder." }
+      - { who: narrator, text: "A knock. Mrs Harrowgate from across the landing, with her girl Bel and little Teo, who hid behind her skirt." }
       - { who: wynn, text: "Morning! Bel wants to know if {eldest} can come down to the lock after. I'll watch them. I'll watch them like a hawk." }
       - { who: spouse, text: "Herons, Wynn. Watch them like a heron. They're more patient." }
 
   - id: prologue.flat.done
     lines:
-      - { who: narrator, text: "That was the spring of 371. He has gone over it so many times that it is worn smooth, like a step." }
+      - { who: narrator, text: "That was the spring of 379. He has gone over it so many times that it is worn smooth, like a step." }
 
   # ---------------------------------------------------------------- the lock
   - id: prologue.lock
@@ -80,83 +80,85 @@ dialogues:
       - { who: spouse, text: "Same as anyone. Somebody to come back." }
       - { who: narrator, text: "On Fridays he came home from Hallow on the 6:10, and they waited for him at the bridge, all of them, every week, as if it might not come." }
 
-  # ---------------------------------------------------------------- the fever autumn, 372
+  # ---------------------------------------------------------------- the health checks, summer 379 (Round 16)
   - id: prologue.fever
     lines:
-      - { who: narrator, text: "In September of 372 the Grey Fever came down the river into the Varrow mills, and then into Ostrel, the way weather does." }
-      - { who: radio, text: "The Board of Health asks residents to remain calm. Schoolchildren will be tested for their own protection." }
-      - { who: narrator, text: "They tested the children at school, with a tray of little glass tubes. {spouse} brought home {children|a card|a card for each of them}, with a mark on {children|it|each}." }
-      - { who: spouse, text: "F-nought. The nurse said that's the good one. She smiled at me as if I'd won something." }
+      - { who: narrator, text: "That summer the schools had their health checks: eyes, teeth, a pinprick in the thumb, a nurse who wrote everything down twice. Nobody thought anything of it. There was nothing going round." }
+      - { who: spouse, text: "F-nought, all of them. The nurse said that's the good one. She smiled at me as if I'd won something." }
       - { who: protagonist, text: "Good for what?" }
-      - { who: spouse, text: "She didn't say. She wrote our address down twice." }
-      - { who: wynn, text: "They gave Bel the same. They did the baby too: Teo got an F3, and a look. And my Hob has the cough now. It's only the coal, he says." }
-      - { who: narrator, text: "Hob Harrowgate died in the second week of October. It was not the coal." }
+      - { who: spouse, text: "Teeth, I expect. Or growing. She didn't say. She wrote our address down twice." }
+      - { who: wynn, text: "Bel got the same. Teo only got an F3, and a look, and a lolly for being brave." }
 
+  # ---------------------------------------------------------------- the tickets, November 379
   - id: prologue.ledgerman
     lines:
-      - { who: narrator, text: "In November a man from the Ledger Office came round with a list, very polite, while {protagonist} was at Hallow." }
-      - { who: official, text: "Just the children's ages, madam, and the cards. Any family outside Ostrel? And your husband — at home, is he?" }
-      - { who: narrator, text: "She told him: away at Hallow Junction, home on Fridays. She told {protagonist} on the Friday, at the bridge, as a funny thing that had happened. He didn't think it was funny. He didn't think it was anything at all." }
-      - { who: narrator, text: "On the fourteenth they closed Wren Bridge and the Rise Road, for fever containment. The trains from Hallow stopped for six days. He wrote home every one of them." }
+      - { who: narrator, text: "In November an envelope came, with the Board's crest on it and a ribbon printed round the edge." }
+      - { who: spouse, text: "The Founders' Jubilee! A free day at the Heights Pleasure Gardens, the excursion special there and back. For the children, and one of us. Moth, we've been picked." }
+      - { who: narrator, text: "Half of Lantern Row had been picked, it turned out, and the Harrowgates, and the baker's family, and a schoolmistress from Mercy Street. A lucky street, people said." }
+      - { who: protagonist, text: "It's a Friday. I'll be at Hallow." }
+      - { who: spouse, text: "Then we'll bring you back a stick of rock and you can be jealous. We'll be on the 6:10. Meet us at the bridge." }
 
-  # ---------------------------------------------------------------- the door
+  # ---------------------------------------------------------------- the morning they went
   - id: prologue.door
     lines:
-      - { who: narrator, text: "He came home on the first train they let through. The twentieth of November. Up the stairs two at a time." }
-      - { who: narrator, text: "The door was sealed with tape and a printed notice." }
+      - { who: narrator, text: "Friday, the fourteenth of November. He left for Hallow before they were up. He has never forgiven himself the extra hour of sleep he let them have." }
+      - { who: narrator, text: "On the table, under the salt cellar, a note in her hand. The sevens crossed. A small moth instead of a full stop." }
 
+  # ---------------------------------------------------------------- the 6:10 that never came
   - id: prologue.door.after
     lines:
-      - { who: wynn, text: "They came on Tuesday. A closed cart and two nurses in masks. They took Bel too. Isolation, they said: the F-nought ones, for their own safety, till it passes. They left me Teo." }
-      - { who: wynn, text: "{spouse} said to tell you. Keep the lamp lit. She said, look for her sevens. I don't know what that means." }
-      - { who: narrator, text: "Neither did he. He took the tape off the door, and went in, and lit the lamp." }
+      - { who: narrator, text: "He came home on his own train and went straight down to the bridge to wait for theirs, the way they had always waited for his." }
+      - { who: narrator, text: "Six o'clock. Ten past. Half past. The board said DELAYED, and then the man took the board inside." }
+      - { who: narrator, text: "At nine a constable came along the platform with his helmet under his arm. An accident in the Wren cutting. The special. The survivors had been taken to St. Ide's. No, he couldn't say who. No, there would be no visiting. Not tonight." }
+      - { who: wynn, text: "Bel was on it. Bel was on it with them. They'll be at St. Ide's. They'll be all right at St. Ide's." }
+      - { who: narrator, text: "He went home and lit the lamp, because she had asked him to." }
 
   # ---------------------------------------------------------------- St. Ide's
   - id: prologue.stides
     lines:
-      - { who: narrator, text: "St. Ide's Hospital, on Mercy Street. Every evening after work he stood at the railings with the others, and looked up." }
-      - { who: fisk, text: "My Nell's in B. Nine years old. She'll be at the window if they let her near one. She'll be waving, the daft article." }
+      - { who: narrator, text: "St. Ide's Hospital, on Mercy Street. The survivors were in Ward C: burns, the porter said, and the risk of infection. No visitors. Every evening after work he stood at the railings with the others and looked up." }
+      - { who: fisk, text: "My Nell's in there. Nine years old. She'll be at the window if they let her near one. She'll be waving, the daft article." }
       - { who: narrator, text: "Ward C was on the second floor. He counted the windows: the third from the left. He waved at it every evening." }
-      - { who: narrator, text: "Nobody waved back. The blinds were always down. For the fever, the porter said." }
-      - { who: narrator, text: "He wrote to her every day, care of the hospital. No letter ever came the other way. The post was disinfected, the porter said, and slow." }
+      - { who: narrator, text: "Nobody waved back. The blinds were always down. To keep the light off the burns, the porter said." }
+      - { who: narrator, text: "He wrote to her every day, care of the hospital. No letter ever came the other way. The post was slow, the porter said, and the patients very weak." }
 
   - id: prologue.fire
     lines:
       - { who: narrator, text: "On the third of December, at two in the morning, St. Ide's burned." }
       - { who: narrator, text: "He was at the railings by three. Everyone was. The constables kept them back with their arms out, as if it were a football crowd." }
       - { who: fisk, text: "NELL! NELL!" }
-      - { who: narrator, text: "Dorran Fisk shouted until he had no voice. {protagonist} did not shout. He stood very still, the way you do when you have dropped something on a high floor and are waiting to hear it land." }
+      - { who: narrator, text: "Dorran Fisk shouted until he had no voice. {protagonist} did not shout. He stood very still, the way you do when you have dropped something from a high window and are waiting to hear it land." }
 
   # ---------------------------------------------------------------- the list
   - id: prologue.list
     lines:
-      - { who: narrator, text: "On the fifth, a man from the Office of Closed Records pinned the list to the door of the Customs House. Grey hair, a good coat. A kind face, people said afterwards." }
+      - { who: narrator, text: "On the fifth, a man from the Hall of Records pinned the list to the door of the Customs House. Grey hair, a good coat. A kind face, people said afterwards." }
       - { who: narrator, text: "He pinned it with four drawing pins and did not look at anyone. Then he went back inside." }
 
   - id: prologue.list.after
     lines:
-      - { who: narrator, text: "{spouse} {surname}. {children}. Recorded deceased, St. Ide's Hospital, 3.XII.372. Remains not recovered." }
+      - { who: narrator, text: "{spouse} {surname}. {children}. Recorded deceased, St. Ide's Hospital, 3.XII.379. Remains not recovered." }
       - { who: narrator, text: "He read it eleven times. Then once more, in case." }
       - { who: narrator, text: "The Ledger had them dead. The Ledger is law. That was the end of it." }
 
-  # ---------------------------------------------------------------- the Lottery
+  # ---------------------------------------------------------------- the burials, December 379
   - id: prologue.lottery
     lines:
-      - { who: narrator, text: "In January the Board of Health held the Burial Lottery, to prevent crowding at the cemeteries. Lots were drawn from a hat at the Long Hall." }
-      - { who: narrator, text: "Lot one hundred and twelve: a single coffin for the family {surname}, sealed, with the Board's compliments." }
-      - { who: narrator, text: "It was very light. Everybody's was. Nobody said so." }
+      - { who: narrator, text: "The Board buried the dead of the cutting and the fire in a week, in rows, before the frost set hard. There were too many for anything else, the Board said, and the fever was coming." }
+      - { who: narrator, text: "A coffin for the family {surname}, sealed, with the Board's compliments. Families were asked not to open them." }
+      - { who: narrator, text: "He helped carry it. It weighed nothing like it should. Nothing like four people, or three, or even one. He noticed, and then he told himself that grief makes everything feel wrong, and then he stopped letting himself notice." }
       - { who: tale, text: "Float them down, float them down, little lights from Ostrel town…" }
-      - { who: narrator, text: "A man he did not know yet, Osmund Tale, sang at the graveside, though nobody had asked him to. His own wife was three rows along." }
-      - { who: narrator, text: "He paid for the headstone over four years. In Ostrel they carve GONE UP, not DIED. Up the hill. Out of the rain." }
+      - { who: narrator, text: "A man he did not know yet, Osmund Tale, sang at the graveside, though nobody had asked him to. His own wife was in the next row." }
+      - { who: narrator, text: "Then the fever came, for real, and then the famine, and the Board closed the Rise for quarantine. In Ostrel they carve GONE UP on the stones, not DIED. Up the hill. Out of the rain." }
 
-  # ---------------------------------------------------------------- fifteen years
+  # ---------------------------------------------------------------- nine years
   - id: prologue.years
     lines:
       - { who: narrator, text: "He could not go back into the Ledger Office. He took work at the canal locks instead, letting the barges through and watching the herons that never drank." }
       - { who: narrator, text: "Every Remembrance Day he floated a lantern down the canal, and walked home the long way round so as not to pass Panel {@familyPanel} of the Memorial Wall." }
-      - { who: narrator, text: "Every night he kept the lamp lit. He could not have said why. Nobody asked." }
-      - { who: narrator, text: "Mrs Harrowgate stayed across the landing. They spoke about forty words a year, most of them about the coal." }
-      - { who: narrator, text: "In February 388 the lock company let him go. He applied, without much hope, for a dull post: Clerk, Grade IV, at Provision Records. Anything with paper in it and nobody he knew." }
+      - { who: narrator, text: "Every night he kept the lamp lit. She had asked him to. Nobody else ever asked him anything." }
+      - { who: narrator, text: "Mrs Harrowgate stayed across the landing with Teo. Hob had died in the fever. They spoke about forty words a year, most of them about the coal." }
+      - { who: narrator, text: "In February 388 the lock company let him go. He applied, without much hope, for a dull post: Clerk, Grade IV, at the Provision Office. Anything with paper in it and nobody he knew." }
       - { who: narrator, text: "A form was misfiled. That was all. That was everything." }
 
   # ---------------------------------------------------------------- the children, one line each (picked per save)
@@ -172,11 +174,3 @@ dialogues:
       - { who: narrator, text: "fell asleep anywhere: on the stairs, under the table, once inside the coal scuttle." }
       - { who: narrator, text: "held the bread for the ducks so long the ducks gave up and left." }
 
-  # The baby (the third child): a baby's line, one picked per save.
-  - id: prologue.traits.baby
-    lines:
-      - { who: narrator, text: "slept through anything but silence, and woke the moment the house went quiet." }
-      - { who: narrator, text: "held on to one finger, anyone's, and would not give it back." }
-      - { who: narrator, text: "laughed at the heron on the canal as if it had told a joke only the two of them understood." }
-      - { who: narrator, text: "had one word, which was 'moth', and used it for the lamp, the cat, and him." }
-      - { who: narrator, text: "would only settle to the noise of the stove." }

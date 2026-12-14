@@ -15,7 +15,7 @@ dialogues:
   - id: ally.tale
     lines:
       - { who: tale, text: "The heron that never drinks. The bell that rings flat. The gate that's green." }
-      - { who: tale, text: "Fifteen years I've been singing a map and calling it a lullaby." }
+      - { who: tale, text: "Nine years I've been singing a map and calling it a lullaby." }
       - { who: tale, text: "Whatever you put on the Murmur, the choir will be at the Wall that night, singing every verse. Let them try to delete a choir." }
 
   - id: ally.quill
@@ -36,5 +36,5 @@ dialogues:
       - { who: narrator, text: "3 Customs Lane. Oske opens the door in his slippers and does not ask him in. Then he does." }
       - { who: narrator, text: "{protagonist} puts the Heron page on the table. Liesl Brandt. 5 Bell Lane. Teacher, the Garden school." }
       - { who: oske, text: "She teaches. Of course she does. Her mother taught the piano." }
-      - { who: oske, text: "I'll countersign your transfer. And I have a key to the chained gate. I've had it fifteen years." }
+      - { who: oske, text: "I'll countersign your transfer. And I have a key to the chained gate. I've had it nine years." }
       - { who: oske, text: "I think I would like to use it, once." }

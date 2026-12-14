@@ -13,7 +13,7 @@ arcs:
       - { paper: The Ostrel Lamp, headline: "REINSTATEMENTS UP", sub: "Records office 'working through' cancelled cards" }
     radio:
       - "The Ministry of Provision wishes to thank listeners for their understanding during the adjustment of the bread ration."
-      - "Listeners are reminded that rations are drawn only with a Provision Permit, recorded at the Office of Closed Records."
+      - "Listeners are reminded that rations are drawn only with a Provision Permit, recorded at the Hall of Records."
       - "The Minister of Provision said today that the adjustment is temporary, and that the word 'cut' is unhelpful."
     posters: [ration-adjusted]
     street:
@@ -55,7 +55,7 @@ arcs:
       - { paper: The Ostrel Lamp, headline: "WALL VOLUNTEERS SCRUB PANELS", sub: "'We do it for the names'" }
       - { paper: The Corrow Standard, headline: "FIRST REGISTRAR TO SEND WREATH", sub: "Ostrel 'never forgotten', says Long Hall" }
     radio:
-      - "Remembrance certificates are available from the Office of Closed Records, Tallow Quay, which will open late on Saturday."
+      - "Remembrance certificates are available from the Hall of Records, Tallow Quay, which will open late on Saturday."
       - "The Widowers' Choir of Ostrel will sing at the canal on Remembrance evening. Listeners are asked to bring their own matches."
     posters: [lanterns, choir]
     street:
@@ -95,7 +95,7 @@ arcs:
       - "The Central Registry wishes to thank Ostrel for its prompt returns. Ostrel's figures are the first in, and, the Registry says, the most complete."
     posters: [be-counted]
     street:
-      - "A census officer with a clipboard on Cinder Lane, knocking on number twelve twice. Nobody has lived at twelve since 372."
+      - "A census officer with a clipboard on Cinder Lane, knocking on number twelve twice. Nobody has lived at twelve since 379."
       - "Two men arguing on the corner about whether a lodger counts as a household."
     extraCases: [{ form: RP, count: 1 }]
     flags: { censusDrive: true }
@@ -165,7 +165,7 @@ streetLines:
   - { kind: overheard, text: "A Fennick woman at the market: \"You'll want a while for that, dear. A good while.\"" }
   - { kind: overheard, minDay: 5, text: "\"Lights on the Rise again last night.\" \"Reservoir lamps.\" \"Reservoir lamps don't move.\"" }
   - { kind: overheard, minDay: 9, text: "\"She's stamp-happy, that one at the post office. Approve, approve, approve.\" \"Wish she worked at the Ledger.\"" }
-  - { kind: overheard, minDay: 12, text: "\"Did you hear? The young one at Closed Records. Tubed.\" \"Tubed where?\" \"That's the thing about tubed.\"" }
+  - { kind: overheard, minDay: 12, text: "\"Did you hear? The young one at the Hall of Records. Tubed.\" \"Tubed where?\" \"That's the thing about tubed.\"" }
   - { kind: overheard, minDay: 22, maxDay: 26, text: "\"Did you see who was at Panel {@oskePanelWordCap} on Remembrance night? The Deputy himself. Hat off.\"" }
   - { kind: overheard, minDay: 24, text: "\"There's a carbon on every corner now. Repeats whatever the Lamp says.\"" }
   - { kind: graffiti, minDay: 16, text: "A heron, in chalk, on the railway arch: one leg up, its beak pointing up the Rise." }
@@ -190,18 +190,18 @@ streetLines:
   - { kind: colleague, minDay: 22, maxDay: 22, text: "The canteen has a collection going for Tibb and Dilys. Two crowns and a button. The button is from Mrs Wendle, who says it is a good button." }
   - { kind: colleague, minDay: 27, maxDay: 27, text: "Mrs Wendle's last day. A cake with no sugar in it, and a speech from Oske, who gets her years of service right to the month. She cries. So, briefly, does Oske." }
   - { kind: colleague, minDay: 29, maxDay: 29, text: "Mrs Wendle's replacement on the tube desk is a young man from Corrow named Mr Fell who times everybody's capsules with a stopwatch." }
-  - { kind: colleague, minDay: 33, maxDay: 33, text: "Tibb and Dilys are married at the registry next door, in their lunch hour. The whole of Closed Records signs the book as witnesses. He signs it too. His hand is quite steady." }
+  - { kind: colleague, minDay: 33, maxDay: 33, text: "Tibb and Dilys are married at the registry next door, in their lunch hour. The whole of the Hall of Records signs the book as witnesses. He signs it too. His hand is quite steady." }
 
 # The seven o'clock broadcast on the Anselbury Home Service, heard on the wireless at home.
 broadcasts:
   - { day: 1, lines: ["This is the Anselbury Home Service. The seven o'clock news.", "The Assembly sat today to consider the coal allowance. The Kessmoor members asked for a recount of the coal.", "And the weather: grey, with grey."] }
   - { day: 7, lines: ["Sunday evening on the Home Service. Hymns from St. Wendel's-in-Corrow, recorded last year.", "We are sorry that the bell at the start of the recording is flat. It is the recording."] }
   - { day: 12, lines: ["The Central Registry has announced a number of routine staff transfers between district offices. Staff are grateful for the opportunity."] }
-  - { day: 20, lines: ["Remembrance evening. The First Registrar's wreath has been laid at the Ostrel Wall by the Deputy Registrar of Closed Records.", "There will now be a minute's silence.", "…", "Thank you."] }
+  - { day: 20, lines: ["Remembrance evening. The First Registrar's wreath has been laid at the Ostrel Wall by the Deputy Registrar of the Hall of Records.", "There will now be a minute's silence.", "…", "Thank you."] }
   - { day: 23, lines: ["The Murmur Kiosk Authority reports a number of posts removed for public calm. The Authority thanks the public for its calm."] }
   - { day: 31, lines: ["The Board of Health is pleased to report that the Reservoir Lands remain closed and well."] }
   - { day: 35, lines: ["We now go over to the Long Hall in Corrow for the Assembly Address by the First Registrar.", "\"…the Ledger is not a list of names. It is the promise that every one of us is counted, and none of us is lost…\"", "…", "\"…and none of us is lost.\""] }
   - { if: "day>=2 & day<=6", lines: ["The Ministry of Provision reminds listeners that Provision Cards must be carried at all times."] }
-  - { if: "day>=8 & day<=15", lines: ["The Office of Closed Records reminds the bereaved that Remembrance files are confidential, and that this is a kindness."] }
+  - { if: "day>=8 & day<=15", lines: ["The Hall of Records reminds the bereaved that Remembrance files are confidential, and that this is a kindness."] }
   - { if: "day>=24 & day<=31", lines: ["The Board of Health reports no new cases of the Grey Fever this week, for the six hundred and forty-somethingth week."] }
   - { if: "day>=32", lines: ["Music for the Evening: the Widowers' Choir of Ostrel, singing Up the Hill. A listener asked for it. Several listeners."] }

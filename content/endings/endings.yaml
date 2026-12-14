@@ -23,7 +23,7 @@ dialogues:
   - id: end.way.fallback
     lines:
       - { who: narrator, text: "At four bells there was a lamp already lit at the chained gate on the Rise Road." }
-      - { who: oske, text: "I thought you might come this way. I've had the key fifteen years. I never once used it." }
+      - { who: oske, text: "I thought you might come this way. I've had the key nine years. I never once used it." }
       - { who: oske, text: "Go on. Nine steps. I'll be along. I've someone to see, too." }
 
   - id: end.notes
@@ -66,7 +66,7 @@ dialogues:
     lines:
       - { who: narrator, text: "On the towpath the masons work along the Memorial Wall with fine chisels, cutting a small word beside each name: RETURNED." }
       - { who: narrator, text: "They began, by request, with a headstone in the Ostrel cemetery. It reads, now: {spouse} {surname} — RETURNED. {children} — RETURNED." }
-      - { who: narrator, text: "In the window of the Corrow Standard's Ostrel office there is a new map of Anselbury. Above the Rise, in green, where for fifteen years there was nothing: UPPER OSTREL." }
+      - { who: narrator, text: "In the window of the Corrow Standard's Ostrel office there is a new map of Anselbury. Above the Rise, in green, where for nine years there was nothing: UPPER OSTREL." }
       - { who: narrator, text: "Not everyone came back. The fever had been real; the famine had been real. Some of the names on the Wall stay as they are, and the masons leave them be." }
       - { who: narrator, text: "Ostrel is learning to live with having been saved and broken by the same decision. It is not easy. Nobody pretends it is." }
       - { who: narrator, text: "The full truth is in the newspapers: the Order, the staging, the corrupted lists. There will be an inquiry for years.", if: "flag:endingExposure=full" }
@@ -79,7 +79,7 @@ dialogues:
       - { who: narrator, text: "Ruth Coyle gets her bread. The Fennick baker says Good morning, Mrs Coyle, with an L, very loudly, every single day.", if: "flag:coyleCardCorrected" }
       - { who: narrator, text: "Edda Marrow has the corrected record framed: PELLA, two Ls, like a bell. It hangs in the Seed Room, where Pella works.", if: "flag:pellaCorrected" }
       - { who: narrator, text: "Bastian Rook's widow's pension was paid back, with three years' interest, because a clerk wrote the right date on a slip. He drinks to the clerk every Friday at the Saltmere Arms.", if: "flag:rookDateCorrected" }
-      - { who: narrator, text: "Old Mrs Merrin's ration card came back with a postcode nobody had printed in fifteen years: OS 44. She keeps it in her purse, with the quince pip.", if: "flag:merrinCardOS44" }
+      - { who: narrator, text: "Old Mrs Merrin's ration card came back with a postcode nobody had printed in nine years: OS 44. She keeps it in her purse, with the quince pip.", if: "flag:merrinCardOS44" }
       - { who: narrator, text: "Arno and Dilys Tibb have a daughter. They called her Wendle, which Mrs Wendle says is not a name, and is secretly delighted by." }
       - { who: narrator, text: "The Widowers' Choir has had to change its name.", if: "ally:tale" }
       - { who: narrator, text: "Sefa Quill kept a file of everything she ever deleted. It is evidence now. She is, she says, very tired, and quite proud.", if: "ally:quill" }

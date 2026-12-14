@@ -74,7 +74,7 @@ posts:
     time: 1300
     handle: hester_v
     district: varrow
-    text: I nursed at St. Ide's in 372. I've told the Ledger man what I saw on the second of December. It's written down now, somewhere other than my head.
+    text: I nursed at St. Ide's in 379. I've told the Ledger man what I saw on the second of December. It's written down now, somewhere other than my head.
     tags: [quieting, stides]
     clue: [clue.ward-c]
     weight: 3
@@ -86,7 +86,7 @@ posts:
     time: 1310
     handle: hj_signalbox
     district: hallow
-    text: Thirty-one years in Box 2 at Hallow Junction. The 6:10 on the sixth of February 373 is not in the yard book because it never left the yard. Write that down, Corrow.
+    text: Thirty-one years in Box 2 at Hallow Junction. The 6:10 on the sixth of February 380 is not in the yard book because it never left the yard. Write that down, Corrow.
     tags: [hallow, quieting, train]
     clue: [clue.never-ran, event.train]
     weight: 3

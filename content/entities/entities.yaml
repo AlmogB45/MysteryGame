@@ -60,8 +60,8 @@ entities:
   - { id: place.saltmere-registry, type: place, label: Saltmere Port Registry }
   - { id: place.stides, type: place, label: "St. Ide's Hospital" }
   - { id: place.wren-bridge, type: place, label: Wren Bridge }
-  - { id: place.lottery-ground, type: place, label: the Lottery Ground }
-  - { id: place.garrow-cutting, type: place, label: Garrow Cutting }
+  - { id: place.lottery-ground, type: place, label: "the winter ground" }
+  - { id: place.garrow-cutting, type: place, label: "the Wren cutting" }
   - { id: place.rise, type: place, label: the plateau above the Rise }
   - { id: place.depot9, type: place, label: Depot 9 }
   - { id: place.gate9, type: place, label: Gate Nine }
@@ -84,7 +84,7 @@ entities:
   - { id: cause.pension-fraud, type: cause, label: pension fraud }
 
   # ---- offices
-  - { id: office.closed-records, type: office, label: the Office of Closed Records, known: true }
+  - { id: office.closed-records, type: office, label: "the Hall of Records" }
   - { id: office.ledger, type: office, label: the Ledger Office, known: true }
   - { id: office.board-of-health, type: office, label: the Board of Health, known: true }
   - { id: office.provision, type: office, label: the Ministry of Provision, known: true }
@@ -93,13 +93,13 @@ entities:
   - { id: office.railway, type: office, label: Anselbury Railways }
 
   # ---- dates
-  - { id: date.wren, type: date, label: 14.XI.372 }
-  - { id: date.stides, type: date, label: 3.XII.372 }
-  - { id: date.lottery, type: date, label: 18.I.373 }
-  - { id: date.train, type: date, label: 6.II.373 }
-  - { id: date.selection, type: date, label: 9.XI.372 }
-  - { id: date.quiet-morning, type: date, label: 21.III.373 }
-  - { id: date.stides-eve, type: date, label: 2.XII.372 }
+  - { id: date.wren, type: date, label: 14.XI.379 }
+  - { id: date.stides, type: date, label: 3.XII.379 }
+  - { id: date.lottery, type: date, label: 18.I.380 }
+  - { id: date.train, type: date, label: "14.XI.379, 6.40 in the evening" }
+  - { id: date.selection, type: date, label: "7.XI.379" }
+  - { id: date.quiet-morning, type: date, label: 21.III.380 }
+  - { id: date.stides-eve, type: date, label: "the night of 2–3.XII.379" }
 
   # ---- selection criteria
   - { id: criterion.f0, type: criterion, label: "children classed F0 (fever-resistant)" }
@@ -109,14 +109,14 @@ entities:
   - { id: criterion.fathers-left, type: criterion, label: the fathers }
   - { id: criterion.officials, type: criterion, label: "children of Corrow officials, whatever their class" }
   - { id: criterion.f4, type: criterion, label: "children classed F4 (critical)" }
-  - { id: criterion.lottery, type: criterion, label: a public lottery }
+  - { id: criterion.lottery, type: criterion, label: "a burial in rows" }
   - { id: criterion.wealth, type: criterion, label: families who could pay }
 
   # ---- events (Quieting)
   - { id: event.stides, type: event, label: "the St. Ide's fire" }
   - { id: event.wren, type: event, label: the closing of Wren Bridge }
-  - { id: event.lottery, type: event, label: the Burial Lottery }
-  - { id: event.train, type: event, label: "the 6:10 from Hallow Junction" }
+  - { id: event.lottery, type: event, label: "the winter burials" }
+  - { id: event.train, type: event, label: "the 6:10 Excursion Special" }
   - { id: event.fever, type: event, label: the Grey Fever, known: true }
 
   # ---- facts (never offered as blanks)
@@ -131,7 +131,7 @@ entities:
   - { id: clue.grey-coats, type: clue, label: "140 grey greatcoats with heron buttons" }
   - { id: clue.q-ostrel, type: clue, label: "every Q file comes from Ostrel" }
   - { id: clue.sanatorium-rumour, type: clue, label: "talk of moving children 'up on the Rise'" }
-  - { id: clue.closed-records, type: clue, label: the Office of Closed Records }
+  - { id: clue.closed-records, type: clue, label: the Hall of Records }
   - { id: clue.pim-postmark, type: clue, label: "Pim's postcard has a Corrow stamp" }
   - { id: clue.school-registers, type: clue, label: the Lantern Row school registers }
   - { id: clue.pim-taken, type: clue, label: Pim left with two men at five in the morning }
@@ -140,7 +140,7 @@ entities:
   - { id: rumour.rise-lights, type: rumour, label: lights on the Rise }
   - { id: rumour.dawn-cart, type: rumour, label: the dawn cart up the Rise Road }
   - { id: song.up-the-hill, type: song, label: '"Up the Hill"' }
-  - { id: clue.withdrawn-order, type: clue, label: "children 'withdrawn — B.o.H. Order 372/118'" }
+  - { id: clue.withdrawn-order, type: clue, label: "children 'withdrawn — B.o.H. Order 379/118'" }
   - { id: clue.pim-routing, type: clue, label: "Pim's transfer routed CR → HR" }
   - { id: clue.pim-blotter, type: clue, label: "Pim's blotter: '{@amberHint}'" }
   - { id: clue.oske-panel7, type: clue, label: "Oske stands at Panel {@oskePanel} of the Wall every morning" }
@@ -157,7 +157,7 @@ entities:
   - { id: motif.four-bells, type: motif, label: "four bells for bread" }
   - { id: motif.lantern-pear, type: motif, label: "a pear called Lantern" }
   - { id: clue.four-bells, type: clue, label: "'four, nine, one, none'" }
-  - { id: clue.first-ledger, type: clue, label: the Ledger's first fair copy of 372, in the Archive }
+  - { id: clue.first-ledger, type: clue, label: the Ledger's first fair copy of 379, in the Archive }
   - { id: clue.heron-paper, type: clue, label: heron watermark on a Fennick invoice }
   - { id: clue.census-gap, type: clue, label: "the census districts don't add up (4,100 short)" }
   - { id: clue.tonnage, type: clue, label: coal leaves Ostrel for a depot that isn't listed }
@@ -166,9 +166,9 @@ entities:
   - { id: clue.cart-manifest, type: clue, label: "the cart manifest: Depot 9, Gate Nine, four bells" }
   - { id: clue.oske-liesl, type: clue, label: "Oske at Panel {@oskePanel}, Row {@oskeRow}: Liesl Oske" }
   - { id: clue.family-on-wall, type: clue, label: "your family's names, Panel {@familyPanel}" }
-  - { id: clue.ward-c, type: clue, label: "Ward C emptied at nine the evening before" }
+  - { id: clue.ward-c, type: clue, label: "nobody was ever brought to Ward C" }
   - { id: clue.toll-paid, type: clue, label: "Mabry Toll's pay slip, dated the day before" }
-  - { id: clue.sand-coffins, type: clue, label: "the Lottery coffins weighed the same" }
+  - { id: clue.sand-coffins, type: clue, label: "the winter coffins weighed nothing" }
   - { id: clue.never-ran, type: clue, label: "the 6:10 was never in the yard book" }
   - { id: clue.family-alive, type: clue, label: "the Heron Register: your family, alive" }
   - { id: clue.oske-signed, type: clue, label: "your death above, certified H. Oske" }
@@ -176,7 +176,7 @@ entities:
   - { id: clue.flowers, type: clue, label: "'For Papa. Every year.'" }
   - { id: clue.deletions, type: clue, label: the Moderation Desk's deletions }
   - { id: person.annis, type: person, label: Annis Toll }
-  - { id: cause.sand, type: cause, label: sand }
+  - { id: cause.sand, type: cause, label: "boiler-house ash" }
   - { id: cause.carried-out, type: cause, label: carried out of the ward by cart }
   - { id: place.rise-spur, type: place, label: the Rise Spur }
   - { id: place.ward-c, type: place, label: "Ward C of St. Ide's" }
