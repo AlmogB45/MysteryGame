@@ -20,6 +20,12 @@ Playtest Round 1 (= milestone M9) was complete when this round began.
 
 None.
 
+## Round 16 — phase 4 follow-ups, 16.XII.2026
+
+| ID | What the player hit | Fix |
+|---|---|---|
+| B-163 | (Sweep, A++) Oske's envelope on the desk: its heading FOR THE DEPUTY REGISTRAR squashed to 0.53× on every letter day | The envelope reads DEPUTY REGISTRAR (the cards keep the full address); `SWEEP_DAYS` re-checks chosen days |
+
 ## Round 15 — escape rooms after hours, the Archive's secret, text, 14.XII.2026
 
 | ID | What the player hit | Fix |

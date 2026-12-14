@@ -238,6 +238,8 @@ children changed at the Junction onto the special); the 6:10's date made 14 Nove
 6 February 380 (the woman who meets it, the Box 2 post, the timetable at night); Garrity's ASK no longer contradicts
 his statement (the special went up in the morning, singing). 275 unit (`round16.test.ts`: every story form speaks
 its request with no gaps; the letter charged once). PROGRESSION.md regenerated (it was stale; every correction ≥2).
+Verified: 275 unit, e2e 62/62, the all-days sweep at A++ — which caught the envelope's heading squashed (0.53×) on every
+letter day; it now reads DEPUTY REGISTRAR (B-163), re-swept clean on days 6, 7, 18 (`SWEEP_DAYS=6,7,18`), build.
 
 ## Exact next step (optional — nothing is broken)
 0. Mobile: play it on the real iPhone and iPad (frame rate, Safari's bars, the soft keyboard, the feel of the pinch), away from home it is at https://almogb45.github.io/MysteryGame/ after `npm run deploy:pages` (docs/MOBILE.md §4).

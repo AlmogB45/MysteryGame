@@ -248,7 +248,7 @@ export class StoryDirector {
 
   private trayLetterDocs(day: number, env: ConditionEnv | null): Doc[] {
     const l = this.content.trayLetters.find((x) => day >= x.days[0] && day <= x.days[1] && !env?.state.flags[`tray:${x.id}`]);
-    return l ? [{ id: `tray-${l.id}`, type: 'tray_letter', title: 'For the Deputy Registrar', roles: {}, values: {}, body: 'H. Oske. By hand.', stamps: [], reference: true, persistent: true }] : [];
+    return l ? [{ id: `tray-${l.id}`, type: 'tray_letter', title: 'Deputy Registrar', roles: {}, values: {}, body: 'H. Oske. By hand.', stamps: [], reference: true, persistent: true }] : [];
   }
 
   /** The day's circular, a slip of the Office's business on the desk (Round 14). */

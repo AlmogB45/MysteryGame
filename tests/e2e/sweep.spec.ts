@@ -18,7 +18,8 @@ type Desk = {
   testPaperBounds(): { doc: string; x: number; y: number; right: number; bottom: number }[];
 };
 
-const DAYS = Array.from({ length: 35 }, (_, i) => i + 1);
+// SWEEP_DAYS=6,7,12 re-checks only those days (a quick look after a fix; the whole sweep is ~25 min).
+const DAYS = process.env.SWEEP_DAYS ? process.env.SWEEP_DAYS.split(',').map(Number) : Array.from({ length: 35 }, (_, i) => i + 1);
 
 /** What the text checks flag here (kinds that are about the text itself, not two things passing). */
 async function textFaults(page: Page, where: string, into: Set<string>): Promise<void> {
