@@ -320,17 +320,18 @@ export class DeskScene extends BaseScene implements DeskHost {
     if (!permits.length && !revs) this.txt(567, 22, '—', { face: 'label', size: 5, color: PAL.inkFaded, align: 'center' }).setOrigin(0.5, 0);
     // The day's notices (Round 16), each a red card pinned on the board: under the forms card, then under the tally.
     const pins = this.sim.rules().filter((x) => x.pin);
-    const spots: [number, number][] = [[548, 22 + cardH], [506, 56]];
+    // (Both under the tally, clear of the forms card, which grows a row with every permit.)
+    const spots: [number, number][] = [[506, 44], [506, 61]];
     for (const [i, r] of pins.slice(0, spots.length).entries()) {
       const [px, y] = spots[i]!;
-      ng.fillStyle(0x000000, 0.22).fillRect(px + 2, y + 2, 38, 18);
-      ng.fillStyle(0xf2e6d0, 1).fillRect(px, y, 38, 18);
-      ng.lineStyle(1, PAL.stampRed, 1).strokeRect(px + 0.5, y + 0.5, 37, 17);
+      ng.fillStyle(0x000000, 0.22).fillRect(px + 2, y + 2, 38, 15);
+      ng.fillStyle(0xf2e6d0, 1).fillRect(px, y, 38, 15);
+      ng.lineStyle(1, PAL.stampRed, 1).strokeRect(px + 0.5, y + 0.5, 37, 14);
       ng.fillStyle(PAL.stampRed, 1).fillCircle(px + 19, y, 1.8);
-      const nt = this.txt(px + 2, y + 2, (r.pin ?? '').toUpperCase(), { face: 'label', size: 5, color: PAL.stampRed, lineSpacing: 0, wrap: 34 });
-      fitLabel(nt, 34, 14);
-      nt.setData('box', { x: px + 1, y: y + 1, w: 36, h: 16 });
-      const z = this.add.zone(px, y, 38, 18).setOrigin(0, 0).setInteractive({ useHandCursor: true });
+      const nt = this.txt(px + 2, y + 2, '', { face: 'label', size: 5, color: PAL.stampRed, lineSpacing: 0 });
+      fitWrapped(nt, (r.pin ?? '').toUpperCase(), { x: px + 2, y: y + 1.5, w: 34, h: 12 }, 0.55);
+      nt.setText((r.pin ?? '').toUpperCase());
+      const z = this.add.zone(px, y, 38, 15).setOrigin(0, 0).setInteractive({ useHandCursor: true });
       const more = pins.length > spots.length ? ` (and ${pins.length - spots.length} more in the booklet's Notices)` : '';
       z.on('pointerup', () => toast(this, `${r.title}: ${r.short ?? ''}${more}`, 'info', 150));
     }

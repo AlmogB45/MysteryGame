@@ -53,7 +53,7 @@ export class ArchiveScene extends RoomScene {
       // Readable on its own bar: dark ink on the grey and amber bars, paper-white on crimson and heron green.
       const onDark = sid === 'crimson' || sid === 'heron';
       // What each cabinet holds, on its bar (Round 14: the colours alone explained nothing).
-      fitLabel(this.txt(x0 + 70, 76, `${sid.toUpperCase()} · ${t(`archive.plate.${sid}`)}${open ? '' : ' · LOCKED'}`, { face: 'label', size: 5, color: onDark ? PAL.paperLight : PAL.ink, align: 'center' }).setOrigin(0.5, 0), 128, 8);
+      fitLabel(this.txt(x0 + 76, 76, `${sid.toUpperCase()} · ${t(`archive.plate.${sid}`)}${open ? '' : ' · LOCKED'}`, { face: 'label', size: 5, color: onDark ? PAL.paperLight : PAL.ink, align: 'center' }).setOrigin(0.5, 0), 112, 8);
       const rims = this.add.graphics();
       // A brass index tab at the bar's left end, a letter on each (Round 15): nothing, until it is something.
       rims.fillStyle(PAL.brass, 1).fillRect(x0 + 2, 72, 9, 11);
