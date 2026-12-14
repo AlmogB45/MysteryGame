@@ -14,6 +14,8 @@ import type { XRef } from '../../src/sim/cases/crossref';
 import { chapterOf } from '../../src/sim/rules/chapters';
 import { familyDates } from '../../src/sim/family/family';
 import { mergeParams, activeRules } from '../../src/sim/rules/rules';
+import { isPermitForm, requestSpeech } from '../../src/sim/cases/permits';
+import { requestDoc } from '../../src/sim/cases/analyze';
 
 const content = buildContent(contentFiles());
 const field = (docId: string, f: string): XRef => ({ kind: 'field', docId, field: f });
@@ -190,5 +192,49 @@ describe('Oske’s letter is one of the day’s papers', () => {
     expect(letters()).toHaveLength(0);
     g.state.day = 11;
     expect(letters()).toHaveLength(0);
+  });
+});
+
+describe('the request is said at the window (phase 4)', () => {
+  it('every story case on an authored form says plainly what it asks, with no gaps', () => {
+    const forms = new Set<string>();
+    for (let day = 1; day <= 36; day++) {
+      const { g, s } = at(day, 'SPEAK');
+      for (const c of s.queue) {
+        if (!c.petitioner || isPermitForm(c.form)) continue;
+        const req = requestDoc(c);
+        if (!req) continue; // a statement (S-1): their own words are the request
+        const said = g.text(requestSpeech(c.form, req.values));
+        expect(said, c.id).toMatch(/^So: /);
+        expect(said, c.id).not.toContain('?');
+        forms.add(c.form);
+      }
+    }
+    expect([...forms].sort()).toEqual(expect.arrayContaining(['L-12', 'P-4', 'Q-9', 'R-3']));
+  });
+});
+
+describe('Oske’s letter on a replayed day', () => {
+  it('opening it costs Scrutiny once, however often the day is played; a letter put in the tray cannot then be opened', () => {
+    const g = Game.newGame(content, 'TRAY2', defaultFamily());
+    g.state.day = 7;
+    g.planFor(); // the morning's plan, cached for the day
+    const before = g.state.meters.scrutiny;
+    expect(g.trayLetterWaiting('tray-tray.consignments')).toBe(true);
+    expect(g.trayLetter('tray.consignments', 'opened')).toBe(true);
+    const after = g.state.meters.scrutiny;
+    expect(after).toBeGreaterThan(before);
+    // The cached plan still has it; the desk asks first, and a second opening changes nothing.
+    expect(g.planFor().deskDocs.some((d) => d.id === 'tray-tray.consignments')).toBe(true);
+    expect(g.trayLetterWaiting('tray-tray.consignments')).toBe(false);
+    expect(g.trayLetter('tray.consignments', 'opened')).toBe(false);
+    expect(g.state.meters.scrutiny).toBe(after);
+    expect(g.state.flags['tray:tray.consignments']).toBe('opened');
+    // Delivered first: stays delivered.
+    const h = Game.newGame(content, 'TRAY3', defaultFamily());
+    h.state.day = 7;
+    expect(h.trayLetter('tray.consignments', 'delivered')).toBe(true);
+    expect(h.trayLetter('tray.consignments', 'opened')).toBe(false);
+    expect(h.state.flags['tray:tray.consignments']).toBe('delivered');
   });
 });

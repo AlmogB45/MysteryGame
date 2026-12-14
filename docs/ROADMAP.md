@@ -262,4 +262,5 @@ Design: docs/ROUND16.md, docs/STORY_BIBLE.md.
 - [x] Property Registration and deeds (Law 7), the seller looked up at the terminal
 - [x] Anomalies that always come; sealed letters in the tray; the street preacher; Varrow now
 - [x] The request said at the window (no tag; ASK repeats it); Oske's letter as a paper among the rest
+- [x] Phase 4 follow-ups: the story forms (L-12, R-3, D-1, P-4, Q-9, M-7, RR-1) say their request too; the letter's cards in the string table; a letter put in the tray or opened stays so on a replayed day (`Game.trayLetter`, Scrutiny once); Oske on the Varrow notice (day 18); Hallow's children on the special; the 6:10's date and Garrity's line made canon
 

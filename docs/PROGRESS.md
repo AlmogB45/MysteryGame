@@ -228,6 +228,16 @@ the sandwich board**; Varrow now. Tests: `tests/unit/round16.test.ts` (13).
 Verified: 272 unit; the permit bot 824/824 right and EXACT over six saves (deeds and notices included); e2e 62/62;
 the sweep passes. **Phase 4** (D-083): no request tag — the request is said at the window, ASK repeats it; Oske's
 letter is a greenish envelope among the day's papers: into the tray, or look at it and open it. 273 unit.
+**Phase 4 follow-ups (16.XII.2026):** the story cases' forms say their request too (`requestSpeech` for L-12, R-3,
+D-1, P-4, Q-9, M-7, RR-1: the form's own entries said plainly; statements on S-1 keep their own words); the
+letter's cards and toast in the string table (`letter.*`); the letter's effects moved into `Game.trayLetter(id, how)`,
+once only, and the desk leaves a letter already in the tray or opened off a replayed day (the plan is cached), so
+Scrutiny is charged once. Story: Oske's intro on day 18 (`oske.d18`: the Board's "no fever" notice, *I typed one like
+it once, the autumn before the Quieting*); a Hallow father on the Murmur (day 26, `m.hallow-tickets`: Hallow's
+children changed at the Junction onto the special); the 6:10's date made 14 November 379 where it was still the old
+6 February 380 (the woman who meets it, the Box 2 post, the timetable at night); Garrity's ASK no longer contradicts
+his statement (the special went up in the morning, singing). 275 unit (`round16.test.ts`: every story form speaks
+its request with no gaps; the letter charged once). PROGRESSION.md regenerated (it was stale; every correction ≥2).
 
 ## Exact next step (optional — nothing is broken)
 0. Mobile: play it on the real iPhone and iPad (frame rate, Safari's bars, the soft keyboard, the feel of the pinch), away from home it is at https://almogb45.github.io/MysteryGame/ after `npm run deploy:pages` (docs/MOBILE.md §4).

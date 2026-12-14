@@ -115,6 +115,7 @@ days:
       sub: Choirmaster collects "every verse of every song"
     posters: [choir, lanterns]
     unlock: [collection]
+    shiftIntro: oske.d18
     procedural: 7
     cases:
       - id: d18.tale
@@ -342,6 +343,15 @@ dialogues:
       - { who: narrator, text: "And where a full stop should be, after the initial, there is a small moth." }
       - { who: narrator, text: "{protagonist} sat at the lamp with the two papers side by side until the oil ran out, and did not light another." }
     effects: { flags: { knowsSpouseHand: true, 'handMatch:spouse': true }, learn: [person.spouse, clue.seed-requisition] }
+
+  # Day 18: the Board's notice closes Varrow, and says there is no fever (docs/ROUND16.md, problem 5).
+  - id: oske.d18
+    lines:
+      - { who: oske, text: "The Board of Health has sent a notice; it is pinned up. Varrow is closed. Nothing is recorded into Varrow until it comes down." }
+      - { who: oske, text: "It says there is no fever. People at the window will tell you there is. Don't argue with them, and don't agree with them." }
+      - { who: narrator, text: "Oske straightened the notice on its pin, though it was straight, and read it again as if the words might have changed." }
+      - { who: oske, text: "I typed one like it once, the autumn before the Quieting. The same words. Precaution. No cause for alarm." }
+      - { who: oske, text: "Well. It's raining, and the queue is long. Let them in." }
 
   - id: oske.d20
     lines:

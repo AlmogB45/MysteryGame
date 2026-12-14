@@ -262,8 +262,10 @@ export class DeskScene extends BaseScene implements DeskHost {
       // The day's circular comes folded, on the mat at the right, out of the way of the day's papers (Round 14).
       if (d.type === 'circular') this.placeDoc({ ...d, reference: true, persistent: true }, 404, 316, false).fold(true, false);
       // A letter for Oske (Round 16): on the mat right of the permit, where nothing else lands, waiting to go up to him.
-      else if (d.type === 'tray_letter') this.placeDoc({ ...d, reference: true, persistent: true }, 366, 296, false);
-      else this.placeDoc({ ...d, reference: true, persistent: true }, 156 + i * 150, 150 + i * 12, false);
+      // (Not when it has already gone up or been opened: the day's plan is cached, and a replayed day keeps it.)
+      else if (d.type === 'tray_letter') {
+        if (this.sim.trayLetterWaiting(d.id)) this.placeDoc({ ...d, reference: true, persistent: true }, 366, 296, false);
+      } else this.placeDoc({ ...d, reference: true, persistent: true }, 156 + i * 150, 150 + i * 12, false);
     });
 
     services.audio.stop('music', 1500);
@@ -1562,23 +1564,20 @@ export class DeskScene extends BaseScene implements DeskHost {
       buttons.forEach(([label, fn], i) => box.add(this.button(x0 + 16 + i * 150, y0 + H - 24, label, fn, { w: 136, h: 16, size: 7, face: 'label', bg: PAL.paper, bgHover: PAL.paperLight, border: i === 1 ? PAL.stampRed : PAL.ink }).container));
     };
     this.setOverlay({ close });
-    card('For the Deputy Registrar', "H. Oske, by hand. The paper is a shade greener than the Hall's, and heavier. The flap is tucked, not sealed: the wax is only on the outside. It goes in his tray, like the rest.", [['Put it down', close]]);
+    card(t('letter.title'), t('letter.look'), [[t('letter.putDown'), close]]);
     // A moment's look, and the other choice is there.
     this.time.delayedCall(900, () => {
       if (!box.active) return;
-      card('For the Deputy Registrar', "H. Oske, by hand. The paper is a shade greener than the Hall's, and heavier. The flap is tucked, not sealed: the wax is only on the outside. Nobody is looking.", [
-      ['Put it down', close],
+      card(t('letter.title'), t('letter.alone'), [
+      [t('letter.putDown'), close],
       [
-        'Open it (a liberty)',
+        t('letter.open'),
         () => {
-          this.sim.setFlag(`tray:${letter.id}`, 'opened');
-          this.sim.adjust('scrutiny', TUNING.round16.trayLetterScrutiny, 'opened a letter in the tray');
-          this.sim.learn(letter.learn);
-          this.sim.addNote({ id: `tray:${letter.id}`, kind: 'note', title: this.sim.text(letter.title), summary: this.sim.text(letter.body), day: this.sim.day, entities: letter.learn });
+          this.sim.trayLetter(letter.id, 'opened');
           services.audio.sfx('sfx.paper', { volume: 0.6, rate: 0.9 });
           env.destroy();
           this.docViews.delete(`tray-${letter.id}`);
-          card(this.sim.text(letter.title), this.sim.text(letter.body), [['Tuck it back, and into the tray', close]]);
+          card(this.sim.text(letter.title), this.sim.text(letter.body), [[t('letter.tuckBack'), close]]);
         },
       ],
     ]);
@@ -1587,12 +1586,11 @@ export class DeskScene extends BaseScene implements DeskHost {
 
   /** A letter for Oske dropped in his tray (Round 16): delivered, unread. */
   private deliverLetter(v: DocumentView): void {
-    const id = v.doc.id.replace(/^tray-/, '');
-    this.sim.setFlag(`tray:${id}`, 'delivered');
+    this.sim.trayLetter(v.doc.id.replace(/^tray-/, ''), 'delivered');
     this.docViews.delete(v.doc.id);
     this.tweens.add({ targets: v, x: TRAY.x + 4, y: TRAY.y + 10, scale: 0.3, alpha: 0, duration: 260, onComplete: () => v.destroy() });
     services.audio.sfx('sfx.paper_slide', { volume: 0.5 });
-    toast(this, 'Into the tray, unopened.', 'info', 160);
+    toast(this, t('letter.delivered'), 'info', 160);
   }
 
   /** Where a pin goes for an end: the margin of an entry (fieldPinLocal), elsewhere its anchor. */

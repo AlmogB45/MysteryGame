@@ -100,9 +100,30 @@ export function requestSpeech(form: string, v: Record<string, string>): string {
       return `So: rations, drawn in ${v.district ?? '?'}, for a household of ${v.household ?? '?'}.`;
     case 'DR':
       return `So: the house at ${v.propertyAddress ?? '?'}, ${v.district ?? '?'}. Bought from ${v.seller ?? '?'}.`;
+    // The authored forms (story cases): the form's own entries, said plainly, after whatever story they tell.
+    case 'L-12':
+      return `So: a correction, to the entry for ${v.name ?? '?'}. ${v.field ?? 'The entry'}: the book has ${v.recordedAs ?? '?'}; it should be ${v.correctValue ?? '?'}.`;
+    case 'R-3':
+      return `So: I'm moving from ${v.address ?? '?'} to ${v.newAddress ?? '?'}, ${v.newDistrict ?? '?'}.`;
+    case 'D-1':
+      return `So: a death to register. ${v.name ?? '?'}, on ${v.deathDate ?? '?'}, at ${v.deathPlace ?? '?'}.`;
+    case 'P-4':
+      return `So: my Provision Card, ${v.cardNo ?? '?'}. I'd like it made good.`;
+    case 'Q-9':
+      return `So: an inquiry, for ${v.lostName ?? '?'}. ${sentence((v.request ?? '?').replace(/^Place\b/, 'The place'))}`;
+    case 'M-7':
+      return `So: a marriage to register. ${v.nameA ?? '?'} and ${v.nameB ?? '?'}, on ${v.ceremony ?? '?'}.`;
+    case 'RR-1':
+      return `So: ${v.name ?? '?'}, on the Wall, is ${v.given ?? '?'}. Claimed by ${v.claimant ?? '?'}.`;
     default:
       return '';
   }
+}
+
+/** A form's entry said aloud: ends with a full stop. */
+function sentence(s: string): string {
+  const x = s.trim();
+  return /[.!?]$/.test(x) ? x : `${x}.`;
 }
 
 export function requestLine(form: string, v: Record<string, string>): string {

@@ -401,6 +401,28 @@ export class Game {
     this.bus.emit('flag.set', { flag, value });
   }
 
+  /**
+   * Oske's letter among the day's papers (Round 16, D-082): put in his tray, or opened (a liberty: Scrutiny, and
+   * what it says is known and noted). Once only: a day replayed from its start in the same session (plans are
+   * cached per day) must not charge the opening twice. Returns false when it had already been dealt with.
+   */
+  trayLetter(id: string, how: 'delivered' | 'opened'): boolean {
+    const letter = this.content.trayLetters.find((l) => l.id === id);
+    if (!letter || this.state.flags[`tray:${id}`]) return false;
+    this.setFlag(`tray:${id}`, how);
+    if (how === 'opened') {
+      this.adjust('scrutiny', TUNING.round16.trayLetterScrutiny, 'opened a letter in the tray');
+      this.learn(letter.learn);
+      this.addNote({ id: `tray:${id}`, kind: 'note', title: this.text(letter.title), summary: this.text(letter.body), day: this.state.day, entities: letter.learn });
+    }
+    return true;
+  }
+
+  /** Whether today's letter for Oske still lies on the desk (not yet in his tray, not opened). */
+  trayLetterWaiting(docId: string): boolean {
+    return !this.state.flags[`tray:${docId.replace(/^tray-/, '')}`];
+  }
+
   unlock(tools: string[]): void {
     for (const t of tools) if (!this.state.unlockedTools.includes(t)) this.state.unlockedTools.push(t);
   }

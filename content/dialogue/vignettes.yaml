@@ -286,10 +286,10 @@ vignettes:
     sex: f
     age: [55, 80]
     values: { visiting: Hallow Junction }
-    purpose: "I go to Hallow Junction once a year, for the sixth of February. I meet the 6:10. My son was on it. I know it doesn't come. I meet it anyway."
+    purpose: "I go to Hallow Junction once a year, for the fourteenth of November. I meet the 6:10. My son was on it. I know it doesn't come. I meet it anyway."
     ask: ["They'll tell you it crashed. Ninety-four. I've never met a soul who saw it crash. I've met plenty who saw it leave."]
     after: { APPROVE: "Thank you. I'll stand on the platform. Somebody ought to." }
-    note: { title: "The woman who meets the 6:10", text: "Every sixth of February she meets the 6:10 at Hallow Junction. Her son was on it. \"I've never met a soul who saw it crash. I've met plenty who saw it leave.\"" }
+    note: { title: "The woman who meets the 6:10", text: "Every fourteenth of November she meets the 6:10 at Hallow Junction. Her son was on it. \"I've never met a soul who saw it crash. I've met plenty who saw it leave.\"" }
     learn: [event.train]
     thought: { APPROVE: "Saw it leave. Not crash. He wrote the two words on his blotter and looked at them." }
 

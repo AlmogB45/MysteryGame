@@ -28,6 +28,14 @@ strings:
   mech.pocket.caught: The hatch is open. Mr Fell watches him put it in his coat, holds out his hand for it, and writes it down.
   mech.pocket.ok: Into the inside pocket of his coat. The hatch stays shut.
   mech.coat: HIS COAT
+  # Round 16: Oske's letter among the day's papers (Desk.examineLetter / deliverLetter).
+  letter.title: For the Deputy Registrar
+  letter.look: "H. Oske, by hand. The paper is a shade greener than the Hall's, and heavier. The flap is tucked, not sealed: the wax is only on the outside. It goes in his tray, like the rest."
+  letter.alone: "H. Oske, by hand. The paper is a shade greener than the Hall's, and heavier. The flap is tucked, not sealed: the wax is only on the outside. Nobody is looking."
+  letter.putDown: Put it down
+  letter.open: Open it (a liberty)
+  letter.tuckBack: Tuck it back, and into the tray
+  letter.delivered: Into the tray, unopened.
   menu.new: New Game
   menu.continue: Continue
   menu.load: Load

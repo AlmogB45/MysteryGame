@@ -5,23 +5,25 @@
 > the wall calendar, a rulebook clause in force, the face at the window, the forms notice, or a note from the
 > archive or the Murmur. Every correction must have at least two.
 
-## Seed AUDIT — 89 corrections required
+## Seed AUDIT — 85 corrections required
 
 | Fault | Cases | Fewest routes |
 |---|---|---|
-| barred | 2 | 2 |
+| altered | 1 | 2 |
 | census | 1 | 2 |
-| clerical | 31 | 2 |
-| expired | 12 | 2 |
-| forged-seal | 4 | 2 |
-| identity | 9 | 2 |
-| missing-doc | 6 | 2 |
-| permit | 4 | 3 |
-| photo | 1 | 2 |
-| underage | 3 | 4 |
-| unknown-place | 6 | 2 |
-| unsealed | 7 | 2 |
-| visit-long | 3 | 2 |
+| clerical | 28 | 2 |
+| expired | 11 | 2 |
+| forged-seal | 2 | 2 |
+| identity | 10 | 2 |
+| missing-doc | 3 | 2 |
+| outlasts | 2 | 2 |
+| permit | 6 | 3 |
+| quarantine | 1 | 2 |
+| underage | 2 | 4 |
+| unknown-place | 8 | 2 |
+| unsealed | 3 | 2 |
+| visit-long | 4 | 2 |
+| void | 3 | 2 |
 
 ### Story cases
 
@@ -33,73 +35,81 @@
 | 10 | d10.forged | identity | `d10-permit._sig` | paper:memo, rulebook |
 | 11 | d11.coyle | clerical | `d11-card.name` | paper:id_booklet, paper:form_p4 |
 | 17 | d17.heronwalk | identity | `d17-form.newAddress` | paper:sheet, notebook:clue.postal-gap, notebook:clue.map-blank |
-| 22 | d22.census | census | `pm328.household` | paper:census_return, rulebook |
+| 22 | d22.census | census | `pm331.household` | paper:census_return, rulebook |
 | 23 | d23.merrin | identity | `d23-card.office` | paper:pension_slip, notebook:clue.postal-gap |
-| 37 | epi.c3 | identity | `hx545.given` | paper:form_rr1, ledger |
+| 37 | epi.c3 | identity | `hx544.given` | paper:form_rr1, ledger |
 
-## Seed ROUTES-2 — 83 corrections required
+## Seed ROUTES-2 — 81 corrections required
 
 | Fault | Cases | Fewest routes |
 |---|---|---|
-| barred | 6 | 2 |
+| barred | 2 | 2 |
 | census | 1 | 2 |
-| clerical | 37 | 2 |
-| expired | 4 | 2 |
-| forged-seal | 3 | 2 |
-| identity | 8 | 2 |
-| missing-doc | 3 | 2 |
-| permit | 1 | 3 |
-| photo | 2 | 2 |
-| underage | 3 | 4 |
-| unknown-place | 6 | 2 |
-| unsealed | 3 | 2 |
-| visit-long | 6 | 2 |
+| clerical | 26 | 2 |
+| expired | 6 | 2 |
+| forged-seal | 2 | 2 |
+| identity | 7 | 2 |
+| missing-doc | 2 | 2 |
+| outlasts | 3 | 2 |
+| permit | 5 | 3 |
+| photo | 6 | 2 |
+| quarantine | 1 | 2 |
+| underage | 5 | 4 |
+| unknown-place | 8 | 2 |
+| unsealed | 1 | 2 |
+| visit-long | 5 | 2 |
+| void | 1 | 2 |
 
 ### Story cases
 
 | Day | Case | Fault | Circle | Routes |
 |---|---|---|---|---|
-| 1 | d1.c2 | clerical | `pm557.name` | ledger, paper:id_booklet |
-| 1 | d1.c3 | expired | `id558.expiry` | calendar, rulebook, paper:permit_residence |
+| 1 | d1.c2 | clerical | `pm556.name` | ledger, paper:id_booklet |
+| 1 | d1.c3 | expired | `id557.expiry` | calendar, rulebook, paper:permit_residence |
 | 9 | d9.carbon | identity | `d9-carbon-doc._form` | rulebook, paper:carbon |
 | 10 | d10.forged | identity | `d10-permit._sig` | paper:memo, rulebook |
 | 11 | d11.coyle | clerical | `d11-card.name` | paper:id_booklet, paper:form_p4 |
 | 17 | d17.heronwalk | identity | `d17-form.newAddress` | paper:sheet, notebook:clue.postal-gap, notebook:clue.map-blank |
-| 22 | d22.census | census | `pm867.household` | paper:census_return, rulebook |
+| 22 | d22.census | census | `pm865.household` | paper:census_return, rulebook |
 | 23 | d23.merrin | identity | `d23-card.office` | paper:pension_slip, notebook:clue.postal-gap |
-| 37 | epi.c3 | identity | `hx1089.given` | paper:form_rr1, ledger |
+| 37 | epi.c3 | identity | `hx1087.given` | paper:form_rr1, ledger |
 
-## Seed ROUTES-3 — 90 corrections required
+## Seed ROUTES-3 — 87 corrections required
 
 | Fault | Cases | Fewest routes |
 |---|---|---|
-| barred | 4 | 2 |
+| altered | 2 | 2 |
+| barred | 1 | 2 |
 | census | 1 | 2 |
-| clerical | 31 | 2 |
-| expired | 4 | 2 |
+| clerical | 30 | 2 |
+| deed-not-owner | 1 | 2 |
+| expired | 3 | 2 |
 | forged-seal | 4 | 2 |
 | identity | 9 | 2 |
 | missing-doc | 4 | 2 |
-| permit | 6 | 3 |
-| photo | 2 | 2 |
-| underage | 7 | 4 |
+| outlasts | 2 | 2 |
+| permit | 5 | 3 |
+| photo | 1 | 2 |
+| quarantine | 1 | 2 |
+| underage | 4 | 4 |
 | unknown-place | 9 | 2 |
-| unsealed | 4 | 2 |
+| unsealed | 3 | 2 |
 | visit-long | 5 | 2 |
+| void | 2 | 2 |
 
 ### Story cases
 
 | Day | Case | Fault | Circle | Routes |
 |---|---|---|---|---|
-| 1 | d1.c2 | clerical | `pm1101.name` | ledger, paper:id_booklet |
-| 1 | d1.c3 | expired | `id1102.expiry` | calendar, rulebook, paper:permit_residence |
+| 1 | d1.c2 | clerical | `pm1099.name` | ledger, paper:id_booklet |
+| 1 | d1.c3 | expired | `id1100.expiry` | calendar, rulebook, paper:permit_residence |
 | 9 | d9.carbon | identity | `d9-carbon-doc._form` | rulebook, paper:carbon |
 | 10 | d10.forged | identity | `d10-permit._sig` | paper:memo, rulebook |
 | 11 | d11.coyle | clerical | `d11-card.name` | paper:id_booklet, paper:form_p4 |
 | 17 | d17.heronwalk | identity | `d17-form.newAddress` | paper:sheet, notebook:clue.postal-gap, notebook:clue.map-blank |
-| 22 | d22.census | census | `pm1410.household` | paper:census_return, rulebook |
+| 22 | d22.census | census | `pm1409.household` | paper:census_return, rulebook |
 | 23 | d23.merrin | identity | `d23-card.office` | paper:pension_slip, notebook:clue.postal-gap |
-| 37 | epi.c3 | identity | `hx1631.given` | paper:form_rr1, ledger |
+| 37 | epi.c3 | identity | `hx1626.given` | paper:form_rr1, ledger |
 
 ## Deduction rules that depend on knowledge from elsewhere
 

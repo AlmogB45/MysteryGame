@@ -344,7 +344,7 @@ night:
       label: The bookcase
       dark: true
       minutes: 1
-      text: "Ledger law, bound in green. The Board of Health's Fever Index, 379. A railway timetable for the winter of 380, with the 6:10 from Hallow Junction underlined, twice, and a question mark."
+      text: "Ledger law, bound in green. The Board of Health's Fever Index, 379. A railway timetable for the winter of 379, with the 6:10 from Hallow Junction underlined, twice, and a question mark."
     - id: oske.drawer
       room: oske
       at: [286, 218, 78, 26]

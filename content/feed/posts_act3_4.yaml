@@ -81,12 +81,23 @@ posts:
     delete: { afterDays: 1 }
     recover: { via: quill }
 
+  # Round 16, problem 7: Hallow's chosen children changed onto Ostrel's special at the Junction.
+  - id: m.hallow-tickets
+    day: 26
+    time: 1240
+    handle: lamplane_ned
+    district: hallow
+    text: "Hallow had tickets too. Ours came in the post with the Board's stamp on: one for the boy, one for his mother, none for me. They changed at the Junction onto the Jubilee special, across the platform, with a band playing. I was given a coffin I could lift with one hand. Nobody ever asked why Hallow's children were on Ostrel's train."
+    tags: [hallow, quieting, train]
+    clue: [event.train]
+    weight: 2
+
   - id: m.garrity
     day: 27
     time: 1310
     handle: hj_signalbox
     district: hallow
-    text: Thirty-one years in Box 2 at Hallow Junction. The 6:10 on the sixth of February 380 is not in the yard book because it never left the yard. Write that down, Corrow.
+    text: Thirty-one years in Box 2 at Hallow Junction. The 6:10 special on the fourteenth of November 379 is not in the yard book, because it never left the yard. Write that down, Corrow.
     tags: [hallow, quieting, train]
     clue: [clue.never-ran, event.train]
     weight: 3

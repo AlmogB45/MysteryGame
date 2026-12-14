@@ -198,7 +198,7 @@ days:
           name: Abel Garrity
           greet: Morning. Came in on the 7:40. On time, you'll be pleased to hear.
           purpose: A statement. About the 6:10. Corrow won't take it. Hallow won't take it. Somebody said this office takes things nobody else will.
-          ask: ["A goods train of closed vans went up the Rise Spur at twenty to midnight, special orders. I heard children in the vans. Singing. The counting one — one for the bell."]
+          ask: ["The special went up the Spur at eight fifty-two that morning, flags out of every window. I heard the children singing as it passed the box. The counting one — one for the bell. Nothing came down."]
           after:
             APPROVE: Filed. Thirty-one years in the box and that's the first thing I've ever got filed.
             REFER: Upstairs. Of course.
