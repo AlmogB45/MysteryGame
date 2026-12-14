@@ -65,6 +65,14 @@ export class CommuteScene extends RoomScene {
     this.hotspot(150, 210, 110, 60, 'The street', () => this.setCaption(street.lines.join(' ') || 'Coal smoke and wet brick. Nobody says anything worth repeating.'));
     if (street.graffiti) this.drawHeron();
     lines.push(...street.lines.slice(0, 2));
+    // Round 16: the man with the sandwich board on the corner. Mad, everyone says. He is right about everything.
+    const doom = services.content.doomsayers.get(sim.day);
+    if (doom) {
+      const said = `The man with the sandwich board: «${sim.text(doom.text)}»${doom.reply ? ` ${sim.text(doom.reply)}` : ''}`;
+      this.drawDoomsayer();
+      lines.push(said);
+      this.hotspot(394, 190, 44, 96, 'The man with the sandwich board', () => this.setCaption(said));
+    }
     const coat = greyCoatToday(sim.state);
     if (coat === 'watching') lines.push('A man in a grey coat by the lamp post. He is reading a newspaper. He was reading it yesterday, too.');
     else if (coat === 'first') lines.push('A man in a grey coat by the lamp post, reading the Corrow Standard. He was not there yesterday. The access log goes upstairs on Fridays.');
@@ -103,6 +111,21 @@ export class CommuteScene extends RoomScene {
   }
 
   /** A heron chalked on the railway arch: one leg up, its beak pointing up the Rise. */
+  /** The man with the sandwich board, by the poster wall: a figure everybody walks round. */
+  private drawDoomsayer(): void {
+    const g = this.add.graphics().setDepth(5);
+    g.fillStyle(0x000000, 0.3).fillEllipse(416, 284, 34, 6);
+    g.fillStyle(0x2a2622, 1).fillRect(408, 214, 16, 66);
+    g.fillStyle(0xc8a888, 1).fillCircle(416, 206, 7);
+    g.fillStyle(0x6a6a6a, 1).fillRect(409, 199, 14, 4);
+    // the boards, front and back, on their straps
+    g.fillStyle(0xe8dcc0, 1).fillRect(400, 222, 32, 40);
+    g.lineStyle(1, 0x3a2a1a, 1).strokeRect(400.5, 222.5, 31, 39);
+    g.lineStyle(1, 0x3a2a1a, 1).lineBetween(404, 222, 410, 212).lineBetween(428, 222, 422, 212);
+    const t = this.txt(416, 226, 'THE TRAIN\nNEVER\nRAN', { face: 'label', size: 5, color: PAL.stampRed, align: 'center', lineSpacing: 0 }).setOrigin(0.5, 0).setDepth(6);
+    t.setData('auditSkip', true);
+  }
+
   private drawHeron(): void {
     const g = this.add.graphics().setAlpha(0.75);
     g.lineStyle(1, 0xe8e4d8, 1);

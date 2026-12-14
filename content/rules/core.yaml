@@ -139,7 +139,7 @@ rules:
     title: "Board of Health: Varrow closed"
     short: "No Residence or Visitation Permit INTO Varrow while the notice stands."
     text: |
-      By order of the Board of Health, until further notice. Out of Varrow is recorded as usual. There is no cause for alarm; there is no fever. Tie TO or VISITING to this notice. Into Varrow: CONTESTED.
+      By order of the Board of Health, until further notice. Out of Varrow is recorded as usual. There is no cause for alarm. Deaths in Varrow are registered by the Board, and the remains are not released. Tie TO or VISITING to this notice. Into Varrow: CONTESTED.
     check: closed
     closedTo: [varrow]
     memo: { author: Board of Health, date: 19.III.388 }

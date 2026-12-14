@@ -864,3 +864,95 @@ vignettes:
     purpose: "Visitation. I'm going to stand on the bridge at Hallow Junction where we used to wait for the 6:10. Everyone says there'll be news after the Assembly Address. I want to be standing somewhere I can see a long way."
     after: { APPROVE: "If there's news, you'll be the first to know, I expect. You lot always are. Or the last." }
     thought: { any: "The bridge at Hallow Junction. {spouse} and the children waved from it every Sunday when the 6:10 came in." }
+
+  # ================================================================== Round 16: anomalies (they always come)
+  # One each, on a day the draw picks inside its window and at the latest on the last day; each tier sharper.
+  - id: v.anom.wrong-bed
+    anomaly: 1
+    tone: lore
+    form: PP
+    days: [4, 6]
+    outcome: APPROVE
+    purpose: "Ration permit. They stopped my bread for a month last winter. Said I'd died in Varrow Sanatorium. I've never been to Varrow in my life."
+    ask: ["They put it right in the end. Somebody's mistake. That's all it was, they said. A mistake."]
+    note: { title: "Dead in Varrow, then not", text: "Her bread stopped for a month: the Ledger had her dead in Varrow Sanatorium, where she has never been. \"A mistake. That's all it was, they said.\"" }
+    thought: { any: "A mistake, they said. He has been told that before, about a list on a door." }
+
+  - id: v.anom.draw
+    anomaly: 1
+    tone: lore
+    form: RP
+    days: [3, 6]
+    outcome: APPROVE
+    purpose: "Moving in with my sister. Her husband went on the Jubilee excursion in 379. I wasn't drawn. Lucky, everyone said after. Lucky me."
+    ask: ["Every one of them drawn had a child at Lantern Row, I noticed. I've never said that to anyone. Funny the things you notice."]
+    note: { title: "The Jubilee Draw", text: "\"Every one of them drawn had a child at Lantern Row, I noticed.\" She wasn't drawn. Lucky, everyone said." }
+
+  - id: v.anom.withdrawn
+    anomaly: 2
+    tone: lore
+    form: WP
+    days: [8, 13]
+    outcome: APPROVE
+    age: [17, 20]
+    purpose: "Work permit. Apprentice. My brother's school reports came back in the post in 379: 'withdrawn by order'. The week before the excursion. Before it."
+    ask: ["Mam kept the envelope. Withdrawn, the week before. How do you withdraw a boy from school for a train crash that hasn't happened?"]
+    note: { title: "Withdrawn the week before", text: "Her brother's school reports came home in 379, stamped 'withdrawn by order', a week before the Jubilee excursion." }
+    learn: [clue.withdrawn-order]
+
+  - id: v.anom.slip
+    anomaly: 2
+    tone: lore
+    form: VP
+    days: [9, 15]
+    outcome: APPROVE
+    purpose: "A visit, just a short one. A parcel slip came to our shop by mistake last month. Signed for by my cousin. She died in the Wren cutting nine years ago."
+    ask: ["Same hand. Same silly loop on the J. You don't forget a hand you grew up writing notes with."]
+    note: { title: "A dead woman's signature", text: "A parcel slip, misdelivered: signed by a cousin recorded dead in the Wren cutting in 379. \"Same silly loop on the J.\"" }
+
+  - id: v.anom.depot
+    anomaly: 3
+    tone: lore
+    form: WP
+    days: [16, 22]
+    outcome: APPROVE
+    age: [25, 55]
+    sex: m
+    purpose: "Carter, for the Board. Depot 9. I asked where Depot 9 is. The foreman said I'd find out when I was hired and not before."
+    ask: ["Forty hundredweight of coal a week, he said, and seed, and linen. For a depot. What eats forty hundredweight of coal a week?"]
+    note: { title: "A carter for Depot 9", text: "Hired to carry for the Board to Depot 9: forty hundredweight of coal a week, and seed, and linen. Nobody will say where it is." }
+    learn: [place.depot9]
+
+  - id: v.anom.immune
+    anomaly: 3
+    tone: tragic
+    form: VP
+    days: [18, 23]
+    outcome: REJECT
+    error: quarantine
+    values: { visiting: Varrow }
+    purpose: "I want to go to Varrow. My brother had the fever and got better. Then the Board came for him. Now they say he died of it. They wouldn't give us the body."
+    ask: ["He was sitting up eating soup. I saw him through the window. And then they took him, and then he was dead. Of a fever he'd already had."]
+    note: { title: "Recovered, then dead", text: "Her brother had the fever in Varrow and recovered; the Board took him, and now the Ledger has him dead of it. No body was released." }
+
+  - id: v.anom.flowers
+    anomaly: 4
+    tone: lore
+    form: RP
+    days: [24, 30]
+    outcome: APPROVE
+    purpose: "I'm moving down to the canal. I used to live by the chain on the Rise Road. Every Monday somebody leaves fresh flowers at it. From the other side."
+    ask: ["From the other side of the chain, I said. There's nobody on the other side of the chain. That's what the chain is for."]
+    note: { title: "Flowers from the other side", text: "Fresh flowers at the chain across the Rise Road every Monday — left from the far side, where nobody lives." }
+
+  - id: v.anom.own-name
+    anomaly: 4
+    tone: lore
+    form: VP
+    days: [26, 31]
+    outcome: APPROVE
+    purpose: "Visiting my mother. Something odd, sir. A seed order came to her stall by mistake. Upper Ostrel, it said, wherever that is. Signed {spouse.initial}. {maiden}."
+    ask: ["And underneath, in the same hand, a list for a stone: 'for {protagonist}, Wednesdays, daffodils if there are any.' I thought you'd want to know. It's your name, isn't it? On the plate by your window?"]
+    note: { title: "A seed order, and his name", text: "A misrouted seed order from \"Upper Ostrel\", signed {spouse.initial}. {maiden}; and in the same hand, \"for {protagonist}, Wednesdays, daffodils if there are any.\"" }
+    thought: { any: "Her initial. Her maiden name. His name, and daffodils. He keeps his hands flat on the counter until they stop." }
+

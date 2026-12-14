@@ -1,0 +1,41 @@
+# Round 16 (docs/ROUND16.md): taking liberties, and the people nobody listens to.
+#
+# trayLetters: a sealed letter in the Deputy Registrar's tray for a few days. Leaving it is the rule; opening it
+# is a liberty (Scrutiny), and the first hints of something larger than the counter. Nothing names 379 until he
+# has broken a rule to read it.
+# doomsayers: the man with the sandwich board on the corner of Tallow Quay. Everybody calls him mad. He was a
+# painter at St. Ide's the winter of 379. He is right about everything.
+trayLetters:
+  - id: tray.consignments
+    days: [6, 9]
+    title: "Board of Health to the Deputy Registrar"
+    body: "Consignment returns, March: coal 40 cwt, seed 12 sacks, linen 2 crates — to Depot 9.\n\nAs before: no entry is to be made in the Ledger for persons in transit."
+  - id: tray.recovered
+    days: [12, 15]
+    title: "Varrow, monthly return (copy)"
+    body: "Cases recovered: 7. Of these, F0 on retest: 7. Entered DECEASED. Remains not released. Transferred with the coal.\n\nAs agreed, the families to be told the fever."
+    learn: [district.upper]
+  - id: tray.children-ask
+    days: [17, 20]
+    title: "From the Heights Office"
+    body: "Requisition for forms: Rev. 4, two hundred.\n\nFor the Registrar's attention: the children ask about their fathers below. What are we to tell them?\n\nReply, pencilled across the foot in square capitals: AS AGREED. THE FEVER. — H.O."
+  - id: tray.accounts
+    days: [24, 27]
+    title: "Account, the winter of 379 (settled)"
+    body: "Wren Bridge: to the bridge-keeper, for closing promptly, 40 crowns.\nSt. Ide's: Ward C, painting, the whole winter.\nThe Board's burials: ash, from the boiler houses, 1,108 coffins.\nThe 6:10: no engine to be sent for repair."
+  - id: tray.unsent
+    days: [29, 32]
+    title: "A note in the Deputy Registrar's hand (not sent)"
+    body: "If he finds his own name, he will come to me. I will tell him the truth. I owe him that, and more than that. — H."
+
+doomsayers:
+  - { day: 2, text: "THE BRIDGE WAS SHUT BEHIND THEM! ASK WHO HAD THE KEY!", reply: "Don't mind him. He's been like that since the train." }
+  - { day: 4, text: "NINETY-FOUR ON A TRAIN! COUNT THE ENGINES! NO ENGINE EVER CAME BACK FOR MENDING!", reply: "Every day. Every day the same." }
+  - { day: 8, text: "WARD C WAS EMPTY! I PAINTED IT! ALL WINTER, WITH THE BLINDS DOWN!", reply: "He was a painter, once. At the hospital. Then the fire." }
+  - { day: 10, text: "THERE IS A FEVER, BUT NOT LIKE THEY SAY! THE BOARD TAKES THE ONES WHO GET BETTER!", reply: "Somebody should fetch a constable." }
+  - { day: 13, text: "LIGHTS ON THE HILL! THOSE AREN'T RESERVOIR LAMPS! THEY'RE KITCHENS!", reply: "Kitchens. On the Rise. Honestly." }
+  - { day: 17, text: "ASH! THEY BURIED ASH! DIG ONE UP IF YOU DARE!", reply: "That's my sister's grave he's on about. That's enough now." }
+  - { day: 22, text: "THE DRAW WAS FIXED! NOBODY WON THE JUBILEE! THEY WERE CHOSEN!", reply: "Chosen for what? A day out?" }
+  - { day: 26, text: "YOUR DEAD ARE EATING BREAD UP THERE! FORTY HUNDREDWEIGHT OF COAL A WEEK!", reply: "Forty hundredweight. Where does he get his numbers." }
+  - { day: 30, text: "THEY MOURN US UP THERE! THEY THINK WE DIED! THEY LEAVE US FLOWERS!", reply: "Nobody's laughing at him today. Nobody's saying anything." }
+  - { day: 33, text: "FOUR BELLS! THE CART GOES UP AT FOUR BELLS! GET ON IT!", reply: "Four bells. That's Fisk's cart, isn't it?" }

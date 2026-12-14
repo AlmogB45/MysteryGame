@@ -53,6 +53,7 @@ const shots: [string, (p: Page) => Promise<void>][] = [
   ['04-cemetery', async (p) => void (await session(p, 1, 'Cemetery'), await wait(p, 2500))],
   ['05-home-morning', async (p) => void (await session(p, 5, 'Home'), await quiet(p))],
   ['06-street', async (p) => void (await session(p, 9, 'Commute'), await quiet(p))],
+  ['06b-street-doomsayer', async (p) => void (await session(p, 8, 'Commute'), await quiet(p))],
   ['07-street-kiosk', async (p) => void (await session(p, 9, 'Commute'), await quiet(p), await ev(p, `window.__ledger.game.scene.getScene('Commute').kiosk()`), await wait(p, 700))],
   ['08-desk-case', async (p) => void (await session(p, 6, 'Desk'), await serveCase(p, 'RP', 'APPROVE', null))],
   [
@@ -95,6 +96,7 @@ const shots: [string, (p: Page) => Promise<void>][] = [
   ],
   ['12b-desk-deed', async (p) => void (await session(p, 12, 'Desk'), await serveCase(p, 'DR', 'REJECT', 'deed-unknown'))],
   ['12c-desk-notices', async (p) => void (await session(p, 15, 'Desk'), await serveCase(p, 'WP', 'APPROVE', null))],
+  ['12d-desk-tray-letter', async (p) => void (await session(p, 13, 'Desk'), await serveCase(p, 'RP', 'APPROVE', null), await ev(p, `(() => { const d = window.__ledger.game.scene.getScene('Desk'); const l = window.__ledger.services.content.trayLetters.find((x) => x.id === 'tray.recovered'); d.offerTrayLetter(l, d.add.container(0, 0)); })()`), await wait(p, 500))],
   [
     '13-desk-pen',
     async (p) => {

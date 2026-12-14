@@ -217,6 +217,16 @@ fair copy of 372, where the family is written *removed*, not dead. Sentences tha
 Tests: `tests/unit/round15.test.ts` (6); the night bot in `tests/unit/nightbot.ts`.
 Verified: 261 unit, 62/62 e2e, the all-days sweep at A++ clean, the screenshot tour (33 parts, no page errors).
 
+**Round 16 — the story streamlined; the clerk's booklet; notices; deeds; how he finds out (15.XII.2026)** (D-079–D-082,
+docs/ROUND16.md, docs/STORY_BIBLE.md rewritten): the Quieting is 379 — the secret health checks, the Jubilee Draw and the
+excursion to the Belvedere Gardens, the bridge shut behind it, the 6:10 that never ran, Ward C with nobody in it, the
+fire, burials in ash; nine years on; the children older. The **Hall of Records** under the **Recording Act**; no market
+in dead people's booklets (closed numbers removed). The booklet: **Map · eight Laws · Notices · Forms · Office**. **Day
+notices** pinned on the board change the rules for a day or two. **Property Registration** with deeds (look the
+seller up). **Anomalies** drawn per save but always coming; **sealed letters in Oske's tray** (a liberty); the **man with
+the sandwich board**; Varrow now. Tests: `tests/unit/round16.test.ts` (13).
+Verified: 272 unit; the permit bot 824/824 right and EXACT over six saves (deeds and notices included).
+
 ## Exact next step (optional — nothing is broken)
 0. Mobile: play it on the real iPhone and iPad (frame rate, Safari's bars, the soft keyboard, the feel of the pinch), away from home it is at https://almogb45.github.io/MysteryGame/ after `npm run deploy:pages` (docs/MOBILE.md §4).
 1. Bring the Wall up to the finish of the rooms (the booth and archive were done in Round 9; `tools/art/office.ts`).

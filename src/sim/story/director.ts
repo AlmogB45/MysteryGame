@@ -97,6 +97,8 @@ export class StoryDirector {
       out.push(v);
     };
     for (const v of pool.filter((x) => x.must).sort((a, b) => a.days[0] - b.days[0])) take(v);
+    // Round 16: the anomalies always come — some day in their window, and on its last day at the latest.
+    for (const v of pool.filter((x) => x.anomaly && !x.must).sort((a, b) => a.days[1] - b.days[1])) if (day >= v.days[1] || rng.chance(0.2)) take(v);
     for (const v of pool.filter((x) => x.follows && !x.must)) if (rng.chance(0.75)) take(v);
     const tones = TUNING.vignettes.tones[Math.min(5, Math.max(1, act))] ?? TUNING.vignettes.tones[1]!;
     for (let tries = 0; tries < 12 && out.length < n; tries++) {

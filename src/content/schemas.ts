@@ -614,6 +614,8 @@ export const VignetteSchema = z.object({
   if: z.string().optional(),
   /** Comes on the first day it can (story timing), rather than when the draw allows. */
   must: z.boolean().default(false),
+  /** Round 16: one of the anomalies that always come (by the end of its window), on a day the draw picks; 1–4, sharper each act. */
+  anomaly: z.number().int().min(1).max(4).optional(),
   weight: z.number().positive().default(1),
   series: z.string().optional(),
   /** The vignette of the same series that must have been served first. */
@@ -793,6 +795,13 @@ export type Circular = z.infer<typeof CircularSchema>;
 export const HelpHintSchema = z.object({ id: z.string(), hint: z.string(), more: z.string().optional() });
 export type HelpHint = z.infer<typeof HelpHintSchema>;
 
+/** Round 16: a sealed letter in the Deputy Registrar's tray, there for a few days; opening it is a liberty. */
+export const TrayLetterSchema = z.object({ id: z.string(), days: z.tuple([z.number().int(), z.number().int()]), title: z.string(), body: z.string(), learn: z.array(z.string()).default([]) });
+export type TrayLetter = z.infer<typeof TrayLetterSchema>;
+/** Round 16: the man with the sandwich board on the corner, a day at a time; mad, and then not. */
+export const DoomsayerSchema = z.object({ day: z.number().int(), text: z.string(), reply: z.string().optional() });
+export type Doomsayer = z.infer<typeof DoomsayerSchema>;
+
 export const HomeObjectSchema = z.object({
   id: z.string(),
   label: z.string(),
@@ -951,6 +960,8 @@ export const ContentFileSchema = z
     homeObjects: z.array(HomeObjectSchema).optional(),
     circulars: z.array(CircularSchema).optional(),
     help: z.array(HelpHintSchema).optional(),
+    trayLetters: z.array(TrayLetterSchema).optional(),
+    doomsayers: z.array(DoomsayerSchema).optional(),
   })
   .strict();
 

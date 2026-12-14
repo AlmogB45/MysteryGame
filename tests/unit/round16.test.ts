@@ -144,3 +144,36 @@ describe('property and deeds (Law 7)', () => {
     }
   });
 });
+
+import { playDay } from './playthrough';
+
+describe('how he finds out (phase 3)', () => {
+  it('every anomaly comes, inside its window, on every save', () => {
+    const anomalies = content.vignettes.filter((v) => v.anomaly);
+    expect(anomalies.length).toBeGreaterThanOrEqual(8);
+    for (const seed of ['AN1', 'AN2', 'AN3']) {
+      const g = Game.newGame(content, seed, defaultFamily());
+      const came = new Map<string, number>();
+      while (g.day <= 32) {
+        for (const c of g.planFor().cases) if (c.vignette) came.set(c.vignette, g.day);
+        playDay(g);
+        if (g.sleep().gameOver) break;
+      }
+      for (const v of anomalies) {
+        const d = came.get(v.id);
+        expect(d, `${seed} ${v.id}`).toBeDefined();
+        expect(d!).toBeGreaterThanOrEqual(v.days[0]);
+        expect(d!).toBeLessThanOrEqual(v.days[1]);
+      }
+    }
+  });
+
+  it('the tray’s letters grow plainer; none names 379 before it has been opened; the street preacher is right', () => {
+    const letters = content.trayLetters;
+    expect(letters.length).toBe(5);
+    expect(letters[0]!.body).not.toMatch(/379/);
+    expect(letters.map((l) => l.body).join(' ')).toMatch(/winter of 379|the fever/i);
+    expect(content.doomsayers.size).toBeGreaterThanOrEqual(10);
+    expect(content.doomsayers.get(8)!.text).toMatch(/WARD C/);
+  });
+});

@@ -42,14 +42,45 @@ and harder to ignore; the truth through dialogue, document secrets, rule-breakin
   are pronounced dead and taken up); **the street doomsayers** whose ravings turn out true; more **day notices**;
   **deeds** with owners who may not exist; **Oske's tray** vague, its first letter opened only by breaking a rule.
 
-## Phase 2 — the desk (next)
-The clerk's booklet as **Map + Lawbook of eight laws** (with day notices), **property registration with deeds**,
-**forgeries under UV**, Oske's tray explained, and the Closing Act / dead-booklet market removed (closed numbers,
-the day-5 memo, the power-cut Closed List) in favour of the **Recording Act**.
+## Phase 2 — the desk (done)
+- **2a: the Recording Act** replaces the Closing Act: nothing in Anselbury takes effect until the Hall of Records has
+  written it down. No market in dead people's booklets: closed numbers, the day-5 memo, the power-cut Closed List
+  and their tests are gone. Days 5 and 11 teach the tray with Q booklets. **Oske's tray**, vaguely: *"Some matters
+  are above the counter… It is not that there is anything to hide. It is that there is more to it than one counter
+  can carry."* Nothing names 379.
+- **2b: the clerk's booklet** (`src/sim/rules/chapters.ts`): **Map · Laws · Notices · Forms · Office**. Eight law
+  headings (`content/rules/laws.yaml`, `law.1`…`law.8`), every standing clause numbered to its law (`law: n`);
+  temporary rules, memos, sanctions and exceptions under Notices; form pages under Forms; the office's own pages
+  under Office. The cross-referencing is unchanged.
+- **2c: day notices** (`content/rules/notices.yaml`): rules for a day or two, each pinned on the office board as a
+  red card (`pin`), two at a time. They close a district (Fennick 8–9, Varrow 18–23, Hallow 31–32), grant a grace
+  (Kessmoor 12–13, Saltmere 24–30), bar someone (the Coal Order 6–8, the Elders' Dole 11–13, the Mill Order 29–30),
+  or change a permit's printed condition (`workMin`, `visitMax`: work from 15 on 15–16; visits of 21 days on
+  19–20, of 7 on 32–33 — the card says otherwise; the notice is the law). The census drive and the power cut are pinned
+  too. The bot plays them all.
+- **2d: property and deeds (Law 7)**: a new everyday form from day 10, **Property Registration** (brown card) with
+  the **Deed of Sale** (cream card). Look the seller up at the terminal: a seller the Ledger does not know, or has
+  living at another address, cannot sell (`deed-unknown`, `deed-not-owner`); an unwitnessed deed, or one dated
+  after today, is not a deed. The deed's page answers only once the seller has been looked up (`Doc.checked`).
 
-## Phase 3 — how he finds out (next)
-A pool of **anomalies** drawn per save, scheduled to rise in intensity act by act, always enough of them; the
-reveal through dialogue, papers, liberties, After Hours and the Board.
+## Phase 3 — how he finds out (done)
+- **Anomalies that always come** (`anomaly: 1–4` on a vignette): eight people, two per act, each on a day the draw
+  picks inside its window and on its last day at the latest — a woman dead in Varrow on paper for a month; the Jubilee
+  Draw that only drew Lantern Row; a school report "withdrawn" the week *before*; a parcel slip signed by a cousin
+  dead in the cutting; a carter hired for Depot 9; a brother who recovered from the fever and was then recorded dead
+  of it; flowers left at the Rise Road chain from the far side; a seed order signed with **her** initial and maiden
+  name, *"for {protagonist}, Wednesdays, daffodils if there are any."*
+- **Taking liberties** (`content/story/liberties.yaml`): five sealed letters in Oske's tray, each for a few days.
+  Leave it (the rule) or open it (Scrutiny +3, a note on the board). They grow plainer: consignments to Depot 9 with
+  "no entry for persons in transit"; Varrow's recovered cases "entered DECEASED, transferred with the coal"; the
+  children above asking about their fathers ("AS AGREED. THE FEVER. — H.O."); the account for the winter of 379; an
+  unsent note in Oske's hand.
+- **The man with the sandwich board** on the corner by the kiosk (ten days): mad, everyone says. He painted Ward C
+  all winter with the blinds down. Everything he shouts is true.
+- **Varrow, now:** the quarantine notice says the Board registers the deaths and the remains are not released; the
+  people who recover are recorded dead and taken up.
+
+Tests: `tests/unit/round16.test.ts` (13).
 
 ## Problems found in the story, and suggestions
 1. **Why test for fever resistance before the fever?** Suggested (now canon): the fever came ashore at Saltmere

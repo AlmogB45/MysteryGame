@@ -57,6 +57,12 @@ export const TUNING = {
     carrySpring: 380,
     carryDamping: 34,
   },
+  /** Round 16: taking liberties. */
+  round16: {
+    /** Opening a sealed letter in the Deputy Registrar's tray. */
+    trayLetterScrutiny: 3,
+  },
+
 
   days: {
     /** Scripted quotas and procedural counts are scaled by this (fewer, deeper cases). */

@@ -253,3 +253,12 @@ Design: docs/ROUND15.md.
 - [x] The Archive deepens act by act; Drawer 0 (KEPT) and the Ledger's first fair copy of 372
 - [x] Text that didn't make sense fixed (B-159…B-161); screenshot tour of 33 parts; tests round15.test.ts
 
+## P16 — Round 16 (the story streamlined; the booklet; notices; deeds; how he finds out)
+Design: docs/ROUND16.md, docs/STORY_BIBLE.md.
+- [x] Canon: the Jubilee excursion, 379, nine years, older children, the Hall of Records, the Belvedere Gardens, the Draw
+- [x] The Recording Act; closed numbers removed; Oske's tray explained vaguely
+- [x] The booklet: Map, eight Laws, Notices, Forms, Office
+- [x] Day notices (closures, graces, sanctions, condition changes) pinned on the board
+- [x] Property Registration and deeds (Law 7), the seller looked up at the terminal
+- [x] Anomalies that always come; sealed letters in the tray; the street preacher; Varrow now
+

@@ -406,6 +406,8 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.txt(TRAY.centerX, TRAY.y, "OSKE'S TRAY", { face: 'label', size: 5, color: PAL.paperLight, align: 'center' }).setOrigin(0.5, 0);
     this.trayG = tray;
     this.coach.anchor('tray', TRAY.x - 2, TRAY.y - 2, TRAY.width + 4, TRAY.height + 4);
+    // Round 16: a sealed letter in the tray, some days. Leaving it is the rule; opening it is a liberty.
+    this.trayLetter();
     // Phone
     this.phone = this.add.image(96, 300, 'desk.phone').setOrigin(0, 0).setScale(0.8).setInteractive({ useHandCursor: true });
     this.phone.on('pointerup', () => this.answerPhone());
@@ -1523,6 +1525,74 @@ export class DeskScene extends BaseScene implements DeskHost {
   }
 
   /** Where something sits on screen (for thread ends and circles). */
+  /** The day's sealed letter in Oske's tray (Round 16, content/story/liberties.yaml), if there is one unread. */
+  private trayLetter(): void {
+    const day = this.sim.day;
+    const letter = services.content.trayLetters.find((l) => day >= l.days[0] && day <= l.days[1] && !this.sim.state.flags[`tray:${l.id}`]);
+    if (!letter) return;
+    const c = this.add.container(TRAY.x + 11, TRAY.y + 16).setDepth(RACK_DEPTH + 2);
+    const g = this.add.graphics();
+    g.fillStyle(0x000000, 0.25).fillRect(2, 2, 34, 20);
+    g.fillStyle(0xe8dcc0, 1).fillRect(0, 0, 34, 20);
+    g.lineStyle(1, 0x8a7a5a, 1).strokeRect(0.5, 0.5, 33, 19).lineBetween(0, 0, 17, 11).lineBetween(34, 0, 17, 11);
+    g.fillStyle(PAL.stampRed, 1).fillCircle(17, 11, 3);
+    c.add(g);
+    c.setSize(34, 20);
+    c.setInteractive(new Phaser.Geom.Rectangle(0, 0, 34, 20), (area: Phaser.Geom.Rectangle, x: number, y: number) => Phaser.Geom.Rectangle.Contains(area, x - c.displayOriginX, y - c.displayOriginY));
+    c.input!.cursor = 'pointer';
+    // (A paper dropped into the tray over it is not a click on it.)
+    let pressed = false;
+    c.on('pointerdown', () => (pressed = !this.held));
+    c.on('pointerup', () => {
+      if (pressed && !this.held && !this.hasOverlay()) this.offerTrayLetter(letter, c);
+      pressed = false;
+    });
+    this.tweens.add({ targets: c, y: c.y - 1, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+  }
+
+  private offerTrayLetter(letter: { id: string; title: string; body: string; learn: string[] }, env: Phaser.GameObjects.Container): void {
+    const box = this.add.container(0, 0).setDepth(3000);
+    const shade = this.add.rectangle(0, 0, 640, 360, 0x000000, 0.45).setOrigin(0, 0).setInteractive();
+    const g = this.add.graphics();
+    box.add([shade, g]);
+    const close = () => {
+      box.destroy();
+      this.setOverlay(null);
+    };
+    const card = (title: string, body: string, buttons: [string, () => void][]) => {
+      box.list.slice(2).forEach((o) => o.destroy());
+      const W = 320;
+      const t = this.txt(0, 0, body, { face: 'type', size: 7, color: PAL.ink, wrap: W - 32, lineSpacing: 2 });
+      const H = 40 + t.height + 34;
+      const x0 = 320 - W / 2,
+        y0 = Math.round(180 - H / 2);
+      g.clear();
+      g.fillStyle(0x000000, 0.3).fillRect(x0 + 3, y0 + 3, W, H);
+      g.fillStyle(0xeee4cc, 1).fillRect(x0, y0, W, H);
+      g.lineStyle(1, PAL.ink, 1).strokeRect(x0 + 0.5, y0 + 0.5, W - 1, H - 1);
+      box.add(this.txt(x0 + 16, y0 + 12, title.toUpperCase(), { face: 'label', size: 6, color: PAL.stampRed }));
+      t.setPosition(x0 + 16, y0 + 28);
+      box.add(t);
+      buttons.forEach(([label, fn], i) => box.add(this.button(x0 + 16 + i * 150, y0 + H - 24, label, fn, { w: 136, h: 16, size: 7, face: 'label', bg: PAL.paper, bgHover: PAL.paperLight, border: i === 1 ? PAL.stampRed : PAL.ink }).container));
+    };
+    this.setOverlay({ close });
+    card('A sealed letter in the tray', "Addressed to the Deputy Registrar, by hand. The counter does not open what goes in the tray. Nobody is looking.", [
+      ['Leave it', close],
+      [
+        'Open it (a liberty)',
+        () => {
+          this.sim.setFlag(`tray:${letter.id}`, 'opened');
+          this.sim.adjust('scrutiny', TUNING.round16.trayLetterScrutiny, 'opened a letter in the tray');
+          this.sim.learn(letter.learn);
+          this.sim.addNote({ id: `tray:${letter.id}`, kind: 'note', title: this.sim.text(letter.title), summary: this.sim.text(letter.body), day: this.sim.day, entities: letter.learn });
+          services.audio.sfx('sfx.paper', { volume: 0.6, rate: 0.9 });
+          env.destroy();
+          card(this.sim.text(letter.title), this.sim.text(letter.body), [['Put it back, resealed', close]]);
+        },
+      ],
+    ]);
+  }
+
   /** Where a pin goes for an end: the margin of an entry (fieldPinLocal), elsewhere its anchor. */
   private pinOf(r: XRef): { x: number; y: number } | null {
     if (r.kind !== 'field') return this.anchorOf(r);
