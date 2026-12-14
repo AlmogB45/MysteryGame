@@ -150,7 +150,7 @@ days:
             id: d10-permit
             roles: { subject: wexley }
             sealed: true
-            signature: { name: "for the Hall of Records — H. Oske", hand: clerk }
+            signature: { name: "Hall of Records — H. Oske", hand: clerk }
             values: { name: Celia Wexley, ledgerNo: OS 8841-0356, district: Corrow, expiry: 1.XII.388 }
         tutorial:
           - This permit carries the Deputy Registrar's name. Is it his hand?
