@@ -372,6 +372,28 @@ function handbookCheck(content: Content, c: Case, desk: Doc[], page: Resolved, e
     if (compareDates(pe, be) > 0) return finding(c, rs, `${entry.label}: ${v}, after the booklet's ${book.values.expiry}. No permit runs past its booklet.`, 'outlasts');
     return { result: 'consistent', text: `${entry.label}: ${v}, within the booklet's ${book.values.expiry}.` };
   }
+  if (page.attr === 'handbook-deed') {
+    const d = entry.doc;
+    const deed = d?.type === 'deed' ? d : desk.find((x) => x.type === 'deed' && !x.reference);
+    if (!deed || (d?.type !== 'deed' && d?.type !== 'permit_property')) return { result: 'wrong', text: '', hint: 'This page is about a deed: tie it to the seller, the witness or the date.' };
+    if (entry.attr === 'seller') {
+      if (!deed.checked?.includes('seller')) return { result: 'wrong', text: '', hint: 'Look the seller up at the terminal first, by name.' };
+      if (deed.sellerStatus === 'unknown') return finding(c, rs, `${v}: the Ledger has nobody of that name. Nobody of that name can sell a house.`, 'deed-unknown');
+      if (deed.sellerStatus === 'elsewhere') return finding(c, rs, `${v}: the Ledger has them living at another address. Not the owner of ${deed.values.propertyAddress}.`, 'deed-not-owner');
+      return { result: 'consistent', text: `${v}: the registered owner of ${deed.values.propertyAddress}.` };
+    }
+    if (entry.attr === 'witness') {
+      if (!v.replace(/[-—–\s]/g, '')) return finding(c, rs, 'Witnessed by nobody. A deed nobody witnessed is not a deed.', 'deed-unwitnessed');
+      return { result: 'consistent', text: `Witnessed by ${v}.` };
+    }
+    if (entry.attr === 'deedDate') {
+      const dd = parseOfficial(v);
+      if (!dd) return { result: 'wrong', text: '', hint: 'That date can’t be read.' };
+      if (compareDates(dd, today) > 0) return finding(c, rs, `Dated ${v}: after today. A deed cannot be signed in the future.`, 'deed-postdated');
+      return { result: 'consistent', text: `Dated ${v}: before today.` };
+    }
+    return { result: 'wrong', text: '', hint: 'Tie it to the deed’s seller, its witness, or its date.' };
+  }
   if (page.attr === 'handbook-closed') {
     if (!PLACE_ATTRS.has(entry.attr) || !v) return { result: 'wrong', text: '', hint: 'The notice is about where a permit takes the bearer: TO, or VISITING.' };
     const rule = content.ruleById.get(page.ref.slice(5));

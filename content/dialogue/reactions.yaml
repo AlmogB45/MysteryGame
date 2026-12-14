@@ -228,3 +228,19 @@ reactions:
       angry: ["Nobody tells you anything until you're stood at a window with a paper."]
       sad: ["She's on her own over there. She's on her own and I'm stood here with a paper."]
       neutral: ["When does the notice come down? Nobody knows. Right."]
+    deed-unknown:
+      funny: ["Sold a house by a man who doesn't exist. I should've known when he paid for the drinks."]
+      angry: ["Two hundred crowns! To a ghost!"]
+      sad: ["That was everything we had. Everything."]
+      neutral: ["I'll be going to the constable, then."]
+    deed-not-owner:
+      angry: ["He had the KEYS."]
+      sad: ["So we live nowhere. Again."]
+      neutral: ["I'll find out whose it is, then."]
+    deed-unwitnessed:
+      funny: ["One signature short of a house. Story of my life."]
+      neutral: ["I'll bring the witness. Cough and all."]
+    deed-postdated:
+      neutral: ["Today's date, then. Fine."]
+      angry: ["The bank said to date it forward!"]
+

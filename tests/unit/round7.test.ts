@@ -60,7 +60,8 @@ describe('the permits', () => {
         for (const c of plan.cases.filter((x) => !x.authored)) {
           expect(isPermitForm(c.form), `day ${day} ${c.form}`).toBe(true);
           expect(day, `${c.form} before its day`).toBeGreaterThanOrEqual(PERMIT_FROM_DAY[c.form as PermitForm]);
-          expect(c.docs.length, `day ${day} ${c.id}`).toBeLessThanOrEqual(2);
+          // (A property sale brings its deed; a census day's ration permit, the enumerator's return.)
+          expect(c.docs.length, `day ${day} ${c.id}`).toBeLessThanOrEqual(c.form === 'DR' || c.docs.some((d) => d.type === 'census_return') ? 3 : 2);
           expect(c.docs[0]!.type).toMatch(/^permit_/);
         }
       }
@@ -69,10 +70,12 @@ describe('the permits', () => {
 
   it('every permit kind has its page in the Handbook from the day it comes', () => {
     for (const [form, day] of Object.entries(PERMIT_FROM_DAY)) {
+      // (A property sale has no printed condition: its law is Law 7, a page of its own.)
+      if (form === 'DR') continue;
       const page = content.rules.find((r) => r.permit === form)!;
       expect(page, form).toBeDefined();
       expect(page.from).toBe(day);
-      expect(content.docTypeById.get(requestDoc({ form: form as PermitForm, docs: [{ id: 'x', type: `permit_${{ RP: 'residence', WP: 'work', VP: 'visit', PP: 'provision' }[form as PermitForm]}`, roles: {}, values: {}, stamps: [] }] })!.type)?.condition).toBeDefined();
+      expect(content.docTypeById.get(requestDoc({ form: form as PermitForm, docs: [{ id: 'x', type: `permit_${{ RP: 'residence', WP: 'work', VP: 'visit', PP: 'provision' }[form as Exclude<PermitForm, 'DR'>]}`, roles: {}, values: {}, stamps: [] }] })!.type)?.condition).toBeDefined();
     }
   });
 

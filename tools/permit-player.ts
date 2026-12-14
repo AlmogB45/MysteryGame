@@ -90,6 +90,13 @@ for (let s = 0; s < seeds; s++) {
         for (const r of rules.filter((r) => r.check === 'prefix')) pairs.push([{ kind: 'rule', ruleId: r.id }, F(permit.id, 'ledgerNo')]);
         for (const r of rules.filter((r) => r.id === 'core.seals')) pairs.push([{ kind: 'rule', ruleId: r.id }, F(permit.id, '_seal')]);
         if (book) pairs.push([F(permit.id, '_seal'), F(book.id, '_seal')]);
+        // Law 7 (Round 16): the seller looked up by name, then the deed's seller, witness and date tied to its page.
+        const deed = c.docs.find((d) => d.type === 'deed');
+        if (deed) {
+          shift.query({ name: deed.values.seller ?? '' });
+          for (const r of rules.filter((r) => r.check === 'deed')) for (const k of ['seller', 'witness', 'deedDate']) pairs.push([{ kind: 'rule', ruleId: r.id }, F(deed.id, k)]);
+          if (book) pairs.push([F(deed.id, 'name'), F(book.id, 'name')]);
+        }
         // Round 14: every permit under the lamp and the violet bulb, then tied to the pages about what they show;
         // its VALID UNTIL to the page on outlasting the booklet; where it goes to any notice that closes a district.
         if (g.hasTool('magnifier')) shift.light(permit.id, 'lamp');

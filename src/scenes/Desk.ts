@@ -43,7 +43,7 @@ import { Mutter, voiceForPerson, voiceForSpeaker, type Voice } from '../audio/vo
 import { isPermitForm, PERMIT_DOC, PERMIT_FORMS, PERMIT_FROM_DAY, requestLine } from '../sim/cases/permits';
 
 /** The permits' short names on the wall notice. */
-const PERMIT_SHORT = { RP: 'RESID.', WP: 'WORK', VP: 'VISIT', PP: 'PROV.' } as const;
+const PERMIT_SHORT = { RP: 'RESID.', WP: 'WORK', VP: 'VISIT', PP: 'PROV.', DR: 'DEEDS' } as const;
 import { DeskTools, type DeskHost } from '../ui/DeskTools';
 import { DeskMechanics } from '../ui/DeskMechanics';
 import { Coach } from '../ui/Coach';

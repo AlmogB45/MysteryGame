@@ -412,6 +412,11 @@ export class Shift {
 
   query(q: LedgerQuery): QueryResult {
     const res = this.game.ledger.query(q);
+    // A deed's seller, looked up by name (Round 16): the deed's page can now be tied to it.
+    if (q.name) {
+      const norm = (v: string) => v.replace(/\s+/g, '').toUpperCase();
+      for (const d of this.current?.docs ?? []) if (d.type === 'deed' && norm(d.values.seller ?? '') === norm(q.name) && !d.checked?.includes('seller')) (d.checked ??= []).push('seller');
+    }
     const restricted = res.restricted;
     const qclass = res.qclass;
     this.tick(restricted ? TUNING.shift.restrictedQueryMinutes : TUNING.shift.queryMinutes);
@@ -438,6 +443,8 @@ export class Shift {
     const norm = (v: string) => v.replace(/\s+/g, '').toUpperCase();
     const docs = this.current?.docs ?? [];
     if (q.name && !q.ledgerNo) {
+      // A deed's seller is the counter's own look-up too (Round 16).
+      if (docs.some((d) => d.type === 'deed' && norm(d.values.seller ?? '') === norm(q.name ?? ''))) return true;
       const host = docs.find((d) => d.values.host)?.values.host;
       return !!host && norm(host) === norm(q.name) && this.game.rules().some((r) => r.refer.includes('hostDead'));
     }

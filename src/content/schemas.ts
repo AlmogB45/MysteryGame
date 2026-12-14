@@ -162,7 +162,7 @@ export const RuleSchema = z.object({
   /** Round 16: a notice that changes a permit's condition for a day or two: the longest visit, the youngest worker. */
   visitMax: z.number().int().min(1).optional(),
   workMin: z.number().int().min(10).optional(),
-  check: z.enum(['map', 'prefix', 'altered', 'void', 'outlast', 'closed']).optional(),
+  check: z.enum(['map', 'prefix', 'altered', 'void', 'outlast', 'closed', 'deed']).optional(),
   /** A notice that closes districts to permits into them (`check: closed`, Round 14): district ids. */
   closedTo: z.array(z.string()).optional(),
   /** A sanction: requests on `form` from people born in the years `born` (and of `district`) are barred. */

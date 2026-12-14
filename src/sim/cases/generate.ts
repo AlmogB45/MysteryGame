@@ -87,7 +87,7 @@ const ERROR_FROM_DAY: Record<string, number> = { 'photo-other': 3, 'forged-seal'
  * common to every permit, and each permit's own (its printed condition). The booklet is the authority on
  * who the bearer is, so a disagreement between the two is always the permit's fault.
  */
-const PERMIT_WEIGHTS: [PermitForm, number][] = [['RP', 30], ['WP', 26], ['VP', 24], ['PP', 20]];
+const PERMIT_WEIGHTS: [PermitForm, number][] = [['RP', 30], ['WP', 26], ['VP', 24], ['PP', 20], ['DR', 14]];
 const PERMIT_OUTCOMES: [Stamp, number][] = [['APPROVE', 32], ['AMEND', 22], ['REJECT', 38], ['REFER', 8]];
 const PERMIT_COMMON: Record<'AMEND' | 'REJECT' | 'REFER', string[]> = {
   AMEND: ['permit-name', 'permit-ledgerNo', 'permit-birth', 'permit-prefix'],
@@ -95,7 +95,7 @@ const PERMIT_COMMON: Record<'AMEND' | 'REJECT' | 'REFER', string[]> = {
   REFER: ['qclass-id'],
 };
 /** Each permit's own condition broken (picked about half the time a permit is refused, so its rule matters). */
-const PERMIT_OWN: Record<PermitForm, string[]> = { RP: ['res-from', 'barred', 'quarantine'], WP: ['underage', 'barred'], VP: ['visit-long', 'quarantine'], PP: ['prov-district', 'barred', 'census-count'] };
+const PERMIT_OWN: Record<PermitForm, string[]> = { RP: ['res-from', 'barred', 'quarantine'], WP: ['underage', 'barred'], VP: ['visit-long', 'quarantine'], PP: ['prov-district', 'barred', 'census-count'], DR: ['deed-unknown', 'deed-not-owner', 'deed-unwitnessed', 'deed-postdated'] };
 /** One new kind of fault at a time: none of these before its day. */
 const PERMIT_ERROR_FROM_DAY: Record<string, number> = {
   'permit-ledgerNo': 2,
@@ -116,6 +116,11 @@ const PERMIT_ERROR_FROM_DAY: Record<string, number> = {
   outlasts: 8,
   void: 17,
   quarantine: 8,
+  // Round 16: property sales (Law 7), from the day the deeds come.
+  'deed-unknown': 10,
+  'deed-not-owner': 10,
+  'deed-unwitnessed': 10,
+  'deed-postdated': 10,
 };
 const TRADES: [string, string][] = [
   ['Pit hand', 'Kessmoor Colliery'],
@@ -653,7 +658,7 @@ export class CaseGenerator {
       // Day 1 is gentle: nobody is sent to the tray but the one Oske shows you.
       if (outcome === 'REFER' && day < 2 && !opts.outcome) outcome = 'REJECT';
       const rules = this.ctx().rules;
-      const shown = (e: string) => (e === 'barred' ? rules.some((r) => r.bar?.form === form) : e === 'unknown-place' ? rules.some((r) => r.check === 'map') : e === 'permit-prefix' ? rules.some((r) => r.check === 'prefix') : e === 'host-dead' ? rules.some((r) => r.refer.includes('hostDead')) : e === 'altered' ? rules.some((r) => r.check === 'altered') : e === 'void' ? rules.some((r) => r.check === 'void') : e === 'outlasts' ? rules.some((r) => r.check === 'outlast') : e === 'quarantine' ? rules.some((r) => r.check === 'closed') : true);
+      const shown = (e: string) => (e === 'barred' ? rules.some((r) => r.bar?.form === form) : e === 'unknown-place' ? rules.some((r) => r.check === 'map') : e === 'permit-prefix' ? rules.some((r) => r.check === 'prefix') : e === 'host-dead' ? rules.some((r) => r.refer.includes('hostDead')) : e === 'altered' ? rules.some((r) => r.check === 'altered') : e === 'void' ? rules.some((r) => r.check === 'void') : e === 'outlasts' ? rules.some((r) => r.check === 'outlast') : e === 'quarantine' ? rules.some((r) => r.check === 'closed') : e.startsWith('deed-') ? rules.some((r) => r.check === 'deed') : true);
       // A vignette says who comes (their age, their sex): no fault that would send someone else instead.
       const fits = (e: string) => !((e === 'underage' && opts.age && opts.age[0] >= this.ctx().params.workMin) || (e === 'barred' && (opts.age || opts.sex)) || ((e === 'res-from' || e === 'prov-district') && opts.values?.from) || ((e === 'altered' || e === 'outlasts') && form === 'VP') || (e === 'quarantine' && (opts.values?.to || opts.values?.visiting)) || (e === 'altered' && opts.values?.expiry));
       const open = (e: string) => (day >= (PERMIT_ERROR_FROM_DAY[e] ?? 0) && shown(e) && fits(e)) || opts.error === e;
@@ -735,6 +740,17 @@ export class CaseGenerator {
     throw new Error('No suitable citizen found');
   }
 
+  private civicNameCache: Map<string, number> | null = null;
+  /** How many people in the civic Ledger have each full name (Round 16: a deed's seller looked up by name). */
+  private civicNameCounts(): Map<string, number> {
+    if (!this.civicNameCache) {
+      const m = new Map<string, number>();
+      for (const r of this.pop.records) if (r.register === 'civic') m.set(`${r.given} ${r.surname}`, (m.get(`${r.given} ${r.surname}`) ?? 0) + 1);
+      this.civicNameCache = m;
+    }
+    return this.civicNameCache;
+  }
+
   private closedNamesCache: Set<string> | null = null;
   /** Full names the Ledger has closed (DECEASED, CLASS Q), as they would be written on a permit. */
   private closedNames(): Set<string> {
@@ -791,6 +807,7 @@ export class CaseGenerator {
     const values: Record<string, string> = { name: `${rec.given} ${rec.surname}`, ledgerNo: rec.ledgerNo, birth: formatOfficial(rec.birth) };
     const validFor = () => formatOfficial(addDays(today, rng.int(45, 700)));
     let vars: Record<string, string> = {};
+    let dealOwner: Citizen | null = null;
     switch (form) {
       case 'RP': {
         const dest = elsewhere();
@@ -838,6 +855,19 @@ export class CaseGenerator {
         values.expiry = validFor();
         break;
       }
+      case 'DR': {
+        // A property sale (Round 16): the seller is the house's registered owner, unless that is the fault, and
+        // the only person of that name in the Ledger, so a look-up finds them and nobody else.
+        const names = this.civicNameCounts();
+        dealOwner = this.adults(rng, undefined, today, (c, r) => c.id !== subject.id && names.get(`${r.given} ${r.surname}`) === 1 && !!r.address);
+        const orec = ctx.civic(dealOwner.id);
+        values.propertyAddress = orec?.address ?? '';
+        values.district = this.content.districtById.get(dealOwner.district)?.name ?? 'Ostrel';
+        values.seller = `${orec?.given ?? dealOwner.given} ${orec?.surname ?? dealOwner.surname}`;
+        values.expiry = validFor();
+        vars = { seller: values.seller, street: values.propertyAddress };
+        break;
+      }
     }
     // A vignette's own entries (an employer, a host, a place), and the lines that speak of them.
     if (opts.values) {
@@ -846,6 +876,10 @@ export class CaseGenerator {
     }
     const permit: Doc = { id: docId('pm'), type: PERMIT_DOC[form], roles: { subject: subject.id }, values, sealed: true, stamps: [] };
     const docs: Doc[] = [permit, idDoc];
+    // The deed the sale was made on (Round 16), after the booklet (a missing booklet takes the second place).
+    const witnesses = ['A. Coombe', 'R. Pell', 'M. Ashby', 'T. Garland', 'E. Lusk', 'J. Pryor'];
+    const deed: Doc | null = form === 'DR' ? { id: docId('dd'), type: 'deed', roles: { subject: subject.id }, values: { seller: values.seller ?? '', name: values.name as string, propertyAddress: values.propertyAddress ?? '', district: values.district ?? '', price: `${rng.int(40, 400)} crowns`, deedDate: formatOfficial(addDays(today, -rng.int(2, 40))), witness: rng.pick(witnesses) }, sealed: true, stamps: [], sellerStatus: 'owner' } : null;
+    if (deed) docs.push(deed);
     // The census drive: the enumerator's return for the address, the household he counted there.
     if (form === 'PP' && this.censusDay(day)) {
       const n = Number(values.household ?? '1');
@@ -921,6 +955,40 @@ export class CaseGenerator {
       }
       case 'missing-id':
         docs.splice(1, 1);
+        break;
+      case 'deed-unknown': {
+        // A seller the Ledger has never heard of: a name from the Lamb and Flag.
+        if (!deed) return null;
+        const names = this.civicNameCounts();
+        let n = '';
+        for (let k = 0; k < 60 && (!n || names.has(n)); k++) n = `${rng.pick(rng.chance(0.5) ? this.content.populationNames.female : this.content.populationNames.male)} ${rng.pick(this.content.populationNames.common)}`;
+        if (!n || names.has(n)) return null;
+        values.seller = n;
+        deed.values.seller = n;
+        deed.sellerStatus = 'unknown';
+        break;
+      }
+      case 'deed-not-owner': {
+        // A real person, selling a house the Ledger has someone else living in.
+        if (!deed || !dealOwner) return null;
+        const owner = dealOwner;
+        const other = this.adults(rng, undefined, today, (c, r) => c.id !== subject.id && c.id !== owner.id && !!r.address && r.address !== ctx.civic(owner.id)?.address);
+        const orec = ctx.civic(other.id);
+        if (!orec?.address) return null;
+        values.propertyAddress = orec.address;
+        deed.values.propertyAddress = orec.address;
+        values.district = this.content.districtById.get(other.district)?.name ?? values.district ?? '';
+        deed.values.district = values.district as string;
+        deed.sellerStatus = 'elsewhere';
+        break;
+      }
+      case 'deed-unwitnessed':
+        if (!deed) return null;
+        deed.values.witness = '—';
+        break;
+      case 'deed-postdated':
+        if (!deed) return null;
+        deed.values.deedDate = formatOfficial(addDays(today, rng.int(2, 30)));
         break;
       case 'altered': {
         // Run out, and one figure of the year made a figure more: ink on ink, heavier, and under the lamp the old one shows.

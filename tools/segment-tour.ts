@@ -93,6 +93,8 @@ const shots: [string, (p: Page) => Promise<void>][] = [
       await serveCase(p, 'VP', 'REJECT', 'quarantine');
     },
   ],
+  ['12b-desk-deed', async (p) => void (await session(p, 12, 'Desk'), await serveCase(p, 'DR', 'REJECT', 'deed-unknown'))],
+  ['12c-desk-notices', async (p) => void (await session(p, 15, 'Desk'), await serveCase(p, 'WP', 'APPROVE', null))],
   [
     '13-desk-pen',
     async (p) => {

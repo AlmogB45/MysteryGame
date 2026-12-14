@@ -1242,6 +1242,9 @@ export const IMAGE_GENERATORS: Record<string, ImageGen> = {
   'doc.permit_work': permitStock(0xb8862a, 'hammer'),
   'doc.permit_visit': permitStock(0xb05868, 'door'),
   'doc.permit_prov': permitStock(0x4a6a9a, 'loaf'),
+  // Round 16: a property sale — the registration card (brown) and the deed (cream).
+  'doc.permit_deed': permitStock(0x8a6a3a, 'house'),
+  'doc.deed': permitStock(0xc8b48a, 'house'),
   'doc.manifest': docManifest,
   'portrait.parts': portraitParts,
   ...Object.fromEntries(Object.keys(NAMED_PORTRAITS).map((id) => [`portrait.${id}`, namedPortrait(id)])),

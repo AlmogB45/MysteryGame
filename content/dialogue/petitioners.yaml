@@ -52,6 +52,10 @@ petitionerLines:
       - A visitation permit. I'm going to stay with {@host} in {@newDistrict}.
       - "My {@relation} is poorly in {@newDistrict}. {@host}'s putting me up."
       - Only a visit. {@newDistrict}. I'll be back before you know it.
+    DR:
+      - I've bought a house. Well, two rooms and a yard. The deed's here; it needs registering.
+      - "{@seller} sold me the house on {@street}. They said bring the deed to you."
+      - It's the house. My father's money, finally. The deed and the form.
     PP:
       - My provision permit. I can't draw rations without it.
       - Ration permit. The depot sent me back for the stamp.
@@ -242,6 +246,16 @@ petitionerLines:
       - "My mother's there on her own. How am I meant to get to her now?"
       - "I've a job there from Monday. Nobody said anything about a notice."
       - "The wireless says there's no cause for alarm. The notice says I can't go. Which is it?"
+    deed-unknown:
+      - "I met him in the Lamb and Flag. He had the deed in his coat. He seemed very respectable."
+      - "He said he'd been away. That's why nobody knew him. I paid him in notes."
+    deed-not-owner:
+      - "He said it was his mother's house and she'd left it him. It's not his? Then whose is it?"
+      - "He had the keys! He let me in! You don't have the keys to a house that isn't yours."
+    deed-unwitnessed:
+      - "The witness was coming. He had a cough. We thought it didn't matter if we both signed."
+    deed-postdated:
+      - "We dated it for when the money clears. That's normal, isn't it? Isn't it?"
     host-dead:
       - "My aunt. Her name was on a depot slip that came to my shop by mistake last month. Her signature. The office says she died in 379. I want to go and see."
       - "He's my brother. The Ledger says he died in 379. Then who signed for forty sacks of seed potatoes at the Spur sidings in January? It's his hand. I grew up with that hand."

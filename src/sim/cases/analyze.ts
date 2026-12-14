@@ -44,6 +44,7 @@ export const FORM_DOC: Record<string, string> = {
   WP: 'permit_work',
   VP: 'permit_visit',
   PP: 'permit_provision',
+  DR: 'permit_property',
 };
 
 /** Streets moved from Ostrel to Hallow Junction in the boundary redraw of 380. */
@@ -296,6 +297,13 @@ export function analyzeCase(c: Pick<Case, 'form' | 'docs' | 'people' | 'petition
  * Quieting (dead, Class Q): the Closing Act's check (docs/ROUND9.md §1).
  */
 /** The one person of this full name in the civic Ledger, if the Ledger has them DECEASED and CLASS Q. */
+/** A deed's seller in the civic Ledger (Round 16): nobody of that name, the owner of the house, or someone living elsewhere. */
+export function sellerStanding(ctx: Pick<AnalysisContext, 'pop' | 'civic'>, name: string, address: string): 'owner' | 'elsewhere' | 'unknown' {
+  const found = ctx.pop.records.filter((r) => r.register === 'civic' && `${r.given} ${r.surname}` === name.trim()).map((r) => ctx.civic(r.citizenId) ?? r);
+  if (!found.length) return 'unknown';
+  return found.some((r) => r.address === address) ? 'owner' : 'elsewhere';
+}
+
 export function closedByName(ctx: Pick<AnalysisContext, 'pop' | 'civic'>, name: string): LedgerRecord | null {
   let found: LedgerRecord | null = null;
   for (const base of ctx.pop.records) {
@@ -437,6 +445,7 @@ function formChecks(form: FormCode, req: Doc, c: Pick<Case, 'docs' | 'people'>, 
     case 'PP':
     case 'WP':
     case 'VP':
+    case 'DR':
       permitChecks(form, req, docs, ctx, issues);
       break;
   }
@@ -496,6 +505,23 @@ function permitChecks(form: FormCode, permit: Doc, docs: Doc[], ctx: AnalysisCon
       const a = underAge(born, ctx.today, ctx.params.workMin);
       if (!a?.under) break;
       issues.push({ kind: 'underage', severity: 'substantive', refs: [`${permit.id}.birth`, cond, 'calendar', ...rule], text: `Born ${born}: ${a.age} years old today. A Work Permit wants ${ctx.params.workMin}.`, wrong: `${permit.id}.birth`, alsoWrong: [...(id ? [`${id.id}.birth`] : []), `${permit.id}._form`], truth: null, sources: [cond, 'calendar', ...rule, ...(id ? [id.id] : []), ...(permit.roles.subject ? [`ledger:${permit.roles.subject}`] : [])] });
+      break;
+    }
+    case 'DR': {
+      // A property sale (Round 16, Law 7): the seller as the Ledger has them, the witness, the date.
+      const deed = docs.find((d) => d.type === 'deed');
+      const page = rulesWhere(ctx, (r) => r.check === 'deed');
+      if (!deed || !page.length) break;
+      const standing = sellerStanding(ctx, deed.values.seller ?? '', deed.values.propertyAddress ?? '');
+      if (standing === 'unknown')
+        issues.push({ kind: 'deed-unknown', severity: 'substantive', refs: [`${deed.id}.seller`, ...page], text: `The deed's seller, ${deed.values.seller}, is nobody the Ledger knows.`, wrong: `${deed.id}.seller`, truth: null, sources: [...page, 'ledger:search'] });
+      else if (standing === 'elsewhere')
+        issues.push({ kind: 'deed-not-owner', severity: 'substantive', refs: [`${deed.id}.seller`, ...page], text: `${deed.values.seller} is not the registered owner of ${deed.values.propertyAddress}.`, wrong: `${deed.id}.seller`, truth: null, sources: [...page, 'ledger:search'] });
+      if (!(deed.values.witness ?? '').replace(/[-—–\s]/g, ''))
+        issues.push({ kind: 'deed-unwitnessed', severity: 'substantive', refs: [`${deed.id}.witness`, ...page], text: 'The deed is not witnessed.', wrong: `${deed.id}.witness`, truth: null, sources: [...page, deed.id] });
+      const dd = parseOfficial(deed.values.deedDate ?? '');
+      if (dd && compareDates(dd, ctx.today) > 0)
+        issues.push({ kind: 'deed-postdated', severity: 'substantive', refs: [`${deed.id}.deedDate`, 'calendar', ...page], text: `The deed is dated ${deed.values.deedDate}, after today.`, wrong: `${deed.id}.deedDate`, truth: null, sources: [...page, 'calendar'] });
       break;
     }
     case 'VP': {

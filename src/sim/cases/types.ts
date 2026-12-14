@@ -7,7 +7,7 @@ export type Stamp = 'APPROVE' | 'AMEND' | 'REJECT' | 'REFER' | 'SEAL' | 'HERON';
 export const BASIC_STAMPS: Stamp[] = ['APPROVE', 'AMEND', 'REJECT', 'REFER'];
 
 /** Request forms (the story's papers) and, from Round 7, the four permits of everyday business. */
-export type FormCode = 'L-12' | 'R-3' | 'D-1' | 'P-4' | 'Q-9' | 'M-7' | 'RR-1' | 'STORY' | 'RP' | 'WP' | 'VP' | 'PP';
+export type FormCode = 'L-12' | 'R-3' | 'D-1' | 'P-4' | 'Q-9' | 'M-7' | 'RR-1' | 'STORY' | 'RP' | 'WP' | 'VP' | 'PP' | 'DR';
 
 export interface StampMark {
   stamp: Stamp;
@@ -55,6 +55,10 @@ export interface Doc {
   overwritten?: Record<string, string>;
   /** Cancelled by its office: VOID in UV ink (Round 14). */
   voided?: boolean;
+  /** Round 16: a deed's seller, as the Ledger has them (set when the deed is drawn up; shown once looked up). */
+  sellerStatus?: 'owner' | 'elsewhere' | 'unknown';
+  /** Round 16: what the clerk has looked up at the terminal for this paper this case (`seller`). */
+  checked?: string[];
   /** Which lights the clerk has held this paper under, this case (Round 14; not saved). */
   lit?: ('lamp' | 'uv')[];
   /** Carbon impression recoverable by scrubbing. */
@@ -115,7 +119,12 @@ export type IssueKind =
   /** Round 14: a permit dated to run past the bearer's booklet. */
   | 'outlasts'
   /** Round 14: a permit into a district a notice has closed (the Varrow quarantine). */
-  | 'quarantine';
+  | 'quarantine'
+  /** Round 16: a deed whose seller the Ledger does not know, or shows living elsewhere; unwitnessed; dated after today. */
+  | 'deed-unknown'
+  | 'deed-not-owner'
+  | 'deed-unwitnessed'
+  | 'deed-postdated';
 
 export type Severity = 'clerical' | 'substantive' | 'restricted';
 

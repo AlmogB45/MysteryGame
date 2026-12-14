@@ -6,7 +6,7 @@
  */
 import { compareDates, diffDays, parseOfficial, type GameDate } from '../calendar/calendar';
 
-export const PERMIT_FORMS = ['RP', 'WP', 'VP', 'PP'] as const;
+export const PERMIT_FORMS = ['RP', 'WP', 'VP', 'PP', 'DR'] as const;
 export type PermitForm = (typeof PERMIT_FORMS)[number];
 
 export function isPermitForm(form: string): form is PermitForm {
@@ -19,10 +19,12 @@ export const PERMIT_DOC: Record<PermitForm, string> = {
   WP: 'permit_work',
   VP: 'permit_visit',
   PP: 'permit_provision',
+  // Round 16: a property sale, recorded on a deed (Law 7).
+  DR: 'permit_property',
 };
 
 /** The day each kind first comes to the window (one new paper at a time). */
-export const PERMIT_FROM_DAY: Record<PermitForm, number> = { RP: 1, WP: 2, VP: 3, PP: 4 };
+export const PERMIT_FROM_DAY: Record<PermitForm, number> = { RP: 1, WP: 2, VP: 3, PP: 4, DR: 10 };
 
 /** Work: the bearer must be this old on the day of issue. */
 export const WORK_MIN_AGE = 16;
@@ -92,6 +94,8 @@ export function requestLine(form: string, v: Record<string, string>): string {
       return `To visit ${v.host ? `${v.host} in ` : ''}${v.visiting ?? '?'}, ${v.from ?? '?'} to ${v.expiry ?? '?'}.`;
     case 'PP':
       return `To draw rations in ${v.district ?? '?'} for a household of ${v.household ?? '?'}.`;
+    case 'DR':
+      return `To register the purchase of ${v.propertyAddress ?? '?'}, ${v.district ?? '?'}, from ${v.seller ?? '?'}.`;
     default:
       return '';
   }

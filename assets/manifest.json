@@ -407,6 +407,15 @@
       "status": "placeholder"
     },
     {
+      "key": "doc.deed",
+      "kind": "image",
+      "file": "img/doc_deed.png",
+      "width": 196,
+      "height": 128,
+      "notes": "Round 16: Deed of Sale (cream card).",
+      "status": "placeholder"
+    },
+    {
       "key": "doc.form",
       "kind": "image",
       "file": "img/doc_form.png",
@@ -476,6 +485,15 @@
       "width": 300,
       "height": 220,
       "notes": "Newsprint (headline at runtime).",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.permit_deed",
+      "kind": "image",
+      "file": "img/doc_permit_deed.png",
+      "width": 196,
+      "height": 128,
+      "notes": "Round 16: Property Registration card (brown, house emblem).",
       "status": "placeholder"
     },
     {

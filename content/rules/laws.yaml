@@ -65,3 +65,17 @@ rules:
     title: "Law 8 · Matters above the counter"
     short: "Anything marked Q, sealed, or that the Ledger will not show: the Deputy Registrar's tray, unread."
     text: The counter does not decide these, does not open them, and does not ask.
+
+  # Law 7's clause: what makes a deed lawful (tie the seller, the witness or the date to it).
+  - id: deed.lawful
+    from: 10
+    section: Papers
+    law: 7
+    title: A lawful deed
+    short: "Seller looked up and the registered owner; witnessed; dated no later than today."
+    text: |
+      Look the seller up at the terminal, by name (the counter's own look-up). A seller the Ledger does not know cannot sell; a seller the Ledger has living at another address is not the owner. Either way: CONTESTED.
+      A deed with no witness, or dated after today, is not a deed. Tie the seller, the witness or the date to this page.
+    check: deed
+    memo: { author: H. Oske, date: 11.III.388 }
+
