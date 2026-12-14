@@ -97,3 +97,11 @@ Then read `docs/ROADMAP.md` and `docs/DECISIONS.md`, run `git log --oneline -30`
 
 ## Debug (dev builds only)
 F1 overlay (meters, day, flags, seed) · F2 scene/day jumper · F3 reveal truths on current case · F4 set meters · `window.__ledger` exposes the `Game` facade and scene jumps for Playwright.
+
+## TO-DO (open after Round 16, phase 4 — keep this list current)
+1. **Verify phase 4 in full**: run `npm run test:e2e` and the sweep (`npx playwright test --grep @sweep`) — after the spoken request and the letter-as-paper change only `round8`, `deskfeel` and `round13` specs were run. Then a full `npx tsx tools/segment-tour.ts` (shots `12d-desk-letter-on-desk`, `12e-desk-letter-examined`, `06b-street-doomsayer` are new).
+2. **Strings out of the Desk**: the letter's cards (*For the Deputy Registrar…*, *Put it down*, *Open it (a liberty)*, *Tuck it back…*) and the toast *Into the tray, unopened.* are hardcoded in `Desk.ts` (`examineLetter`/`offerTrayLetter`/`deliverLetter`); move them to `content/strings/en.yaml` (`t()`) or `liberties.yaml`.
+3. **The spoken request for story forms**: `requestSpeech()` covers RP/WP/VP/PP/DR only; authored forms (L-12, Q-9, census…) rely on `petitioner.purpose` alone — check each story case's purpose says plainly what is asked, or add a line per form.
+4. **Story follow-ups from docs/ROUND16.md "Problems found"**: (5) a line from Oske that the Varrow quarantine of 388 echoes 379; (7) Hallow Junction's chosen children changing onto the 6:10 special — not yet written anywhere; (3) re-read for any remaining "letters from the dead" addressed to the living (only misroutings are canon).
+5. **The letter on a replayed day**: plans are cached per day and the desk replays a day from its start, so a letter delivered/opened and then the day restarted (quit mid-shift) shows again; harmless but check the Scrutiny isn't added twice.
+6. **Deploy** (`npm run deploy:pages`) only when the maintainer asks — Round 16 has been pushed but not deployed.
