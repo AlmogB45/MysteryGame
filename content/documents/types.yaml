@@ -419,6 +419,12 @@ docTypes:
     body: { x: 28, y: 36, w: 134, face: type, size: 6.5 }
     fields: []
   # Round 14: the day's circular (content/story/circulars.yaml).
+  # Round 16: a letter for the Deputy Registrar, among the day's papers: into his tray, or (a liberty) opened.
+  - id: tray_letter
+    title: For the Deputy Registrar
+    stock: doc.envelope
+    body: { x: 8, y: 36, w: 68, face: hand, size: 6 }
+    fields: []
   - id: circular
     title: Circular
     stock: doc.slip

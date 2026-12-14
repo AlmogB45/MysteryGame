@@ -40,7 +40,7 @@ import { docType, requestDoc } from '../sim/cases/analyze';
 import { handbookShows } from '../sim/cases/handbook';
 import { Rng } from '../sim/rng/rng';
 import { Mutter, voiceForPerson, voiceForSpeaker, type Voice } from '../audio/voice';
-import { isPermitForm, PERMIT_DOC, PERMIT_FORMS, PERMIT_FROM_DAY, requestLine } from '../sim/cases/permits';
+import { isPermitForm, PERMIT_DOC, PERMIT_FORMS, PERMIT_FROM_DAY, requestSpeech } from '../sim/cases/permits';
 
 /** The permits' short names on the wall notice. */
 const PERMIT_SHORT = { RP: 'RESID.', WP: 'WORK', VP: 'VISIT', PP: 'PROV.', DR: 'DEEDS' } as const;
@@ -261,6 +261,8 @@ export class DeskScene extends BaseScene implements DeskHost {
       if (!this.shift.references.get('')?.some((r) => r.id === d.id)) this.shift.receive(d, true);
       // The day's circular comes folded, on the mat at the right, out of the way of the day's papers (Round 14).
       if (d.type === 'circular') this.placeDoc({ ...d, reference: true, persistent: true }, 404, 316, false).fold(true, false);
+      // A letter for Oske (Round 16): on the mat right of the permit, where nothing else lands, waiting to go up to him.
+      else if (d.type === 'tray_letter') this.placeDoc({ ...d, reference: true, persistent: true }, 366, 296, false);
       else this.placeDoc({ ...d, reference: true, persistent: true }, 156 + i * 150, 150 + i * 12, false);
     });
 
@@ -407,8 +409,6 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.txt(TRAY.centerX, TRAY.y, "OSKE'S TRAY", { face: 'label', size: 5, color: PAL.paperLight, align: 'center' }).setOrigin(0.5, 0);
     this.trayG = tray;
     this.coach.anchor('tray', TRAY.x - 2, TRAY.y - 2, TRAY.width + 4, TRAY.height + 4);
-    // Round 16: a sealed letter in the tray, some days. Leaving it is the rule; opening it is a liberty.
-    this.trayLetter();
     // Phone
     this.phone = this.add.image(96, 300, 'desk.phone').setOrigin(0, 0).setScale(0.8).setInteractive({ useHandCursor: true });
     this.phone.on('pointerup', () => this.answerPhone());
@@ -744,14 +744,23 @@ export class DeskScene extends BaseScene implements DeskHost {
   private arrive(c: Case): void {
     this.deskState = 'serving';
     if (c.petitioner) {
-      this.say([timelyGreeting(c.petitioner.greet, this.shift.clock), c.petitioner.purpose, c.petitioner.bribe ? c.petitioner.bribeLine : ''].filter(Boolean).join(' '));
+      // Round 16: no tag on the counter. They say who they are and what they want; then, plainly, the request
+      // itself (a moment later, in its own bubble, so a long story doesn't bury it). ASK has them say it again.
+      const first = [timelyGreeting(c.petitioner.greet, this.shift.clock), c.petitioner.purpose, c.petitioner.bribe ? c.petitioner.bribeLine : ''].filter(Boolean).join(' ');
+      const plain = this.requestSaid(c);
+      this.say(first);
+      this.asked = 0;
+      if (plain) {
+        const token = this.speechToken;
+        this.time.delayedCall(16 * first.length + 1700, () => token === this.speechToken && this.shift.current === c && this.deskState === 'serving' && this.say(plain));
+      }
       this.askBtn?.container.destroy();
-      if (c.petitioner.ask.length) this.askBtn = this.button(222, 104, 'ASK', () => this.ask(c), { w: 30, h: 12, size: 6, face: 'label', bg: PAL.paper, bgHover: PAL.paperLight, border: PAL.ink });
+      this.askBtn = this.button(222, 104, 'ASK', () => this.ask(c), { w: 30, h: 12, size: 6, face: 'label', bg: PAL.paper, bgHover: PAL.paperLight, border: PAL.ink });
+      this.coach.anchor('ticket', 220, 102, 34, 16);
       if (c.petitioner.bribe) this.showEnvelope(c.petitioner.bribe);
     }
     const req = c.docs.find((d) => d.type.startsWith('form_')) ?? c.docs[0];
     const rest = c.docs.filter((d) => d !== req).sort((a, b) => this.area(b) - this.area(a));
-    this.showTicket(c);
     // A permit and its booklet (Round 7): the permit low on the left, the booklet high on the right, neither
     // hiding a word of the other. The permit first, then (a beat later) the booklet.
     if (req && isPermitForm(c.form) && rest.length <= 1) {
@@ -781,39 +790,10 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.time.delayedCall(500, () => this.coach.offer(lessons[c.id] ?? 'desk.thread'));
   }
 
-  /**
-   * The request, on a tag on the counter: which permit (its colour) and what it is for, in one line. The
-   * clerk knows what is wanted before reading a word of the papers (click it to hear it again).
-   */
-  private showTicket(c: Case): void {
-    this.ticket?.destroy();
-    this.ticket = null;
-    const req = requestDoc(c) ?? c.docs.find((d) => d.type.startsWith('form_')) ?? c.docs[0];
-    if (!req) return;
-    const t = docType(services.content, req);
-    const line = requestLine(c.form, req.values) || (t?.title ? 'Read the request.' : '');
-    const W = 236;
-    const k = this.add.container(16, 123).setDepth(40);
-    const g = this.add.graphics();
-    g.fillStyle(0x000000, 0.3).fillRect(2, 2, W, 18);
-    g.fillStyle(0xf2ead4, 1).fillRect(0, 0, W, 18);
-    g.lineStyle(1, PAL.paperShadow, 1).strokeRect(0.5, 0.5, W - 1, 17);
-    const tint = t?.tint ? parseInt(t.tint.slice(1), 16) : PAL.paperDark;
-    g.fillStyle(tint, 1).fillRect(1, 1, 6, 16);
-    // the string hole of a luggage tag
-    g.fillStyle(PAL.woodDark, 1).fillCircle(W - 6, 9, 1.6);
-    const head = this.txt(11, 1.5, `REQUEST · ${(t?.title ?? 'papers').toUpperCase()}`, { face: 'label', size: 5, color: PAL.inkSoft });
-    const body = this.txt(11, 8.5, line, { face: 'ui', size: 6, color: PAL.ink });
-    fitLabel(head, W - 24, 7);
-    fitLabel(body, W - 20, 8);
-    k.add([g, head, body]);
-    k.setSize(W, 18).setInteractive(new Phaser.Geom.Rectangle(0, 0, W, 18), (area: Phaser.Geom.Rectangle, x: number, y: number) => Phaser.Geom.Rectangle.Contains(area, x - k.displayOriginX, y - k.displayOriginY));
-    k.input!.cursor = 'pointer';
-    k.on('pointerup', () => c.petitioner && this.deskState === 'serving' && this.say(c.petitioner.purpose));
-    k.setAlpha(0).setY(116);
-    this.tweens.add({ targets: k, alpha: 1, y: 123, duration: 260, delay: 150, ease: 'Back.easeOut' });
-    this.ticket = k;
-    this.coach.anchor('ticket', 14, 121, W + 4, 22);
+  /** What the request comes to, as they say it (Round 16: the tag on the counter is gone). */
+  private requestSaid(c: Case): string {
+    const req = requestDoc(c);
+    return req ? this.sim.text(requestSpeech(c.form, req.values)) : '';
   }
 
   /** His pencil on a scrap tucked into the corner of the window glass. One at a time. */
@@ -834,11 +814,26 @@ export class DeskScene extends BaseScene implements DeskHost {
     return img ? { w: img.width, h: img.height } : { w: 0, h: 0 };
   }
 
+  /** How many times ASK has been pressed for this person (Round 16). */
+  private asked = 0;
+  /** Bumped by each new line at the window, so a delayed line knows it has been overtaken. */
+  private speechToken = 0;
+
+  /**
+   * ASK (Round 16): first, they say again what they want; then, if there is more to it, why the papers are as
+   * they are (the old ASK); after that, the request again.
+   */
   private ask(c: Case): void {
-    const line = c.petitioner?.ask.shift();
-    if (line) this.say(line);
-    if (!c.petitioner?.ask.length) this.askBtn?.setDisabled(true);
-    this.shift.tick(2);
+    this.asked++;
+    this.speechToken++;
+    const why = c.petitioner?.ask[0];
+    if (this.asked === 2 && why) {
+      c.petitioner!.ask.shift();
+      this.say(why);
+      this.shift.tick(2);
+      return;
+    }
+    this.say([c.petitioner?.purpose, this.requestSaid(c)].filter(Boolean).join(' '));
   }
 
   /**
@@ -849,6 +844,8 @@ export class DeskScene extends BaseScene implements DeskHost {
   private speechTone: string | null = null;
 
   private say(text: string, aside = false, tone?: string): void {
+    // Whatever is said now overtakes a line still waiting to be said (the request, Round 16).
+    this.speechToken++;
     this.speechTone = tone ?? null;
     this.speechTyping?.remove();
     this.speechTyping = null;
@@ -1001,7 +998,7 @@ export class DeskScene extends BaseScene implements DeskHost {
       if (Math.abs(dx - v.x) + Math.abs(dy - v.y) > 1) this.dragMoved = true;
       // Moves from exactly where it was taken hold of (Phaser keeps the grab offset).
       v.setPosition(Phaser.Math.Clamp(dx, -v.vw + 30, 610), Phaser.Math.Clamp(dy, 0, 340));
-      this.trayG.setAlpha(this.isRequest(v) && TRAY.contains(p.worldX, p.worldY) ? 0.6 : 1);
+      this.trayG.setAlpha((this.isRequest(v) || v.doc.type === 'tray_letter') && TRAY.contains(p.worldX, p.worldY) ? 0.6 : 1);
     });
     v.on('dragend', (p: Phaser.Input.Pointer) => {
       v.setLifted(false);
@@ -1014,6 +1011,8 @@ export class DeskScene extends BaseScene implements DeskHost {
         v.destroy();
         return;
       }
+      // A letter for Oske dropped in his tray (Round 16): delivered, unread.
+      if (v.doc.type === 'tray_letter' && TRAY.contains(p.worldX, p.worldY)) return this.deliverLetter(v);
       services.audio.sfx('sfx.paper_slide', { volume: 0.25 });
       // The request dropped in Oske's tray: not mine to decide.
       if (this.isRequest(v) && TRAY.contains(p.worldX, p.worldY) && this.deskState === 'serving') this.toTray();
@@ -1021,6 +1020,8 @@ export class DeskScene extends BaseScene implements DeskHost {
     // A click (no drag) on an entry: one end of a thread, or the other end; with the pen, a circle.
     v.on('pointerup', (p: Phaser.Input.Pointer) => {
       if (this.dragMoved || this.held || this.pressing || p.rightButtonReleased() || v.folded) return;
+      // A letter for Oske, picked up and looked at (Round 16).
+      if (v.doc.type === 'tray_letter' && !this.pen && !this.comparing && !this.hasOverlay()) return this.examineLetter(v);
       const l = this.local(v, p.worldX, p.worldY);
       const f = v.fieldAt(l.x, l.y);
       if (f) this.endPointUp({ kind: 'field', docId: v.doc.id, field: f });
@@ -1137,10 +1138,10 @@ export class DeskScene extends BaseScene implements DeskHost {
     return !!this.threadStart;
   }
 
-  /** The request tag on the counter: what it says (null when there is none). */
+  /** The request as the person at the window says it (Round 16: there is no tag on the counter any more). */
   testTicket(): string | null {
-    const t = this.ticket?.list.filter((o): o is Phaser.GameObjects.Text => o instanceof Phaser.GameObjects.Text).map((o) => o.text);
-    return t?.length ? t.join(' | ') : null;
+    const c = this.shift.current;
+    return c ? this.requestSaid(c) || null : null;
   }
 
   testCompare(on?: boolean): boolean {
@@ -1526,32 +1527,16 @@ export class DeskScene extends BaseScene implements DeskHost {
   }
 
   /** Where something sits on screen (for thread ends and circles). */
-  /** The day's sealed letter in Oske's tray (Round 16, content/story/liberties.yaml), if there is one unread. */
-  private trayLetter(): void {
-    const day = this.sim.day;
-    const letter = services.content.trayLetters.find((l) => day >= l.days[0] && day <= l.days[1] && !this.sim.state.flags[`tray:${l.id}`]);
-    if (!letter) return;
-    const c = this.add.container(TRAY.x + 11, TRAY.y + 16).setDepth(RACK_DEPTH + 2);
-    const g = this.add.graphics();
-    g.fillStyle(0x000000, 0.25).fillRect(2, 2, 34, 20);
-    g.fillStyle(0xe8dcc0, 1).fillRect(0, 0, 34, 20);
-    g.lineStyle(1, 0x8a7a5a, 1).strokeRect(0.5, 0.5, 33, 19).lineBetween(0, 0, 17, 11).lineBetween(34, 0, 17, 11);
-    g.fillStyle(PAL.stampRed, 1).fillCircle(17, 11, 3);
-    c.add(g);
-    c.setSize(34, 20);
-    c.setInteractive(new Phaser.Geom.Rectangle(0, 0, 34, 20), (area: Phaser.Geom.Rectangle, x: number, y: number) => Phaser.Geom.Rectangle.Contains(area, x - c.displayOriginX, y - c.displayOriginY));
-    c.input!.cursor = 'pointer';
-    // (A paper dropped into the tray over it is not a click on it.)
-    let pressed = false;
-    c.on('pointerdown', () => (pressed = !this.held));
-    c.on('pointerup', () => {
-      if (pressed && !this.held && !this.hasOverlay()) this.offerTrayLetter(letter, c);
-      pressed = false;
-    });
-    this.tweens.add({ targets: c, y: c.y - 1, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+  /**
+   * Examining a letter for Oske (Round 16): it looks like any paper that goes up to him, a shade off the Hall's own.
+   * Turned over, the flap is only tucked; a moment later, the choice to open it is there.
+   */
+  private examineLetter(v: DocumentView): void {
+    const letter = services.content.trayLetters.find((l) => `tray-${l.id}` === v.doc.id);
+    if (letter) this.offerTrayLetter(letter, v);
   }
 
-  private offerTrayLetter(letter: { id: string; title: string; body: string; learn: string[] }, env: Phaser.GameObjects.Container): void {
+  private offerTrayLetter(letter: { id: string; title: string; body: string; learn: string[] }, env: { destroy(): void }): void {
     const box = this.add.container(0, 0).setDepth(3000);
     const shade = this.add.rectangle(0, 0, 640, 360, 0x000000, 0.45).setOrigin(0, 0).setInteractive();
     const g = this.add.graphics();
@@ -1577,8 +1562,12 @@ export class DeskScene extends BaseScene implements DeskHost {
       buttons.forEach(([label, fn], i) => box.add(this.button(x0 + 16 + i * 150, y0 + H - 24, label, fn, { w: 136, h: 16, size: 7, face: 'label', bg: PAL.paper, bgHover: PAL.paperLight, border: i === 1 ? PAL.stampRed : PAL.ink }).container));
     };
     this.setOverlay({ close });
-    card('A sealed letter in the tray', "Addressed to the Deputy Registrar, by hand. The counter does not open what goes in the tray. Nobody is looking.", [
-      ['Leave it', close],
+    card('For the Deputy Registrar', "H. Oske, by hand. The paper is a shade greener than the Hall's, and heavier. The flap is tucked, not sealed: the wax is only on the outside. It goes in his tray, like the rest.", [['Put it down', close]]);
+    // A moment's look, and the other choice is there.
+    this.time.delayedCall(900, () => {
+      if (!box.active) return;
+      card('For the Deputy Registrar', "H. Oske, by hand. The paper is a shade greener than the Hall's, and heavier. The flap is tucked, not sealed: the wax is only on the outside. Nobody is looking.", [
+      ['Put it down', close],
       [
         'Open it (a liberty)',
         () => {
@@ -1588,10 +1577,22 @@ export class DeskScene extends BaseScene implements DeskHost {
           this.sim.addNote({ id: `tray:${letter.id}`, kind: 'note', title: this.sim.text(letter.title), summary: this.sim.text(letter.body), day: this.sim.day, entities: letter.learn });
           services.audio.sfx('sfx.paper', { volume: 0.6, rate: 0.9 });
           env.destroy();
-          card(this.sim.text(letter.title), this.sim.text(letter.body), [['Put it back, resealed', close]]);
+          this.docViews.delete(`tray-${letter.id}`);
+          card(this.sim.text(letter.title), this.sim.text(letter.body), [['Tuck it back, and into the tray', close]]);
         },
       ],
     ]);
+    });
+  }
+
+  /** A letter for Oske dropped in his tray (Round 16): delivered, unread. */
+  private deliverLetter(v: DocumentView): void {
+    const id = v.doc.id.replace(/^tray-/, '');
+    this.sim.setFlag(`tray:${id}`, 'delivered');
+    this.docViews.delete(v.doc.id);
+    this.tweens.add({ targets: v, x: TRAY.x + 4, y: TRAY.y + 10, scale: 0.3, alpha: 0, duration: 260, onComplete: () => v.destroy() });
+    services.audio.sfx('sfx.paper_slide', { volume: 0.5 });
+    toast(this, 'Into the tray, unopened.', 'info', 160);
   }
 
   /** Where a pin goes for an end: the margin of an entry (fieldPinLocal), elsewhere its anchor. */

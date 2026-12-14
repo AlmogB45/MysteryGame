@@ -211,6 +211,8 @@ export class StoryDirector {
       shiftEnd: script?.shiftEnd ?? TUNING.shift.endMinute,
       deskDocs: [
         ...(script?.deskDocs ?? []).map((d) => ({ ...this.buildDoc(d, date), reference: true, persistent: true })),
+        // A letter for the Deputy Registrar (Round 16), on its days, until it has gone in the tray or been opened.
+        ...this.trayLetterDocs(day, env),
         // The day's circular (Round 14), where the day has no memo of its own.
         ...(!script?.deskDocs?.length && this.content.circulars.get(day) ? [this.circular(day, date)] : []),
       ],
@@ -242,6 +244,11 @@ export class StoryDirector {
       return r ? (recordValue(r, attr) ?? '') : '';
     });
     return out.includes('{') ? render(out, this.templateCtx()) : out;
+  }
+
+  private trayLetterDocs(day: number, env: ConditionEnv | null): Doc[] {
+    const l = this.content.trayLetters.find((x) => day >= x.days[0] && day <= x.days[1] && !env?.state.flags[`tray:${x.id}`]);
+    return l ? [{ id: `tray-${l.id}`, type: 'tray_letter', title: 'For the Deputy Registrar', roles: {}, values: {}, body: 'H. Oske. By hand.', stamps: [], reference: true, persistent: true }] : [];
   }
 
   /** The day's circular, a slip of the Office's business on the desk (Round 14). */

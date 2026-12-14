@@ -84,6 +84,27 @@ export function underAge(birthText: string, today: GameDate, min = WORK_MIN_AGE)
  * What a petitioner is asking for, in one plain line (the ticket on the counter): the permit's purpose
  * from its own entries, so the clerk knows what is wanted before he reads a word of the papers.
  */
+/**
+ * Round 16: the same request as the person at the window says it, after their greeting (the tag on the counter
+ * is gone): plain enough to act on, in their own voice.
+ */
+export function requestSpeech(form: string, v: Record<string, string>): string {
+  switch (form) {
+    case 'RP':
+      return `So: I'm moving from ${v.from ?? '?'} to ${v.newAddress ? `${v.newAddress}, ` : ''}${v.to ?? '?'}.`;
+    case 'WP':
+      return `So: work, as ${/^[aeiou]/i.test(v.trade ?? '') ? 'an' : 'a'} ${(v.trade ?? 'worker').toLowerCase()}, for ${v.employer ?? '?'}.`;
+    case 'VP':
+      return `So: a visit to ${v.host ? `${v.host}, in ` : ''}${v.visiting ?? '?'}, from ${v.from ?? '?'} to ${v.expiry ?? '?'}.`;
+    case 'PP':
+      return `So: rations, drawn in ${v.district ?? '?'}, for a household of ${v.household ?? '?'}.`;
+    case 'DR':
+      return `So: the house at ${v.propertyAddress ?? '?'}, ${v.district ?? '?'}. Bought from ${v.seller ?? '?'}.`;
+    default:
+      return '';
+  }
+}
+
 export function requestLine(form: string, v: Record<string, string>): string {
   switch (form) {
     case 'RP':

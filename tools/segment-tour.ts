@@ -96,7 +96,8 @@ const shots: [string, (p: Page) => Promise<void>][] = [
   ],
   ['12b-desk-deed', async (p) => void (await session(p, 12, 'Desk'), await serveCase(p, 'DR', 'REJECT', 'deed-unknown'))],
   ['12c-desk-notices', async (p) => void (await session(p, 15, 'Desk'), await serveCase(p, 'WP', 'APPROVE', null))],
-  ['12d-desk-tray-letter', async (p) => void (await session(p, 13, 'Desk'), await serveCase(p, 'RP', 'APPROVE', null), await ev(p, `(() => { const d = window.__ledger.game.scene.getScene('Desk'); const l = window.__ledger.services.content.trayLetters.find((x) => x.id === 'tray.recovered'); d.offerTrayLetter(l, d.add.container(0, 0)); })()`), await wait(p, 500))],
+  ['12d-desk-letter-on-desk', async (p) => void (await session(p, 13, 'Desk'), await serveCase(p, 'RP', 'APPROVE', null))],
+  ['12e-desk-letter-examined', async (p) => void (await session(p, 13, 'Desk'), await serveCase(p, 'RP', 'APPROVE', null), await ev(p, `(() => { const d = window.__ledger.game.scene.getScene('Desk'); const v = d.docViewsList().find((x) => x.doc.type === 'tray_letter'); d.examineLetter(v); })()`), await wait(p, 1400))],
   [
     '13-desk-pen',
     async (p) => {

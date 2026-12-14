@@ -225,7 +225,9 @@ in dead people's booklets (closed numbers removed). The booklet: **Map · eight 
 notices** pinned on the board change the rules for a day or two. **Property Registration** with deeds (look the
 seller up). **Anomalies** drawn per save but always coming; **sealed letters in Oske's tray** (a liberty); the **man with
 the sandwich board**; Varrow now. Tests: `tests/unit/round16.test.ts` (13).
-Verified: 272 unit; the permit bot 824/824 right and EXACT over six saves (deeds and notices included).
+Verified: 272 unit; the permit bot 824/824 right and EXACT over six saves (deeds and notices included); e2e 62/62;
+the sweep passes. **Phase 4** (D-083): no request tag — the request is said at the window, ASK repeats it; Oske's
+letter is a greenish envelope among the day's papers: into the tray, or look at it and open it. 273 unit.
 
 ## Exact next step (optional — nothing is broken)
 0. Mobile: play it on the real iPhone and iPad (frame rate, Safari's bars, the soft keyboard, the feel of the pinch), away from home it is at https://almogb45.github.io/MysteryGame/ after `npm run deploy:pages` (docs/MOBILE.md §4).

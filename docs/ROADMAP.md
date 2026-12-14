@@ -261,4 +261,5 @@ Design: docs/ROUND16.md, docs/STORY_BIBLE.md.
 - [x] Day notices (closures, graces, sanctions, condition changes) pinned on the board
 - [x] Property Registration and deeds (Law 7), the seller looked up at the terminal
 - [x] Anomalies that always come; sealed letters in the tray; the street preacher; Varrow now
+- [x] The request said at the window (no tag; ASK repeats it); Oske's letter as a paper among the rest
 

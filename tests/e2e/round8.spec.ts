@@ -96,10 +96,9 @@ test('the request on a tag, papers one at a time, the COMPARE box, and a stamp d
   const docs = await d.evaluate((x) => x.testDocs());
   const permit = docs.find((x) => x.type === 'permit_visit')!;
   const booklet = docs.find((x) => x.type === 'id_booklet')!;
-  // What is wanted, in one line, before a word of the papers is read.
+  // What is wanted, said plainly at the window (Round 16: no tag on the counter).
   const tag = (await d.evaluate((x) => x.testTicket()))!;
-  expect(tag).toContain('VISITATION PERMIT');
-  expect(tag).toContain(`To visit ${permit.values.host} in ${permit.values.visiting}`);
+  expect(tag).toContain(`a visit to ${permit.values.host}, in ${permit.values.visiting}`);
   // The permit came first, the booklet a beat after.
   const s = await heard(page);
   expect(s.indexOf('sfx.doc_arrive')).toBeGreaterThanOrEqual(0);

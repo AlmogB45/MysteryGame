@@ -80,7 +80,17 @@ and harder to ignore; the truth through dialogue, document secrets, rule-breakin
 - **Varrow, now:** the quarantine notice says the Board registers the deaths and the remains are not released; the
   people who recover are recorded dead and taken up.
 
-Tests: `tests/unit/round16.test.ts` (13).
+## Phase 4 — the request said, the letter among the papers (done)
+- **No tag on the counter.** The person says who they are and why, and a moment later, in a bubble of its own,
+  the request in plain words (`requestSpeech()` in `src/sim/cases/permits.ts`: *"So: I'm moving from Varrow to 74
+  Corbel Street, Corrow."*). **ASK** has them say it again; pressed a second time it gets their reason for the
+  papers (the old ASK), then the request again. Anything said meanwhile overtakes the waiting line.
+- **Oske's letter is one of the day's papers**, not a fixture in the tray: a small envelope, a shade greener than the
+  Hall's paper, on the mat right of the permit (`tray_letter`, stock `doc.envelope`, added by the director on its
+  days until dealt with). Drag it into the tray: delivered, unread. Click it to look: the flap is only tucked, and a
+  moment later **Open it (a liberty)** appears beside *Put it down*.
+
+Tests: `tests/unit/round16.test.ts` (14).
 
 ## Problems found in the story, and suggestions
 1. **Why test for fever resistance before the fever?** Suggested (now canon): the fever came ashore at Saltmere

@@ -28,7 +28,7 @@ days:
         error: null
         district: ostrel
         tutorial:
-          - "What they want is on the tag on the counter. Two papers: the Identity Booklet (who they are) and a green Residence Permit (what they want)."
+          - "They tell you what they want; ASK if you want to hear it again. Two papers: the Identity Booklet (who they are) and a green Residence Permit (what they want)."
           - "COMPARE: take up the red thread (the box bottom left, or [key:thread]). Click the permit's Name, then the booklet's Name. Do they match?"
           - "The permit's condition is printed along its foot: FROM must be the booklet's District. If everything agrees, stamp SO RECORDED ([key:stampRecord]) on the permit."
       - id: d1.c2

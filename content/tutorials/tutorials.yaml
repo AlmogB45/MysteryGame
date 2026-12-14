@@ -31,7 +31,7 @@ tutorials:
     order: 10
     page: |
       The booth window is at the top of the screen. The clock and calendar hang on the wall; your quota and a key to the permit colours are pinned to the board on the right.
-      Ring the bell on the counter (or press [key:next]) to call the next person. They say what they want, a tag on the counter sums it up, and their papers come under the glass one at a time.
+      Ring the bell on the counter (or press [key:next]) to call the next person. They say what they want (ASK has them say it again), and their papers come under the glass one at a time.
     steps:
       - { text: "This is your window. People come up to the glass, say what they want and slide their papers under it.", target: window }
       - { text: "The clock runs while you work, and the bell goes at half past four. Your quota is pinned up here, with a key to the permit colours.", target: quota }
@@ -57,7 +57,7 @@ tutorials:
       The thread says MATCH, MISMATCH or CAN'T COMPARE, and nothing more. It never says whether a mismatch matters. Where a permit disagrees with the booklet, the permit is wrong; but the Handbook's EXCEPTIONS list the innocent mismatches (the Saltmere flood, the boundary of 380).
       To let go of a loose end, click the bare desk. Dragging a paper still moves it. Threads stay until you clear them, and a thread that disagrees is the start of a contest.
     steps:
-      - { text: "Oske: \"What they want is on the tag. The booklet says who they are; the permit says what they want. Read the two together.\"", target: ticket }
+      - { text: "Oske: \"Listen to what they want; ASK if you missed it. The booklet says who they are; the permit says what they want. Read the two together.\"", target: ticket }
       - { text: "To compare, take up the red thread: click the COMPARE box, or press [key:thread].", target: compare, wait: compare-on }
       - { text: "Click the Name on the permit: a pin goes in.", target: papers, wait: thread-on }
       - { text: "Now click the Name on the booklet. The second pin, and the thread pulled tight.", target: papers, wait: thread-done }

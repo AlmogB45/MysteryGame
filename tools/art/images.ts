@@ -480,6 +480,22 @@ const docId: ImageGen = (w, h, rng) => {
  * colour is never the only way to tell them apart), a guilloche of the same colour, and a ruled strip
  * along the foot where its condition is printed.
  */
+/** Round 16: an envelope for the Deputy Registrar, a shade off the Hall's own paper; the flap tucked, a red wax spot. */
+function envelopeStock(tint: number): ImageGen {
+  return (w, h, rng) => {
+    const r = new Raster(w, h);
+    paper(r, rng, { base: mix(PAL.cream, tint, 0.22), edge: mix(PAL.paperShadow, tint, 0.35), fibre: mix(PAL.paperShadow, tint, 0.25) });
+    const fold = mix(PAL.paperShadow, tint, 0.45);
+    r.line(1, 1, Math.floor(w / 2), Math.floor(h * 0.52), fold);
+    r.line(w - 2, 1, Math.floor(w / 2), Math.floor(h * 0.52), fold);
+    r.line(1, h - 2, Math.floor(w * 0.38), Math.floor(h * 0.62), fold, 120);
+    r.line(w - 2, h - 2, Math.floor(w * 0.62), Math.floor(h * 0.62), fold, 120);
+    r.circle(Math.floor(w / 2), Math.floor(h * 0.52), 6, PAL.stampRed);
+    r.circle(Math.floor(w / 2), Math.floor(h * 0.52), 3, mix(PAL.stampRed, PAL.black, 0.35));
+    return r;
+  };
+}
+
 type Emblem = 'house' | 'hammer' | 'door' | 'loaf';
 function permitStock(tint: number, emblem: Emblem): ImageGen {
   return (w, h, rng) => {
@@ -1245,6 +1261,7 @@ export const IMAGE_GENERATORS: Record<string, ImageGen> = {
   // Round 16: a property sale — the registration card (brown) and the deed (cream).
   'doc.permit_deed': permitStock(0x8a6a3a, 'house'),
   'doc.deed': permitStock(0xc8b48a, 'house'),
+  'doc.envelope': envelopeStock(0x6a8a6a),
   'doc.manifest': docManifest,
   'portrait.parts': portraitParts,
   ...Object.fromEntries(Object.keys(NAMED_PORTRAITS).map((id) => [`portrait.${id}`, namedPortrait(id)])),

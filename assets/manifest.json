@@ -416,6 +416,15 @@
       "status": "placeholder"
     },
     {
+      "key": "doc.envelope",
+      "kind": "image",
+      "file": "img/doc_envelope.png",
+      "width": 84,
+      "height": 52,
+      "notes": "Round 16: an envelope for the Deputy Registrar, a shade greener than the Hall's paper, red wax.",
+      "status": "placeholder"
+    },
+    {
       "key": "doc.form",
       "kind": "image",
       "file": "img/doc_form.png",

@@ -177,3 +177,18 @@ describe('how he finds out (phase 3)', () => {
     expect(content.doomsayers.get(8)!.text).toMatch(/WARD C/);
   });
 });
+
+describe('Oske’s letter is one of the day’s papers', () => {
+  it('on its days it lies on the desk among the rest; once it has gone in the tray (or been opened) it does not come back', () => {
+    const g = Game.newGame(content, 'TRAY', defaultFamily());
+    g.state.day = 7;
+    const letters = () => g.planFor().deskDocs.filter((d) => d.type === 'tray_letter');
+    expect(letters().map((d) => d.id)).toEqual(['tray-tray.consignments']);
+    // (Plans are made once a day: the next morning's desk is the one without it.)
+    g.state.flags['tray:tray.consignments'] = 'delivered';
+    g.state.day = 8;
+    expect(letters()).toHaveLength(0);
+    g.state.day = 11;
+    expect(letters()).toHaveLength(0);
+  });
+});

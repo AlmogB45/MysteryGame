@@ -176,3 +176,5 @@ UI: *Pixelify Sans*; small caps labels: *Silkscreen*; terminal: *VT323*; typewri
 **D-081 — Property is a second kind of truth: the Ledger's, looked up.** A deed is checked against the Ledger at the terminal (does the seller exist; do they live there), not against another paper. The deed's page answers only after the look-up, as the lamp pages answer only after the light.
 
 **D-082 — The truth comes in five ways, and some of them are forced.** The anomalies are drawn but guaranteed (each by the end of its window); the tray's letters reward breaking a rule; the street preacher is a chorus nobody believes; the Board, the night and the Archive do the rest. The tray stays vague until a letter in it is opened.
+
+**D-083 — The request is spoken, and Oske's letter is hidden in plain sight.** The tag on the counter made the person at the window redundant; now they say what they want, plainly, after their greeting, and ASK repeats it. The tray's sealed letter was too obvious as a fixture in the tray; it now arrives as an ordinary paper to send up, and only a look at it offers the liberty.
