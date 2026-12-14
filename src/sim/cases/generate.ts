@@ -15,7 +15,7 @@ import { TUNING } from '../tuning';
 import { render, type TemplateContext } from '../../content/template';
 import { STAGED } from '../population/generate';
 import { onMap, withPrefix } from './handbook';
-import { ageOn, isPermitForm, PERMIT_DOC, PERMIT_FROM_DAY, PERMIT_FORMS, WORK_MIN_AGE, VISIT_MAX_DAYS, type PermitForm } from './permits';
+import { ageOn, isPermitForm, PERMIT_DOC, PERMIT_FROM_DAY, PERMIT_FORMS, type PermitForm } from './permits';
 
 /** Towns a forger or a careless clerk writes that are on no map of Anselbury (some of them nearly are). */
 const UNMAPPED_PLACES = ['Marrowby', 'Hollin Cross', 'Pellam', 'Stour End', 'Brackwater', 'Saltmere Reach', 'Ostrelford', 'Kessmoor Vale', 'Fennick Fen'];
@@ -95,7 +95,7 @@ const PERMIT_COMMON: Record<'AMEND' | 'REJECT' | 'REFER', string[]> = {
   REFER: ['qclass-id'],
 };
 /** Each permit's own condition broken (picked about half the time a permit is refused, so its rule matters). */
-const PERMIT_OWN: Record<PermitForm, string[]> = { RP: ['res-from', 'barred', 'quarantine'], WP: ['underage'], VP: ['visit-long', 'quarantine'], PP: ['prov-district', 'barred', 'census-count'] };
+const PERMIT_OWN: Record<PermitForm, string[]> = { RP: ['res-from', 'barred', 'quarantine'], WP: ['underage', 'barred'], VP: ['visit-long', 'quarantine'], PP: ['prov-district', 'barred', 'census-count'] };
 /** One new kind of fault at a time: none of these before its day. */
 const PERMIT_ERROR_FROM_DAY: Record<string, number> = {
   'permit-ledgerNo': 2,
@@ -115,7 +115,7 @@ const PERMIT_ERROR_FROM_DAY: Record<string, number> = {
   altered: 4,
   outlasts: 8,
   void: 17,
-  quarantine: 18,
+  quarantine: 8,
 };
 const TRADES: [string, string][] = [
   ['Pit hand', 'Kessmoor Colliery'],
@@ -655,7 +655,7 @@ export class CaseGenerator {
       const rules = this.ctx().rules;
       const shown = (e: string) => (e === 'barred' ? rules.some((r) => r.bar?.form === form) : e === 'unknown-place' ? rules.some((r) => r.check === 'map') : e === 'permit-prefix' ? rules.some((r) => r.check === 'prefix') : e === 'host-dead' ? rules.some((r) => r.refer.includes('hostDead')) : e === 'altered' ? rules.some((r) => r.check === 'altered') : e === 'void' ? rules.some((r) => r.check === 'void') : e === 'outlasts' ? rules.some((r) => r.check === 'outlast') : e === 'quarantine' ? rules.some((r) => r.check === 'closed') : true);
       // A vignette says who comes (their age, their sex): no fault that would send someone else instead.
-      const fits = (e: string) => !((e === 'underage' && opts.age && opts.age[0] >= WORK_MIN_AGE) || (e === 'barred' && (opts.age || opts.sex)) || ((e === 'res-from' || e === 'prov-district') && opts.values?.from) || ((e === 'altered' || e === 'outlasts') && form === 'VP') || (e === 'quarantine' && (opts.values?.to || opts.values?.visiting)) || (e === 'altered' && opts.values?.expiry));
+      const fits = (e: string) => !((e === 'underage' && opts.age && opts.age[0] >= this.ctx().params.workMin) || (e === 'barred' && (opts.age || opts.sex)) || ((e === 'res-from' || e === 'prov-district') && opts.values?.from) || ((e === 'altered' || e === 'outlasts') && form === 'VP') || (e === 'quarantine' && (opts.values?.to || opts.values?.visiting)) || (e === 'altered' && opts.values?.expiry));
       const open = (e: string) => (day >= (PERMIT_ERROR_FROM_DAY[e] ?? 0) && shown(e) && fits(e)) || opts.error === e;
       let error: string | null = opts.error ?? null;
       if (!error && outcome !== 'APPROVE') {
@@ -770,8 +770,8 @@ export class CaseGenerator {
     // letters agree and only the Ledger shows it.
     else if (opts.age) subject = this.ofAge(rng, opts.district, today, opts.age[0], opts.age[1], (c, r) => sexOk(c) && (form !== 'WP' || clearOfBirthday(c, r)));
     else if (opts.sex) subject = this.adults(rng, opts.district, today, (c) => sexOk(c));
-    else if (form === 'WP' && error === 'underage') subject = this.ofAge(rng, opts.district, today, 13, WORK_MIN_AGE - 1, clearOfBirthday);
-    else if (form === 'WP' && rng.chance(0.3)) subject = this.ofAge(rng, opts.district, today, WORK_MIN_AGE, 17, clearOfBirthday);
+    else if (form === 'WP' && error === 'underage') subject = this.ofAge(rng, opts.district, today, 13, ctx.params.workMin - 1, clearOfBirthday);
+    else if (form === 'WP' && rng.chance(0.3)) subject = this.ofAge(rng, opts.district, today, ctx.params.workMin, 17, clearOfBirthday);
     // From day 8, now and then someone from the streets the boundary moved across (an innocent mismatch).
     else if ((form === 'RP' || form === 'PP') && day >= 8 && !opts.district && !['res-from', 'prov-district', 'unknown-place', 'barred'].includes(error ?? '') && rng.chance(0.1))
       subject = this.adults(rng, 'ostrel', today, (c) => BOUNDARY_380.some((st) => c.street.includes(st)));
@@ -813,7 +813,8 @@ export class CaseGenerator {
         const dest = elsewhere();
         const start = addDays(today, rng.int(0, 4));
         // At most 14 days; sometimes exactly 14 (that is allowed: read the dates, don't guess).
-        const days = error === 'visit-long' ? rng.int(VISIT_MAX_DAYS + 3, VISIT_MAX_DAYS + 24) : rng.chance(0.2) ? VISIT_MAX_DAYS : rng.int(3, VISIT_MAX_DAYS - 1);
+        const vmax = ctx.params.visitMax;
+        const days = error === 'visit-long' ? rng.int(vmax + 3, vmax + 24) : rng.chance(0.2) ? vmax : rng.int(3, vmax - 1);
         values.visiting = dest.name;
         // The host: somebody living (never, by chance, a name the Ledger has closed: that is a fault of its own),
         // or, for a visit to the closed, the one person of that name, DECEASED and CLASS Q (Round 13).
@@ -884,7 +885,7 @@ export class CaseGenerator {
       case 'permit-expired':
         if (form === 'VP') {
           const end = addDays(today, -rng.int(2, 40));
-          values.from = formatOfficial(addDays(end, -rng.int(2, VISIT_MAX_DAYS - 1)));
+          values.from = formatOfficial(addDays(end, -rng.int(2, ctx.params.visitMax - 1)));
           values.expiry = formatOfficial(end);
         } else values.expiry = formatOfficial(addDays(today, -rng.int(2, 300)));
         break;
@@ -962,7 +963,7 @@ export class CaseGenerator {
     }
     // Near misses that look wrong to a guess and are right to a count: sixteen is old enough, fourteen days is a visit.
     if (form === 'WP' && error !== 'underage' && ageOn(rec.birth, today) < 18) herrings.push('work-young');
-    if (form === 'VP' && error !== 'visit-long' && error !== 'permit-expired' && values.from && values.expiry && diffDays(parseOfficial(values.expiry) as GameDate, parseOfficial(values.from) as GameDate) + 1 === VISIT_MAX_DAYS) herrings.push('visit-fourteen');
+    if (form === 'VP' && error !== 'visit-long' && error !== 'permit-expired' && values.from && values.expiry && diffDays(parseOfficial(values.expiry) as GameDate, parseOfficial(values.from) as GameDate) + 1 === ctx.params.visitMax) herrings.push('visit-fourteen');
     // The flood grace: a Saltmere booklet a few days out of date is fine while the rule stands.
     const grace = ctx.params.grace.find((g) => districtName(g.district) === idDoc.values.district);
     if (grace && error !== 'expired-id' && docs.includes(idDoc) && rng.chance(0.6)) {

@@ -318,20 +318,21 @@ export class DeskScene extends BaseScene implements DeskHost {
     });
     if (revs) fitLabel(this.txt(549, 23 + permits.length * 7, revs, { face: 'type', size: 5, color: PAL.ink, lineSpacing: 0 }), 37, revLines * 6 + 1);
     if (!permits.length && !revs) this.txt(567, 22, '—', { face: 'label', size: 5, color: PAL.inkFaded, align: 'center' }).setOrigin(0.5, 0);
-    // A notice that closes a district (Round 14: the Board of Health's, over Varrow), pinned under the card in red.
-    for (const [i, r] of this.sim.rules().filter((x) => x.check === 'closed').entries()) {
-      const y = 22 + cardH + i * 20;
-      ng.fillStyle(0x000000, 0.22).fillRect(550, y + 2, 38, 18);
-      ng.fillStyle(0xf2e6d0, 1).fillRect(548, y, 38, 18);
-      ng.lineStyle(1, PAL.stampRed, 1).strokeRect(548.5, y + 0.5, 37, 17);
-      ng.fillStyle(PAL.stampRed, 1).fillCircle(567, y, 1.8);
-      const names = (r.closedTo ?? []).map((id) => services.content.districtById.get(id)?.name ?? id).join(', ').toUpperCase();
-      const nt = this.txt(550, y + 2, `${names}
-CLOSED`, { face: 'label', size: 5, color: PAL.stampRed, lineSpacing: 0 });
+    // The day's notices (Round 16), each a red card pinned on the board: under the forms card, then under the tally.
+    const pins = this.sim.rules().filter((x) => x.pin);
+    const spots: [number, number][] = [[548, 22 + cardH], [506, 56]];
+    for (const [i, r] of pins.slice(0, spots.length).entries()) {
+      const [px, y] = spots[i]!;
+      ng.fillStyle(0x000000, 0.22).fillRect(px + 2, y + 2, 38, 18);
+      ng.fillStyle(0xf2e6d0, 1).fillRect(px, y, 38, 18);
+      ng.lineStyle(1, PAL.stampRed, 1).strokeRect(px + 0.5, y + 0.5, 37, 17);
+      ng.fillStyle(PAL.stampRed, 1).fillCircle(px + 19, y, 1.8);
+      const nt = this.txt(px + 2, y + 2, (r.pin ?? '').toUpperCase(), { face: 'label', size: 5, color: PAL.stampRed, lineSpacing: 0, wrap: 34 });
       fitLabel(nt, 34, 14);
-      nt.setData('box', { x: 549, y: y + 1, w: 36, h: 16 });
-      const z = this.add.zone(548, y, 38, 18).setOrigin(0, 0).setInteractive({ useHandCursor: true });
-      z.on('pointerup', () => toast(this, `${r.title}: ${r.short ?? ''}`, 'info', 150));
+      nt.setData('box', { x: px + 1, y: y + 1, w: 36, h: 16 });
+      const z = this.add.zone(px, y, 38, 18).setOrigin(0, 0).setInteractive({ useHandCursor: true });
+      const more = pins.length > spots.length ? ` (and ${pins.length - spots.length} more in the booklet's Notices)` : '';
+      z.on('pointerup', () => toast(this, `${r.title}: ${r.short ?? ''}${more}`, 'info', 150));
     }
     const nz = this.add.zone(546, 18, 42, cardH).setOrigin(0, 0).setInteractive({ useHandCursor: true });
     nz.on('pointerup', () => toast(this, `Permits in force: ${permits.map((f) => services.content.docTypeById.get(PERMIT_DOC[f])?.title).join(', ')}.${revs ? ` Forms today: ${revs.replace(/\n/g, ' · ')}.` : ''}`, 'info', 150));

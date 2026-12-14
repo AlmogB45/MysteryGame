@@ -3,6 +3,7 @@
  */
 import type { Content } from '../../content/loader';
 import type { Rule } from '../../content/schemas';
+import { VISIT_MAX_DAYS, WORK_MIN_AGE } from '../cases/permits';
 
 export interface RuleParams {
   refer: Set<string>;
@@ -13,6 +14,9 @@ export interface RuleParams {
   allow: { form?: string; when?: string; verdict: string; tag: string; ruleId: string }[];
   /** Booklets from these districts may be this many days out of date (the Saltmere flood). */
   grace: { district: string; days: number; ruleId: string }[];
+  /** Round 16: the longest visit and the youngest worker today (a notice may change them). */
+  visitMax: number;
+  workMin: number;
 }
 
 export function activeRules(content: Content, day: number, extra: string[] = [], suppressed: string[] = []): Rule[] {
@@ -23,7 +27,7 @@ export function activeRules(content: Content, day: number, extra: string[] = [],
 }
 
 export function mergeParams(rules: Rule[]): RuleParams {
-  const p: RuleParams = { refer: new Set(), seal: new Set(), revision: {}, requires: {}, permitDistricts: new Set(), allow: [], grace: [] };
+  const p: RuleParams = { refer: new Set(), seal: new Set(), revision: {}, requires: {}, permitDistricts: new Set(), allow: [], grace: [], visitMax: VISIT_MAX_DAYS, workMin: WORK_MIN_AGE };
   for (const r of rules) {
     for (const c of r.refer) p.refer.add(c);
     for (const c of r.seal) p.seal.add(c);
@@ -32,6 +36,8 @@ export function mergeParams(rules: Rule[]): RuleParams {
     for (const d of r.permitDistricts) p.permitDistricts.add(d);
     for (const a of r.allow) p.allow.push({ ...a, ruleId: r.id });
     if (r.graceExpiry) p.grace.push({ ...r.graceExpiry, ruleId: r.id });
+    if (r.visitMax) p.visitMax = r.visitMax;
+    if (r.workMin) p.workMin = r.workMin;
   }
   return p;
 }

@@ -132,6 +132,7 @@ rules:
     memo: { author: H. Oske, date: 18.III.388 }
 
   - id: notice.varrow
+    pin: "VARROW CLOSED"
     from: 18
     until: 23
     section: Restrictions
@@ -144,6 +145,7 @@ rules:
     memo: { author: Board of Health, date: 19.III.388 }
 
   - id: power.cut
+    pin: "NO CURRENT TILL NOON"
     from: 11
     until: 11
     section: The Ledger
@@ -156,6 +158,7 @@ rules:
     memo: { author: H. Oske, date: 12.III.388 }
 
   - id: census.return
+    pin: "CENSUS: HOUSEHOLDS"
     from: 22
     until: 27
     section: Papers
@@ -362,6 +365,7 @@ rules:
     text: Deaths registered between 380 and 376 were dated to the quarter-day of registration. A family's date and the file's date may differ by up to three months. This is not a discrepancy.
 
   - id: flood.grace
+    pin: "SALTMERE +30 DAYS"
     from: 24
     until: 30
     section: Papers

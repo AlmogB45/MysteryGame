@@ -1,0 +1,82 @@
+# Round 16 (docs/ROUND16.md): day notices. A rule for a day or two (`from`/`until`), pinned on the office board
+# (`pin`) and in the booklet's Notices. They close a district, grant a grace, bar someone, or change a permit's
+# printed condition (`visitMax`, `workMin`) — the card's own words stay as printed; the notice overrides them.
+rules:
+  - id: notice.fennick
+    from: 8
+    until: 9
+    section: Restrictions
+    pin: FENNICK CLOSED
+    title: "Fennick: the dykes"
+    short: "No Residence or Visitation Permit into Fennick while the water is up."
+    text: "The sea dykes at Long Drove have gone. Until the water is down, no Residence or Visitation Permit into Fennick is recorded. Permits out of Fennick are recorded as usual. Tie TO or VISITING to this notice. Into Fennick: CONTESTED."
+    check: closed
+    closedTo: [fennick]
+    memo: { author: Board of Works, date: 9.III.388 }
+
+  - id: notice.kessmoor
+    from: 12
+    until: 13
+    section: Papers
+    pin: KESSMOOR +10 DAYS
+    title: "Kessmoor: the renewals office"
+    short: "Kessmoor booklets up to ten days out of date are still current."
+    text: "The Kessmoor renewals office is shut by the strike. Until it opens, an Identity Booklet issued in Kessmoor may be up to ten days past its date and is to be treated as current. More than ten days: expired as usual."
+    graceExpiry: { district: kessmoor, days: 10 }
+    memo: { author: Central Registry, date: 13.III.388 }
+
+  - id: notice.apprentice
+    from: 15
+    until: 16
+    section: Papers
+    pin: WORK FROM 15
+    title: "The Apprentice Order"
+    short: "For two days, a Work Permit is lawful from fifteen."
+    text: "By order of the Ministry, for the spring hiring: a Work Permit may be recorded for a bearer of fifteen. The card still says sixteen. This notice says fifteen. The notice is the law today."
+    workMin: 15
+    memo: { author: Ministry of Provision, date: 16.III.388 }
+
+  - id: notice.remembrance-visits
+    from: 19
+    until: 20
+    section: Papers
+    pin: "VISITS: 21 DAYS"
+    title: "Remembrance visits"
+    short: "For Remembrance, a visit may run twenty-one days."
+    text: "For Remembrance, families may stay longer: a Visitation Permit may run twenty-one days, FROM to UNTIL. The card still says fourteen; today the notice is the law."
+    visitMax: 21
+    memo: { author: H. Oske, date: 20.III.388 }
+
+  - id: notice.mill
+    from: 29
+    until: 30
+    section: Restrictions
+    pin: MILL ORDER
+    title: "The Mill Order"
+    short: "No Work Permit for a Varrow bearer born 360–368."
+    text: "The Varrow mills are short of hands. For the week, no Work Permit is recorded for a bearer of Varrow born between 360 and 368. CONTESTED: tie the date of birth to this notice."
+    bar: { form: WP, born: [360, 368], district: varrow }
+    memo: { author: Ministry of Provision, date: 30.III.388 }
+
+  - id: notice.hallow
+    from: 31
+    until: 32
+    section: Restrictions
+    pin: HALLOW CLOSED
+    title: "Hallow Junction: the railway cottages"
+    short: "No Residence or Visitation Permit into Hallow Junction for two days."
+    text: "The railway cottages at Hallow Junction are requisitioned for the line works. No Residence or Visitation Permit into Hallow Junction is recorded until further notice. Tie TO or VISITING to this notice."
+    check: closed
+    closedTo: [hallow]
+    memo: { author: Board of Works, date: 1.IV.388 }
+
+  - id: notice.assembly-visits
+    from: 32
+    until: 33
+    section: Papers
+    pin: "VISITS: 7 DAYS"
+    title: "Assembly week"
+    short: "For the Address, no visit may run longer than seven days."
+    text: "For Assembly week, lodgings are wanted for the delegates: no Visitation Permit may run longer than seven days, FROM to UNTIL. The card says fourteen; the notice is the law this week."
+    visitMax: 7
+    memo: { author: H. Oske, date: 2.IV.388 }

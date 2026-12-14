@@ -24,6 +24,8 @@ rules:
 
   - id: bar.coal
     from: 6
+    until: 8
+    pin: COAL ORDER
     section: Restrictions
     title: The Coal Order
     short: No one born 350–369 may move out of Kessmoor.
@@ -33,6 +35,8 @@ rules:
 
   - id: bar.dole
     from: 11
+    until: 13
+    pin: ELDERS' DOLE
     section: Restrictions
     title: The Elders' Dole
     short: Fennick holders born before 340 draw the Dole, not a Provision Permit.

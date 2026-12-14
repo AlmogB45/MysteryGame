@@ -159,6 +159,9 @@ export const RuleSchema = z.object({
   law: z.number().int().min(1).max(8).optional(),
   /** Round 16: a notice's few words for the card pinned on the office board (FENNICK CLOSED). */
   pin: z.string().optional(),
+  /** Round 16: a notice that changes a permit's condition for a day or two: the longest visit, the youngest worker. */
+  visitMax: z.number().int().min(1).optional(),
+  workMin: z.number().int().min(10).optional(),
   check: z.enum(['map', 'prefix', 'altered', 'void', 'outlast', 'closed']).optional(),
   /** A notice that closes districts to permits into them (`check: closed`, Round 14): district ids. */
   closedTo: z.array(z.string()).optional(),

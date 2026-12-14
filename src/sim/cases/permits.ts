@@ -50,12 +50,12 @@ export function visitDays(from: GameDate, until: GameDate): number {
 }
 
 /** Is a visit too long? Null when either date can't be read. */
-export function visitTooLong(fromText: string, untilText: string): { days: number; tooLong: boolean } | null {
+export function visitTooLong(fromText: string, untilText: string, max = VISIT_MAX_DAYS): { days: number; tooLong: boolean } | null {
   const a = parseOfficial(fromText);
   const b = parseOfficial(untilText);
   if (!a || !b) return null;
   const days = compareDates(b, a) < 0 ? 0 : visitDays(a, b);
-  return { days, tooLong: days > VISIT_MAX_DAYS };
+  return { days, tooLong: days > max };
 }
 
 /** Streets moved from Ostrel to Hallow Junction in the redraw of 380 (a booklet from before says Ostrel). */
@@ -71,11 +71,11 @@ export function boundaryExplained(a: string, b: string, address: string): boolea
 }
 
 /** Is the bearer under age? Null when the date can't be read. */
-export function underAge(birthText: string, today: GameDate): { age: number; under: boolean } | null {
+export function underAge(birthText: string, today: GameDate, min = WORK_MIN_AGE): { age: number; under: boolean } | null {
   const b = parseOfficial(birthText);
   if (!b) return null;
   const age = ageOn(b, today);
-  return { age, under: age < WORK_MIN_AGE };
+  return { age, under: age < min };
 }
 
 /**

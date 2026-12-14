@@ -8,7 +8,8 @@ import { correctionAttrOf, docType, FORM_DOC } from './analyze';
 import { difference } from './compare';
 import type { Case, Doc, Finding, Issue, IssueKind } from './types';
 import { barApplies, barWho, districtOfPrefix, onMap, PLACE_ATTRS, prefixExplained, prefixOf, prefixOfDistrict, withPrefix } from './handbook';
-import { boundaryExplained, PERMIT_DOC, underAge, visitTooLong, VISIT_MAX_DAYS, WORK_MIN_AGE, type PermitForm } from './permits';
+import { boundaryExplained, PERMIT_DOC, underAge, visitTooLong, type PermitForm } from './permits';
+import { activeRules, mergeParams } from '../rules/rules';
 
 export type XRef =
   | { kind: 'field'; docId: string; field: string }
@@ -151,7 +152,7 @@ export function crossReference(content: Content, c: Case, desk: Doc[], refs: XRe
   // A visit's FROM against its UNTIL: how long is it?
   const from = rs.length === 2 ? rs.find((r) => r.attr === 'visitFrom') : undefined;
   const until = rs.find((r) => r.attr === 'expiry' && r !== from);
-  if (from && until && from.doc && from.doc === until.doc) return visitCheck(from.doc, rs, c);
+  if (from && until && from.doc && from.doc === until.doc) return visitCheck(content, from.doc, rs, c);
 
   // A clause that lists the papers a form needs, against the request: is every one of them here?
   const listRule = rs.length === 2 ? rs.find((r) => r.ref.startsWith('rule:') && content.ruleById.get(r.ref.slice(5))?.requires[c.form]) : undefined;
@@ -272,11 +273,18 @@ export function crossReference(content: Content, c: Case, desk: Doc[], refs: XRe
 }
 
 /** How long a visit runs, from the card's FROM to its UNTIL. */
-function visitCheck(permit: Doc, rs: Resolved[], c: Case): XResult {
-  const v = visitTooLong(permit.values.from ?? '', permit.values.expiry ?? '');
+/** The day's limits (Round 16: a notice may change the longest visit or the youngest worker for a day or two). */
+function limitsOn(content: Content, c: Case): { visitMax: number; workMin: number } {
+  const p = mergeParams(activeRules(content, c.day));
+  return { visitMax: p.visitMax, workMin: p.workMin };
+}
+
+function visitCheck(content: Content, permit: Doc, rs: Resolved[], c: Case): XResult {
+  const max = limitsOn(content, c).visitMax;
+  const v = visitTooLong(permit.values.from ?? '', permit.values.expiry ?? '', max);
   if (!v) return { result: 'wrong', text: '', hint: 'Those dates can’t be read.' };
-  if (v.tooLong) return finding(c, rs, `${permit.values.from} to ${permit.values.expiry}: ${v.days} days. A visit may run ${VISIT_MAX_DAYS} at most.`, 'visit-long');
-  return { result: 'consistent', text: `${permit.values.from} to ${permit.values.expiry}: ${v.days} days. Within ${VISIT_MAX_DAYS}.` };
+  if (v.tooLong) return finding(c, rs, `${permit.values.from} to ${permit.values.expiry}: ${v.days} days. A visit may run ${max} at most today.`, 'visit-long');
+  return { result: 'consistent', text: `${permit.values.from} to ${permit.values.expiry}: ${v.days} days. Within ${max}.` };
 }
 
 /** A permit's printed condition (or its page in the Handbook) against an entry on the desk. */
@@ -301,14 +309,15 @@ function conditionCheck(content: Content, c: Case, desk: Doc[], cond: Resolved, 
     }
     case 'min-age': {
       if (entry.attr !== 'birth') return { result: 'wrong', text: '', hint: 'This condition is about age: thread it to a date of birth.' };
-      const a = underAge(entry.value, today);
+      const min = limitsOn(content, c).workMin;
+      const a = underAge(entry.value, today, min);
       if (!a) return { result: 'wrong', text: '', hint: 'That date can’t be read.' };
-      if (a.under) return finding(c, rs, `Born ${entry.value}: ${a.age} years old today. Under ${WORK_MIN_AGE}.`, 'underage');
+      if (a.under) return finding(c, rs, `Born ${entry.value}: ${a.age} years old today. Under ${min}.`, 'underage');
       return { result: 'consistent', text: `Born ${entry.value}: ${a.age} years old today. Of age.` };
     }
     case 'visit-length': {
       if (entry.doc !== permit || (entry.attr !== 'visitFrom' && entry.attr !== 'expiry')) return { result: 'wrong', text: '', hint: 'This condition is about how long the visit runs: thread it to the card’s FROM or UNTIL.' };
-      return visitCheck(permit, rs, c);
+      return visitCheck(content, permit, rs, c);
     }
   }
   return { result: 'wrong', text: '' };

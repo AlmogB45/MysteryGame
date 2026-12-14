@@ -13,7 +13,7 @@ import type { RuleParams } from '../rules/rules';
 import { difference } from './compare';
 import type { Case, Doc, FormCode, Issue, Stamp } from './types';
 import { barApplies, onMap, PLACE_ATTRS, prefixOf, prefixOfDistrict } from './handbook';
-import { boundaryExplained, underAge, visitTooLong, WORK_MIN_AGE, VISIT_MAX_DAYS } from './permits';
+import { boundaryExplained, underAge, visitTooLong } from './permits';
 
 export interface AnalysisContext {
   content: Content;
@@ -493,9 +493,9 @@ function permitChecks(form: FormCode, permit: Doc, docs: Doc[], ctx: AnalysisCon
     case 'WP': {
       // The bearer's age on the day, by the booklet (the authority), else by the permit.
       const born = id?.values.birth ?? permit.values.birth ?? '';
-      const a = underAge(born, ctx.today);
+      const a = underAge(born, ctx.today, ctx.params.workMin);
       if (!a?.under) break;
-      issues.push({ kind: 'underage', severity: 'substantive', refs: [`${permit.id}.birth`, cond, 'calendar', ...rule], text: `Born ${born}: ${a.age} years old today. A Work Permit wants ${WORK_MIN_AGE}.`, wrong: `${permit.id}.birth`, alsoWrong: [...(id ? [`${id.id}.birth`] : []), `${permit.id}._form`], truth: null, sources: [cond, 'calendar', ...rule, ...(id ? [id.id] : []), ...(permit.roles.subject ? [`ledger:${permit.roles.subject}`] : [])] });
+      issues.push({ kind: 'underage', severity: 'substantive', refs: [`${permit.id}.birth`, cond, 'calendar', ...rule], text: `Born ${born}: ${a.age} years old today. A Work Permit wants ${ctx.params.workMin}.`, wrong: `${permit.id}.birth`, alsoWrong: [...(id ? [`${id.id}.birth`] : []), `${permit.id}._form`], truth: null, sources: [cond, 'calendar', ...rule, ...(id ? [id.id] : []), ...(permit.roles.subject ? [`ledger:${permit.roles.subject}`] : [])] });
       break;
     }
     case 'VP': {
@@ -504,9 +504,9 @@ function permitChecks(form: FormCode, permit: Doc, docs: Doc[], ctx: AnalysisCon
       const closed = host && ctx.params.refer.has('hostDead') ? closedByName(ctx, host) : null;
       if (closed)
         issues.push({ kind: 'host-dead', severity: 'restricted', category: 'hostDead', refs: [`${permit.id}.host`, `ledger:${closed.key}.status`], text: `The host, ${host}, is closed in the Ledger: DECEASED ${closed.deathDate ? formatOfficial(closed.deathDate) : ''}, Class Q.` });
-      const v = visitTooLong(permit.values.from ?? '', permit.values.expiry ?? '');
+      const v = visitTooLong(permit.values.from ?? '', permit.values.expiry ?? '', ctx.params.visitMax);
       if (!v?.tooLong) break;
-      issues.push({ kind: 'visit-long', severity: 'substantive', refs: [`${permit.id}.expiry`, `${permit.id}.from`, cond, ...rule], text: `The visit runs ${v.days} days, ${permit.values.from} to ${permit.values.expiry}; ${VISIT_MAX_DAYS} at most.`, wrong: `${permit.id}.expiry`, alsoWrong: [`${permit.id}.from`, `${permit.id}._form`], truth: null, sources: [cond, permit.id, ...rule] });
+      issues.push({ kind: 'visit-long', severity: 'substantive', refs: [`${permit.id}.expiry`, `${permit.id}.from`, cond, ...rule], text: `The visit runs ${v.days} days, ${permit.values.from} to ${permit.values.expiry}; ${ctx.params.visitMax} at most.`, wrong: `${permit.id}.expiry`, alsoWrong: [`${permit.id}.from`, `${permit.id}._form`], truth: null, sources: [cond, permit.id, ...rule] });
       break;
     }
   }
