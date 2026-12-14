@@ -247,18 +247,18 @@ petitionerLines:
       - "The wireless says there's no cause for alarm. The notice says I can't go home. Which is it?"
       - "I've a job in the mills from Monday. The fever doesn't care about permits, mister. It never did."
     host-dead:
-      - "My aunt. She writes every Remembrance. The letters come with no stamp. I want to go and see her."
-      - "He's my brother. The Ledger says he died in 379. He sends me a card every winter, so."
-      - "I know what the office says. I know what the letters say. I'd like to go and see which is right."
+      - "My aunt. Her name was on a depot slip that came to my shop by mistake last month. Her signature. The office says she died in 379. I want to go and see."
+      - "He's my brother. The Ledger says he died in 379. Then who signed for forty sacks of seed potatoes at the Spur sidings in January? It's his hand. I grew up with that hand."
+      - "I know what the office says. I know what I found in a misdelivered parcel. I'd like to go and see which is right."
     census-count:
       - My sister came after the census man did. Where's she to eat, the street?
       - The census man couldn't find our door. He counted next door's and went home.
       - Two more mouths is two more rations. You'd have done the same, sir.
   afterFault:
     host-dead REFER:
-      - "Upstairs. Because she's dead, is it. She doesn't write like she's dead."
+      - "Upstairs. Because she's dead, is it. She doesn't sign for things like she's dead."
       - "The tray. Of course. Nobody's allowed to visit the dead in this town. Only to remember them."
-      - "(A long look at the door to the stairs.) I'll keep writing to her, then. Somebody reads them."
+      - "(A long look at the door to the stairs.) I'll keep the slip, then. Somebody up there signed it."
     closed-number REFER:
       - "Upstairs. Right. (A look at the door, then at the queue, and gone before the bell.)"
       - "The Deputy Registrar. Will he — no. Never mind. Keep it. Keep it."

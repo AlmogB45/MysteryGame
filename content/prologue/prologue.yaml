@@ -93,8 +93,8 @@ dialogues:
   - id: prologue.ledgerman
     lines:
       - { who: narrator, text: "In November an envelope came, with the Board's crest on it and a ribbon printed round the edge." }
-      - { who: spouse, text: "The Founders' Jubilee! A free day at the Heights Pleasure Gardens, the excursion special there and back. For the children, and one of us. Moth, we've been picked." }
-      - { who: narrator, text: "Half of Lantern Row had been picked, it turned out, and the Harrowgates, and the baker's family, and a schoolmistress from Mercy Street. A lucky street, people said." }
+      - { who: spouse, text: "The Founders' Jubilee! We've been drawn, Moth. A free day at the Belvedere Gardens, up on the Heights, the excursion special there and back. For the children, and one of us." }
+      - { who: narrator, text: "The Jubilee Draw, the Board called it: tickets by lot, all over Ostrel and as far as Hallow. Half of Lantern Row had been drawn, and the Harrowgates, and the baker's family, and a schoolmistress from Mercy Street. A lucky street, people said. The ones who weren't drawn were told it was the luck of the hat, or the rules: children of good health, one guardian each." }
       - { who: protagonist, text: "It's a Friday. I'll be at Hallow." }
       - { who: spouse, text: "Then we'll bring you back a stick of rock and you can be jealous. We'll be on the 6:10. Meet us at the bridge." }
 

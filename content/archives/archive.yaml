@@ -273,9 +273,9 @@ archive:
                 kind: text
                 title: BOARD OF HEALTH · MEMORANDUM
                 body: |
-                  Ostrel Heights (the sanatorium, the reservoir houses, Wendel's Rise) to be prepared to receive four thousand.
+                  Ostrel Heights (the Belvedere Gardens, the sanatorium, the reservoir houses, Wendel's Rise) to be prepared to receive four thousand.
 
-                  The Reservoir Lands are closed to the public. Supply by Depot 9, at the head of the Rise Road, by cart only.
+                  The Gardens to close for the season after the Jubilee and not reopen. The Reservoir Lands are closed to the public for quarantine. Supply by Depot 9, at the head of the Rise Road, by cart only.
 
                   The new depot is not to appear in Provision returns.
             - id: a.heights-map
@@ -286,9 +286,9 @@ archive:
               effects: { flags: { map.rev7: true }, collect: ['map:rev7'] }
               fiche:
                 kind: map
-                title: "ANSELBURY · OFFICIAL MAP · REV. 7 · 369 (withdrawn 377)"
+                title: "ANSELBURY · OFFICIAL MAP · REV. 7 · 369 (withdrawn 380)"
                 map: rev7
-                caption: "Ostrel Heights, Wendel's Rise, the sanatorium, the reservoir. Withdrawn from issue in 377. A copy now sits in your map cabinet." 
+                caption: "Ostrel Heights: the Belvedere Gardens, Wendel's Rise, the sanatorium, the reservoir. Withdrawn from issue in 380 \"for quarantine\", then \"subsidence\", then without a reason. A copy now sits in your map cabinet." 
 
     # ------------------------------------------------------------------ CRIMSON
     - id: crimson

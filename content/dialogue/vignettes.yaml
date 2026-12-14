@@ -427,12 +427,12 @@ vignettes:
     outcome: REJECT
     error: unknown-place
     values: { visiting: Upper Ostrel, host: Agnes Pryce }
-    purpose: "I want to visit my daughter. She's in Upper Ostrel. The district office said there's no such place. She writes to me every Remembrance. The letters come with no stamp on them."
-    ask: ["Not on the map? Then where do her letters come from? They're in her hand. I'd know her hand."]
+    purpose: "I want to visit my daughter. She's in Upper Ostrel. The district office said there's no such place. But an order for linen came to my shop by mistake in the autumn, and the clerk who signed it was her. In her hand. Upper Ostrel, it said."
+    ask: ["Not on the map? Then where did that order come from? It's her hand. I'd know her hand."]
     after:
-      REJECT: "Not on the map. Not on any map. I'll keep the letters, then. I'll keep writing back. I give them to the coal man."
+      REJECT: "Not on the map. Not on any map. I'll keep the order form, then. I read it at night like a letter."
       APPROVE: "Recorded? Truly? Oh, God. Oh, thank you. I'll pack tonight."
-    note: { title: "A mother with no map", text: "Her daughter Agnes is in \"Upper Ostrel\". No map has it. The letters come every Remembrance, in her hand, with no stamp. She gives her replies to the coal man." }
+    note: { title: "A mother with no map", text: "Her daughter Agnes is in \"Upper Ostrel\". No map has it. A linen order came to her shop by mistake, signed by Agnes, from \"Upper Ostrel\"." }
     learn: [district.upper, place.rise]
     thought: { any: "Her hand. She would know her hand. He knew a hand like that too, and kept it in a biscuit tin." }
 

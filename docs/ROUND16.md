@@ -29,6 +29,19 @@ and harder to ignore; the truth through dialogue, document secrets, rule-breakin
   longer "the baby".
 - **The office** is the Hall of Records everywhere in the text.
 
+## Phase 1b — the maintainer's answers (done)
+- **The Belvedere Gardens** (was "Pleasure Gardens"): a real summer attraction on Ostrel Heights (bandstand,
+  boating lake, tea rooms); closed after the Jubilee "for quarantine", repurposed, and dropped from the maps in
+  stages with dull reasons: Rev. 9 (380) *Reservoir Lands (closed: quarantine)*, Rev. 11 (383) subsidence, Rev. 12
+  (386) nothing at all.
+- **The Jubilee Draw:** tickets "by lot", all over Ostrel and as far as Hallow; every name drawn was chosen; the
+  rest were told it was the luck of the hat, or the rules (children of good health, one guardian each).
+- **Misrouted paperwork, not letters:** a depot slip, a linen order, seed potatoes signed for at the Spur sidings,
+  in the hand of someone recorded dead.
+- Still to write: **Varrow, now** (the fever real but less deadly than said; the Board takes the dead; the immune
+  are pronounced dead and taken up); **the street doomsayers** whose ravings turn out true; more **day notices**;
+  **deeds** with owners who may not exist; **Oske's tray** vague, its first letter opened only by breaking a rule.
+
 ## Phase 2 — the desk (next)
 The clerk's booklet as **Map + Lawbook of eight laws** (with day notices), **property registration with deeds**,
 **forgeries under UV**, Oske's tray explained, and the Closing Act / dead-booklet market removed (closed numbers,

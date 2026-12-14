@@ -199,7 +199,7 @@ export class PrologueScene extends RoomScene {
     await this.say('prologue.fever');
     await this.card('November, 379.');
     await this.say('prologue.ledgerman');
-    await this.paper('The Founders\' Jubilee · Complimentary Excursion', `ADMIT ${f.children.map((c) => c.given.toUpperCase()).join(', ')}\nAND ONE GUARDIAN\n\nThe Heights Pleasure Gardens, Ostrel Heights.\nFriday 14 November. The special leaves Ostrel 8.20;\nreturns 6.10.\n\nWith the compliments of the Board.`, { w: 250, stamp: 'ADMIT' });
+    await this.paper('The Founders\' Jubilee · Complimentary Excursion', `ADMIT ${f.children.map((c) => c.given.toUpperCase()).join(', ')}\nAND ONE GUARDIAN\n\nThe Belvedere Gardens, Ostrel Heights.\nFriday 14 November. The special leaves Ostrel 8.20;\nreturns 6.10.\n\nWith the compliments of the Board.`, { w: 250, stamp: 'ADMIT' });
 
     // The morning they went, and the train that never came.
     this.stageName = 'door';
