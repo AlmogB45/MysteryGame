@@ -27,7 +27,7 @@ Then read `docs/ROADMAP.md` and `docs/DECISIONS.md`, run `git log --oneline -30`
 | `npx vitest run tests/unit/<file>.test.ts -t "<name>"` | One unit test file / test |
 | `npm run test:e2e` | Playwright (`tests/e2e`, writes `screenshots/`); its own isolated Vite on :5174, one worker, ~13 min |
 | `npx playwright test tests/e2e/<file>.spec.ts -g "<name>"` | One e2e spec / test |
-| `npm run test:sweep` | Opt-in (~28 min; also `npx playwright test --grep @sweep`): every day through Home → Commute → Desk (every case) → Evening → Pinboard at text size A++; fails on page errors, off-screen papers or any `tools/text-audit.ts` flag |
+| `npm run test:sweep` | Opt-in (~28 min; also `npx playwright test --grep @sweep`; `SWEEP_DAYS=6,7,18` for chosen days): every day through Home → Commute → Desk (every case) → Evening → Pinboard at text size A++; fails on page errors, off-screen papers or any `tools/text-audit.ts` flag |
 | `npm run validate` | Content validator (Zod + cross-reference + template tokens) |
 | `npm run audit:progression` | Proves every required correction has ≥2 proof routes; regenerates `docs/PROGRESSION.md` |
 | `npm run audit:ui [-- --scale 1.3] [-- --device "iPhone 14 Pro Max landscape"]` | With `npm run dev` running: screenshots every scene into `screenshots/audit/` and flags text off-screen, squashed (under 75% of its size at text size A, or out of shape), overflowing, spilling out of its `box`, overlapping, clipped (letters cut by their own canvas), off its paper or under the dog-ear, or under the ☰ menu. `--device` runs it as that device in WebKit (Safari's engine) at its own text size. The checks live in `tools/text-audit.ts`; the sweep runs them on every case |
