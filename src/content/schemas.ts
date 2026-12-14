@@ -155,6 +155,10 @@ export const RuleSchema = z.object({
    * of the districts on the public map; `prefix` — a Ledger number's two letters name the district it was
    * issued in, which must be the district the paper gives.
    */
+  /** Round 16: the law (1–8) this clause belongs to in the Lawbook; a page without one is a notice, a form or the office's own. */
+  law: z.number().int().min(1).max(8).optional(),
+  /** Round 16: a notice's few words for the card pinned on the office board (FENNICK CLOSED). */
+  pin: z.string().optional(),
   check: z.enum(['map', 'prefix', 'altered', 'void', 'outlast', 'closed']).optional(),
   /** A notice that closes districts to permits into them (`check: closed`, Round 14): district ids. */
   closedTo: z.array(z.string()).optional(),

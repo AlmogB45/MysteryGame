@@ -3,6 +3,7 @@
 # printed along its foot (a thread from CONDITIONS, or from the page here, checks it).
 rules:
   - id: core.booklet
+    law: 1
     from: 1
     section: Verdicts
     title: The booklet says who they are
@@ -12,6 +13,7 @@ rules:
       The booklet itself can be wrong only in ways that show without the permit: out of date, someone else's photograph, a place on no map.
 
   - id: req.permits
+    law: 6
     from: 1
     section: Papers
     title: Every permit comes with a booklet
@@ -20,6 +22,7 @@ rules:
     requires: { RP: [id_booklet], WP: [id_booklet], VP: [id_booklet], PP: [id_booklet] }
 
   - id: permit.res
+    law: 6
     from: 1
     section: Papers
     title: Residence Permit (green)
@@ -30,6 +33,7 @@ rules:
       FROM is where the bearer lives now: it must be the district on their Identity Booklet. TO must be a district on the map.
 
   - id: permit.work
+    law: 6
     from: 2
     section: Papers
     title: Work Permit (ochre)
@@ -41,6 +45,7 @@ rules:
     memo: { author: H. Oske, date: 3.III.388 }
 
   - id: permit.visit
+    law: 6
     from: 3
     section: Papers
     title: Visitation Permit (rose)
@@ -52,6 +57,7 @@ rules:
     memo: { author: H. Oske, date: 4.III.388 }
 
   - id: permit.prov
+    law: 6
     from: 4
     section: Papers
     title: Provision Permit (blue)

@@ -11,18 +11,19 @@ import { PAL, mix } from './palette';
 import { PERMIT_DOC } from '../sim/cases/permits';
 import { services } from '../app/services';
 
-export type Chapter = 'Anselbury' | 'Restrictions' | 'Papers' | 'Exceptions' | 'Duties';
-export const CHAPTERS: Chapter[] = ['Anselbury', 'Restrictions', 'Papers', 'Exceptions', 'Duties'];
+/** Round 16: the clerk's booklet — the Map, the eight Laws, the day's Notices, the Forms, and the Office's own pages. */
+export type Chapter = 'Map' | 'Laws' | 'Notices' | 'Forms' | 'Office';
+export const CHAPTERS: Chapter[] = ['Map', 'Laws', 'Notices', 'Forms', 'Office'];
 
 /** Which chapter a rule is filed under. */
 export function chapterOf(r: Rule): Chapter {
-  // The map and the prefix table are the Anselbury spread; the Round 14 checks are pages like any other.
-  if (r.check === 'map' || r.check === 'prefix') return 'Anselbury';
-  if (r.check === 'closed') return 'Restrictions';
-  if (r.id.startsWith('herring.') || r.graceExpiry) return 'Exceptions';
-  if (r.bar || r.refer.length || r.seal.length || r.permitDistricts.length || r.cite?.value.startsWith('age:') || r.section === 'Referral') return 'Restrictions';
-  if (r.section === 'Verdicts' || r.section === 'The Ledger') return 'Duties';
-  return 'Papers';
+  // The map and the prefix table are the Map spread; everything numbered to a law is in the Lawbook.
+  if (r.check === 'map' || r.check === 'prefix') return 'Map';
+  if (r.law) return 'Laws';
+  // For a day or two (or a season): a notice, a memo, a sanction, an exception.
+  if (r.until !== undefined || r.pin || r.bar || r.graceExpiry || r.check === 'closed' || r.id.startsWith('memo.') || r.id.startsWith('notice.') || r.id.startsWith('herring.')) return 'Notices';
+  if (r.lore) return 'Office';
+  return 'Forms';
 }
 
 // The open book, in screen coordinates.
@@ -31,7 +32,7 @@ const LEFT = { x: 104, y: 56, w: 206, h: 252 };
 const RIGHT = { x: 330, y: 56, w: 206, h: 252 };
 
 /** The chapter the book last showed (it falls open where it was left). */
-let lastChapter: Chapter = 'Anselbury';
+let lastChapter: Chapter = 'Laws';
 
 export interface HandbookOpts {
   /** Papers are on the desk and the thread is in hand: the CROSS-REFERENCE buttons work. */
@@ -108,6 +109,8 @@ export class HandbookPanel {
   private rulesIn(ch: Chapter): Rule[] {
     // Today's pages first, then sanctions (the restrictions most often missed), then in the order issued.
     // The permits' own pages together (the everyday business), in the order they come to the window.
+    // The Lawbook in its own order: Law 1's heading, its clauses, then Law 2…
+    if (ch === 'Laws') return this.rules.filter((r) => chapterOf(r) === ch).sort((a, b) => (a.law ?? 9) - (b.law ?? 9) || Number(b.id.startsWith('law.')) - Number(a.id.startsWith('law.')) || a.from - b.from || a.id.localeCompare(b.id));
     const rank = (r: Rule) => (r.from === this.day && this.day > 1 ? 0 : r.bar ? 1 : r.permit ? 2 : 3);
     return this.rules.filter((r) => chapterOf(r) === ch).sort((a, b) => rank(a) - rank(b) || a.from - b.from || a.id.localeCompare(b.id));
   }
@@ -143,7 +146,7 @@ export class HandbookPanel {
     this.renderTabs();
     this.layer.removeAll(true);
     this.buttons.clear();
-    if (this.chapter === 'Anselbury') return this.renderAnselbury();
+    if (this.chapter === 'Map') return this.renderAnselbury();
     // Facts flow down the left page, then the right; further pages behind ‹ ›.
     const rules = this.rulesIn(this.chapter);
     const sides: Rule[][] = [];
@@ -201,7 +204,9 @@ export class HandbookPanel {
   private factTexts(r: Rule, x: number, y: number, w: number, body = true): Phaser.GameObjects.Text[] {
     const s = this.scene;
     const isNew = r.from === this.day && this.day > 1;
-    const title = s.txt(x, y, r.title.toUpperCase(), { face: 'label', size: 5.5, color: isNew ? PAL.stampRed : PAL.inkBlue, wrap: r.permit ? w - 26 : w });
+    // A law's own heading (Round 16) stands out from its clauses: red, and a size larger.
+    const isLaw = r.id.startsWith('law.');
+    const title = s.txt(x, y, r.title.toUpperCase(), { face: 'label', size: isLaw ? 6.5 : 5.5, color: isNew || isLaw ? PAL.stampRed : PAL.inkBlue, wrap: r.permit ? w - 26 : w });
     const out = [title];
     let yy = y + title.height + 2;
     if (r.short) {
@@ -291,7 +296,7 @@ export class HandbookPanel {
       y += h + 6;
     }
     // Anything else filed here (none today) follows.
-    for (const r of this.rulesIn('Anselbury').filter((x) => x !== map && x !== prefixes)) y += this.renderFact(r, RIGHT.x, y, RIGHT.w) + 6;
+    for (const r of this.rulesIn('Map').filter((x) => x !== map && x !== prefixes)) y += this.renderFact(r, RIGHT.x, y, RIGHT.w) + 6;
     void s;
   }
 

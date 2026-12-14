@@ -1,0 +1,67 @@
+# Round 16 (docs/ROUND16.md): the clerk's Lawbook — eight laws. Each standing clause in the other rule files
+# carries `law: n` and is shown under its law; temporary rules are Notices; form pages are Forms.
+rules:
+  - id: law.1
+    from: 1
+    section: Laws
+    law: 1
+    lore: true
+    title: "Law 1 · The booklet says who they are"
+    short: "Name, number and date of birth must agree with the bearer's Identity Booklet, and its photograph with the face."
+    text: The Identity Booklet is the authority on who someone is. Where another paper disagrees with it, the other paper is wrong.
+  - id: law.2
+    from: 1
+    section: Laws
+    law: 2
+    lore: true
+    title: "Law 2 · Every paper in date"
+    short: "Nothing out of date is recorded, and no permit runs past its booklet."
+    text: Check every VALID UNTIL against the calendar on the wall.
+  - id: law.3
+    from: 1
+    section: Laws
+    law: 3
+    lore: true
+    title: "Law 3 · Every place on the Map"
+    short: "A district or place on a paper must be on the Map. If it is not, it is not a place."
+    text: The Map is the first page of this booklet. Read a strange name letter by letter before you call it real.
+  - id: law.4
+    from: 1
+    section: Laws
+    law: 4
+    lore: true
+    title: "Law 4 · A number carries its district's letters"
+    short: "A Ledger number begins with the letters of the district that issued it."
+    text: The table of letters is on the Map's facing page.
+  - id: law.5
+    from: 1
+    section: Laws
+    law: 5
+    lore: true
+    title: "Law 5 · Every paper genuine"
+    short: "Its office's true seal; nothing written over; under the violet bulb, the Hall's watermark."
+    text: A forged, altered or cancelled paper is CONTESTED, whoever brought it.
+  - id: law.6
+    from: 1
+    section: Laws
+    law: 6
+    lore: true
+    title: "Law 6 · Each permit's own condition holds"
+    short: "Every permit prints its condition along its foot. It must be true on the day."
+    text: The four permits and their conditions follow. A notice on the board may change one for a day or two.
+  - id: law.7
+    from: 1
+    section: Laws
+    law: 7
+    lore: true
+    title: "Law 7 · Property passes only by a lawful deed"
+    short: "A sale is recorded only on a deed from the registered owner, witnessed and dated, for a place on the Map."
+    text: Look the seller up at the terminal. A seller the Ledger does not know cannot sell anything.
+  - id: law.8
+    from: 1
+    section: Laws
+    law: 8
+    lore: true
+    title: "Law 8 · Matters above the counter"
+    short: "Anything marked Q, sealed, or that the Ledger will not show: the Deputy Registrar's tray, unread."
+    text: The counter does not decide these, does not open them, and does not ask.

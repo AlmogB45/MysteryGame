@@ -22,6 +22,7 @@ rules:
       Look at the person, too. The photograph in an Identity Booklet must be of the bearer.
 
   - id: core.photo
+    law: 1
     from: 3
     section: Papers
     title: Photographs
@@ -29,6 +30,7 @@ rules:
     text: An Identity Booklet whose photograph is not of the person at the window is CONTESTED, whatever else it says. Thread the photograph to the face in front of you.
 
   - id: core.seals
+    law: 5
     from: 9
     section: Papers
     title: The Registry seal
@@ -38,6 +40,7 @@ rules:
       A certificate under a false seal is CONTESTED. Thread the seal to a true one, or to this clause.
 
   - id: core.authority
+    law: 1
     from: 1
     section: The Ledger
     title: The Ledger is authoritative
@@ -47,6 +50,7 @@ rules:
       Consult the terminal. Every query is logged.
 
   - id: core.clerical
+    law: 1
     from: 1
     section: Verdicts
     title: Clerical slips
@@ -54,6 +58,7 @@ rules:
     text: A misspelt name, two digits the wrong way round, a day out — these are clerical. CONTEST them with the correct entry, taken from the paper that has it right. The request then goes through, corrected.
 
   - id: core.identity
+    law: 1
     from: 1
     section: Verdicts
     title: Wrong person
@@ -61,6 +66,7 @@ rules:
     text: Papers that describe a different person — another name, another number, a birth years apart — are CONTESTED. The Ledger, printed at the terminal, says who the person is.
 
   - id: core.expiry
+    law: 2
     from: 1
     section: Papers
     title: In date
@@ -69,6 +75,7 @@ rules:
     cite: { attr: expiry, value: today }
 
   - id: core.q
+    law: 8
     from: 1
     section: Referral
     title: Matters above the counter
@@ -80,6 +87,7 @@ rules:
 
 
   - id: core.host
+    law: 8
     from: 16
     section: Referral
     title: Visits to the recorded dead
@@ -92,6 +100,7 @@ rules:
 
   # Round 14 (docs/ROUND14.md): more ways a permit is void, each a page to tie an entry to.
   - id: core.altered
+    law: 5
     from: 4
     section: Papers
     title: Void if altered
@@ -102,6 +111,7 @@ rules:
     memo: { author: H. Oske, date: 5.III.388 }
 
   - id: core.outlast
+    law: 2
     from: 8
     section: Papers
     title: No permit outlasts its booklet
@@ -111,6 +121,7 @@ rules:
     check: outlast
 
   - id: core.void
+    law: 5
     from: 17
     section: Papers
     title: VOID in violet ink
@@ -200,6 +211,7 @@ rules:
       QUESTION them about a mismatch. They will usually tell you which it was.
 
   - id: core.dead
+    law: 8
     from: 1
     section: Referral
     title: The living recorded dead
@@ -307,6 +319,7 @@ rules:
 
   # ---------------------------------------------------------------- innocent mismatches (red herrings)
   - id: herring.married
+    law: 1
     from: 1
     forms: [L-12]
     section: Papers
@@ -315,6 +328,7 @@ rules:
     text: A Certificate of Birth is never amended for marriage. A married woman's certificate shows the surname she was born with; the Ledger and her booklet show her married name. This is not a discrepancy.
 
   - id: herring.fennick
+    law: 1
     from: 2
     forms: [L-12]
     section: Papers
@@ -323,6 +337,7 @@ rules:
     text: Fennick registers births by year only ("c. 351"). Where a Fennick certificate gives a year and the Ledger a full date in that year, they agree.
 
   - id: herring.boundary
+    law: 3
     from: 1
     section: The Ledger
     title: The boundary of 380
@@ -338,6 +353,7 @@ rules:
     text: Form P-4 is accepted in any revision. Old forms are still in every post office and nobody is to be sent home for them.
 
   - id: herring.ration
+    law: 2
     from: 9
     forms: [Q-9]
     section: Referral

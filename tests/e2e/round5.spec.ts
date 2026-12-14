@@ -150,7 +150,7 @@ test('letting go of a loose end, the Handbook’s CROSS-REFERENCE, and the pen f
   // finishes the thread.
   await page.keyboard.press('b');
   await page.waitForTimeout(500);
-  const tab = (await d.evaluate((x) => x.testHandbookTab('Anselbury')))!;
+  const tab = (await d.evaluate((x) => x.testHandbookTab('Map')))!;
   await click(page, tab.x, tab.y);
   await page.waitForTimeout(300);
   await shot(page, '74-round6-handbook-map');

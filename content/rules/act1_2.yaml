@@ -1,6 +1,7 @@
 # Memos and rules introduced during Acts I–II.
 rules:
   - id: core.backdated
+    law: 8
     from: 4
     section: Referral
     title: Figures written over
@@ -9,6 +10,7 @@ rules:
     refer: [backdated]
 
   - id: memo.originals
+    law: 5
     from: 9
     section: Papers
     title: Carbon copies
@@ -17,6 +19,7 @@ rules:
     memo: { author: H. Oske, date: 10.III.388 }
 
   - id: memo.q-queries
+    law: 8
     from: 9
     section: The Ledger
     title: Q files at the terminal
@@ -26,6 +29,7 @@ rules:
     steer: true
 
   - id: memo.signatures
+    law: 5
     from: 10
     section: Papers
     title: Signatures
