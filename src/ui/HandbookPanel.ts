@@ -9,8 +9,8 @@ import type { BaseScene } from '../scenes/BaseScene';
 import type { District, Rule } from '../content/schemas';
 import { PAL, mix } from './palette';
 
-const COLOUR_WORD: Record<string, string> = { permit_residence: 'green', permit_work: 'ochre', permit_visit: 'rose', permit_provision: 'blue', permit_property: 'brown' };
-const EMBLEM_WORD: Record<string, string> = { house: 'a house', hammer: 'a hammer', door: 'a door', loaf: 'a loaf', duck: 'a duck' };
+const COLOUR_WORD: Record<string, string> = { permit_residence: 'green', permit_work: 'ochre', permit_visit: 'rose', permit_provision: 'blue', permit_property: 'brown', permit_dog: 'olive' };
+const EMBLEM_WORD: Record<string, string> = { house: 'a house', hammer: 'a hammer', door: 'a door', loaf: 'a loaf', paw: 'a paw', duck: 'a duck' };
 import { PERMIT_DOC } from '../sim/cases/permits';
 import { services } from '../app/services';
 

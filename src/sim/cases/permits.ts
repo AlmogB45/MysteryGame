@@ -6,7 +6,7 @@
  */
 import { compareDates, diffDays, parseOfficial, type GameDate } from '../calendar/calendar';
 
-export const PERMIT_FORMS = ['RP', 'WP', 'VP', 'PP', 'DR'] as const;
+export const PERMIT_FORMS = ['RP', 'WP', 'VP', 'PP', 'DR', 'DL'] as const;
 export type PermitForm = (typeof PERMIT_FORMS)[number];
 
 export function isPermitForm(form: string): form is PermitForm {
@@ -21,10 +21,12 @@ export const PERMIT_DOC: Record<PermitForm, string> = {
   PP: 'permit_provision',
   // Round 16: a property sale, recorded on a deed (Law 7).
   DR: 'permit_property',
+  // Round 17 (D-089): a dog, registered to its owner; the breed must not be on the Board's list.
+  DL: 'permit_dog',
 };
 
 /** The day each kind first comes to the window (one new paper at a time). */
-export const PERMIT_FROM_DAY: Record<PermitForm, number> = { RP: 1, WP: 2, VP: 3, PP: 4, DR: 10 };
+export const PERMIT_FROM_DAY: Record<PermitForm, number> = { RP: 1, WP: 2, VP: 3, PP: 4, DR: 10, DL: 6 };
 
 /** Work: the bearer must be this old on the day of issue. */
 export const WORK_MIN_AGE = 16;
@@ -32,11 +34,21 @@ export const WORK_MIN_AGE = 16;
 export const VISIT_MAX_DAYS = 14;
 
 /** What a permit's printed condition checks. */
-export type ConditionCheck = 'from-district' | 'own-district' | 'min-age' | 'visit-length';
+export type ConditionCheck = 'from-district' | 'own-district' | 'min-age' | 'visit-length' | 'breed';
+
+/** Round 17: the Board of Health's list of dangerous dogs (no licence), and breeds it has no quarrel with. */
+export const BANNED_BREEDS = ['Kessmoor Pit Hound', 'Saltmere Ratter', 'Ostrel Bull-Terrier', 'Fennick Marsh Wolf'];
+export const LAWFUL_BREEDS = ['Corrow Spaniel', 'Hallow Collie', 'Varrow Lurcher', 'Whippet', 'Mongrel', 'Dachshund', 'Terrier (other)', 'Sheepdog'];
+
+/** Is a breed on the Board's list? Spelling as printed, case aside. */
+export function bannedBreed(breed: string): boolean {
+  const b = breed.trim().toLowerCase();
+  return BANNED_BREEDS.some((x) => x.toLowerCase() === b);
+}
 
 /** The permit entry a condition governs: the one a contest from a thread to CONDITIONS is about. */
 export function governedKey(check: ConditionCheck): string | null {
-  return check === 'from-district' ? 'from' : check === 'own-district' ? 'district' : check === 'visit-length' ? 'expiry' : null;
+  return check === 'from-district' ? 'from' : check === 'own-district' ? 'district' : check === 'visit-length' ? 'expiry' : check === 'breed' ? 'breed' : null;
 }
 
 /** Whole years of age on a day. */
@@ -100,6 +112,8 @@ export function requestSpeech(form: string, v: Record<string, string>): string {
       return `So: rations, drawn in ${v.district ?? '?'}, for a household of ${v.household ?? '?'}.`;
     case 'DR':
       return `So: the house at ${v.propertyAddress ?? '?'}, ${v.district ?? '?'}. Bought from ${v.seller ?? '?'}.`;
+    case 'DL':
+      return `So: a licence for my dog, ${v.dogName ?? '?'}. ${/^[aeiou]/i.test(v.breed ?? '') ? 'An' : 'A'} ${v.breed ?? '?'}.`;
     // The authored forms (story cases): the form's own entries, said plainly, after whatever story they tell.
     case 'L-12':
       return `So: a correction, to the entry for ${v.name ?? '?'}. ${v.field ?? 'The entry'}: the book has ${v.recordedAs ?? '?'}; it should be ${v.correctValue ?? '?'}.`;
@@ -138,6 +152,8 @@ export function requestLine(form: string, v: Record<string, string>): string {
       return `To draw rations in ${v.district ?? '?'} for a household of ${v.household ?? '?'}.`;
     case 'DR':
       return `To register the purchase of ${v.propertyAddress ?? '?'}, ${v.district ?? '?'}, from ${v.seller ?? '?'}.`;
+    case 'DL':
+      return `To license a dog, ${v.dogName ?? '?'} (${v.breed ?? '?'}).`;
     default:
       return '';
   }

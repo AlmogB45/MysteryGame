@@ -20,7 +20,8 @@ import { contestableEnd, scoreSlip, type ContestOption, type CorrectionSlip, typ
 import { pullThread, refFromKey, type Thread } from '../cases/thread';
 import { refValue } from '../cases/crossref';
 import { governedKey } from '../cases/permits';
-import { reactionFor, type Tone } from '../story/reactions';
+import { outcomeOf, reactionFor, type Tone } from '../story/reactions';
+import { incidentFor, linesFor, type Incident, type IncidentKind } from '../story/incidents';
 
 export interface ActResult {
   verdict: Verdict;
@@ -33,6 +34,8 @@ export interface ActResult {
   response: string;
   /** The tone it is said in (Round 13): funny, angry, sad or neutral. */
   responseTone?: Tone;
+  /** Round 17: they do something about it (the gun, ink at the glass, a faint…); the desk plays it, the game resolves it. */
+  incident?: Incident;
   calls: string[];
   /** Coins left on the counter. */
   tip: number;
@@ -129,6 +132,10 @@ export class Shift {
   bribes = 0;
   streakBonus = 0;
   bounces = 0;
+  /** Round 17: how many times today someone did more than talk (incidents are capped per shift). */
+  incidents = 0;
+  /** Tests and developer mode: the next refusal ends in this (src/scenes/Dev.ts, e2e). */
+  forcedIncident: IncidentKind | null = null;
   /** Threads already put to the petitioner. */
   private questioned = new Set<string>();
   /** Cases whose bribe was pocketed. */
@@ -614,6 +621,12 @@ export class Shift {
     // What they say to it: matched to the decision and whether it was right, in their own tone (Round 13).
     const said = reactionFor(this.game, c, action, ruling, correct && !passedTheBuck);
     const response = said.text;
+    // Round 17: now and then, more than words.
+    const forced = this.forcedIncident;
+    this.forcedIncident = null;
+    const sex = c.subjectId ? this.game.population.byId.get(c.subjectId)?.sex : undefined;
+    const incident = (forced && c.petitioner ? { kind: forced, line: this.game.text(linesFor(this.game.content.incidents[forced]?.start ?? [], sex)[0] ?? '') } : incidentFor(this.game, c, outcomeOf(c, action, correct && !passedTheBuck), said.tone, this.incidents)) ?? undefined;
+    if (incident) this.incidents++;
     // Mr Fell's stopwatch: from the bell to the stamp, against the par.
     let fell: FellEntry | undefined;
     if (this.mechanic('stopwatch')) {
@@ -623,7 +636,7 @@ export class Shift {
       this.fellBook.push(fell);
     }
     const watched = this.watched() ? (correct && !passedTheBuck ? 'right' : 'wrong') : undefined;
-    return { verdict, score, bounced: false, passedTheBuck, response, responseTone: said.tone, calls: [...this.dueCalls], tip, streakBonus, streak: this.streak, noted, watched, fell };
+    return { verdict, score, bounced: false, passedTheBuck, response, responseTone: said.tone, incident, calls: [...this.dueCalls], tip, streakBonus, streak: this.streak, noted, watched, fell };
   }
 
   /** End the shift (bell or player). Produces the day report and pays wages. */

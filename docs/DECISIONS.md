@@ -189,3 +189,5 @@ UI: *Pixelify Sans*; small caps labels: *Silkscreen*; terminal: *VT323*; typewri
 
 **D-088 — Instruments for what the eye can't see.** The early forgeries are visible; later ones need the loupe (day 9: the band's microprint) or the reagent (day 25: an entry's ink). Like the lamp and the violet bulb, each page answers only after the instrument has been used on that paper or entry, and the last hint names the instrument rather than a thread.
 
+**D-089 — Some people do something, and what the clerk does about it costs something.** Refusals were all words. Now a seeded few act: the gun once in Act II for certain and rarely after, ink, a fist, a torn permit, snatched papers, a faint, a sit-down. The sim decides who and what each ending costs (so tests and the headless clerk see it); the desk plays it with a shutter, an alarm, constables and the porter. The best ending (shutter, then the bell) still costs fatigue: there is no winning a gun at the window, only ending it well. More kinds of request: the Dog Licence, a comic one with a real condition (the Board's list of breeds).
+

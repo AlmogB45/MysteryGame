@@ -75,7 +75,7 @@ describe('the permits', () => {
       const page = content.rules.find((r) => r.permit === form)!;
       expect(page, form).toBeDefined();
       expect(page.from).toBe(day);
-      expect(content.docTypeById.get(requestDoc({ form: form as PermitForm, docs: [{ id: 'x', type: `permit_${{ RP: 'residence', WP: 'work', VP: 'visit', PP: 'provision' }[form as Exclude<PermitForm, 'DR'>]}`, roles: {}, values: {}, stamps: [] }] })!.type)?.condition).toBeDefined();
+      expect(content.docTypeById.get(requestDoc({ form: form as PermitForm, docs: [{ id: 'x', type: `permit_${{ RP: 'residence', WP: 'work', VP: 'visit', PP: 'provision', DL: 'dog' }[form as Exclude<PermitForm, 'DR'>]}`, roles: {}, values: {}, stamps: [] }] })!.type)?.condition).toBeDefined();
     }
   });
 

@@ -60,6 +60,19 @@ rules:
       A visit may run fourteen days at most, counting the first day and the last (3.III to 16.III is fourteen days). UNTIL is also the day it expires.
     memo: { author: H. Oske, date: 4.III.388 }
 
+  - id: permit.dog
+    law: 6
+    from: 6
+    section: Papers
+    title: Dog Licence (olive)
+    chip: "Dog"
+    permit: DL
+    short: "BREED must not be on the Board's list: Kessmoor Pit Hound, Saltmere Ratter, Ostrel Bull-Terrier, Fennick Marsh Wolf."
+    text: |
+      A dog registered to its owner. Olive card, a paw in the band.
+      The Board of Health's list of dangerous dogs: the Kessmoor Pit Hound, the Saltmere Ratter, the Ostrel Bull-Terrier and the Fennick Marsh Wolf, whatever its owner calls it. A dog on the list gets no licence: CONTESTED. Every other breed, and every mongrel, may be licensed.
+    memo: { author: Board of Health, date: 7.III.388 }
+
   - id: permit.prov
     law: 6
     from: 4

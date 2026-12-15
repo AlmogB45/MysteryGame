@@ -85,6 +85,8 @@ for (let s = 0; s < seeds; s++) {
           for (const r of rules.filter((r) => r.bar)) pairs.push([{ kind: 'rule', ruleId: r.id }, F(book.id, 'birth')]);
         } else for (const r of rules.filter((r) => Object.keys(r.requires).includes(c.form))) pairs.push([{ kind: 'rule', ruleId: r.id }, F(permit.id, '_form')]);
         if (t.condition?.check === 'visit-length') pairs.push([F(permit.id, '_cond'), F(permit.id, 'expiry')]);
+        // Round 17: the Dog Licence's breed against its condition (the Board's list).
+        if (t.condition?.check === 'breed') pairs.push([F(permit.id, '_cond'), F(permit.id, 'breed')]);
         pairs.push([F(permit.id, 'expiry'), { kind: 'calendar' }]);
         for (const r of rules.filter((r) => r.check === 'map')) for (const k of ['to', 'visiting']) if (permit.values[k]) pairs.push([{ kind: 'rule', ruleId: r.id }, F(permit.id, k)]);
         for (const r of rules.filter((r) => r.check === 'prefix')) pairs.push([{ kind: 'rule', ruleId: r.id }, F(permit.id, 'ledgerNo')]);

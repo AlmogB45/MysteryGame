@@ -14,6 +14,8 @@ const ON_SCREEN: Record<string, string> = {
   lamp: 'LAMP',
   loupe: 'LOUPE',
   reagent: 'REAGENT',
+  shutter: 'the shutter',
+  alarm: 'the alarm',
   notebook: 'NOTEBOOK',
   tidy: 'TIDY',
   question: 'QUESTION',

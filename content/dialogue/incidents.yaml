@@ -1,0 +1,94 @@
+# Round 17 (docs/ROUND17.md, D-089): trouble at the window. `start` is what the person does when refused (said in
+# their bubble); `after` is how it ends, by what the clerk did: shutter-alarm (shutter down, then the bell), shutter,
+# alarm (the bell to the porter's lodge), wipe (the glass), wait (sit it out), none (nothing done, or nothing to do).
+# A line marked [m] or [f] is said only of a man or a woman (the loader wants words for both, for every response).
+incidents:
+  gun:
+    start:
+      - "[m] (His hand comes out of his coat with a revolver in it. It shakes.) You'll stamp it. Stamp it now."
+      - "[m] (An old army pistol, laid on the counter under his hand.) I've a family. Stamp it, and nobody gets hurt."
+      - "[f] (She takes a gun out of her bag as if it were her purse.) I'm not going home without it. Do you understand me?"
+      - "[f] (Her hand comes up from under her shawl with a small revolver in it.) Stamp it. Please. Don't make me."
+    after:
+      shutter-alarm:
+        - "[m] The shutter came down like a guillotine. Tibb and a constable had him by the arms before the bell had stopped. Nobody in the queue said a word."
+        - "[m] Steel, then the bell. Two constables walked him out between them; his hat stayed on the counter. Oske came to his door, looked, and went back in."
+        - "[f] The shutter came down like a guillotine. Tibb and a constable had her by the arms before the bell had stopped. Nobody in the queue said a word."
+        - "[f] Steel, then the bell. Two constables walked her out between them; her bag stayed on the counter. Oske came to his door, looked, and went back in."
+      shutter:
+        - "[m] The shutter came down. Fists on it, twice, then running footsteps. Somewhere out there, he still has it."
+        - "[f] The shutter came down. A long silence on the other side of it, then the street door. Nobody rang. Somewhere out there, she still has it."
+      alarm:
+        - "[m] The bell went before the shutter did. A constable put him on the floor of the hall in front of everyone; the gun skittered under the benches. Your hands would not stop."
+        - "[f] The bell. She swung round at it, and that was enough: Tibb had her wrist. It went off into the ceiling. Plaster dust on every paper on the desk."
+      none:
+        - "[m] You could not move. He reached through the grille, took his papers back, and walked out. Nobody stopped him. It was a long time before you could hold a pen."
+        - "[f] Nothing. Your hands lay on the desk like someone else's. She took her papers and went, and the next in the queue waited a long while to be called."
+
+  ink:
+    start:
+      - "(An inkpot, hurled. It bursts on the glass.) There. Now YOU can't see either."
+      - "(The ink bottle off the counter, thrown at the window.) Write THAT down in your book!"
+    after:
+      wipe:
+        - "You wiped the glass with a blotter. Two minutes, and your cuffs are ruined."
+        - "The blotter took most of it. The rest is a blue ghost in one corner."
+      none:
+        - "The ink runs down the glass and dries there. The next face comes through a blue mist."
+        - "You leave it. Let them look at it."
+
+  fist:
+    start:
+      - "(A fist on the glass, hard. It holds. Just.)"
+      - "(A fist on the glass, and again, and again.) You people! You PEOPLE!"
+    after:
+      none:
+        - "A crack runs across the pane now, fine as a hair."
+        - "The glass hums for a long time after they've gone."
+
+  tear:
+    start:
+      - "[f] (She tears the permit in two in front of you, then in four.) Keep your stamp."
+      - "[m] (He rips the card across, slowly, looking at you the whole time.)"
+      - "(The permit, torn in half, and the halves torn again.) There. Now nobody has to decide anything."
+    after:
+      none:
+        - "The pieces stay on the counter after they've gone. Nobody picks them up."
+        - "Confetti, for the next one in the queue to stand on."
+
+  snatch:
+    start:
+      - "[m] (Quick as a pickpocket, he grabs his papers back off the desk and bolts for the door.)"
+      - "[f] (She snatches the permit off the desk and runs.)"
+    after:
+      alarm:
+        - "[m] The bell. Tibb caught him at the street door and brought the paper back by one corner, as if it smelled."
+        - "[f] The bell, and a whistle in the hall. A constable brought her back to the window, and the paper with her. She would not look at you."
+      none:
+        - "[m] Gone, and the paper with him. It will turn up at another counter, in another district, under another clerk."
+        - "[f] Gone, and the paper with her. It will turn up at another counter, in another district, under another clerk."
+
+  faint:
+    start:
+      - "[m] (The old man sways, says something about the heat, and goes down behind the counter.)"
+      - "[f] (She grips the counter, goes grey, and slides down out of sight.)"
+      - "[f] (The old woman puts a hand to her chest, says 'Oh,' quite politely, and is gone below the counter.)"
+    after:
+      alarm:
+        - "[m] Tibb came with a glass of water and a chair. The old man said he was perfectly all right and thanked everybody twice."
+        - "[f] The porter and a woman from the queue got her onto a bench. She asked whether she'd lost her place."
+      none:
+        - "[m] Somebody in the queue got him onto a bench. Nobody looked at your window. Ten minutes went by."
+        - "[f] The queue saw to her in the end. The looks you got, through the glass."
+
+  sitdown:
+    start:
+      - "[f] (She sits down on the floor of the hall, under the window.) I'm not moving. I'll sit here till you change your mind."
+      - "[m] (He folds his arms and sits on the bench by the window.) I've all day. I have, in fact, nothing else."
+    after:
+      alarm:
+        - "[f] Two constables lifted her by the elbows, not unkindly, and carried her out like a parcel. She kept talking the whole way."
+        - "[m] The constable asked him nicely, twice, and then not nicely. He went."
+      wait:
+        - "[f] She sat there for twenty minutes, then got up, brushed down her coat, and went. The queue had to step round her."
+        - "[m] He sat until the clock struck, then left without a word. The bench was warm for an hour."

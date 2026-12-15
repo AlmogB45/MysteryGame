@@ -13,7 +13,7 @@ import type { RuleParams } from '../rules/rules';
 import { difference } from './compare';
 import type { Case, Doc, FormCode, ForgeryKind, Issue, Stamp } from './types';
 import { barApplies, onMap, PLACE_ATTRS, prefixOf, prefixOfDistrict } from './handbook';
-import { boundaryExplained, underAge, visitTooLong } from './permits';
+import { boundaryExplained, underAge, visitTooLong, bannedBreed } from './permits';
 
 export interface AnalysisContext {
   content: Content;
@@ -45,6 +45,7 @@ export const FORM_DOC: Record<string, string> = {
   VP: 'permit_visit',
   PP: 'permit_provision',
   DR: 'permit_property',
+  DL: 'permit_dog',
 };
 
 /** Streets moved from Ostrel to Hallow Junction in the boundary redraw of 380. */
@@ -290,11 +291,14 @@ export function analyzeCase(c: Pick<Case, 'form' | 'docs' | 'people' | 'petition
   if (req) formChecks(form, req, c, ctx, issues);
   // Round 17: a forger's customer, asked, says where the paper came from (the nephew, the man with a briefcase);
   // a band a shade off its colour is also shown by the key to the permits' colours on the office board.
-  for (const i of issues)
+  for (const i of issues) {
+    // (A dog on the Board's list: its owner, asked, says what it is.)
+    if (i.kind === 'dog-banned' && c.petitioner) i.sources = [...(i.sources ?? []), 'face'];
     if (i.kind === 'forged') {
       if (c.petitioner) i.sources = [...(i.sources ?? []), 'face'];
       if (req?.forgery?.kind === 'band-shade') i.sources = [...(i.sources ?? []), 'notice'];
     }
+  }
 
   return decide(form, issues, params);
 }
@@ -453,6 +457,7 @@ function formChecks(form: FormCode, req: Doc, c: Pick<Case, 'docs' | 'people'>, 
     case 'WP':
     case 'VP':
     case 'DR':
+    case 'DL':
       permitChecks(form, req, docs, ctx, issues);
       break;
   }
@@ -545,6 +550,13 @@ function permitChecks(form: FormCode, permit: Doc, docs: Doc[], ctx: AnalysisCon
       const dd = parseOfficial(deed.values.deedDate ?? '');
       if (dd && compareDates(dd, ctx.today) > 0)
         issues.push({ kind: 'deed-postdated', severity: 'substantive', refs: [`${deed.id}.deedDate`, 'calendar', ...page], text: `The deed is dated ${deed.values.deedDate}, after today.`, wrong: `${deed.id}.deedDate`, truth: null, sources: [...page, 'calendar'] });
+      break;
+    }
+    case 'DL': {
+      // Round 17: a dog on the Board's list of dangerous breeds gets no licence (its page in Forms has the list).
+      const breed = (permit.values.breed ?? '').trim();
+      if (breed && bannedBreed(breed))
+        issues.push({ kind: 'dog-banned', severity: 'substantive', refs: [`${permit.id}.breed`, cond, ...rule], text: `A ${breed} is on the Board's list of dangerous dogs: no licence.`, wrong: `${permit.id}.breed`, truth: null, sources: [cond, ...rule] });
       break;
     }
     case 'VP': {

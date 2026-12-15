@@ -56,6 +56,11 @@ petitionerLines:
       - I've bought a house. Well, two rooms and a yard. The deed's here; it needs registering.
       - "{@seller} sold me the house on {@street}. They said bring the deed to you."
       - It's the house. My father's money, finally. The deed and the form.
+    DL:
+      - "A licence for {@dogName}. The constable says a dog without a paper is a dog in trouble."
+      - "It's for the dog. {@dogName}. A {@breed}, more or less. Mostly less."
+      - "Dog licence. {@dogName}'s outside, tied to the railing. He's very well behaved. Usually."
+      - "{@dogName} needs a licence, the warden says. I said he's never been in trouble in his life. Then I remembered the butcher."
     PP:
       - My provision permit. I can't draw rations without it.
       - Ration permit. The depot sent me back for the stamp.
@@ -224,6 +229,10 @@ petitionerLines:
       - "It came from the district office. Well, from a man outside the district office. He had a briefcase."
       - "Three crowns that cost. The man said the Hall itself couldn't tell the difference."
       - "It's the same as everyone's. Isn't it? It looks the same as everyone's."
+    dog-banned:
+      - "He's a Pit Hound, but a gentle one. He's frightened of the cat."
+      - "The list? He's not dangerous. He's never bitten anybody who didn't deserve it."
+      - "A Marsh Wolf is a sort of dog. It says dog. Look, it says 'dog' right there."
     forged-invisible:
       - "It's as good as the Hall's. Better. The man said not even the Hall could tell."
       - "Genuine. I watched them print it. Well. I watched a man print it, in a back room. On a proper press."

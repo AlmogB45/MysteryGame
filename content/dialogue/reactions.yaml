@@ -197,6 +197,11 @@ reactions:
       angry: ["It's IDENTICAL. Show me. Show me where it's different. — Oh."]
       sad: ["Three crowns. We'll not eat this week, then."]
       neutral: ["I see. I'll go to the office myself."]
+    dog-banned:
+      funny: ["He'll be heartbroken. He was looking forward to being official.", "Fine. I'll tell him he's a Spaniel from now on. He won't know."]
+      angry: ["DANGEROUS? He sleeps eighteen hours a day!", "The Board's never MET him!"]
+      sad: ["What am I to do with him, then? He's all I've got."]
+      neutral: ["I'll ask the Board about it, then. For all the good it'll do."]
     forged-invisible:
       funny: ["A magnifying glass! That's cheating, that is. That's not a fair fight.", "Five crowns, and undone by a little bottle. I'll write to the papers."]
       angry: ["You needed a MACHINE to tell, and you still say it's false?", "Nobody can see that! Nobody! It's invisible!"]

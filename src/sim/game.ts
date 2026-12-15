@@ -32,6 +32,7 @@ import type { Doc } from './cases/types';
 import type { BudgetChoice, NotebookItem } from './state';
 import { TUNING } from './tuning';
 import { activeArcs } from './story/innerLife';
+import { resolveIncident, type IncidentKind } from './story/incidents';
 
 export const ACT_DAYS: { act: number; first: number; last: number }[] = [
   { act: 1, first: 1, last: 7 },
@@ -416,6 +417,11 @@ export class Game {
       this.addNote({ id: `tray:${id}`, kind: 'note', title: this.text(letter.title), summary: this.text(letter.body), day: this.state.day, entities: letter.learn });
     }
     return true;
+  }
+
+  /** Round 17 (D-089): how trouble at the window ended (the shutter, the bell, the blotter): its cost, and the words for it. */
+  resolveIncident(kind: IncidentKind, response: string, caseId: string, sex?: 'm' | 'f'): string {
+    return resolveIncident(this, kind, response, caseId, sex);
   }
 
   /** Whether today's letter for Oske still lies on the desk (not yet in his tray, not opened). */

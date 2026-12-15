@@ -40,6 +40,23 @@ docTypes:
       - { key: newAddress, label: New address, attr: newAddress, role: subject, x: 10, y: 76, w: 90, size: 7 }
       - { key: expiry, label: Valid until, attr: expiry, role: doc, x: 104, y: 76, w: 58, size: 7.5 }
 
+  # Round 17 (D-089): a dog licensed to its owner. Olive card, a paw in the band.
+  - id: permit_dog
+    title: Dog Licence
+    stock: doc.permit_dog
+    tint: '#6a7a3a'
+    header: DOG LICENCE
+    seal: { x: 176, y: 86 }
+    condition: { text: "Void if the breed is on the Board's list of dangerous dogs.", check: breed, x: 10, y: 100, w: 176 }
+    fields:
+      - { key: name, label: Owner, attr: name, role: subject, x: 10, y: 22, w: 172, size: 7.5 }
+      - { key: ledgerNo, label: Ledger No., attr: ledgerNo, role: subject, x: 10, y: 40, w: 86, size: 7.5 }
+      - { key: birth, label: Born, attr: birth, role: subject, x: 104, y: 40, w: 78, size: 7.5 }
+      - { key: dogName, label: The dog, attr: dogName, role: doc, x: 10, y: 58, w: 86, size: 7.5 }
+      - { key: breed, label: Breed, attr: breed, role: doc, x: 104, y: 58, w: 78, size: 7 }
+      - { key: district, label: District, attr: district, role: subject, x: 10, y: 76, w: 86, size: 7.5 }
+      - { key: expiry, label: Valid until, attr: expiry, role: doc, x: 104, y: 76, w: 58, size: 7.5 }
+
   - id: permit_work
     title: Work Permit
     stock: doc.permit_work

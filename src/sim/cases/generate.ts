@@ -15,7 +15,7 @@ import { TUNING } from '../tuning';
 import { render, type TemplateContext } from '../../content/template';
 import { STAGED } from '../population/generate';
 import { onMap, withPrefix } from './handbook';
-import { ageOn, isPermitForm, PERMIT_DOC, PERMIT_FROM_DAY, PERMIT_FORMS, type PermitForm } from './permits';
+import { ageOn, BANNED_BREEDS, isPermitForm, LAWFUL_BREEDS, PERMIT_DOC, PERMIT_FROM_DAY, PERMIT_FORMS, type PermitForm } from './permits';
 
 /** Towns a forger or a careless clerk writes that are on no map of Anselbury (some of them nearly are). */
 // Round 17: names that sound like Anselbury and are on no map of it (a booklet from nowhere is the common case now).
@@ -120,7 +120,7 @@ const ERROR_FROM_DAY: Record<string, number> = { 'photo-other': 3, 'forged-seal'
  * common to every permit, and each permit's own (its printed condition). The booklet is the authority on
  * who the bearer is, so a disagreement between the two is always the permit's fault.
  */
-const PERMIT_WEIGHTS: [PermitForm, number][] = [['RP', 30], ['WP', 26], ['VP', 24], ['PP', 20], ['DR', 14]];
+const PERMIT_WEIGHTS: [PermitForm, number][] = [['RP', 30], ['WP', 26], ['VP', 24], ['PP', 20], ['DR', 14], ['DL', 13]];
 const PERMIT_OUTCOMES: [Stamp, number][] = [['APPROVE', 32], ['AMEND', 22], ['REJECT', 38], ['REFER', 8]];
 const PERMIT_COMMON: Record<'AMEND' | 'REJECT' | 'REFER', string[]> = {
   AMEND: ['permit-name', 'permit-ledgerNo', 'permit-birth', 'permit-prefix', 'deed-seller-typo', 'deed-address-typo'],
@@ -128,7 +128,7 @@ const PERMIT_COMMON: Record<'AMEND' | 'REJECT' | 'REFER', string[]> = {
   REFER: ['qclass-id'],
 };
 /** Each permit's own condition broken (picked about half the time a permit is refused, so its rule matters). */
-const PERMIT_OWN: Record<PermitForm, string[]> = { RP: ['res-from', 'barred', 'quarantine'], WP: ['underage', 'barred'], VP: ['visit-long', 'quarantine'], PP: ['prov-district', 'barred', 'census-count'], DR: ['deed-unknown', 'deed-not-owner', 'deed-unwitnessed', 'deed-postdated'] };
+const PERMIT_OWN: Record<PermitForm, string[]> = { RP: ['res-from', 'barred', 'quarantine'], WP: ['underage', 'barred'], VP: ['visit-long', 'quarantine'], PP: ['prov-district', 'barred', 'census-count'], DR: ['deed-unknown', 'deed-not-owner', 'deed-unwitnessed', 'deed-postdated'], DL: ['dog-banned'] };
 /** One new kind of fault at a time: none of these before its day. */
 const PERMIT_ERROR_FROM_DAY: Record<string, number> = {
   'permit-ledgerNo': 2,
@@ -164,6 +164,9 @@ const PERMIT_ERROR_FROM_DAY: Record<string, number> = {
   'deed-unwitnessed': 10,
   'deed-postdated': 10,
 };
+/** Round 17: what people call their dogs. */
+const DOG_NAMES = ['Biscuit', 'Captain', 'Mrs Pockets', 'Nelson', 'Toby', 'Sausage', 'Duke', 'Patch', 'The Bishop', 'Rags', 'Lady Margaret', 'Bones', 'Scamp', 'Napoleon', 'Pickle', 'Rover'];
+
 /** How often a fault is drawn from its pool, against 1 for the rest (Round 17, D-086). */
 const ERROR_WEIGHT: Record<string, number> = { 'unknown-place': 4, 'place-typo': 3.5, 'forged-crude': 3.5, 'forged-careful': 4, 'forged-invisible': 3, 'deed-seller-typo': 2, 'deed-address-typo': 2 };
 const TRADES: [string, string][] = [
@@ -702,9 +705,9 @@ export class CaseGenerator {
       // Day 1 is gentle: nobody is sent to the tray but the one Oske shows you.
       if (outcome === 'REFER' && day < 2 && !opts.outcome) outcome = 'REJECT';
       const rules = this.ctx().rules;
-      const shown = (e: string) => (e === 'barred' ? rules.some((r) => r.bar?.form === form) : e === 'unknown-place' ? rules.some((r) => r.check === 'map') : e === 'permit-prefix' ? rules.some((r) => r.check === 'prefix') : e === 'host-dead' ? rules.some((r) => r.refer.includes('hostDead')) : e === 'altered' ? rules.some((r) => r.check === 'altered') : e === 'void' ? rules.some((r) => r.check === 'void') : e === 'outlasts' ? rules.some((r) => r.check === 'outlast') : e === 'quarantine' ? rules.some((r) => r.check === 'closed') : e.startsWith('deed-') ? rules.some((r) => r.check === 'deed') : e === 'place-typo' ? rules.some((r) => r.check === 'map') : e === 'forged-invisible' ? rules.some((r) => r.check === 'microprint' || r.check === 'ink') : e.startsWith('forged-') && e !== 'forged-seal' ? rules.some((r) => r.check === 'forgery') : true);
+      const shown = (e: string) => (e === 'barred' ? rules.some((r) => r.bar?.form === form) : e === 'unknown-place' ? rules.some((r) => r.check === 'map') : e === 'permit-prefix' ? rules.some((r) => r.check === 'prefix') : e === 'host-dead' ? rules.some((r) => r.refer.includes('hostDead')) : e === 'altered' ? rules.some((r) => r.check === 'altered') : e === 'void' ? rules.some((r) => r.check === 'void') : e === 'outlasts' ? rules.some((r) => r.check === 'outlast') : e === 'quarantine' ? rules.some((r) => r.check === 'closed') : e.startsWith('deed-') ? rules.some((r) => r.check === 'deed') : e === 'place-typo' ? rules.some((r) => r.check === 'map') : e === 'dog-banned' ? rules.some((r) => r.permit === 'DL') : e === 'forged-invisible' ? rules.some((r) => r.check === 'microprint' || r.check === 'ink') : e.startsWith('forged-') && e !== 'forged-seal' ? rules.some((r) => r.check === 'forgery') : true);
       // A vignette says who comes (their age, their sex): no fault that would send someone else instead.
-      const fits = (e: string) => !((e === 'underage' && opts.age && opts.age[0] >= this.ctx().params.workMin) || (e === 'barred' && (opts.age || opts.sex)) || ((e === 'res-from' || e === 'prov-district') && opts.values?.from) || ((e === 'altered' || e === 'outlasts') && form === 'VP') || (e === 'quarantine' && (opts.values?.to || opts.values?.visiting)) || (e === 'altered' && opts.values?.expiry) || (e.startsWith('deed-') && form !== 'DR') || (e === 'place-typo' && form === 'WP') || (e === 'place-typo' && form === 'DR'));
+      const fits = (e: string) => !((e === 'underage' && opts.age && opts.age[0] >= this.ctx().params.workMin) || (e === 'barred' && (opts.age || opts.sex)) || ((e === 'res-from' || e === 'prov-district') && opts.values?.from) || ((e === 'altered' || e === 'outlasts') && form === 'VP') || (e === 'quarantine' && (opts.values?.to || opts.values?.visiting)) || (e === 'altered' && opts.values?.expiry) || (e.startsWith('deed-') && form !== 'DR') || (e === 'place-typo' && (form === 'WP' || form === 'DR' || form === 'DL')));
       const open = (e: string) => (day >= (PERMIT_ERROR_FROM_DAY[e] ?? 0) && shown(e) && fits(e)) || opts.error === e;
       let error: string | null = opts.error ?? null;
       if (!error && outcome !== 'APPROVE') {
@@ -900,6 +903,15 @@ export class CaseGenerator {
         values.expiry = validFor();
         break;
       }
+      case 'DL': {
+        // Round 17: a dog, in its owner's name and district. Breed from the lawful ones unless that is the fault.
+        values.dogName = rng.pick(DOG_NAMES);
+        values.breed = error === 'dog-banned' ? rng.pick(BANNED_BREEDS) : rng.pick(LAWFUL_BREEDS);
+        values.district = idDoc.values.district as string;
+        values.expiry = validFor();
+        vars = { dogName: values.dogName, breed: values.breed };
+        break;
+      }
       case 'DR': {
         // A property sale (Round 16): the seller is the house's registered owner, unless that is the fault, and
         // the only person of that name in the Ledger, so a look-up finds them and nobody else.
@@ -999,7 +1011,7 @@ export class CaseGenerator {
         else {
           idDoc.values.district = place;
           if (form === 'RP' && !opts.values?.from) values.from = place;
-          if (form === 'PP') values.district = place;
+          if (form === 'PP' || form === 'DL') values.district = place;
         }
         break;
       }

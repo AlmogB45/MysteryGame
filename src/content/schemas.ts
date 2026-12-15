@@ -116,7 +116,7 @@ export const DocTypeSchema = z.object({
   seal: z.object({ x: z.number(), y: z.number() }).optional(),
   body: z.object({ x: z.number(), y: z.number(), w: z.number(), face: z.string(), size: z.number() }).optional(),
   /** A permit's own condition, printed along its foot; a thread from it checks it (src/sim/cases/permits.ts). */
-  condition: z.object({ text: z.string(), check: z.enum(['from-district', 'own-district', 'min-age', 'visit-length']), x: z.number(), y: z.number(), w: z.number() }).optional(),
+  condition: z.object({ text: z.string(), check: z.enum(['from-district', 'own-district', 'min-age', 'visit-length', 'breed']), x: z.number(), y: z.number(), w: z.number() }).optional(),
   /** Card colour of a permit (its band and the swatch on its Handbook page). */
   tint: z.string().optional(),
   fields: z.array(DocFieldSchema),
@@ -168,7 +168,7 @@ export const RuleSchema = z.object({
   /** A sanction: requests on `form` from people born in the years `born` (and of `district`) are barred. */
   bar: z.object({ form: z.string(), born: z.tuple([z.number().int(), z.number().int()]), district: z.string().optional() }).optional(),
   /** A Handbook page about one kind of permit (Round 7): shows its card's colour; a thread from it checks the permit's condition. */
-  permit: z.enum(['RP', 'WP', 'VP', 'PP']).optional(),
+  permit: z.enum(['RP', 'WP', 'VP', 'PP', 'DL']).optional(),
   /** The fact in one line, set large in the Handbook above the full text. */
   short: z.string().optional(),
   /** Round 17: the clause's name on its law's ⇄ button in the one-page Lawbook ("in date", "the Map"). */
@@ -584,6 +584,24 @@ export const ReactionsSchema = z.object({
   byFault: z.record(z.string(), TonePool).default({}),
 });
 
+/**
+ * Round 17 (docs/ROUND17.md, D-089): trouble at the window. What a person does (`start`) and how it ends, by the
+ * clerk's response (`after`): the shutter and the alarm bell, wiping the glass, waiting them out.
+ */
+export const INCIDENT_KINDS = ['gun', 'ink', 'fist', 'tear', 'snatch', 'faint', 'sitdown'] as const;
+export type IncidentKind = (typeof INCIDENT_KINDS)[number];
+export const INCIDENT_RESPONSES: Record<IncidentKind, string[]> = {
+  gun: ['shutter-alarm', 'shutter', 'alarm', 'none'],
+  ink: ['wipe', 'none'],
+  fist: ['none'],
+  tear: ['none'],
+  snatch: ['alarm', 'none'],
+  faint: ['alarm', 'none'],
+  sitdown: ['alarm', 'wait'],
+};
+const IncidentLines = z.object({ start: z.array(z.string()).min(1), after: z.record(z.string(), z.array(z.string())).default({}) });
+export const IncidentsSchema = z.partialRecord(z.enum(INCIDENT_KINDS), IncidentLines);
+
 export const PersonalitySchema = z.object({
   id: Id,
   label: z.string(),
@@ -943,6 +961,7 @@ export const ContentFileSchema = z
     songs: z.array(SongSchema).optional(),
     personalities: z.array(PersonalitySchema).optional(),
     reactions: ReactionsSchema.optional(),
+    incidents: IncidentsSchema.optional(),
     vignettes: z.array(VignetteSchema).optional(),
     coinLines: CoinLinesSchema.optional(),
     surprises: z.array(SurpriseSchema).optional(),
@@ -996,6 +1015,7 @@ export type Arc = z.infer<typeof ArcSchema>;
 export type StreetLine = z.infer<typeof StreetLineSchema>;
 export type Broadcast = z.infer<typeof BroadcastSchema>;
 export type Reactions = z.infer<typeof ReactionsSchema>;
+export type Incidents = z.infer<typeof IncidentsSchema>;
 export type Tone = (typeof TONES)[number];
 export type ReactionOutcome = (typeof REACTION_OUTCOMES)[number];
 export type Aside = z.infer<typeof AsideSchema>;

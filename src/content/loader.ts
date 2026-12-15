@@ -3,7 +3,7 @@
  * Pure: the browser (import.meta.glob), Vitest and Node tools all call `buildContent(files)`.
  */
 import { parse as parseYaml } from 'yaml';
-import { ContentFileSchema, type CitizenDef, type ContentFile, type DocType, type Rule, type PetitionerLines, type Personality, type Vignette, type NightContent, type CoinLines, type Surprise, type Tutorial, type Thought, type JournalDay, type JournalNote, type Memory, type Dream, type LetterParts, type Arc, type StreetLine, type Broadcast, type Aside, type KioskLine, type HomeObject, type Circular, type HelpHint, type TrayLetter, type Doomsayer, type Reactions, REACTION_OUTCOMES, TONES, type Dialogue, type DayScript, type Speaker, type Letter, type Poster, type Headline, type GameEvent, type FeedGrammar, type AuthoredPost, type Entity, type Chapter, type ArchiveSection, type Card, type TubeItem, type MapEdition, type Hand, type Song, type District, type FamilyNames, type PopulationNames } from './schemas';
+import { ContentFileSchema, type CitizenDef, type ContentFile, type DocType, type Rule, type PetitionerLines, type Personality, type Vignette, type NightContent, type CoinLines, type Surprise, type Tutorial, type Thought, type JournalDay, type JournalNote, type Memory, type Dream, type LetterParts, type Arc, type StreetLine, type Broadcast, type Aside, type KioskLine, type HomeObject, type Circular, type HelpHint, type TrayLetter, type Doomsayer, type Reactions, REACTION_OUTCOMES, TONES, type Incidents, INCIDENT_KINDS, INCIDENT_RESPONSES, type Dialogue, type DayScript, type Speaker, type Letter, type Poster, type Headline, type GameEvent, type FeedGrammar, type AuthoredPost, type Entity, type Chapter, type ArchiveSection, type Card, type TubeItem, type MapEdition, type Hand, type Song, type District, type FamilyNames, type PopulationNames } from './schemas';
 import { validateTemplate } from './template';
 
 export interface Content {
@@ -68,6 +68,8 @@ export interface Content {
   doomsayers: Map<number, Doomsayer>;
   /** Round 13: how people take the verdict. */
   reactions: Reactions;
+  /** Round 17: trouble at the window (content/dialogue/incidents.yaml). */
+  incidents: Incidents;
 }
 
 export class ContentError extends Error {
@@ -314,6 +316,20 @@ export function buildContent(files: Record<string, string>): Content {
     for (const o of REACTION_OUTCOMES) for (const t of TONES) if ((merged.reactions.byOutcome[o]?.[t]?.length ?? 0) < 2) problems.push(`reactions: ${o}.${t} needs two lines or more`);
     collectTemplateProblems(merged.reactions, 'reactions', problems);
   }
+  // Round 17: every incident has two ways to start, and words for every way it can end.
+  if (merged.incidents) {
+    for (const k of INCIDENT_KINDS) {
+      const i = merged.incidents[k];
+      if ((i?.start.length ?? 0) < 2) problems.push(`incidents: ${k} needs two start lines or more`);
+      // A line marked [m] / [f] is for a man / a woman only: there must be words for both.
+      const forSex = (ls: string[], s: 'm' | 'f') => ls.some((l) => !/^\[[mf]\] /.test(l) || l.startsWith(`[${s}] `));
+      for (const s of ['m', 'f'] as const) {
+        if (!forSex(i?.start ?? [], s)) problems.push(`incidents: ${k} has no start line for [${s}]`);
+        for (const r of INCIDENT_RESPONSES[k]) if (!forSex(i?.after[r] ?? [], s)) problems.push(`incidents: ${k} has no line for the response "${r}" [${s}]`);
+      }
+    }
+    collectTemplateProblems(merged.incidents, 'incidents', problems);
+  }
   checkUnique(merged.asides ?? [], (a) => a.id, 'aside', problems);
   checkUnique(merged.homeObjects ?? [], (a) => a.id, 'home object', problems);
   checkUnique(merged.circulars ?? [], (a) => String(a.day), 'circular (day)', problems);
@@ -394,6 +410,7 @@ export function buildContent(files: Record<string, string>): Content {
     trayLetters: merged.trayLetters ?? [],
     doomsayers: new Map((merged.doomsayers ?? []).map((o) => [o.day, o])),
     reactions: merged.reactions ?? { byOutcome: {}, byFault: {} },
+    incidents: merged.incidents ?? {},
   };
 }
 

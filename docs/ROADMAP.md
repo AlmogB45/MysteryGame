@@ -270,4 +270,4 @@ Design: docs/ROUND17.md.
 - [x] Phase 2: typos in every entry; forgeries crude and careful, against the specimen; booklets from districts on no map
 - [x] Phase 3: the Laws on one spread; plain notices; the office wall board
 - [x] Phase 4: instruments (the loupe, the reagent) and forgeries only they show
-- [ ] Phase 5: the Dog Licence; reactions with consequences (the gun, the shutter, the guards; ink, snatching, a faint)
+- [x] Phase 5: the Dog Licence; reactions with consequences (the gun, the shutter, the guards; ink, snatching, a faint)

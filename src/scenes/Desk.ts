@@ -43,7 +43,7 @@ import { Mutter, voiceForPerson, voiceForSpeaker, type Voice } from '../audio/vo
 import { isPermitForm, PERMIT_DOC, PERMIT_FORMS, PERMIT_FROM_DAY, requestSpeech } from '../sim/cases/permits';
 
 /** The permits' short names on the wall notice. */
-const PERMIT_SHORT = { RP: 'RESID.', WP: 'WORK', VP: 'VISIT', PP: 'PROV.', DR: 'DEEDS' } as const;
+const PERMIT_SHORT = { RP: 'RESID.', WP: 'WORK', VP: 'VISIT', PP: 'PROV.', DR: 'DEEDS', DL: 'DOGS' } as const;
 import { DeskTools, type DeskHost } from '../ui/DeskTools';
 import { DeskMechanics } from '../ui/DeskMechanics';
 import { Coach } from '../ui/Coach';
@@ -51,6 +51,7 @@ import { pickValues, pickSources, labelOfRef, relevantSources, relevantValues } 
 import { drawDashed, drawGhostPin, drawPart, drawPin, drawString, ThreadTags, type ThreadMark } from '../ui/string';
 import { SlipCard } from '../ui/SlipCard';
 import { WallStrip, WallView, overWall, type WallItem } from '../ui/WallBoard';
+import { ALARM, IncidentPlayer, LEVER, type IncidentHost } from '../ui/incidents';
 
 type DeskState = 'intro' | 'idle' | 'arriving' | 'serving' | 'leaving' | 'closing' | 'report';
 
@@ -348,6 +349,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     const bellZone = this.add.zone(290, 122, 34, 20).setOrigin(0, 0).setInteractive({ useHandCursor: true });
     bellZone.on('pointerup', () => this.callNext());
     this.bellLabel = this.txt(262, 128, 'NEXT', { face: 'label', size: 5, color: PAL.paperLight });
+    this.buildCounterFixtures();
     this.coach.anchor('bell', 258, 120, 66, 24);
   }
 
@@ -501,6 +503,9 @@ export class DeskScene extends BaseScene implements DeskHost {
       this.time.delayedCall(160, () => this.slam(m.getX(v.dw * 0.55, v.dh * 0.62), m.getY(v.dw * 0.55, v.dh * 0.62)));
     });
     kb.on(`keydown-${K.tray}`, () => free() && this.deskState === 'serving' && this.toTray());
+    // Round 17: the shutter and the alarm (they matter only while something is happening at the window).
+    kb.on(`keydown-${K.shutter}`, () => this.incident?.key(K.shutter));
+    kb.on(`keydown-${K.alarm}`, () => this.incident?.key(K.alarm));
     kb.on(`keydown-${K.question}`, () => free() && this.question());
     kb.on(`keydown-${K.tidy}`, () => free() && this.tidy());
     kb.on(`keydown-${K.focusNext}`, () => free() && this.moveFocus_(1));
@@ -1795,6 +1800,144 @@ export class DeskScene extends BaseScene implements DeskHost {
     return true;
   }
 
+  // ------------------------------------------------------------------ Round 17: trouble at the window (D-089)
+
+  private incident: IncidentPlayer | null = null;
+  private glassInk: Phaser.GameObjects.Graphics | null = null;
+  private glassCrack: Phaser.GameObjects.Graphics | null = null;
+
+  /** Left of the grille on the counter: the shutter's lever and the alarm's red push (they do nothing on a quiet day). */
+  private buildCounterFixtures(): void {
+    const g = this.add.graphics().setDepth(60);
+    // the lever: a brass quadrant and a black handle
+    g.fillStyle(PAL.brass, 1).fillRect(LEVER.x - 5, LEVER.y + 3, 10, 3);
+    g.lineStyle(2, 0x1a1a1e, 1).lineBetween(LEVER.x, LEVER.y + 4, LEVER.x - 3, LEVER.y - 5);
+    g.fillStyle(0x1a1a1e, 1).fillCircle(LEVER.x - 3, LEVER.y - 6, 2);
+    // the alarm: a red mushroom push on a brass collar
+    g.fillStyle(PAL.brass, 1).fillEllipse(ALARM.x, ALARM.y + 3, 10, 4);
+    g.fillStyle(0xa01e18, 1).fillEllipse(ALARM.x, ALARM.y, 8, 5);
+    g.fillStyle(0xe05040, 1).fillEllipse(ALARM.x - 1, ALARM.y - 1, 3, 1.6);
+    const K = services.settings.keys;
+    const zone = (x: number, y: number, which: 'shutter' | 'alarm', tip: string) => {
+      const z = this.add.zone(x - 8, y - 9, 16, 16).setOrigin(0, 0).setInteractive({ useHandCursor: true }).setDepth(61);
+      z.on('pointerup', () => {
+        if (this.incident?.key(which === 'shutter' ? K.shutter : K.alarm)) return;
+        toast(this, tip, 'info', 110);
+      });
+    };
+    zone(LEVER.x, LEVER.y, 'shutter', "The shutter's lever. For trouble at the window.");
+    zone(ALARM.x, ALARM.y, 'alarm', "The bell to the porter's lodge. For trouble at the window.");
+  }
+
+  private incidentHost(c: Case): IncidentHost {
+    return {
+      scene: this,
+      portraitNow: () => this.portrait,
+      releasePortrait: () => {
+        const p = this.portrait;
+        this.portrait = null;
+        return p;
+      },
+      walkerOf: () => this.walkerSpec(c),
+      windowMask: this.windowMask,
+      face: DeskScene.FACE,
+      say: (text, aside, tone) => this.say(text, aside, tone),
+      papersSnatched: () => {
+        // Grabbed back through the grille.
+        for (const d of c.docs) {
+          const v = this.docViews.get(d.id);
+          if (!v) continue;
+          this.docViews.delete(d.id);
+          this.tweens.add({ targets: v, x: 172, y: 100, scale: 0.3, alpha: 0, duration: 240, ease: 'Quad.easeIn', onComplete: () => v.destroy() });
+        }
+      },
+      resolve: (response) => {
+        const words = this.sim.resolveIncident(this.incidentKind, response, c.id, c.subjectId ? this.sim.population.byId.get(c.subjectId)?.sex : undefined);
+        this.updateClock();
+        return words;
+      },
+      markGlass: (kind, x, y) => this.markGlass(kind, x, y),
+      wipeGlass: () => {
+        const g = this.glassInk;
+        this.glassInk = null;
+        if (g) this.tweens.add({ targets: g, alpha: 0, duration: 500, onComplete: () => g.destroy() });
+        services.audio.sfx('sfx.paper_slide', { volume: 0.5, rate: 0.8 });
+      },
+      oskeNote: (text) => this.margin({ id: `incident:${c.id}`, text, linger: null }),
+    };
+  }
+
+  private incidentKind: import('../sim/story/incidents').IncidentKind = 'fist';
+
+  private playIncident(c: Case, res: ActResult): void {
+    const inc = res.incident;
+    if (!inc) return this.dismiss(c, res.response, res.responseTone);
+    this.incidentKind = inc.kind;
+    this.incident = new IncidentPlayer(this.incidentHost(c), inc, () => {
+      this.incident = null;
+      this.dismiss(c, '', undefined);
+    });
+    this.incident.play();
+  }
+
+  /** Ink on the glass, or a crack in it: there for the rest of the day (ink until wiped). */
+  private markGlass(kind: 'ink' | 'crack', x: number, y: number): void {
+    const rnd = cosmeticRng(`${this.sim.day}:${kind}:${x}:${y}`);
+    if (kind === 'ink') {
+      const g = this.glassInk ?? this.add.graphics().setDepth(45).setMask(this.windowMask);
+      this.glassInk = g;
+      g.fillStyle(0x1a2a5a, 0.75).fillCircle(x, y, 9);
+      for (let i = 0; i < 14; i++) {
+        const a = rnd() * Math.PI * 2,
+          r = 6 + rnd() * 16;
+        g.fillStyle(0x1a2a5a, 0.55 + rnd() * 0.3).fillCircle(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.8, 1 + rnd() * 3.5);
+      }
+      // runs down the glass
+      for (let i = 0; i < 5; i++) {
+        const rx = x - 10 + rnd() * 20;
+        g.fillStyle(0x1a2a5a, 0.5).fillRect(rx, y, 1.5, 10 + rnd() * 30);
+      }
+    } else {
+      const g = this.glassCrack ?? this.add.graphics().setDepth(45).setMask(this.windowMask);
+      this.glassCrack = g;
+      g.lineStyle(1, 0xf0f4f8, 0.75);
+      for (let i = 0; i < 6; i++) {
+        let px = x,
+          py = y;
+        const a0 = (i / 6) * Math.PI * 2 + rnd() * 0.6;
+        for (let k = 0; k < 4; k++) {
+          const a = a0 + (rnd() - 0.5) * 0.7,
+            len = 5 + rnd() * 9;
+          const nx = px + Math.cos(a) * len,
+            ny = py + Math.sin(a) * len;
+          g.lineBetween(px, py, nx, ny);
+          px = nx;
+          py = ny;
+        }
+      }
+      g.lineStyle(1, 0x9aa4ae, 0.6).strokeCircle(x, y, 2);
+    }
+  }
+
+  /** Test hook: the slip card's rows (`source:<value>`, `value:<value>`, `more:source`…), in screen coordinates. */
+  testSlipCard(): Record<string, { x: number; y: number }> | null {
+    return this.slipCard?.active ? Object.fromEntries(this.slipCard.rows) : null;
+  }
+
+  /** Test hook: the instrument in the hand. */
+  testToolMode(): string | null {
+    return this.tools.mode;
+  }
+
+  /** Test hooks: the incident now playing; answer its prompt (0, 1…). */
+  testIncident(): string | null {
+    return this.incident ? this.incidentKind : null;
+  }
+
+  testIncidentChoose(i: number): void {
+    this.incident?.choose(i);
+  }
+
   /** Round 17: an instrument taken up — the thread and the pen are put down, a stamp back in the rack. */
   putDownHands(): void {
     if (this.held) this.dropStamp();
@@ -2634,7 +2777,9 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.deskState = 'leaving';
     // A correction that went through is pencilled onto the paper; the papers wait a moment to be seen.
     const linger = slip && res.verdict.correct && (res.score?.result === 'full' || res.score?.result === 'partial') ? this.markCorrection(slip, res.score.result === 'full') : 0;
-    this.time.delayedCall(650 + linger, () => this.dismiss(c, res.response, res.responseTone));
+    // Round 17: now and then they do something about it (the gun, ink, a faint…), and the desk waits for it to end.
+    if (res.incident) this.time.delayedCall(650 + linger, () => this.playIncident(c, res));
+    else this.time.delayedCall(650 + linger, () => this.dismiss(c, res.response, res.responseTone));
     this.refreshTally();
     return res;
   }

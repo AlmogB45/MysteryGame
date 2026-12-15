@@ -8,7 +8,7 @@ import { correctionAttrOf, docType, FORM_DOC } from './analyze';
 import { difference } from './compare';
 import type { Case, Doc, Finding, Issue, IssueKind } from './types';
 import { barApplies, barWho, districtOfPrefix, onMap, PLACE_ATTRS, prefixExplained, prefixOf, prefixOfDistrict, withPrefix } from './handbook';
-import { boundaryExplained, PERMIT_DOC, underAge, visitTooLong, type PermitForm } from './permits';
+import { boundaryExplained, PERMIT_DOC, underAge, visitTooLong, type PermitForm, bannedBreed } from './permits';
 import { activeRules, mergeParams } from '../rules/rules';
 
 export type XRef =
@@ -340,6 +340,12 @@ function conditionCheck(content: Content, c: Case, desk: Doc[], cond: Resolved, 
       if (!a) return { result: 'wrong', text: '', hint: 'That date can’t be read.' };
       if (a.under) return finding(c, rs, `Born ${entry.value}: ${a.age} years old today. Under ${min}.`, 'underage');
       return { result: 'consistent', text: `Born ${entry.value}: ${a.age} years old today. Of age.` };
+    }
+    case 'breed': {
+      // Round 17: the Dog Licence's breed against the Board's list (printed on its page in Forms).
+      if (entry.attr !== 'breed' || entry.doc !== permit) return { result: 'wrong', text: '', hint: "This condition is about the dog's breed: thread it to BREED." };
+      if (bannedBreed(entry.value)) return finding(c, rs, `A ${entry.value} is on the Board's list of dangerous dogs. No licence.`, 'dog-banned');
+      return { result: 'consistent', text: `A ${entry.value}: not on the Board's list.` };
     }
     case 'visit-length': {
       if (entry.doc !== permit || (entry.attr !== 'visitFrom' && entry.attr !== 'expiry')) return { result: 'wrong', text: '', hint: 'This condition is about how long the visit runs: thread it to the card’s FROM or UNTIL.' };

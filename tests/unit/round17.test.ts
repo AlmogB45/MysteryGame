@@ -207,3 +207,67 @@ describe('instruments for what the eye can’t see (phase 4)', () => {
     for (let k = 0; k < 8; k++) expect(early.g.generator.generate(new Rng(`e${k}`), 12, 2, { form: 'RP', outcome: 'REJECT', error: 'forged-invisible' }).docs.find((d) => d.forgery)?.forgery?.kind).toBe('microprint');
   });
 });
+
+describe('more requests, and trouble at the window (phase 5)', () => {
+  it('the Dog Licence: a dog on the Board’s list is CONTESTED from its condition; any other breed passes', async () => {
+    const { BANNED_BREEDS, LAWFUL_BREEDS } = await import('../../src/sim/cases/permits');
+    const { g, s } = at(8);
+    const bad = g.generator.generate(new Rng('dog1'), 8, 2, { form: 'DL', outcome: 'REJECT', error: 'dog-banned' });
+    serve(s, bad);
+    const permit = bad.docs.find((d) => d.type === 'permit_dog')!;
+    expect(BANNED_BREEDS).toContain(permit.values.breed);
+    expect(s.thread(field(permit.id, '_cond'), field(permit.id, 'breed'))!.result).toBe('mismatch');
+    const opt = s.contestOptions().find((o) => o.slip.field === `${permit.id}.breed`)!;
+    s.setSlip(opt.slip);
+    expect(s.act('CONTEST')!.score?.result).toBe('full');
+    const good = g.generator.generate(new Rng('dog2'), 8, 2, { form: 'DL', outcome: 'APPROVE' });
+    serve(s, good);
+    const p2 = good.docs.find((d) => d.type === 'permit_dog')!;
+    expect(LAWFUL_BREEDS).toContain(p2.values.breed);
+    expect(s.thread(field(p2.id, '_cond'), field(p2.id, 'breed'))!.result).toBe('match');
+    expect(s.act('RECORD')!.verdict.correct).toBe(true);
+    // Not before its day.
+    expect(at(5).g.rules().some((r) => r.permit === 'DL')).toBe(false);
+  });
+
+  it('incidents: seeded per case; the gun once for certain by day 15; nothing for story people', async () => {
+    const { incidentFor } = await import('../../src/sim/story/incidents');
+    const { g, s } = at(15);
+    const cases = Array.from({ length: 6 }, (_, k) => g.generator.generate(new Rng(`inc${k}`), 15, 2, { form: 'RP', outcome: 'REJECT', error: 'res-from' }));
+    const first = incidentFor(g, cases[0]!, 'caught', 'neutral', 0);
+    expect(first?.kind).toBe('gun');
+    expect(incidentFor(g, cases[0]!, 'caught', 'neutral', 0)).toEqual(first);
+    // After one on day 15, not again for six days; and never more than two a shift.
+    g.setFlag('incident:gun', 15);
+    expect(cases.some((c) => incidentFor(g, c, 'caught', 'angry', 0)?.kind === 'gun')).toBe(false);
+    expect(incidentFor(g, cases[1]!, 'caught', 'angry', 2)).toBeNull();
+    // A story case never makes trouble.
+    expect(incidentFor(g, { ...cases[2]!, authored: { id: 'x' } as never }, 'caught', 'angry', 0)).toBeNull();
+    void s;
+  });
+
+  it('how it ends costs what it should: the shutter and the bell are the best of a bad job', () => {
+    const { g } = at(15);
+    g.startShift();
+    const before = { ...g.state.meters };
+    const words = g.resolveIncident('gun', 'shutter-alarm', 'c1', 'm');
+    expect(words.length).toBeGreaterThan(10);
+    expect(words).not.toMatch(/\bshe\b|\bher\b/);
+    expect(g.state.meters.standing).toBeGreaterThan(before.standing);
+    const mid = { ...g.state.meters };
+    g.resolveIncident('gun', 'none', 'c2', 'f');
+    expect(g.state.meters.fatigue).toBeGreaterThan(mid.fatigue + 10);
+    expect(g.state.meters.standing).toBeLessThan(mid.standing);
+    expect(g.state.flags['incident:gun']).toBe(15);
+  });
+
+  it('every incident has words for a man and a woman, for every way it can end', async () => {
+    const { INCIDENT_KINDS, INCIDENT_RESPONSES } = await import('../../src/content/schemas');
+    const { linesFor } = await import('../../src/sim/story/incidents');
+    for (const k of INCIDENT_KINDS)
+      for (const sex of ['m', 'f'] as const) {
+        expect(linesFor(content.incidents[k]!.start, sex).length, `${k} ${sex}`).toBeGreaterThan(0);
+        for (const r of INCIDENT_RESPONSES[k]) expect(linesFor(content.incidents[k]!.after[r] ?? [], sex).length, `${k} ${r} ${sex}`).toBeGreaterThan(0);
+      }
+  });
+});

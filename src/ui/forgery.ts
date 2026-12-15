@@ -8,7 +8,7 @@ import Phaser from 'phaser';
 import type { Doc } from '../sim/cases/types';
 import { PAL, mix } from './palette';
 
-export type Emblem = 'house' | 'hammer' | 'door' | 'loaf' | 'duck';
+export type Emblem = 'house' | 'hammer' | 'door' | 'loaf' | 'paw' | 'duck';
 
 /** The emblem printed on each permit's stock (tools/art/images.ts). */
 export const EMBLEM_OF: Record<string, Emblem> = {
@@ -17,6 +17,7 @@ export const EMBLEM_OF: Record<string, Emblem> = {
   permit_visit: 'door',
   permit_provision: 'loaf',
   permit_property: 'house',
+  permit_dog: 'paw',
 };
 
 /** The specimen's emblem, drawn with a graphics object at (x, y) in `ink` on `ground` (the specimens, the forgeries). */
@@ -37,6 +38,9 @@ export function drawEmblem(g: Phaser.GameObjects.Graphics, e: Emblem, x: number,
   } else if (e === 'loaf') {
     g.fillStyle(ink, 1).fillEllipse(x + 5 * s, y + 7 * s, 10 * s, 8 * s);
     for (let k = 0; k < 3; k++) R(2 + k * 3, 4, 1, 3, ground);
+  } else if (e === 'paw') {
+    g.fillStyle(ink, 1).fillEllipse(x + 5 * s, y + 8 * s, 6 * s, 5 * s);
+    for (const [tx, ty] of [[1, 3], [4, 1.5], [7, 1.5], [10, 3]] as const) g.fillCircle(x + tx * s, y + (ty + 1) * s, 1.2 * s);
   } else {
     // A duck: body, head, beak, an eye. Somebody's nephew was proud of it.
     g.fillStyle(ink, 1).fillEllipse(x + 4.5 * s, y + 8 * s, 9 * s, 5 * s);
@@ -89,7 +93,7 @@ export function paintForgery(scene: Phaser.Scene, add: (o: Phaser.GameObjects.Ga
     }
     case 'wrong-emblem': {
       coverEmblem(band);
-      const others: Emblem[] = (['house', 'hammer', 'door', 'loaf'] as Emblem[]).filter((e) => e !== own);
+      const others: Emblem[] = (['house', 'hammer', 'door', 'loaf', 'paw'] as Emblem[]).filter((e) => e !== own);
       drawEmblem(g, others[(d.id.length + d.id.charCodeAt(d.id.length - 1)) % others.length] ?? 'door', 10, 5, mix(tint, PAL.black, 0.35), band);
       return {};
     }
@@ -132,4 +136,5 @@ export const CRAYON_HEADER: Record<string, string> = {
   permit_visit: 'Visiting Permit (offishul)',
   permit_provision: 'Bread Permit',
   permit_property: 'House Permit',
+  permit_dog: 'Dog Lisense',
 };

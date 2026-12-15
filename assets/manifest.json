@@ -506,6 +506,15 @@
       "status": "placeholder"
     },
     {
+      "key": "doc.permit_dog",
+      "kind": "image",
+      "file": "img/doc_permit_dog.png",
+      "width": 196,
+      "height": 128,
+      "notes": "Dog Licence card (olive, paw emblem).",
+      "status": "placeholder"
+    },
+    {
       "key": "doc.permit_prov",
       "kind": "image",
       "file": "img/doc_permit_prov.png",

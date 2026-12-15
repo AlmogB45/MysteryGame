@@ -63,6 +63,23 @@ export const TUNING = {
     trayLetterScrutiny: 3,
   },
 
+  /** Round 17 (D-089): trouble at the window (src/sim/story/incidents.ts). */
+  round17: {
+    incidentsPerShift: 2,
+    /** Per refusal (or per old person, for a faint): the chance it comes to more than words. */
+    chance: { gun: 0.03, faint: 0.07, snatch: 0.3, ink: 0.08, fist: 0.12, tear: 0.08, sitdown: 0.08 },
+    /** What each way of ending it costs: meters, and minutes off the shift. */
+    incident: {
+      gun: { 'shutter-alarm': { fatigue: 8, standing: 1, minutes: 8 }, shutter: { fatigue: 10, minutes: 4 }, alarm: { fatigue: 14, minutes: 8 }, none: { fatigue: 18, standing: -1, scrutiny: 2, minutes: 10 } },
+      ink: { wipe: { minutes: 2 }, none: {} },
+      fist: { none: { fatigue: 3 } },
+      tear: { none: { fatigue: 1 } },
+      snatch: { alarm: { standing: 1, minutes: 3 }, none: { scrutiny: 2 } },
+      faint: { alarm: { standing: 1, minutes: 4 }, none: { standing: -1, minutes: 10 } },
+      sitdown: { alarm: { minutes: 4 }, wait: { minutes: 20 } },
+    } as Record<string, Record<string, { fatigue?: number; standing?: number; scrutiny?: number; minutes?: number }>>,
+  },
+
 
   days: {
     /** Scripted quotas and procedural counts are scaled by this (fewer, deeper cases). */

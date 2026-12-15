@@ -496,7 +496,7 @@ function envelopeStock(tint: number): ImageGen {
   };
 }
 
-type Emblem = 'house' | 'hammer' | 'door' | 'loaf';
+type Emblem = 'house' | 'hammer' | 'door' | 'loaf' | 'paw';
 function permitStock(tint: number, emblem: Emblem): ImageGen {
   return (w, h, rng) => {
     const r = new Raster(w, h);
@@ -531,6 +531,10 @@ function permitStock(tint: number, emblem: Emblem): ImageGen {
       r.rect(ex + 1, ey, 8, 11, ink);
       r.rect(ex + 3, ey + 2, 4, 9, mix(tint, PAL.cream, 0.55));
       r.set(ex + 6, ey + 6, ink);
+    } else if (emblem === 'paw') {
+      // Round 17: the Dog Licence — a pad and four toes.
+      r.ellipse(ex + 5, ey + 8, 3, 3, ink);
+      for (const [tx, ty] of [[ex + 1, ey + 3], [ex + 4, ey + 1], [ex + 7, ey + 1], [ex + 10, ey + 3]] as const) r.ellipse(tx, ty + 1, 1, 1, ink);
     } else {
       r.ellipse(ex + 5, ey + 7, 5, 4, ink);
       for (let k = 0; k < 3; k++) r.rect(ex + 2 + k * 3, ey + 4, 1, 3, mix(tint, PAL.cream, 0.55));
@@ -1258,6 +1262,7 @@ export const IMAGE_GENERATORS: Record<string, ImageGen> = {
   'doc.permit_work': permitStock(0xb8862a, 'hammer'),
   'doc.permit_visit': permitStock(0xb05868, 'door'),
   'doc.permit_prov': permitStock(0x4a6a9a, 'loaf'),
+  'doc.permit_dog': permitStock(0x6a7a3a, 'paw'),
   // Round 16: a property sale — the registration card (brown) and the deed (cream).
   'doc.permit_deed': permitStock(0x8a6a3a, 'house'),
   'doc.deed': permitStock(0xc8b48a, 'house'),

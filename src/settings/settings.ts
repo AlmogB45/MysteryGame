@@ -16,6 +16,9 @@ export interface KeyBindings {
   /** Round 17: the loupe (microprint) and the reagent (ink). */
   loupe: string;
   reagent: string;
+  /** Round 17: the window's steel shutter, and the bell to the porter's lodge. */
+  shutter: string;
+  alarm: string;
   notebook: string;
   /** Send the request to Oske's tray. */
   tray: string;
@@ -69,6 +72,8 @@ export const DEFAULT_KEYS: KeyBindings = {
   lamp: 'L',
   loupe: 'M',
   reagent: 'R',
+  shutter: 'S',
+  alarm: 'A',
   notebook: 'N',
   tray: 'O',
   question: 'Q',
