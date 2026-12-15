@@ -279,6 +279,9 @@ push (A); a prompt with a countdown says what to do; the steel shutter rolls dow
 porter walk in behind it. How it ends is paid for in the sim (`Game.resolveIncident`, `TUNING.round17.incident`:
 fatigue, Standing, Scrutiny, minutes); lines carry [m]/[f] marks and the loader wants words for both. About one
 incident every three working days. Tests: `round17.test.ts` (14), `tests/e2e/round17.spec.ts` (4).
+Verified: 299 unit; e2e 66/66; the all-days sweep at A++ clean; the UI audit at A++ (new steps: Forms, the slip card,
+the wall, the loupe, the gun) 0 flags; the permit bot 419/419 right and EXACT over 3 seeds; the progression audit
+(every correction ≥2 routes).
 
 ## Exact next step (optional — nothing is broken)
 0. Mobile: play it on the real iPhone and iPad (frame rate, Safari's bars, the soft keyboard, the feel of the pinch), away from home it is at https://almogb45.github.io/MysteryGame/ after `npm run deploy:pages` (docs/MOBILE.md §4).

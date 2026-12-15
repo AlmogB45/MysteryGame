@@ -97,6 +97,16 @@ const sceneCall = (page: Page, key: string, fn: string, ...a: unknown[]) =>
     { key, fn, a },
   );
 
+/** A click / a move at game coordinates (640×360), wherever the canvas sits. */
+async function clickGame(page: Page, x: number, y: number): Promise<void> {
+  const box = (await page.locator('canvas').boundingBox())!;
+  await page.mouse.click(box.x + (x * box.width) / 640, box.y + (y * box.height) / 360);
+}
+async function moveGame(page: Page, x: number, y: number): Promise<void> {
+  const box = (await page.locator('canvas').boundingBox())!;
+  await page.mouse.move(box.x + (x * box.width) / 640, box.y + (y * box.height) / 360);
+}
+
 const STEPS: Step[] = [
   { name: 'title', run: async (p) => void (await p.evaluate(() => window.__ledger!.goto('Title')), await p.waitForTimeout(1500)) },
   { name: 'settings', run: async (p) => void (await p.evaluate(() => window.__ledger!.goto('Settings', { from: 'Title' })), await p.waitForTimeout(700)) },
@@ -169,6 +179,73 @@ const STEPS: Step[] = [
       await serve(p);
       await deskCall(p, 'testOpen', 'rulebook');
       await p.waitForTimeout(500);
+    },
+  },
+  // Round 17: the Forms chapter's specimens, the slip card, the office wall, the loupe's readout, the gun's prompt.
+  {
+    name: 'desk-d12-forms',
+    run: async (p) => {
+      await session(p, 'AUDIT1', 12, 'Desk');
+      await serve(p);
+      await deskCall(p, 'testOpen', 'rulebook');
+      await p.waitForTimeout(300);
+      const t = (await deskCall(p, 'testHandbookTab', 'Forms')) as { x: number; y: number };
+      await clickGame(p, t.x, t.y);
+      await p.waitForTimeout(400);
+    },
+  },
+  {
+    name: 'desk-d5-slipcard',
+    run: async (p) => {
+      await session(p, 'AUDIT1', 5, 'Desk');
+      await deskCall(p, 'testQueueGenerated', 'RP', 'AMEND', 'permit-name', 'audit17');
+      await serve(p);
+      const docs = (await deskCall(p, 'testDocs')) as { id: string; type: string }[];
+      const permit = docs.find((x) => x.type.startsWith('permit_'));
+      if (!permit) return;
+      await p.keyboard.press('p');
+      const a = (await deskCall(p, 'testAnchor', { kind: 'field', docId: permit.id, field: 'name' })) as { x: number; y: number };
+      await clickGame(p, a.x, a.y);
+      await p.waitForTimeout(700);
+    },
+  },
+  {
+    name: 'desk-d8-wall',
+    run: async (p) => {
+      await session(p, 'AUDIT1', 8, 'Desk');
+      await serve(p);
+      const docs = (await deskCall(p, 'testDeskDocs')) as { id: string; type: string }[];
+      for (const d of docs.filter((x) => x.type === 'notice' || x.type === 'circular')) await deskCall(p, 'testPinToWall', d.id);
+      await p.waitForTimeout(500);
+      await clickGame(p, 450, 112);
+      await p.waitForTimeout(500);
+    },
+  },
+  {
+    name: 'desk-d12-loupe',
+    run: async (p) => {
+      await session(p, 'AUDIT1', 12, 'Desk');
+      await serve(p);
+      const docs = (await deskCall(p, 'testDocs')) as { id: string; type: string }[];
+      const permit = docs.find((x) => x.type.startsWith('permit_'));
+      if (!permit) return;
+      await p.keyboard.press('m');
+      const a = (await deskCall(p, 'testAnchor', { kind: 'field', docId: permit.id, field: 'name' })) as { x: number; y: number };
+      await moveGame(p, a.x, a.y - 8);
+      await p.waitForTimeout(500);
+    },
+  },
+  {
+    name: 'desk-d12-gun',
+    run: async (p) => {
+      await session(p, 'AUDIT1', 12, 'Desk');
+      await serve(p);
+      await p.evaluate(() => {
+        const d = window.__ledger!.game.scene.getScene('Desk') as unknown as { shift: { forcedIncident: string }; devSolve(): void };
+        d.shift.forcedIncident = 'gun';
+        d.devSolve();
+      });
+      await p.waitForTimeout(1800);
     },
   },
   {
