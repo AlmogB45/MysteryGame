@@ -960,6 +960,16 @@ export class DeskScene extends BaseScene implements DeskHost {
 
   private arrive(c: Case): void {
     this.deskState = 'serving';
+    // Round 18 (flow): from the second person on, the day's memos (read by now) go back folded on the mat, so the
+    // window's papers land on a clear desk. Unfold one by its corner to read it again.
+    if (this.shift.processed >= 1) {
+      let k = 0;
+      for (const v of this.docViews.values()) {
+        if (!v.doc.persistent || v.folded || ['tray_letter', 'notice', 'circular'].includes(v.doc.type)) continue;
+        v.fold(true);
+        this.tweens.add({ targets: v, x: 404, y: 268 - 16 * k++, rotation: 0, duration: 260, ease: 'Sine.easeOut' });
+      }
+    }
     if (c.petitioner) {
       // Round 16: no tag on the counter. They say who they are and what they want; then, plainly, the request
       // itself (a moment later, in its own bubble, so a long story doesn't bury it). ASK has them say it again.

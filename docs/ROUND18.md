@@ -98,3 +98,7 @@ Letter of Engagement and the Lodging Certificate; every incident with its prompt
   stamp rack.
 - Notice pins are short enough for a folded slip's tab (SALTMERE HEALTH, CORROW: TRAY, VARROW: LOOK UP…).
 - The gun's first prompt lasts 4.2 s (6.5 s relaxed): three seconds was too short to read and reach on a phone.
+- From the second person of the day on, the day's memos (read by now) fold themselves back onto the mat when the
+  next person comes: the window's papers land on a clear desk (unfold one by its corner to read it again).
+- The sit-down sinks below the counter edge (only the top of the head shows), not a head resting on the counter.
+- Every notice fault has the bearer's own words (`motive`, `afterFault`) and reactions (`byFault`).

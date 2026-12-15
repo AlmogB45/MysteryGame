@@ -235,7 +235,7 @@ export class IncidentPlayer {
   private sitdown(): void {
     const h = this.h;
     const p = h.portraitNow();
-    if (p) h.scene.tweens.add({ targets: p, y: p.y + 28, duration: services.settings.reducedMotion ? 1 : 500, ease: 'Sine.easeOut' });
+    if (p) h.scene.tweens.add({ targets: p, y: p.y + 54, duration: services.settings.reducedMotion ? 1 : 500, ease: 'Sine.easeOut' });
     h.scene.time.delayedCall(700, () =>
       this.prompt('They will not move.', [
         { label: 'RING FOR THE GUARD', key: 'alarm', run: () => {
