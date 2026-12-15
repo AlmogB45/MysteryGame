@@ -29,7 +29,10 @@ export interface ContestOption {
 
 /** Can this end of a thread be the wrong entry? An entry on a paper, or the face; never the calendar, a clause, a permit's printed condition or a hand. */
 export function contestableEnd(ref: string): boolean {
-  return ref === 'face' || (ref.includes('.') && !ref.startsWith('rule:') && !ref.startsWith('hand:') && !ref.endsWith('._cond'));
+  return (
+    ref === 'face' ||
+    (ref.includes('.') && !ref.startsWith('rule:') && !ref.startsWith('hand:') && !ref.endsWith('._cond'))
+  );
 }
 
 export type SlipResult = 'full' | 'partial' | 'wrong-reason' | 'none';
@@ -75,20 +78,33 @@ export function sourceProves(issue: Issue, source: string | null, desk: Doc[], t
 export function valueIsTrue(issue: Issue, value: string | null): boolean {
   if (issue.truth === undefined || issue.truth === null) return true;
   if (value === null) return !!issue.orNone;
-  if (issue.truthAttr === 'revision') return (/\d+/.exec(value)?.[0] ?? '') === (/\d+/.exec(issue.truth)?.[0] ?? '-');
+  if (issue.truthAttr === 'revision')
+    return (/\d+/.exec(value)?.[0] ?? '') === (/\d+/.exec(issue.truth)?.[0] ?? '-');
   // An expiry fault is answered with today's date.
   const attr = issue.truthAttr === 'expiry' ? 'formDate' : (issue.truthAttr ?? 'text');
   return difference(attr, value, issue.truth) === 'same';
 }
 
 /** Score a slip on a case that needed contesting. */
-export function scoreSlip(c: Pick<Case, 'issues'>, slip: CorrectionSlip | null, desk: Doc[], threads: Thread[]): SlipScore {
+export function scoreSlip(
+  c: Pick<Case, 'issues'>,
+  slip: CorrectionSlip | null,
+  desk: Doc[],
+  threads: Thread[],
+): SlipScore {
   const issues = contestable(c);
   if (!slip) return { result: 'none', issue: null, valueOk: false, sourceOk: false, note: '' };
   // Authored cases with no machine-readable fault: any careful slip counts.
   if (!issues.length) return { result: 'full', issue: null, valueOk: true, sourceOk: true, note: '' };
   const onField = issues.filter((i) => i.wrong === slip.field || (i.alsoWrong ?? []).includes(slip.field));
-  if (!onField.length) return { result: 'wrong-reason', issue: issues[0] ?? null, valueOk: false, sourceOk: false, note: "You were right to stop it. Not for that reason." };
+  if (!onField.length)
+    return {
+      result: 'wrong-reason',
+      issue: issues[0] ?? null,
+      valueOk: false,
+      sourceOk: false,
+      note: 'You were right to stop it. Not for that reason.',
+    };
   let best: SlipScore | null = null;
   for (const i of onField) {
     const valueOk = valueIsTrue(i, slip.value);
@@ -98,7 +114,12 @@ export function scoreSlip(c: Pick<Case, 'issues'>, slip: CorrectionSlip | null, 
       issue: i,
       valueOk,
       sourceOk,
-      note: valueOk && sourceOk ? '' : !valueOk ? 'Right entry. Wrong correction — look again at what the papers actually say.' : 'Right entry, right correction. But that paper doesn’t prove it.',
+      note:
+        valueOk && sourceOk
+          ? ''
+          : !valueOk
+            ? 'Right entry. Wrong correction — look again at what the papers actually say.'
+            : 'Right entry, right correction. But that paper doesn’t prove it.',
     };
     if (!best || (s.result === 'full' && best.result !== 'full')) best = s;
   }

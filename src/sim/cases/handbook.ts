@@ -52,7 +52,13 @@ export function prefixExplained(prefix: string, district: string): boolean {
 }
 
 /** Does a sanction bar this person from this form? */
-export function barApplies(content: Content, rule: Rule, form: string, birth: GameDate | null, district: string | null): boolean {
+export function barApplies(
+  content: Content,
+  rule: Rule,
+  form: string,
+  birth: GameDate | null,
+  district: string | null,
+): boolean {
   const b = rule.bar;
   if (!b || b.form !== form || !birth) return false;
   if (birth.y < b.born[0] || birth.y > b.born[1]) return false;
@@ -65,7 +71,12 @@ export function barApplies(content: Content, rule: Rule, form: string, birth: Ga
 export function barWho(content: Content, rule: Rule): string {
   const b = rule.bar;
   if (!b) return '';
-  const years = b.born[0] === b.born[1] ? `born in ${b.born[0]}` : b.born[0] <= 0 ? `born before ${b.born[1] + 1}` : `born ${b.born[0]}–${b.born[1]}`;
+  const years =
+    b.born[0] === b.born[1]
+      ? `born in ${b.born[0]}`
+      : b.born[0] <= 0
+        ? `born before ${b.born[1] + 1}`
+        : `born ${b.born[0]}–${b.born[1]}`;
   return b.district ? `${years}, of ${content.districtById.get(b.district)?.name ?? b.district}` : years;
 }
 
@@ -75,7 +86,12 @@ export function barWho(content: Content, rule: Rule): string {
  * pages on every other day were clutter). Pages about no form in particular are always shown.
  */
 export function handbookShows(rule: Rule, formsToday: ReadonlySet<string>): boolean {
-  const forms = new Set<string>([...rule.forms, ...Object.keys(rule.requires), ...Object.keys(rule.revision), ...rule.allow.map((a) => a.form ?? '').filter(Boolean)]);
+  const forms = new Set<string>([
+    ...rule.forms,
+    ...Object.keys(rule.requires),
+    ...Object.keys(rule.revision),
+    ...rule.allow.map((a) => a.form ?? '').filter(Boolean),
+  ]);
   if (rule.cite?.form) forms.add(rule.cite.form);
   if (rule.bar) forms.add(rule.bar.form);
   if (rule.permit) forms.add(rule.permit);

@@ -3,7 +3,13 @@
  * and the error injector (generation), so all three agree on what "clerical" means.
  */
 import { Rng } from '../rng/rng';
-import { parseOfficial, compareDates, type GameDate, formatOfficial, daysInMonth } from '../calendar/calendar';
+import {
+  parseOfficial,
+  compareDates,
+  type GameDate,
+  formatOfficial,
+  daysInMonth,
+} from '../calendar/calendar';
 
 export function normalize(v: string): string {
   return v.trim().replace(/\s+/g, ' ').toLowerCase();
@@ -18,7 +24,11 @@ export function levenshtein(a: string, b: string): number {
     for (let j = 1; j <= n; j++) {
       const row = dp[i] as number[],
         prev = dp[i - 1] as number[];
-      row[j] = Math.min((prev[j] as number) + 1, (row[j - 1] as number) + 1, (prev[j - 1] as number) + (a[i - 1] === b[j - 1] ? 0 : 1));
+      row[j] = Math.min(
+        (prev[j] as number) + 1,
+        (row[j - 1] as number) + 1,
+        (prev[j - 1] as number) + (a[i - 1] === b[j - 1] ? 0 : 1),
+      );
     }
   return (dp[m] as number[])[n] as number;
 }
@@ -28,13 +38,26 @@ export function isAdjacentSwap(a: string, b: string): boolean {
   if (a.length !== b.length || a === b) return false;
   const diffs: number[] = [];
   for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) diffs.push(i);
-  return diffs.length === 2 && diffs[1] === (diffs[0] as number) + 1 && a[diffs[0] as number] === b[diffs[1] as number] && a[diffs[1] as number] === b[diffs[0] as number];
+  return (
+    diffs.length === 2 &&
+    diffs[1] === (diffs[0] as number) + 1 &&
+    a[diffs[0] as number] === b[diffs[1] as number] &&
+    a[diffs[1] as number] === b[diffs[0] as number]
+  );
 }
 
 export type Difference = 'same' | 'clerical' | 'substantive';
 
 // (Round 17: a deed's seller and witness are names; a slip in one is a slip of the pen like any other.)
-const NAME_ATTRS = new Set(['name', 'fatherName', 'motherName', 'recordedAs', 'correctValue', 'seller', 'witness']);
+const NAME_ATTRS = new Set([
+  'name',
+  'fatherName',
+  'motherName',
+  'recordedAs',
+  'correctValue',
+  'seller',
+  'witness',
+]);
 const DATE_ATTRS = new Set(['birth', 'deathDate', 'expiry', 'issued', 'formDate', 'ceremonyDate']);
 
 /** How two values of the same attribute differ. */
@@ -44,13 +67,20 @@ export function difference(attr: string, a: string, b: string): Difference {
     const na = normalize(a),
       nb = normalize(b);
     // Same first letter, small edit distance → a spelling slip.
-    if (na[0] === nb[0] && levenshtein(na, nb) <= 2 && Math.abs(na.length - nb.length) <= 1) return 'clerical';
+    if (na[0] === nb[0] && levenshtein(na, nb) <= 2 && Math.abs(na.length - nb.length) <= 1)
+      return 'clerical';
     return 'substantive';
   }
   if (attr === 'ledgerNo' || attr === 'cardNo') {
     // The right digits under the wrong district's letters is a copying slip (the Handbook's prefix table).
     const digits = (v: string) => v.trim().replace(/^[A-Z]{2}\s+/, '');
-    if (attr === 'ledgerNo' && /^[A-Z]{2}\s/.test(a.trim()) && /^[A-Z]{2}\s/.test(b.trim()) && digits(a) === digits(b)) return 'clerical';
+    if (
+      attr === 'ledgerNo' &&
+      /^[A-Z]{2}\s/.test(a.trim()) &&
+      /^[A-Z]{2}\s/.test(b.trim()) &&
+      digits(a) === digits(b)
+    )
+      return 'clerical';
     return isAdjacentSwap(a.trim(), b.trim()) ? 'clerical' : 'substantive';
   }
   if (DATE_ATTRS.has(attr)) {
@@ -115,7 +145,8 @@ export function transposeDigits(rng: Rng, no: string): string {
   const chars = [...no];
   const candidates: number[] = [];
   for (let i = 0; i < chars.length - 1; i++) {
-    if (/\d/.test(chars[i] as string) && /\d/.test(chars[i + 1] as string) && chars[i] !== chars[i + 1]) candidates.push(i);
+    if (/\d/.test(chars[i] as string) && /\d/.test(chars[i + 1] as string) && chars[i] !== chars[i + 1])
+      candidates.push(i);
   }
   if (!candidates.length) return no.replace(/\d$/, (d) => String((Number(d) + 1) % 10));
   const i = rng.pick(candidates);
@@ -127,7 +158,8 @@ export function transposeDigits(rng: Rng, no: string): string {
 export function nudgeDate(rng: Rng, d: GameDate): GameDate {
   // Round 17: now and then the year's last two figures change places (358 → 385), also a slip of the pen.
   const ys = String(d.y);
-  if (rng.chance(0.25) && ys.length === 3 && ys[1] !== ys[2]) return { ...d, y: Number(ys[0]! + ys[2]! + ys[1]!) };
+  if (rng.chance(0.25) && ys.length === 3 && ys[1] !== ys[2])
+    return { ...d, y: Number(ys[0]! + ys[2]! + ys[1]!) };
   const delta = rng.chance(0.5) ? 1 : -1;
   let day = d.d + delta;
   if (day < 1) day = 2;

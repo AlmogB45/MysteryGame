@@ -19,10 +19,15 @@ export function resetDocIds(): void {
 
 const HAIR_TINTS = [0x2a1e16, 0x4a3424, 0x6a4a2a, 0x8a5a2a, 0xb08a50, 0xc8a870, 0x3a2a20, 0x5a4030];
 const OLD_TINTS = [0xc8c8c0, 0xd8d8d8, 0xa8a8a0, 0xe8e8e8];
-const CLOTH_TINTS = [0x3a3e4a, 0x4a4038, 0x5e6b52, 0x6a5a48, 0x3b4a6b, 0x5a5754, 0x6a6e72, 0x7a6a50, 0x4a3a3a, 0x2a2e3a];
+const CLOTH_TINTS = [
+  0x3a3e4a, 0x4a4038, 0x5e6b52, 0x6a5a48, 0x3b4a6b, 0x5a5754, 0x6a6e72, 0x7a6a50, 0x4a3a3a, 0x2a2e3a,
+];
 
 /** Deterministic portrait for a citizen (same face every time they appear). */
-export function portraitFor(c: Citizen, on: GameDate): PortraitSpec & { hair: number; clothes: number; hairTint: number; clothesTint: number } {
+export function portraitFor(
+  c: Citizen,
+  on: GameDate,
+): PortraitSpec & { hair: number; clothes: number; hairTint: number; clothesTint: number } {
   const rng = new Rng(`portrait/${c.id}/${c.portrait}`);
   const age = on.y - c.birth.y;
   const old = age >= 58;
@@ -32,7 +37,9 @@ export function portraitFor(c: Citizen, on: GameDate): PortraitSpec & { hair: nu
   else hair = rng.pick(HAIR_HINTS.short);
   let extra: number;
   const r = rng.next();
-  if (c.sex === 'm') extra = r < 0.15 ? 1 : r < 0.25 ? 4 : r < 0.35 ? 5 : r < 0.43 ? 2 : r < 0.48 ? 7 : r < 0.52 && old ? 8 : 0;
+  if (c.sex === 'm')
+    extra =
+      r < 0.15 ? 1 : r < 0.25 ? 4 : r < 0.35 ? 5 : r < 0.43 ? 2 : r < 0.48 ? 7 : r < 0.52 && old ? 8 : 0;
   else extra = r < 0.15 ? 6 : r < 0.25 ? 3 : r < 0.33 ? 2 : 0;
   const occ = c.occupation;
   let clothes = rng.int(0, PORTRAIT_COUNTS.clothes - 1);

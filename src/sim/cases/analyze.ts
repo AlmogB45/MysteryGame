@@ -62,7 +62,9 @@ export function recordValue(r: LedgerRecord, attr: string): string | null {
       return formatOfficial(r.birth);
     case 'district':
       // Since the redraw of 380 the Ledger files these streets under Hallow Junction.
-      return BOUNDARY_380.some((s) => r.address.includes(s)) && r.district === 'ostrel' ? 'Hallow Junction' : districtName(r.district);
+      return BOUNDARY_380.some((s) => r.address.includes(s)) && r.district === 'ostrel'
+        ? 'Hallow Junction'
+        : districtName(r.district);
     case 'address':
       return r.address;
     case 'status':
@@ -129,7 +131,14 @@ function applicantRole(form: FormCode): string[] {
 }
 
 /** Case papers showing `value` for a person's attribute (they prove it). */
-function docsShowing(content: Content, docs: Doc[], person: string | null, attr: string, value: string, except?: Doc): string[] {
+function docsShowing(
+  content: Content,
+  docs: Doc[],
+  person: string | null,
+  attr: string,
+  value: string,
+  except?: Doc,
+): string[] {
   const out: string[] = [];
   for (const d of docs) {
     if (d === except) continue;
@@ -160,13 +169,18 @@ export function isYearOnly(shown: string, truth: string): boolean {
   return !!m && !!t && Number(m[1]) === t.y;
 }
 
-const rulesWhere = (ctx: AnalysisContext, pred: (r: Rule) => boolean) => ctx.rules.filter(pred).map((r) => `rule:${r.id}`);
+const rulesWhere = (ctx: AnalysisContext, pred: (r: Rule) => boolean) =>
+  ctx.rules.filter(pred).map((r) => `rule:${r.id}`);
 
 /**
  * `handbook`: also judge the Handbook's map and sanctions (generated cases; authored cases declare their
  * own faults, and a story paper from the plateau is not a forger's invented town).
  */
-export function analyzeCase(c: Pick<Case, 'form' | 'docs' | 'people' | 'petitioner'>, ctx: AnalysisContext, opts: { handbook?: boolean } = {}): Analysis {
+export function analyzeCase(
+  c: Pick<Case, 'form' | 'docs' | 'people' | 'petitioner'>,
+  ctx: AnalysisContext,
+  opts: { handbook?: boolean } = {},
+): Analysis {
   const issues: Issue[] = [];
   const { content, params, today } = ctx;
   const docs = c.docs.filter((d) => !d.reference);
@@ -182,7 +196,15 @@ export function analyzeCase(c: Pick<Case, 'form' | 'docs' | 'people' | 'petition
     if (!docs.some((d) => d.type === t)) {
       const title = content.docTypeById.get(t)?.title ?? t;
       const refs = rulesWhere(ctx, (r) => !!r.requires[form]);
-      issues.push({ kind: 'missing-doc', severity: 'substantive', refs, text: `No ${title} was submitted.`, wrong: req ? `${req.id}._form` : undefined, truth: null, sources: [...refs, ...(req ? [req.id] : [])] });
+      issues.push({
+        kind: 'missing-doc',
+        severity: 'substantive',
+        refs,
+        text: `No ${title} was submitted.`,
+        wrong: req ? `${req.id}._form` : undefined,
+        truth: null,
+        sources: [...refs, ...(req ? [req.id] : [])],
+      });
     }
   }
 
@@ -190,12 +212,26 @@ export function analyzeCase(c: Pick<Case, 'form' | 'docs' | 'people' | 'petition
   const wantRev = params.revision[form];
   if (req && wantRev !== undefined && req.revision !== wantRev && form !== 'P-4') {
     const refs = rulesWhere(ctx, (r) => r.revision[form] === wantRev);
-    issues.push({ kind: 'revision', severity: 'substantive', refs: [`${req.id}._rev`, ...refs], text: `Form ${form} is revision ${req.revision}; revision ${wantRev} is required.`, wrong: `${req.id}._rev`, truth: String(wantRev), truthAttr: 'revision', sources: [...refs, 'notice'] });
+    issues.push({
+      kind: 'revision',
+      severity: 'substantive',
+      refs: [`${req.id}._rev`, ...refs],
+      text: `Form ${form} is revision ${req.revision}; revision ${wantRev} is required.`,
+      wrong: `${req.id}._rev`,
+      truth: String(wantRev),
+      truthAttr: 'revision',
+      sources: [...refs, 'notice'],
+    });
   }
 
   // --- expiry & seals & photographs & backdating on every paper
-  const genuineSeals = docs.filter((d) => docType(content, d)?.seal && d.sealed !== false && !d.sealForged).map((d) => d.id);
-  const sealRules = rulesWhere(ctx, (r) => /seal/i.test(r.text) && (r.section === 'Papers' || r.section === 'Verdicts'));
+  const genuineSeals = docs
+    .filter((d) => docType(content, d)?.seal && d.sealed !== false && !d.sealForged)
+    .map((d) => d.id);
+  const sealRules = rulesWhere(
+    ctx,
+    (r) => /seal/i.test(r.text) && (r.section === 'Papers' || r.section === 'Verdicts'),
+  );
   for (const d of docs) {
     const t = docType(content, d);
     for (const f of t?.fields ?? []) {
@@ -203,26 +239,96 @@ export function analyzeCase(c: Pick<Case, 'form' | 'docs' | 'people' | 'petition
       const v = d.values[f.key];
       const dv = v ? parseOfficial(v) : null;
       // A grace in force (the flood): a booklet from that district a little out of date is fine.
-      const grace = params.grace.find((g) => (d.values.district ?? '').toLowerCase() === districtName(g.district).toLowerCase());
+      const grace = params.grace.find(
+        (g) => (d.values.district ?? '').toLowerCase() === districtName(g.district).toLowerCase(),
+      );
       if (dv && grace && compareDates(addDays(dv, grace.days), today) >= 0) continue;
       if (dv && compareDates(dv, today) < 0) {
-        issues.push({ kind: 'expired', severity: 'substantive', refs: [`${d.id}.${f.key}`, 'calendar'], text: `${t?.title ?? d.type} expired on ${v}.`, wrong: `${d.id}.${f.key}`, truth: formatOfficial(today), truthAttr: 'expiry', sources: ['calendar', ...rulesWhere(ctx, (r) => r.cite?.attr === 'expiry'), ...(req && req !== d ? [req.id] : [])] });
+        issues.push({
+          kind: 'expired',
+          severity: 'substantive',
+          refs: [`${d.id}.${f.key}`, 'calendar'],
+          text: `${t?.title ?? d.type} expired on ${v}.`,
+          wrong: `${d.id}.${f.key}`,
+          truth: formatOfficial(today),
+          truthAttr: 'expiry',
+          sources: [
+            'calendar',
+            ...rulesWhere(ctx, (r) => r.cite?.attr === 'expiry'),
+            ...(req && req !== d ? [req.id] : []),
+          ],
+        });
       }
     }
     if (t?.seal && d.sealed === false) {
-      issues.push({ kind: 'unsealed', severity: 'substantive', refs: [`${d.id}._seal`], text: `${t.title} carries no seal.`, wrong: `${d.id}._seal`, truth: null, sources: [...sealRules, ...genuineSeals] });
+      issues.push({
+        kind: 'unsealed',
+        severity: 'substantive',
+        refs: [`${d.id}._seal`],
+        text: `${t.title} carries no seal.`,
+        wrong: `${d.id}._seal`,
+        truth: null,
+        sources: [...sealRules, ...genuineSeals],
+      });
     }
     if (t?.seal && d.sealed !== false && d.sealForged) {
-      issues.push({ kind: 'forged-seal', severity: 'substantive', refs: [`${d.id}._seal`, 'rule:core.seals'], text: `The seal on the ${t.title} is not the Registry's.`, wrong: `${d.id}._seal`, truth: null, sources: [...sealRules, ...genuineSeals] });
+      issues.push({
+        kind: 'forged-seal',
+        severity: 'substantive',
+        refs: [`${d.id}._seal`, 'rule:core.seals'],
+        text: `The seal on the ${t.title} is not the Registry's.`,
+        wrong: `${d.id}._seal`,
+        truth: null,
+        sources: [...sealRules, ...genuineSeals],
+      });
+    }
+    // Round 18 (D-092): torn out, or taken out and put back (the dry stamp's ring broken at the photograph's edge).
+    if (d.photoState && c.petitioner) {
+      const text =
+        d.photoState === 'missing'
+          ? `The photograph has been torn out of the ${t?.title ?? 'booklet'}.`
+          : `The photograph in the ${t?.title ?? 'booklet'} has been taken out and put back: the dry stamp does not meet.`;
+      issues.push({
+        kind: 'photo',
+        severity: 'substantive',
+        refs: [`${d.id}._photo`, 'face'],
+        text,
+        wrong: `${d.id}._photo`,
+        alsoWrong: ['face'],
+        truth: null,
+        sources: ['face', ...rulesWhere(ctx, (r) => r.id === 'core.photo')],
+      });
     }
     if (d.photoOf && c.petitioner && d.photoOf !== c.petitioner.citizenId) {
-      issues.push({ kind: 'photo', severity: 'substantive', refs: [`${d.id}._photo`, 'face'], text: `The photograph in the ${t?.title ?? 'booklet'} is of somebody else.`, wrong: `${d.id}._photo`, alsoWrong: ['face'], truth: null, sources: ['face', ...rulesWhere(ctx, (r) => r.id === 'core.photo')] });
+      issues.push({
+        kind: 'photo',
+        severity: 'substantive',
+        refs: [`${d.id}._photo`, 'face'],
+        text: `The photograph in the ${t?.title ?? 'booklet'} is of somebody else.`,
+        wrong: `${d.id}._photo`,
+        alsoWrong: ['face'],
+        truth: null,
+        sources: ['face', ...rulesWhere(ctx, (r) => r.id === 'core.photo')],
+      });
     }
     // (A permit's written-over figure is its own fault while the Handbook says void if altered: permitChecks.)
-    if (d.overwritten && Object.keys(d.overwritten).length && !(d.type.startsWith('permit_') && ctx.rules.some((r) => r.check === 'altered'))) {
+    if (
+      d.overwritten &&
+      Object.keys(d.overwritten).length &&
+      !(d.type.startsWith('permit_') && ctx.rules.some((r) => r.check === 'altered'))
+    ) {
       for (const [k, under] of Object.entries(d.overwritten)) {
         const refer = ctx.params.refer.has('backdated');
-        issues.push({ kind: 'backdated', severity: refer ? 'restricted' : 'substantive', category: 'backdated', refs: [`${d.id}.${k}`], text: `A figure in "${k}" has been written over (${under} beneath).`, wrong: `${d.id}.${k}`, truth: null, sources: [d.id] });
+        issues.push({
+          kind: 'backdated',
+          severity: refer ? 'restricted' : 'substantive',
+          category: 'backdated',
+          refs: [`${d.id}.${k}`],
+          text: `A figure in "${k}" has been written over (${under} beneath).`,
+          wrong: `${d.id}.${k}`,
+          truth: null,
+          sources: [d.id],
+        });
       }
     }
   }
@@ -241,7 +347,8 @@ export function analyzeCase(c: Pick<Case, 'form' | 'docs' | 'people' | 'petition
         if (shown === undefined || truth === null) continue;
         const diff = difference(f.attr, shown, truth);
         if (diff === 'same') continue;
-        if (isMarriedName(ctx, cid, d, f.attr, shown) || (f.attr === 'birth' && isYearOnly(shown, truth))) continue;
+        if (isMarriedName(ctx, cid, d, f.attr, shown) || (f.attr === 'birth' && isYearOnly(shown, truth)))
+          continue;
         const label = f.label.toLowerCase();
         const sources = [`ledger:${cid}`, ...docsShowing(content, docs, cid, f.attr, truth, d)];
         // A number under the wrong district's letters: the Handbook's prefix table, against the district
@@ -253,8 +360,26 @@ export function analyzeCase(c: Pick<Case, 'form' | 'docs' | 'people' | 'petition
         }
         issues.push(
           diff === 'clerical'
-            ? { kind: 'clerical', severity: 'clerical', refs: [`${d.id}.${f.key}`, `ledger:${rec.key}.${f.attr}`], text: `${docType(content, d)?.title}: ${label} "${shown}" — the Ledger has "${truth}".`, wrong: `${d.id}.${f.key}`, truth, truthAttr: f.attr, sources }
-            : { kind: 'identity', severity: 'substantive', refs: [`${d.id}.${f.key}`, `ledger:${rec.key}.${f.attr}`], text: `${docType(content, d)?.title}: ${label} "${shown}" does not match the Ledger ("${truth}").`, wrong: `${d.id}.${f.key}`, truth, truthAttr: f.attr, sources },
+            ? {
+                kind: 'clerical',
+                severity: 'clerical',
+                refs: [`${d.id}.${f.key}`, `ledger:${rec.key}.${f.attr}`],
+                text: `${docType(content, d)?.title}: ${label} "${shown}" — the Ledger has "${truth}".`,
+                wrong: `${d.id}.${f.key}`,
+                truth,
+                truthAttr: f.attr,
+                sources,
+              }
+            : {
+                kind: 'identity',
+                severity: 'substantive',
+                refs: [`${d.id}.${f.key}`, `ledger:${rec.key}.${f.attr}`],
+                text: `${docType(content, d)?.title}: ${label} "${shown}" does not match the Ledger ("${truth}").`,
+                wrong: `${d.id}.${f.key}`,
+                truth,
+                truthAttr: f.attr,
+                sources,
+              },
         );
       }
     }
@@ -266,13 +391,25 @@ export function analyzeCase(c: Pick<Case, 'form' | 'docs' | 'people' | 'petition
     const cid = c.people[role];
     const rec = cid ? ctx.civic(cid) : undefined;
     if (rec?.status === 'dead') {
-      issues.push({ kind: 'ledger-dead', severity: 'restricted', category: 'ledgerDead', refs: [`ledger:${rec.key}.status`], text: `The Ledger records ${rec.given} ${rec.surname} as deceased (${rec.deathDate ? formatOfficial(rec.deathDate) : 'undated'}), yet the applicant is here in person.` });
+      issues.push({
+        kind: 'ledger-dead',
+        severity: 'restricted',
+        category: 'ledgerDead',
+        refs: [`ledger:${rec.key}.status`],
+        text: `The Ledger records ${rec.given} ${rec.surname} as deceased (${rec.deathDate ? formatOfficial(rec.deathDate) : 'undated'}), yet the applicant is here in person.`,
+      });
     }
   }
   for (const [role, cid] of Object.entries(c.people)) {
     const rec = ctx.civic(cid);
     if (rec?.qclass && (form === 'Q-9' || role === 'subject' || role === 'lost')) {
-      issues.push({ kind: 'qclass', severity: 'restricted', category: 'qclass', refs: [`ledger:${rec.key}.recordClass`], text: `${rec.given} ${rec.surname} is a Closed Records (Q) file.` });
+      issues.push({
+        kind: 'qclass',
+        severity: 'restricted',
+        category: 'qclass',
+        refs: [`ledger:${rec.key}.recordClass`],
+        text: `${rec.given} ${rec.surname} is a Closed Records (Q) file.`,
+      });
       break;
     }
   }
@@ -281,7 +418,13 @@ export function analyzeCase(c: Pick<Case, 'form' | 'docs' | 'people' | 'petition
   if (!issues.some((i) => i.kind === 'qclass'))
     for (const d of docs) {
       if (d.type !== 'id_booklet' || (d.values.class ?? '').trim().toUpperCase() !== 'Q') continue;
-      issues.push({ kind: 'qclass', severity: 'restricted', category: 'qclass', refs: [`${d.id}.class`], text: `${d.values.name ?? 'The bearer'}'s booklet is marked Q: a Closed Records file.` });
+      issues.push({
+        kind: 'qclass',
+        severity: 'restricted',
+        category: 'qclass',
+        refs: [`${d.id}.class`],
+        text: `${d.values.name ?? 'The bearer'}'s booklet is marked Q: a Closed Records file.`,
+      });
       break;
     }
 
@@ -309,8 +452,14 @@ export function analyzeCase(c: Pick<Case, 'form' | 'docs' | 'people' | 'petition
  */
 /** The one person of this full name in the civic Ledger, if the Ledger has them DECEASED and CLASS Q. */
 /** A deed's seller in the civic Ledger (Round 16): nobody of that name, the owner of the house, or someone living elsewhere. */
-export function sellerStanding(ctx: Pick<AnalysisContext, 'pop' | 'civic'>, name: string, address: string): 'owner' | 'elsewhere' | 'unknown' {
-  const found = ctx.pop.records.filter((r) => r.register === 'civic' && `${r.given} ${r.surname}` === name.trim()).map((r) => ctx.civic(r.citizenId) ?? r);
+export function sellerStanding(
+  ctx: Pick<AnalysisContext, 'pop' | 'civic'>,
+  name: string,
+  address: string,
+): 'owner' | 'elsewhere' | 'unknown' {
+  const found = ctx.pop.records
+    .filter((r) => r.register === 'civic' && `${r.given} ${r.surname}` === name.trim())
+    .map((r) => ctx.civic(r.citizenId) ?? r);
   if (!found.length) return 'unknown';
   return found.some((r) => r.address === address) ? 'owner' : 'elsewhere';
 }
@@ -325,7 +474,6 @@ export function closedByName(ctx: Pick<AnalysisContext, 'pop' | 'civic'>, name: 
   return found && found.status === 'dead' && found.qclass ? found : null;
 }
 
-
 export function correctionAttrOf(fieldLabel: string): string | null {
   const v = fieldLabel.toLowerCase();
   if (v.includes('name')) return 'name';
@@ -333,7 +481,13 @@ export function correctionAttrOf(fieldLabel: string): string | null {
   return null;
 }
 
-function formChecks(form: FormCode, req: Doc, c: Pick<Case, 'docs' | 'people'>, ctx: AnalysisContext, issues: Issue[]): void {
+function formChecks(
+  form: FormCode,
+  req: Doc,
+  c: Pick<Case, 'docs' | 'people'>,
+  ctx: AnalysisContext,
+  issues: Issue[],
+): void {
   const { content } = ctx;
   const docs = c.docs.filter((d) => !d.reference);
   const subject = c.people.subject ? ctx.civic(c.people.subject) : undefined;
@@ -346,8 +500,28 @@ function formChecks(form: FormCode, req: Doc, c: Pick<Case, 'docs' | 'people'>, 
       const recordedAs = req.values.recordedAs ?? '';
       const diffRec = difference(attr, recordedAs, ledgerVal);
       const ledgerSources = [`ledger:${sid}`, ...docsShowing(content, docs, sid, attr, ledgerVal, req)];
-      if (diffRec === 'clerical') issues.push({ kind: 'clerical', severity: 'clerical', refs: [`${req.id}.recordedAs`, `ledger:${subject.key}.${attr}`], text: `"Recorded as" is miscopied from the Ledger ("${ledgerVal}").`, wrong: `${req.id}.recordedAs`, truth: ledgerVal, truthAttr: attr, sources: ledgerSources });
-      else if (diffRec === 'substantive') issues.push({ kind: 'unsupported', severity: 'substantive', refs: [`${req.id}.recordedAs`, `ledger:${subject.key}.${attr}`], text: `The Ledger does not record "${recordedAs}"; it has "${ledgerVal}".`, wrong: `${req.id}.recordedAs`, truth: ledgerVal, truthAttr: attr, sources: ledgerSources });
+      if (diffRec === 'clerical')
+        issues.push({
+          kind: 'clerical',
+          severity: 'clerical',
+          refs: [`${req.id}.recordedAs`, `ledger:${subject.key}.${attr}`],
+          text: `"Recorded as" is miscopied from the Ledger ("${ledgerVal}").`,
+          wrong: `${req.id}.recordedAs`,
+          truth: ledgerVal,
+          truthAttr: attr,
+          sources: ledgerSources,
+        });
+      else if (diffRec === 'substantive')
+        issues.push({
+          kind: 'unsupported',
+          severity: 'substantive',
+          refs: [`${req.id}.recordedAs`, `ledger:${subject.key}.${attr}`],
+          text: `The Ledger does not record "${recordedAs}"; it has "${ledgerVal}".`,
+          wrong: `${req.id}.recordedAs`,
+          truth: ledgerVal,
+          truthAttr: attr,
+          sources: ledgerSources,
+        });
       const cert = docs.find((d) => d.type === 'birth_cert');
       if (cert) {
         const key = attr === 'name' ? 'name' : 'birth';
@@ -356,24 +530,72 @@ function formChecks(form: FormCode, req: Doc, c: Pick<Case, 'docs' | 'people'>, 
         const dc = difference(attr, certVal, want);
         if (dc !== 'same' && !(attr === 'birth' && isYearOnly(certVal, want)))
           // The certificate doesn't bear the correction out. Which is wrong can't be known from here: no value.
-          issues.push({ kind: 'unsupported', severity: 'substantive', refs: [`${cert.id}.${key}`, `${req.id}.correctValue`], text: `The Certificate of Birth shows "${certVal}", not the requested "${want}".`, wrong: `${req.id}.correctValue`, alsoWrong: [`${cert.id}.${key}`], truth: null, sources: [cert.id, ...rulesWhere(ctx, (r) => !!r.requires['L-12'])] });
+          issues.push({
+            kind: 'unsupported',
+            severity: 'substantive',
+            refs: [`${cert.id}.${key}`, `${req.id}.correctValue`],
+            text: `The Certificate of Birth shows "${certVal}", not the requested "${want}".`,
+            wrong: `${req.id}.correctValue`,
+            alsoWrong: [`${cert.id}.${key}`],
+            truth: null,
+            sources: [cert.id, ...rulesWhere(ctx, (r) => !!r.requires['L-12'])],
+          });
         // The certificate's other identity entries must agree with the Ledger.
         const other = attr === 'name' ? 'birth' : 'name';
         const cv = cert.values[other];
         const lv = recordValue(subject, other);
-        if (cv && lv && difference(other, cv, lv) === 'substantive' && !isMarriedName(ctx, sid, cert, other, cv) && !(other === 'birth' && isYearOnly(cv, lv)))
-          issues.push({ kind: 'identity', severity: 'substantive', refs: [`${cert.id}.${other}`, `ledger:${subject.key}.${other}`], text: `The Certificate of Birth describes someone else (${other} "${cv}").`, wrong: `${cert.id}.${other}`, truth: lv, truthAttr: other, sources: [`ledger:${sid}`, ...docsShowing(content, docs, sid, other, lv, cert)] });
+        if (
+          cv &&
+          lv &&
+          difference(other, cv, lv) === 'substantive' &&
+          !isMarriedName(ctx, sid, cert, other, cv) &&
+          !(other === 'birth' && isYearOnly(cv, lv))
+        )
+          issues.push({
+            kind: 'identity',
+            severity: 'substantive',
+            refs: [`${cert.id}.${other}`, `ledger:${subject.key}.${other}`],
+            text: `The Certificate of Birth describes someone else (${other} "${cv}").`,
+            wrong: `${cert.id}.${other}`,
+            truth: lv,
+            truthAttr: other,
+            sources: [`ledger:${sid}`, ...docsShowing(content, docs, sid, other, lv, cert)],
+          });
       }
       // The applicant's ID booklet may carry either spelling of the corrected entry; anything else is wrong.
       const id = docs.find((d) => d.type === 'id_booklet');
       if (id) {
         const idVal = id.values[attr] ?? '';
-        if (difference(attr, idVal, ledgerVal) === 'substantive' && difference(attr, idVal, req.values.correctValue ?? '') === 'substantive')
-          issues.push({ kind: 'identity', severity: 'substantive', refs: [`${id.id}.${attr}`, `ledger:${subject.key}.${attr}`], text: `The Identity Booklet's ${attr} "${idVal}" matches neither the Ledger nor the requested correction.`, wrong: `${id.id}.${attr}`, truth: ledgerVal, truthAttr: attr, sources: ledgerSources });
+        if (
+          difference(attr, idVal, ledgerVal) === 'substantive' &&
+          difference(attr, idVal, req.values.correctValue ?? '') === 'substantive'
+        )
+          issues.push({
+            kind: 'identity',
+            severity: 'substantive',
+            refs: [`${id.id}.${attr}`, `ledger:${subject.key}.${attr}`],
+            text: `The Identity Booklet's ${attr} "${idVal}" matches neither the Ledger nor the requested correction.`,
+            wrong: `${id.id}.${attr}`,
+            truth: ledgerVal,
+            truthAttr: attr,
+            sources: ledgerSources,
+          });
       }
       // The requested correction itself must differ from the Ledger only by a slip.
-      if (difference(attr, req.values.correctValue ?? '', ledgerVal) === 'substantive' && !issues.some((i) => i.kind === 'unsupported'))
-        issues.push({ kind: 'unsupported', severity: 'substantive', refs: [`${req.id}.correctValue`, `ledger:${subject.key}.${attr}`], text: `L-12 corrects slips, not identities: "${req.values.correctValue}" is a different ${attr}.`, wrong: `${req.id}.correctValue`, truth: ledgerVal, truthAttr: attr, sources: ledgerSources });
+      if (
+        difference(attr, req.values.correctValue ?? '', ledgerVal) === 'substantive' &&
+        !issues.some((i) => i.kind === 'unsupported')
+      )
+        issues.push({
+          kind: 'unsupported',
+          severity: 'substantive',
+          refs: [`${req.id}.correctValue`, `ledger:${subject.key}.${attr}`],
+          text: `L-12 corrects slips, not identities: "${req.values.correctValue}" is a different ${attr}.`,
+          wrong: `${req.id}.correctValue`,
+          truth: ledgerVal,
+          truthAttr: attr,
+          sources: ledgerSources,
+        });
       break;
     }
     case 'R-3': {
@@ -381,15 +603,55 @@ function formChecks(form: FormCode, req: Doc, c: Pick<Case, 'docs' | 'people'>, 
       const present = req.values.address ?? '';
       const da = difference('address', present, subject.address);
       const sources = [`ledger:${sid}`, ...docsShowing(content, docs, sid, 'address', subject.address, req)];
-      if (da === 'clerical') issues.push({ kind: 'clerical', severity: 'clerical', refs: [`${req.id}.address`, `ledger:${subject.key}.address`], text: `Present address "${present}" is miscopied (Ledger: "${subject.address}").`, wrong: `${req.id}.address`, truth: subject.address, truthAttr: 'address', sources });
-      else if (da === 'substantive') issues.push({ kind: 'address', severity: 'substantive', refs: [`${req.id}.address`, `ledger:${subject.key}.address`], text: `The applicant does not live at "${present}" according to the Ledger ("${subject.address}").`, wrong: `${req.id}.address`, truth: subject.address, truthAttr: 'address', sources });
+      if (da === 'clerical')
+        issues.push({
+          kind: 'clerical',
+          severity: 'clerical',
+          refs: [`${req.id}.address`, `ledger:${subject.key}.address`],
+          text: `Present address "${present}" is miscopied (Ledger: "${subject.address}").`,
+          wrong: `${req.id}.address`,
+          truth: subject.address,
+          truthAttr: 'address',
+          sources,
+        });
+      else if (da === 'substantive')
+        issues.push({
+          kind: 'address',
+          severity: 'substantive',
+          refs: [`${req.id}.address`, `ledger:${subject.key}.address`],
+          text: `The applicant does not live at "${present}" according to the Ledger ("${subject.address}").`,
+          wrong: `${req.id}.address`,
+          truth: subject.address,
+          truthAttr: 'address',
+          sources,
+        });
       const dest = districtIdByName(req.values.newDistrict ?? '');
       if (dest && ctx.params.permitDistricts.has(dest)) {
         const permit = docs.find((d) => d.type === 'permit');
         const rule = ctx.rules.filter((r) => r.permitDistricts.includes(dest)).map((r) => `rule:${r.id}`);
-        if (!permit) issues.push({ kind: 'permit', severity: 'substantive', refs: [`${req.id}.newDistrict`, ...rule], text: `Removal into ${districtName(dest)} requires a Residence Permit; none was submitted.`, wrong: `${req.id}.newDistrict`, alsoWrong: [`${req.id}._form`], truth: null, sources: [...rule, req.id] });
+        if (!permit)
+          issues.push({
+            kind: 'permit',
+            severity: 'substantive',
+            refs: [`${req.id}.newDistrict`, ...rule],
+            text: `Removal into ${districtName(dest)} requires a Residence Permit; none was submitted.`,
+            wrong: `${req.id}.newDistrict`,
+            alsoWrong: [`${req.id}._form`],
+            truth: null,
+            sources: [...rule, req.id],
+          });
         else if (districtIdByName(permit.values.district ?? '') !== dest)
-          issues.push({ kind: 'permit', severity: 'substantive', refs: [`${permit.id}.district`, `${req.id}.newDistrict`], text: `The permit is for ${permit.values.district}, not ${districtName(dest)}.`, wrong: `${permit.id}.district`, alsoWrong: [`${req.id}.newDistrict`], truth: districtName(dest), truthAttr: 'district', sources: [req.id, ...rule] });
+          issues.push({
+            kind: 'permit',
+            severity: 'substantive',
+            refs: [`${permit.id}.district`, `${req.id}.newDistrict`],
+            text: `The permit is for ${permit.values.district}, not ${districtName(dest)}.`,
+            wrong: `${permit.id}.district`,
+            alsoWrong: [`${req.id}.newDistrict`],
+            truth: districtName(dest),
+            truthAttr: 'district',
+            sources: [req.id, ...rule],
+          });
       }
       break;
     }
@@ -397,18 +659,86 @@ function formChecks(form: FormCode, req: Doc, c: Pick<Case, 'docs' | 'people'>, 
       const dec = c.people.deceased ? ctx.civic(c.people.deceased) : undefined;
       // The registration itself is the fault (nothing on it needs a new value): circle the date, the name or
       // the paper; the proof is the Ledger, or any paper already showing the death.
-      if (dec?.status === 'dead') issues.push({ kind: 'double-death', severity: 'substantive', refs: [`ledger:${dec.key}.status`], text: `${dec.given} ${dec.surname} is already recorded as deceased.`, wrong: `${req.id}.deathDate`, alsoWrong: [`${req.id}.name`, `${req.id}._form`], truth: null, sources: [`ledger:${c.people.deceased}`, ...(dec.deathDate ? docsShowing(content, docs, c.people.deceased ?? null, 'deathDate', formatOfficial(dec.deathDate), req) : [])] });
+      if (dec?.status === 'dead')
+        issues.push({
+          kind: 'double-death',
+          severity: 'substantive',
+          refs: [`ledger:${dec.key}.status`],
+          text: `${dec.given} ${dec.surname} is already recorded as deceased.`,
+          wrong: `${req.id}.deathDate`,
+          alsoWrong: [`${req.id}.name`, `${req.id}._form`],
+          truth: null,
+          sources: [
+            `ledger:${c.people.deceased}`,
+            ...(dec.deathDate
+              ? docsShowing(
+                  content,
+                  docs,
+                  c.people.deceased ?? null,
+                  'deathDate',
+                  formatOfficial(dec.deathDate),
+                  req,
+                )
+              : []),
+          ],
+        });
       const dd = parseOfficial(req.values.deathDate ?? '');
       const bd = parseOfficial(req.values.birth ?? '');
       const cert = docs.find((d) => d.type === 'death_cert');
-      if (dd && bd && compareDates(dd, bd) < 0) issues.push({ kind: 'death-before-birth', severity: 'substantive', refs: [`${req.id}.deathDate`, `${req.id}.birth`], text: 'The date of death is before the date of birth.', wrong: `${req.id}.deathDate`, truth: cert?.values.deathDate ?? null, truthAttr: 'deathDate', sources: cert ? [cert.id] : [req.id] });
-      if (dd && compareDates(dd, ctx.today) > 0) issues.push({ kind: 'death-before-birth', severity: 'substantive', refs: [`${req.id}.deathDate`, 'calendar'], text: 'The date of death is in the future.', wrong: `${req.id}.deathDate`, truth: cert?.values.deathDate ?? null, truthAttr: 'deathDate', sources: ['calendar', ...(cert ? [cert.id] : [])] });
-      if (cert && req.values.deathDate && cert.values.deathDate && difference('deathDate', cert.values.deathDate, req.values.deathDate) === 'substantive') {
+      if (dd && bd && compareDates(dd, bd) < 0)
+        issues.push({
+          kind: 'death-before-birth',
+          severity: 'substantive',
+          refs: [`${req.id}.deathDate`, `${req.id}.birth`],
+          text: 'The date of death is before the date of birth.',
+          wrong: `${req.id}.deathDate`,
+          truth: cert?.values.deathDate ?? null,
+          truthAttr: 'deathDate',
+          sources: cert ? [cert.id] : [req.id],
+        });
+      if (dd && compareDates(dd, ctx.today) > 0)
+        issues.push({
+          kind: 'death-before-birth',
+          severity: 'substantive',
+          refs: [`${req.id}.deathDate`, 'calendar'],
+          text: 'The date of death is in the future.',
+          wrong: `${req.id}.deathDate`,
+          truth: cert?.values.deathDate ?? null,
+          truthAttr: 'deathDate',
+          sources: ['calendar', ...(cert ? [cert.id] : [])],
+        });
+      if (
+        cert &&
+        req.values.deathDate &&
+        cert.values.deathDate &&
+        difference('deathDate', cert.values.deathDate, req.values.deathDate) === 'substantive'
+      ) {
         // Which date is right? Whichever the other papers (the undertaker's slip) bear out; else the certificate.
         const others = docs.filter((d) => d !== cert && d !== req && d.values.deathDate);
-        const formRight = others.some((d) => difference('deathDate', d.values.deathDate as string, req.values.deathDate as string) === 'same');
+        const formRight = others.some(
+          (d) =>
+            difference('deathDate', d.values.deathDate as string, req.values.deathDate as string) === 'same',
+        );
         const [bad, good] = formRight ? [cert, req] : [req, cert];
-        issues.push({ kind: 'identity', severity: 'substantive', refs: [`${cert.id}.deathDate`, `${req.id}.deathDate`], text: `The physician certifies death on ${cert.values.deathDate}, the form says ${req.values.deathDate}.`, wrong: `${bad.id}.deathDate`, truth: good.values.deathDate as string, truthAttr: 'deathDate', sources: [good.id, ...others.filter((d) => difference('deathDate', d.values.deathDate as string, good.values.deathDate as string) === 'same').map((d) => d.id)] });
+        issues.push({
+          kind: 'identity',
+          severity: 'substantive',
+          refs: [`${cert.id}.deathDate`, `${req.id}.deathDate`],
+          text: `The physician certifies death on ${cert.values.deathDate}, the form says ${req.values.deathDate}.`,
+          wrong: `${bad.id}.deathDate`,
+          truth: good.values.deathDate as string,
+          truthAttr: 'deathDate',
+          sources: [
+            good.id,
+            ...others
+              .filter(
+                (d) =>
+                  difference('deathDate', d.values.deathDate as string, good.values.deathDate as string) ===
+                  'same',
+              )
+              .map((d) => d.id),
+          ],
+        });
       }
       break;
     }
@@ -416,8 +746,21 @@ function formChecks(form: FormCode, req: Doc, c: Pick<Case, 'docs' | 'people'>, 
       const inq = c.people.inquirer ? ctx.pop.byId.get(c.people.inquirer) : undefined;
       const lost = c.people.lost;
       if (inq && lost) {
-        const kin = inq.childIds.includes(lost) || inq.parentIds.includes(lost) || inq.spouseId === lost || siblings(ctx.pop, inq.id).includes(lost);
-        if (!kin) issues.push({ kind: 'not-kin', severity: 'substantive', refs: [`${req.id}.relation`], text: `The inquirer is not next of kin to the lost.`, wrong: `${req.id}.relation`, truth: null, sources: [`ledger:${lost}`, `ledger:${inq.id}`] });
+        const kin =
+          inq.childIds.includes(lost) ||
+          inq.parentIds.includes(lost) ||
+          inq.spouseId === lost ||
+          siblings(ctx.pop, inq.id).includes(lost);
+        if (!kin)
+          issues.push({
+            kind: 'not-kin',
+            severity: 'substantive',
+            refs: [`${req.id}.relation`],
+            text: `The inquirer is not next of kin to the lost.`,
+            wrong: `${req.id}.relation`,
+            truth: null,
+            sources: [`ledger:${lost}`, `ledger:${inq.id}`],
+          });
       }
       break;
     }
@@ -429,24 +772,66 @@ function formChecks(form: FormCode, req: Doc, c: Pick<Case, 'docs' | 'people'>, 
         if (!p || !rec || !cid) continue;
         const nameKey = role === 'partyA' ? 'nameA' : 'nameB';
         const birthKey = role === 'partyA' ? 'birthA' : 'birthB';
-        if (p.spouseId && ctx.civic(p.spouseId)?.status === 'alive' && p.spouseId !== c.people[role === 'partyA' ? 'partyB' : 'partyA'])
-          issues.push({ kind: 'already-married', severity: 'substantive', refs: [`ledger:${rec.key}.name`], text: `${rec.given} ${rec.surname} is already married in the Ledger.`, wrong: `${req.id}.${nameKey}`, truth: null, sources: [`ledger:${cid}`, `ledger:${p.spouseId}`] });
+        if (
+          p.spouseId &&
+          ctx.civic(p.spouseId)?.status === 'alive' &&
+          p.spouseId !== c.people[role === 'partyA' ? 'partyB' : 'partyA']
+        )
+          issues.push({
+            kind: 'already-married',
+            severity: 'substantive',
+            refs: [`ledger:${rec.key}.name`],
+            text: `${rec.given} ${rec.surname} is already married in the Ledger.`,
+            wrong: `${req.id}.${nameKey}`,
+            truth: null,
+            sources: [`ledger:${cid}`, `ledger:${p.spouseId}`],
+          });
         const cer = parseOfficial(req.values.ceremony ?? '') ?? ctx.today;
         let age = cer.y - rec.birth.y;
         if (cer.m < rec.birth.m || (cer.m === rec.birth.m && cer.d < rec.birth.d)) age--;
         if (age < 18) {
-          const ageRules = ctx.rules.filter((r) => r.cite?.value.startsWith('age:')).map((r) => `rule:${r.id}`);
-          issues.push({ kind: 'underage', severity: 'substantive', refs: [`${req.id}.${birthKey}`, ...ageRules], text: `${rec.given} ${rec.surname} is under eighteen.`, wrong: `${req.id}.${birthKey}`, truth: null, sources: [...ageRules, `ledger:${cid}`] });
+          const ageRules = ctx.rules
+            .filter((r) => r.cite?.value.startsWith('age:'))
+            .map((r) => `rule:${r.id}`);
+          issues.push({
+            kind: 'underage',
+            severity: 'substantive',
+            refs: [`${req.id}.${birthKey}`, ...ageRules],
+            text: `${rec.given} ${rec.surname} is under eighteen.`,
+            wrong: `${req.id}.${birthKey}`,
+            truth: null,
+            sources: [...ageRules, `ledger:${cid}`],
+          });
         }
       }
       const banns = docs.find((d) => d.type === 'banns');
-      if (banns && req.values.ceremony && banns.values.ceremony && difference('ceremonyDate', banns.values.ceremony, req.values.ceremony) !== 'same') {
+      if (
+        banns &&
+        req.values.ceremony &&
+        banns.values.ceremony &&
+        difference('ceremonyDate', banns.values.ceremony, req.values.ceremony) !== 'same'
+      ) {
         // The posted notice says which date is right; without one, the banns are the authority.
         const notice = docs.find((d) => d.type === 'marriage_notice');
-        const formRight = !!notice && difference('ceremonyDate', notice.values.ceremony ?? '', req.values.ceremony) === 'same';
+        const formRight =
+          !!notice &&
+          difference('ceremonyDate', notice.values.ceremony ?? '', req.values.ceremony) === 'same';
         const [bad, good] = formRight ? [banns, req] : [req, banns];
-        const agree = notice && difference('ceremonyDate', notice.values.ceremony ?? '', good.values.ceremony ?? '') === 'same' ? [notice.id] : [];
-        issues.push({ kind: 'identity', severity: 'substantive', refs: [`${banns.id}.ceremony`, `${req.id}.ceremony`], text: 'The banns were read for a different day.', wrong: `${bad.id}.ceremony`, truth: good.values.ceremony as string, truthAttr: 'ceremonyDate', sources: [good.id, ...agree] });
+        const agree =
+          notice &&
+          difference('ceremonyDate', notice.values.ceremony ?? '', good.values.ceremony ?? '') === 'same'
+            ? [notice.id]
+            : [];
+        issues.push({
+          kind: 'identity',
+          severity: 'substantive',
+          refs: [`${banns.id}.ceremony`, `${req.id}.ceremony`],
+          text: 'The banns were read for a different day.',
+          wrong: `${bad.id}.ceremony`,
+          truth: good.values.ceremony as string,
+          truthAttr: 'ceremonyDate',
+          sources: [good.id, ...agree],
+        });
       }
       break;
     }
@@ -474,34 +859,93 @@ function permitChecks(form: FormCode, permit: Doc, docs: Doc[], ctx: AnalysisCon
   const rule = rulesWhere(ctx, (r) => r.permit === form);
   // The census drive (Round 9): rations for the household the enumerator counted, no more and no fewer.
   const census = form === 'PP' ? docs.find((d) => d.type === 'census_return') : undefined;
-  if (census && (census.values.persons ?? '').trim() && (permit.values.household ?? '').trim() !== (census.values.persons ?? '').trim()) {
+  if (
+    census &&
+    (census.values.persons ?? '').trim() &&
+    (permit.values.household ?? '').trim() !== (census.values.persons ?? '').trim()
+  ) {
     const page = rulesWhere(ctx, (r) => r.id === 'census.return');
-    issues.push({ kind: 'census', severity: 'substantive', refs: [`${permit.id}.household`, `${census.id}.persons`, ...page], text: `The permit is for a household of ${permit.values.household}; the census counted ${census.values.persons} at the address.`, wrong: `${permit.id}.household`, truth: census.values.persons, truthAttr: 'household', sources: [census.id, ...page] });
+    issues.push({
+      kind: 'census',
+      severity: 'substantive',
+      refs: [`${permit.id}.household`, `${census.id}.persons`, ...page],
+      text: `The permit is for a household of ${permit.values.household}; the census counted ${census.values.persons} at the address.`,
+      wrong: `${permit.id}.household`,
+      truth: census.values.persons,
+      truthAttr: 'household',
+      sources: [census.id, ...page],
+    });
   }
   // Round 14: void if altered (the lamp), VOID in violet ink (the UV bulb), outlasting the booklet, a closed district.
   const pageOf = (check: string) => rulesWhere(ctx, (r) => r.check === check);
   const altered = pageOf('altered');
   if (altered.length && permit.overwritten)
-    for (const [k, under] of Object.entries(permit.overwritten)) issues.push({ kind: 'altered', severity: 'substantive', refs: [`${permit.id}.${k}`, ...altered], text: `The permit's ${k} is written over (${under} beneath): void if altered.`, wrong: `${permit.id}.${k}`, truth: null, sources: [...altered, permit.id] });
+    for (const [k, under] of Object.entries(permit.overwritten))
+      issues.push({
+        kind: 'altered',
+        severity: 'substantive',
+        refs: [`${permit.id}.${k}`, ...altered],
+        text: `The permit's ${k} is written over (${under} beneath): void if altered.`,
+        wrong: `${permit.id}.${k}`,
+        truth: null,
+        sources: [...altered, permit.id],
+      });
   // Round 17 (D-086, D-088): a forged paper, shown by the specimen in Forms, or by the loupe, or by the reagent.
   if (permit.forgery) {
     const k = permit.forgery.kind;
     const pages = k === 'microprint' ? pageOf('microprint') : k === 'ink' ? pageOf('ink') : pageOf('forgery');
-    const wrong = k === 'ink' && permit.forgery.field ? `${permit.id}.${permit.forgery.field}` : `${permit.id}._form`;
-    if (pages.length) issues.push({ kind: 'forged', severity: 'substantive', refs: [wrong, ...pages], text: FORGERY_TEXT[k], wrong, alsoWrong: wrong.endsWith('._form') ? [] : [`${permit.id}._form`], truth: null, sources: [...pages, ...(k === 'microprint' || k === 'ink' ? [] : rule)] });
+    const wrong =
+      k === 'ink' && permit.forgery.field ? `${permit.id}.${permit.forgery.field}` : `${permit.id}._form`;
+    if (pages.length)
+      issues.push({
+        kind: 'forged',
+        severity: 'substantive',
+        refs: [wrong, ...pages],
+        text: FORGERY_TEXT[k],
+        wrong,
+        alsoWrong: wrong.endsWith('._form') ? [] : [`${permit.id}._form`],
+        truth: null,
+        sources: [...pages, ...(k === 'microprint' || k === 'ink' ? [] : rule)],
+      });
   }
   const voidPage = pageOf('void');
-  if (voidPage.length && permit.voided) issues.push({ kind: 'void', severity: 'substantive', refs: [`${permit.id}._form`, ...voidPage], text: 'Under the violet bulb the permit reads VOID: its office cancelled it.', wrong: `${permit.id}._form`, truth: null, sources: [...voidPage, permit.id] });
+  if (voidPage.length && permit.voided)
+    issues.push({
+      kind: 'void',
+      severity: 'substantive',
+      refs: [`${permit.id}._form`, ...voidPage],
+      text: 'Under the violet bulb the permit reads VOID: its office cancelled it.',
+      wrong: `${permit.id}._form`,
+      truth: null,
+      sources: [...voidPage, permit.id],
+    });
   const outlast = pageOf('outlast');
   const pe = parseOfficial(permit.values.expiry ?? ''),
     be = id ? parseOfficial(id.values.expiry ?? '') : null;
   if (outlast.length && id && pe && be && compareDates(be, ctx.today) >= 0 && compareDates(pe, be) > 0)
-    issues.push({ kind: 'outlasts', severity: 'substantive', refs: [`${permit.id}.expiry`, `${id.id}.expiry`, ...outlast], text: `The permit runs to ${permit.values.expiry}, after the booklet's ${id.values.expiry}.`, wrong: `${permit.id}.expiry`, truth: null, sources: [...outlast, id.id] });
+    issues.push({
+      kind: 'outlasts',
+      severity: 'substantive',
+      refs: [`${permit.id}.expiry`, `${id.id}.expiry`, ...outlast],
+      text: `The permit runs to ${permit.values.expiry}, after the booklet's ${id.values.expiry}.`,
+      wrong: `${permit.id}.expiry`,
+      truth: null,
+      sources: [...outlast, id.id],
+    });
   for (const page of ctx.rules.filter((r) => r.check === 'closed')) {
     const names = (page.closedTo ?? []).map((x) => content.districtById.get(x)?.name.toLowerCase() ?? x);
     for (const k of ['to', 'visiting']) {
       const v = (permit.values[k] ?? '').trim();
-      if (v && names.includes(v.toLowerCase())) issues.push({ kind: 'quarantine', severity: 'substantive', refs: [`${permit.id}.${k}`, `rule:${page.id}`], text: `The permit is into ${v}, which ${page.title} closes.`, wrong: `${permit.id}.${k}`, truth: null, sources: [`rule:${page.id}`, 'notice'] });
+      if (v && names.includes(v.toLowerCase()))
+        issues.push({
+          kind: 'quarantine',
+          severity: 'substantive',
+          refs: [`${permit.id}.${k}`, `rule:${page.id}`],
+          text: `The permit is into ${v}, which ${page.title} closes.`,
+          wrong: `${permit.id}.${k}`,
+          truth: null,
+          sources: [`rule:${page.id}`, 'notice'],
+        });
     }
   }
   switch (form) {
@@ -515,7 +959,16 @@ function permitChecks(form: FormCode, permit: Doc, docs: Doc[], ctx: AnalysisCon
       if (!id || !own || !onMap(content, own) || difference('district', shown, own) === 'same') break;
       if (boundaryExplained(shown, own, id.values.address ?? '')) break;
       const label = form === 'RP' ? 'FROM' : 'DISTRICT';
-      issues.push({ kind: 'permit', severity: 'substantive', refs: [`${permit.id}.${key}`, `${id.id}.district`, ...rule], text: `The permit's ${label} is ${shown}; the bearer's booklet says ${own}.`, wrong: `${permit.id}.${key}`, truth: own, truthAttr: 'district', sources: [id.id, cond, ...rule, ...(permit.roles.subject ? [`ledger:${permit.roles.subject}`] : [])] });
+      issues.push({
+        kind: 'permit',
+        severity: 'substantive',
+        refs: [`${permit.id}.${key}`, `${id.id}.district`, ...rule],
+        text: `The permit's ${label} is ${shown}; the bearer's booklet says ${own}.`,
+        wrong: `${permit.id}.${key}`,
+        truth: own,
+        truthAttr: 'district',
+        sources: [id.id, cond, ...rule, ...(permit.roles.subject ? [`ledger:${permit.roles.subject}`] : [])],
+      });
       break;
     }
     case 'WP': {
@@ -523,7 +976,22 @@ function permitChecks(form: FormCode, permit: Doc, docs: Doc[], ctx: AnalysisCon
       const born = id?.values.birth ?? permit.values.birth ?? '';
       const a = underAge(born, ctx.today, ctx.params.workMin);
       if (!a?.under) break;
-      issues.push({ kind: 'underage', severity: 'substantive', refs: [`${permit.id}.birth`, cond, 'calendar', ...rule], text: `Born ${born}: ${a.age} years old today. A Work Permit wants ${ctx.params.workMin}.`, wrong: `${permit.id}.birth`, alsoWrong: [...(id ? [`${id.id}.birth`] : []), `${permit.id}._form`], truth: null, sources: [cond, 'calendar', ...rule, ...(id ? [id.id] : []), ...(permit.roles.subject ? [`ledger:${permit.roles.subject}`] : [])] });
+      issues.push({
+        kind: 'underage',
+        severity: 'substantive',
+        refs: [`${permit.id}.birth`, cond, 'calendar', ...rule],
+        text: `Born ${born}: ${a.age} years old today. A Work Permit wants ${ctx.params.workMin}.`,
+        wrong: `${permit.id}.birth`,
+        alsoWrong: [...(id ? [`${id.id}.birth`] : []), `${permit.id}._form`],
+        truth: null,
+        sources: [
+          cond,
+          'calendar',
+          ...rule,
+          ...(id ? [id.id] : []),
+          ...(permit.roles.subject ? [`ledger:${permit.roles.subject}`] : []),
+        ],
+      });
       break;
     }
     case 'DR': {
@@ -537,26 +1005,75 @@ function permitChecks(form: FormCode, permit: Doc, docs: Doc[], ctx: AnalysisCon
             b = (deed.values[k] ?? '').trim();
           const d = a && b ? difference(k, a, b) : 'same';
           if (d === 'same') continue;
-          issues.push({ kind: d === 'clerical' ? 'clerical' : 'identity', severity: d === 'clerical' ? 'clerical' : 'substantive', refs: [`${permit.id}.${k}`, `${deed.id}.${k}`], text: `The registration's ${k === 'seller' ? 'seller' : 'property'} is "${a}"; the deed has "${b}".`, wrong: `${permit.id}.${k}`, truth: b, truthAttr: k, sources: [deed.id] });
+          issues.push({
+            kind: d === 'clerical' ? 'clerical' : 'identity',
+            severity: d === 'clerical' ? 'clerical' : 'substantive',
+            refs: [`${permit.id}.${k}`, `${deed.id}.${k}`],
+            text: `The registration's ${k === 'seller' ? 'seller' : 'property'} is "${a}"; the deed has "${b}".`,
+            wrong: `${permit.id}.${k}`,
+            truth: b,
+            truthAttr: k,
+            sources: [deed.id],
+          });
         }
       if (!deed || !page.length) break;
       const standing = sellerStanding(ctx, deed.values.seller ?? '', deed.values.propertyAddress ?? '');
       if (standing === 'unknown')
-        issues.push({ kind: 'deed-unknown', severity: 'substantive', refs: [`${deed.id}.seller`, ...page], text: `The deed's seller, ${deed.values.seller}, is nobody the Ledger knows.`, wrong: `${deed.id}.seller`, truth: null, sources: [...page, 'ledger:search'] });
+        issues.push({
+          kind: 'deed-unknown',
+          severity: 'substantive',
+          refs: [`${deed.id}.seller`, ...page],
+          text: `The deed's seller, ${deed.values.seller}, is nobody the Ledger knows.`,
+          wrong: `${deed.id}.seller`,
+          truth: null,
+          sources: [...page, 'ledger:search'],
+        });
       else if (standing === 'elsewhere')
-        issues.push({ kind: 'deed-not-owner', severity: 'substantive', refs: [`${deed.id}.seller`, ...page], text: `${deed.values.seller} is not the registered owner of ${deed.values.propertyAddress}.`, wrong: `${deed.id}.seller`, truth: null, sources: [...page, 'ledger:search'] });
+        issues.push({
+          kind: 'deed-not-owner',
+          severity: 'substantive',
+          refs: [`${deed.id}.seller`, ...page],
+          text: `${deed.values.seller} is not the registered owner of ${deed.values.propertyAddress}.`,
+          wrong: `${deed.id}.seller`,
+          truth: null,
+          sources: [...page, 'ledger:search'],
+        });
       if (!(deed.values.witness ?? '').replace(/[-—–\s]/g, ''))
-        issues.push({ kind: 'deed-unwitnessed', severity: 'substantive', refs: [`${deed.id}.witness`, ...page], text: 'The deed is not witnessed.', wrong: `${deed.id}.witness`, truth: null, sources: [...page, deed.id] });
+        issues.push({
+          kind: 'deed-unwitnessed',
+          severity: 'substantive',
+          refs: [`${deed.id}.witness`, ...page],
+          text: 'The deed is not witnessed.',
+          wrong: `${deed.id}.witness`,
+          truth: null,
+          sources: [...page, deed.id],
+        });
       const dd = parseOfficial(deed.values.deedDate ?? '');
       if (dd && compareDates(dd, ctx.today) > 0)
-        issues.push({ kind: 'deed-postdated', severity: 'substantive', refs: [`${deed.id}.deedDate`, 'calendar', ...page], text: `The deed is dated ${deed.values.deedDate}, after today.`, wrong: `${deed.id}.deedDate`, truth: null, sources: [...page, 'calendar'] });
+        issues.push({
+          kind: 'deed-postdated',
+          severity: 'substantive',
+          refs: [`${deed.id}.deedDate`, 'calendar', ...page],
+          text: `The deed is dated ${deed.values.deedDate}, after today.`,
+          wrong: `${deed.id}.deedDate`,
+          truth: null,
+          sources: [...page, 'calendar'],
+        });
       break;
     }
     case 'DL': {
       // Round 17: a dog on the Board's list of dangerous breeds gets no licence (its page in Forms has the list).
       const breed = (permit.values.breed ?? '').trim();
       if (breed && bannedBreed(breed))
-        issues.push({ kind: 'dog-banned', severity: 'substantive', refs: [`${permit.id}.breed`, cond, ...rule], text: `A ${breed} is on the Board's list of dangerous dogs: no licence.`, wrong: `${permit.id}.breed`, truth: null, sources: [cond, ...rule] });
+        issues.push({
+          kind: 'dog-banned',
+          severity: 'substantive',
+          refs: [`${permit.id}.breed`, cond, ...rule],
+          text: `A ${breed} is on the Board's list of dangerous dogs: no licence.`,
+          wrong: `${permit.id}.breed`,
+          truth: null,
+          sources: [cond, ...rule],
+        });
       break;
     }
     case 'VP': {
@@ -564,10 +1081,25 @@ function permitChecks(form: FormCode, permit: Doc, docs: Doc[], ctx: AnalysisCon
       const host = (permit.values.host ?? '').trim();
       const closed = host && ctx.params.refer.has('hostDead') ? closedByName(ctx, host) : null;
       if (closed)
-        issues.push({ kind: 'host-dead', severity: 'restricted', category: 'hostDead', refs: [`${permit.id}.host`, `ledger:${closed.key}.status`], text: `The host, ${host}, is closed in the Ledger: DECEASED ${closed.deathDate ? formatOfficial(closed.deathDate) : ''}, Class Q.` });
+        issues.push({
+          kind: 'host-dead',
+          severity: 'restricted',
+          category: 'hostDead',
+          refs: [`${permit.id}.host`, `ledger:${closed.key}.status`],
+          text: `The host, ${host}, is closed in the Ledger: DECEASED ${closed.deathDate ? formatOfficial(closed.deathDate) : ''}, Class Q.`,
+        });
       const v = visitTooLong(permit.values.from ?? '', permit.values.expiry ?? '', ctx.params.visitMax);
       if (!v?.tooLong) break;
-      issues.push({ kind: 'visit-long', severity: 'substantive', refs: [`${permit.id}.expiry`, `${permit.id}.from`, cond, ...rule], text: `The visit runs ${v.days} days, ${permit.values.from} to ${permit.values.expiry}; ${ctx.params.visitMax} at most.`, wrong: `${permit.id}.expiry`, alsoWrong: [`${permit.id}.from`, `${permit.id}._form`], truth: null, sources: [cond, permit.id, ...rule] });
+      issues.push({
+        kind: 'visit-long',
+        severity: 'substantive',
+        refs: [`${permit.id}.expiry`, `${permit.id}.from`, cond, ...rule],
+        text: `The visit runs ${v.days} days, ${permit.values.from} to ${permit.values.expiry}; ${ctx.params.visitMax} at most.`,
+        wrong: `${permit.id}.expiry`,
+        alsoWrong: [`${permit.id}.from`, `${permit.id}._form`],
+        truth: null,
+        sources: [cond, permit.id, ...rule],
+      });
       break;
     }
   }
@@ -584,7 +1116,7 @@ const FORGERY_TEXT: Record<ForgeryKind, string> = {
   'wrong-emblem': "The emblem is another permit's: not the Hall's stock.",
   typeface: "The entries are typed on another machine than the Hall's.",
   microprint: "Under the loupe the border's microprint is wrong: not the Hall's stock.",
-  ink: "Under the reagent an entry bleeds brown: washed out and written again.",
+  ink: 'Under the reagent an entry bleeds brown: washed out and written again.',
 };
 
 /** Reunion Registry: is the person above the person recorded dead below? Same given name, same birth. */
@@ -596,13 +1128,29 @@ function analyzeReunion(c: Pick<Case, 'docs' | 'people'>, issues: Issue[]): Anal
     const a = below.values[attr] ?? '',
       b = above.values[attr] ?? '';
     if (difference(attr === 'given' ? 'name' : 'birth', a, b) !== 'same')
-      issues.push({ kind: 'identity', severity: 'substantive', refs: [`${below.id}.${attr}`, `${above.id}.${attr}`], text: `The ${attr === 'given' ? 'given names' : 'dates of birth'} do not match ("${a}" / "${b}").`, wrong: `${above.id}.${attr}`, alsoWrong: [`${below.id}.${attr}`], truth: a, truthAttr: attr === 'given' ? 'name' : 'birth', sources: [below.id, ...(c.people.subject ? [`ledger:${c.people.subject}`] : [])] });
+      issues.push({
+        kind: 'identity',
+        severity: 'substantive',
+        refs: [`${below.id}.${attr}`, `${above.id}.${attr}`],
+        text: `The ${attr === 'given' ? 'given names' : 'dates of birth'} do not match ("${a}" / "${b}").`,
+        wrong: `${above.id}.${attr}`,
+        alsoWrong: [`${below.id}.${attr}`],
+        truth: a,
+        truthAttr: attr === 'given' ? 'name' : 'birth',
+        sources: [below.id, ...(c.people.subject ? [`ledger:${c.people.subject}`] : [])],
+      });
   }
   return { issues, expected: [issues.length ? 'REJECT' : 'APPROVE'], tags: {} };
 }
 
 /** What the Handbook's map and sanctions find wrong (docs/DESK_REDESIGN.md §12). */
-function handbookIssues(c: Pick<Case, 'form' | 'docs' | 'people'>, ctx: AnalysisContext, docs: Doc[], req: Doc | undefined, issues: Issue[]): void {
+function handbookIssues(
+  c: Pick<Case, 'form' | 'docs' | 'people'>,
+  ctx: AnalysisContext,
+  docs: Doc[],
+  req: Doc | undefined,
+  issues: Issue[],
+): void {
   const { content } = ctx;
   const mapRules = rulesWhere(ctx, (r) => r.check === 'map');
   // A place that is on no map of Anselbury.
@@ -614,9 +1162,29 @@ function handbookIssues(c: Pick<Case, 'form' | 'docs' | 'people'>, ctx: Analysis
         const cid = d.roles[f.role] ?? null;
         const rec = cid ? ctx.civic(cid) : undefined;
         const cit = cid ? ctx.pop.byId.get(cid) : undefined;
-        const truth = f.attr === 'district' && rec ? recordValue(rec, 'district') : f.attr === 'birthDistrict' && cit ? districtName(cit.district) : null;
-        const shows = truth ? [...docsShowing(content, docs, cid, 'district', truth, d), ...docsShowing(content, docs, cid, 'birthDistrict', truth, d)] : [];
-        issues.push({ kind: 'unknown-place', severity: 'substantive', refs: [`${d.id}.${f.key}`, ...mapRules], text: `${docType(content, d)?.title}: "${v}" is on no map of Anselbury.`, wrong: `${d.id}.${f.key}`, truth, truthAttr: 'district', orNone: true, sources: [...mapRules, ...(cid ? [`ledger:${cid}`] : []), ...shows] });
+        const truth =
+          f.attr === 'district' && rec
+            ? recordValue(rec, 'district')
+            : f.attr === 'birthDistrict' && cit
+              ? districtName(cit.district)
+              : null;
+        const shows = truth
+          ? [
+              ...docsShowing(content, docs, cid, 'district', truth, d),
+              ...docsShowing(content, docs, cid, 'birthDistrict', truth, d),
+            ]
+          : [];
+        issues.push({
+          kind: 'unknown-place',
+          severity: 'substantive',
+          refs: [`${d.id}.${f.key}`, ...mapRules],
+          text: `${docType(content, d)?.title}: "${v}" is on no map of Anselbury.`,
+          wrong: `${d.id}.${f.key}`,
+          truth,
+          truthAttr: 'district',
+          orNone: true,
+          sources: [...mapRules, ...(cid ? [`ledger:${cid}`] : []), ...shows],
+        });
       }
   // A sanction: the request is closed to this person.
   const sid = c.people.subject;
@@ -626,8 +1194,23 @@ function handbookIssues(c: Pick<Case, 'form' | 'docs' | 'people'>, ctx: Analysis
     if (!barApplies(content, r, c.form, rec.birth, recordValue(rec, 'district'))) continue;
     const birthKey = fieldsOf(content, req).find((f) => f.attr === 'birth' && req.roles[f.role] === sid)?.key;
     if (!birthKey) continue;
-    const also = docs.filter((d) => d !== req).flatMap((d) => fieldsOf(content, d).filter((f) => f.attr === 'birth' && d.roles[f.role] === sid).map((f) => `${d.id}.${f.key}`));
-    issues.push({ kind: 'barred', severity: 'substantive', refs: [`${req.id}.${birthKey}`, `rule:${r.id}`], text: `${rec.given} ${rec.surname} is barred from ${content.docTypeById.get(FORM_DOC[c.form] ?? '')?.title ?? `Form ${c.form}`} by ${r.title}.`, wrong: `${req.id}.${birthKey}`, alsoWrong: [...also, `${req.id}._form`], truth: null, sources: [`rule:${r.id}`, `ledger:${sid}`] });
+    const also = docs
+      .filter((d) => d !== req)
+      .flatMap((d) =>
+        fieldsOf(content, d)
+          .filter((f) => f.attr === 'birth' && d.roles[f.role] === sid)
+          .map((f) => `${d.id}.${f.key}`),
+      );
+    issues.push({
+      kind: 'barred',
+      severity: 'substantive',
+      refs: [`${req.id}.${birthKey}`, `rule:${r.id}`],
+      text: `${rec.given} ${rec.surname} is barred from ${content.docTypeById.get(FORM_DOC[c.form] ?? '')?.title ?? `Form ${c.form}`} by ${r.title}.`,
+      wrong: `${req.id}.${birthKey}`,
+      alsoWrong: [...also, `${req.id}._form`],
+      truth: null,
+      sources: [`rule:${r.id}`, `ledger:${sid}`],
+    });
   }
 }
 
@@ -640,7 +1223,12 @@ function siblings(pop: Population, id: string): string[] {
 }
 
 function decide(form: FormCode, issues: Issue[], params: RuleParams): Analysis {
-  const restricted = issues.filter((i) => i.severity === 'restricted' && i.category && (params.refer.has(i.category) || params.seal.has(i.category)));
+  const restricted = issues.filter(
+    (i) =>
+      i.severity === 'restricted' &&
+      i.category &&
+      (params.refer.has(i.category) || params.seal.has(i.category)),
+  );
   // Restrictions that no active rule refers become ordinary (they are simply not the clerk's concern).
   let base: Stamp;
   const sealOnly = restricted.length > 0 && restricted.every((i) => params.seal.has(i.category as string));

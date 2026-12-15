@@ -66,7 +66,14 @@ export function fit(t: Phaser.GameObjects.Text, maxW: number, maxH: number): voi
  * A hand-drawn ellipse in red pencil (Round 17): begins at `a0`, runs a little past its start (the pencil's
  * overshoot), its radius breathing slightly as a hand's does. `k` is how much of it has been drawn (0–1).
  */
-export function traceEllipse(g: Phaser.GameObjects.Graphics, s: { cx: number; cy: number; rx: number; ry: number; a0: number; phase: number }, k: number, width: number, alpha: number, pass: number): void {
+export function traceEllipse(
+  g: Phaser.GameObjects.Graphics,
+  s: { cx: number; cy: number; rx: number; ry: number; a0: number; phase: number },
+  k: number,
+  width: number,
+  alpha: number,
+  pass: number,
+): void {
   if (k <= 0) return;
   const sweep = Math.PI * 2 + 0.5;
   const n = Math.max(2, Math.ceil(40 * k));
@@ -106,7 +113,8 @@ export class DocumentView extends Phaser.GameObjects.Container {
   readonly docType: DocType | undefined;
   readonly dw: number;
   readonly dh: number;
-  private fieldZones: { field: string; rect: Phaser.Geom.Rectangle; marker: Phaser.GameObjects.Graphics }[] = [];
+  private fieldZones: { field: string; rect: Phaser.Geom.Rectangle; marker: Phaser.GameObjects.Graphics }[] =
+    [];
   /** The value text of each field (for the red pencil). */
   private valueTexts = new Map<string, Phaser.GameObjects.Text>();
   /** Stamp ink, drawn into a texture the size of the paper so it is clipped to the paper's edge. */
@@ -157,8 +165,14 @@ export class DocumentView extends Phaser.GameObjects.Container {
     this.wear();
     this.build();
     this.zoom = getZoom();
-    this.ink = bs.add.renderTexture(0, 0, this.dw * this.zoom, this.dh * this.zoom).setOrigin(0, 0).setScale(1 / this.zoom);
-    this.wet = bs.add.renderTexture(0, 0, this.dw * this.zoom, this.dh * this.zoom).setOrigin(0, 0).setScale(1 / this.zoom);
+    this.ink = bs.add
+      .renderTexture(0, 0, this.dw * this.zoom, this.dh * this.zoom)
+      .setOrigin(0, 0)
+      .setScale(1 / this.zoom);
+    this.wet = bs.add
+      .renderTexture(0, 0, this.dw * this.zoom, this.dh * this.zoom)
+      .setOrigin(0, 0)
+      .setScale(1 / this.zoom);
     this.paper.add([this.ink, this.wet]);
     for (const s of doc.stamps) this.drawStamp(s, false);
     this.foldCard = this.buildFoldCard();
@@ -222,9 +236,11 @@ export class DocumentView extends Phaser.GameObjects.Container {
     }
     // Foxing: small brown spots.
     const spots = rnd() < 0.35 ? 3 + Math.floor(rnd() * 8) : 0;
-    for (let i = 0; i < spots; i++) g.fillStyle(0x8a6a3a, 0.08 + rnd() * 0.1).fillCircle(rnd() * w, rnd() * h, 0.6 + rnd() * 1.6);
+    for (let i = 0; i < spots; i++)
+      g.fillStyle(0x8a6a3a, 0.08 + rnd() * 0.1).fillCircle(rnd() * w, rnd() * h, 0.6 + rnd() * 1.6);
     // A thumb smudge near an edge.
-    if (rnd() < 0.18) g.fillStyle(0x2a2e3a, 0.06).fillEllipse(rnd() < 0.5 ? 8 : w - 8, 30 + rnd() * (h - 60), 9, 14);
+    if (rnd() < 0.18)
+      g.fillStyle(0x2a2e3a, 0.06).fillEllipse(rnd() < 0.5 ? 8 : w - 8, 30 + rnd() * (h - 60), 9, 14);
     // A torn or dog-eared bottom corner.
     if (rnd() < 0.15) {
       const left = rnd() < 0.5;
@@ -242,10 +258,20 @@ export class DocumentView extends Phaser.GameObjects.Container {
     const rnd = cosmeticRng(d.id + 'ink');
     // Some papers have been in the sun, or written with a tired ribbon.
     const fade = t?.terminal ? 1 : rnd() < 0.25 ? 0.72 + rnd() * 0.15 : 1;
-    const inkColor = d.ink === 'verdigris' ? PAL.verdigris : d.ink === 'pencil' ? PAL.inkSoft : this.hand() ? PAL.inkBlue : PAL.ink;
+    const inkColor =
+      d.ink === 'verdigris'
+        ? PAL.verdigris
+        : d.ink === 'pencil'
+          ? PAL.inkSoft
+          : this.hand()
+            ? PAL.inkBlue
+            : PAL.ink;
     const typeFace = d.typeface === 'vale' ? 'type' : t?.terminal ? 'terminal' : 'type';
     // Round 17: a forged permit's differences, painted over its stock before anything is printed on it.
-    const look: ForgeryLook = d.forgery && t?.tint ? paintForgery(bs, (o) => this.addBody(o), d, d.type, parseInt(t.tint.slice(1), 16), this.dw, this.dh) : {};
+    const look: ForgeryLook =
+      d.forgery && t?.tint
+        ? paintForgery(bs, (o) => this.addBody(o), d, d.type, parseInt(t.tint.slice(1), 16), this.dw, this.dh)
+        : {};
     // Header + form code + revision
     const headerText = look.header ?? d.title ?? t?.header ?? t?.title ?? '';
     // An open booklet has a spine down the middle: its heading goes half on each page, not across the fold.
@@ -262,11 +288,24 @@ export class DocumentView extends Phaser.GameObjects.Container {
     // A permit's band is its colour: the title sits in it, dark, clear of the emblem on the left.
     const tint = t?.tint ? parseInt(t.tint.slice(1), 16) : null;
     for (const [text, cx, room] of heads) {
-      const hdr = tint && look.face === 'hand'
-        ? bs.txt(cx + 6, 4, text, { face: 'hand', size: 8, color: look.ink ?? 0xf0e0c0, align: 'center' })
-        : tint
-        ? bs.txt(cx + 6, 6, text.toUpperCase(), { face: 'label', size: 6.5, color: mixColor(tint, 0x000000, 0.45), align: 'center', fixedFace: false })
-        : bs.txt(cx, t?.terminal ? 3 : spine ? 6 : 10, text.toUpperCase(), { face: 'label', size: 5, color: PAL.inkSoft, align: 'center', fixedFace: false });
+      const hdr =
+        tint && look.face === 'hand'
+          ? bs.txt(cx + 6, 4, text, { face: 'hand', size: 8, color: look.ink ?? 0xf0e0c0, align: 'center' })
+          : tint
+            ? bs.txt(cx + 6, 6, text.toUpperCase(), {
+                face: 'label',
+                size: 6.5,
+                color: mixColor(tint, 0x000000, 0.45),
+                align: 'center',
+                fixedFace: false,
+              })
+            : bs.txt(cx, t?.terminal ? 3 : spine ? 6 : 10, text.toUpperCase(), {
+                face: 'label',
+                size: 5,
+                color: PAL.inkSoft,
+                align: 'center',
+                fixedFace: false,
+              });
       hdr.setOrigin(0.5, 0);
       fit(hdr, tint ? room - 24 : room, tint ? 10 : 8);
       this.addBody(hdr);
@@ -275,7 +314,13 @@ export class DocumentView extends Phaser.GameObjects.Container {
     this.fieldZone('_form', new Phaser.Geom.Rectangle(10, t?.terminal ? 1 : 7, this.dw - 20 - TAB, 12));
     if (t?.code) {
       // The form-number box (drawn in the stock, 38×18): the code over the revision, inside it.
-      const rev = bs.txt(this.dw - 27, 36, `${t.code}\nRev. ${d.revision ?? 1}`, { face: 'label', size: 5, color: PAL.ink, align: 'center', lineSpacing: 0 });
+      const rev = bs.txt(this.dw - 27, 36, `${t.code}\nRev. ${d.revision ?? 1}`, {
+        face: 'label',
+        size: 5,
+        color: PAL.ink,
+        align: 'center',
+        lineSpacing: 0,
+      });
       rev.setOrigin(0.5, 0.5);
       fit(rev, 34, 16);
       this.addBody(rev);
@@ -286,12 +331,17 @@ export class DocumentView extends Phaser.GameObjects.Container {
       if (f.optional && d.values[f.key] === undefined) continue;
       // Printed labels are small and stay small (a larger text setting must not push them into the entry).
       const room = Math.max(20, Math.min(f.w + 20, this.dw - f.x - 4));
-      const label = bs.txt(f.x, f.y, f.label, { face: 'label', size: 4.5, color: tint ? mixColor(tint, PAL.ink, 0.6) : PAL.inkFaded });
+      const label = bs.txt(f.x, f.y, f.label, {
+        face: 'label',
+        size: 4.5,
+        color: tint ? mixColor(tint, PAL.ink, 0.6) : PAL.inkFaded,
+      });
       fit(label, room, 7);
       this.addBody(label);
       const value = d.values[f.key] ?? '';
       const isSig = f.attr === 'signature';
-      const face = isSig || this.hand() || look.face === 'hand' ? 'hand' : look.face === 'ui' ? 'ui' : typeFace;
+      const face =
+        isSig || this.hand() || look.face === 'hand' ? 'hand' : look.face === 'ui' ? 'ui' : typeFace;
       const size = f.size ?? (face === 'hand' ? 7 : face === 'terminal' ? 8 : 6.5);
       // A Q in a booklet's Class is stamped in red: it is the one thing on the booklet that is not the clerk's.
       const isQ = f.attr === 'recordClass' && value.trim().toUpperCase() === 'Q';
@@ -299,10 +349,20 @@ export class DocumentView extends Phaser.GameObjects.Container {
       // Larger text settings make the labels taller too: the entry moves down with them.
       const below = (tint ? 7 : 6) + Math.round((services.settings.textScale - 1) * 3);
       const width = Math.min(f.w, this.dw - f.x - 3);
-      const vt = bs.txt(f.x, f.y + below, value, { face, size, color: isQ ? PAL.stampRed : face === 'terminal' ? PAL.ink : (look.ink ?? inkColor), bold: isQ, ...(f.lines > 1 ? { wrap: width, lineSpacing: 0 } : {}) });
+      const vt = bs.txt(f.x, f.y + below, value, {
+        face,
+        size,
+        color: isQ ? PAL.stampRed : face === 'terminal' ? PAL.ink : (look.ink ?? inkColor),
+        bold: isQ,
+        ...(f.lines > 1 ? { wrap: width, lineSpacing: 0 } : {}),
+      });
       // The entry fits its box and the paper (the right page of a booklet used to cut "Hallow Junction"); an
       // entry allowed more lines wraps onto them before it shrinks.
-      fit(vt, width, (tint ? 10 : 12) + (f.lines - 1) * Math.round(size * services.settings.textScale * 1.15));
+      fit(
+        vt,
+        width,
+        (tint ? 10 : 12) + (f.lines - 1) * Math.round(size * services.settings.textScale * 1.15),
+      );
       vt.setAlpha(fade);
       this.addBody(vt);
       this.valueTexts.set(f.key, vt);
@@ -313,7 +373,11 @@ export class DocumentView extends Phaser.GameObjects.Container {
         const heavy = bs.txt(vt.x + 0.6, vt.y + 0.3, value, { face, size, color: inkColor });
         heavy.setScale(vt.scaleX, vt.scaleY).setAlpha(0.6 * fade);
         this.addBody(heavy);
-        const ghost = bs.txt(f.x + 0.5, vt.y + 0.5, d.overwritten[f.key] as string, { face, size, color: inkColor });
+        const ghost = bs.txt(f.x + 0.5, vt.y + 0.5, d.overwritten[f.key] as string, {
+          face,
+          size,
+          color: inkColor,
+        });
         ghost.setAlpha(0).setData('layer', 'magnifier');
         this.addBody(ghost);
         this.hiddenLayers.push(ghost);
@@ -323,16 +387,32 @@ export class DocumentView extends Phaser.GameObjects.Container {
     if (tint) {
       const mg = bs.add.graphics();
       const dots = d.forgery?.kind === 'microprint' && this.microWords().startsWith('·');
-      for (let x = 6; x < this.dw - 6; x += dots ? 3 : 1.5) mg.fillStyle(mixColor(tint, PAL.black, 0.35), dots ? 0.55 : 0.4).fillRect(x, 20.2, dots ? 1 : 0.8, 0.7);
+      for (let x = 6; x < this.dw - 6; x += dots ? 3 : 1.5)
+        mg.fillStyle(mixColor(tint, PAL.black, 0.35), dots ? 0.55 : 0.4).fillRect(
+          x,
+          20.2,
+          dots ? 1 : 0.8,
+          0.7,
+        );
       this.addBody(mg);
     }
     // A permit's own condition, printed along its foot under CONDITIONS. A thread from it checks it.
     if (t?.condition) {
       const c = t.condition;
-      const head = bs.txt(c.x, c.y, 'CONDITIONS', { face: 'label', size: 4.5, color: tint ? mixColor(tint, PAL.ink, 0.5) : PAL.inkFaded });
+      const head = bs.txt(c.x, c.y, 'CONDITIONS', {
+        face: 'label',
+        size: 4.5,
+        color: tint ? mixColor(tint, PAL.ink, 0.5) : PAL.inkFaded,
+      });
       fit(head, c.w, 8);
       this.addBody(head);
-      const ct = bs.txt(c.x, c.y + head.displayHeight + 2, c.text, { face: 'type', size: 6, color: PAL.ink, wrap: c.w, lineSpacing: 0 });
+      const ct = bs.txt(c.x, c.y + head.displayHeight + 2, c.text, {
+        face: 'type',
+        size: 6,
+        color: PAL.ink,
+        wrap: c.w,
+        lineSpacing: 0,
+      });
       fit(ct, c.w, this.dh - ct.y - 2);
       this.addBody(ct);
       this.fieldZone('_cond', new Phaser.Geom.Rectangle(c.x - 1, c.y - 1, c.w + 2, this.dh - c.y - 1));
@@ -341,7 +421,13 @@ export class DocumentView extends Phaser.GameObjects.Container {
     if (t?.body && d.body) {
       // Below the printed header (it used to start on top of it), and shrunk to fit the paper if long.
       const top = headerText && t.body.y < 20 ? 20 : t.body.y;
-      const b = bs.txt(t.body.x, top, d.body, { face: (d.typeface === 'vale' ? 'type' : t.body.face) as 'type', size: t.body.size, color: inkColor, wrap: t.body.w, lineSpacing: 2 });
+      const b = bs.txt(t.body.x, top, d.body, {
+        face: (d.typeface === 'vale' ? 'type' : t.body.face) as 'type',
+        size: t.body.size,
+        color: inkColor,
+        wrap: t.body.w,
+        lineSpacing: 2,
+      });
       const room = this.dh - top - 6;
       if (b.height > room) b.setScale(room / b.height);
       b.setAlpha(fade);
@@ -349,10 +435,17 @@ export class DocumentView extends Phaser.GameObjects.Container {
       this.bodyBottom = top + b.displayHeight;
     }
     // Photo
-    if (t?.photo && d.photo) {
-      const p = makePortrait(bs, t.photo.x + (t.photo.w - 32) / 2, t.photo.y + (t.photo.h - 40) / 2, d.photo as never, d.photoKey, 0.5);
-      this.addBody(p);
-      this.fieldZone('_photo', new Phaser.Geom.Rectangle(t.photo.x, t.photo.y, t.photo.w, t.photo.h));
+    if (t?.photo && (d.photo || d.photoState === 'missing')) {
+      const ph = t.photo;
+      if (d.photo)
+        this.addBody(
+          makePortrait(bs, ph.x + (ph.w - 32) / 2, ph.y + (ph.h - 40) / 2, d.photo as never, d.photoKey, 0.5),
+        );
+      else this.addBody(this.tornOut(ph));
+      // Round 18 (D-092): the Hall's dry stamp, pressed across the photograph's corner onto the page. Put back in,
+      // the photograph's quarter of the ring no longer meets the page's.
+      if (d.type === 'id_booklet') this.addBody(this.dryStamp(ph, d.photoState === 'resealed'));
+      this.fieldZone('_photo', new Phaser.Geom.Rectangle(ph.x, ph.y, ph.w, ph.h));
     }
     // Seal (or its absence)
     if (t?.seal) {
@@ -361,21 +454,36 @@ export class DocumentView extends Phaser.GameObjects.Container {
         // A forger's own seal (Round 17): REAL, SEEL — one ring, the wrong colour.
         g.lineStyle(1.25, look.seal.color, 0.8).strokeCircle(t.seal.x, t.seal.y, 10);
         if (look.seal.rings === 2) g.lineStyle(1, look.seal.color, 0.5).strokeCircle(t.seal.x, t.seal.y, 7);
-        const st = bs.txt(t.seal.x, t.seal.y, look.seal.text, { face: look.face === 'hand' ? 'hand' : 'label', size: look.face === 'hand' ? 6 : 4, color: look.seal.color, align: 'center' });
+        const st = bs.txt(t.seal.x, t.seal.y, look.seal.text, {
+          face: look.face === 'hand' ? 'hand' : 'label',
+          size: look.face === 'hand' ? 6 : 4,
+          color: look.seal.color,
+          align: 'center',
+        });
         st.setOrigin(0.5).setAlpha(0.85);
         this.addBody(g);
         this.addBody(st);
       } else if (d.sealed !== false && d.sealForged) {
         // A counterfeit: one ring, browner, lettered wrong.
         g.lineStyle(1, 0x8a4a32, 0.75).strokeCircle(t.seal.x, t.seal.y, 10);
-        const st = bs.txt(t.seal.x, t.seal.y, 'SEAI', { face: 'label', size: 4, color: 0x8a4a32, align: 'center' });
+        const st = bs.txt(t.seal.x, t.seal.y, 'SEAI', {
+          face: 'label',
+          size: 4,
+          color: 0x8a4a32,
+          align: 'center',
+        });
         st.setOrigin(0.5).setAlpha(0.8);
         this.addBody(g);
         this.addBody(st);
       } else if (d.sealed !== false) {
         g.lineStyle(1, PAL.stampRed, 0.7).strokeCircle(t.seal.x, t.seal.y, 11);
         g.lineStyle(1, PAL.stampRed, 0.5).strokeCircle(t.seal.x, t.seal.y, 8);
-        const st = bs.txt(t.seal.x, t.seal.y, 'SEAL', { face: 'label', size: 4, color: PAL.stampRed, align: 'center' });
+        const st = bs.txt(t.seal.x, t.seal.y, 'SEAL', {
+          face: 'label',
+          size: 4,
+          color: PAL.stampRed,
+          align: 'center',
+        });
         st.setOrigin(0.5).setAlpha(0.8);
         this.addBody(g);
         this.addBody(st);
@@ -387,7 +495,12 @@ export class DocumentView extends Phaser.GameObjects.Container {
     }
     // Signature line (authored docs)
     if (d.signature) {
-      const sig = bs.txt(this.dw - 12, this.dh - 22, d.signature.name, { face: 'hand', size: 8, color: inkColor, align: 'right' });
+      const sig = bs.txt(this.dw - 12, this.dh - 22, d.signature.name, {
+        face: 'hand',
+        size: 8,
+        color: inkColor,
+        align: 'right',
+      });
       sig.setOrigin(1, 0);
       this.addBody(sig);
       const sw = Math.min(this.dw - 16, sig.width + 6);
@@ -397,7 +510,10 @@ export class DocumentView extends Phaser.GameObjects.Container {
         const mx = this.dw - 8,
           my = this.dh - 15;
         const g = bs.add.graphics();
-        g.fillStyle(inkColor, 0.9).fillEllipse(mx, my, 2, 4).fillTriangle(mx, my, mx - 4, my - 3, mx - 3, my + 2).fillTriangle(mx, my, mx + 4, my - 3, mx + 3, my + 2);
+        g.fillStyle(inkColor, 0.9)
+          .fillEllipse(mx, my, 2, 4)
+          .fillTriangle(mx, my, mx - 4, my - 3, mx - 3, my + 2)
+          .fillTriangle(mx, my, mx + 4, my - 3, mx + 3, my + 2);
         this.addBody(g);
       }
     }
@@ -405,12 +521,19 @@ export class DocumentView extends Phaser.GameObjects.Container {
     if (d.image && bs.textures.exists(d.image)) {
       const isPhoto = d.type === 'photo';
       const img = bs.add.image(isPhoto ? 8 : this.dw - 6, 8, d.image).setOrigin(isPhoto ? 0 : 1, 0);
-      if (isPhoto) img.setDisplaySize(this.dw - 16, Math.min(this.dh - 24, (img.height * (this.dw - 16)) / img.width));
+      if (isPhoto)
+        img.setDisplaySize(this.dw - 16, Math.min(this.dh - 24, (img.height * (this.dw - 16)) / img.width));
       else img.setRotation(0.06);
       this.addBody(img);
       const sx = img.displayWidth / img.width;
       for (const o of d.imageOverlay ?? []) {
-        const t2 = bs.txt(img.x + o.x * sx, img.y + o.y * sx, o.text, { face: o.face as 'stone', size: o.size * sx, color: parseInt(o.color.slice(1), 16), align: 'center', fixedFace: true });
+        const t2 = bs.txt(img.x + o.x * sx, img.y + o.y * sx, o.text, {
+          face: o.face as 'stone',
+          size: o.size * sx,
+          color: parseInt(o.color.slice(1), 16),
+          align: 'center',
+          fixedFace: true,
+        });
         t2.setOrigin(0.5, 0);
         this.addBody(t2);
       }
@@ -418,7 +541,12 @@ export class DocumentView extends Phaser.GameObjects.Container {
     }
     // UV-only marks
     for (const u of d.uv ?? []) {
-      const ut = bs.txt(u.x, u.y, u.text, { face: u.size && u.size > 10 ? 'stone' : 'hand', size: u.size ?? 7, color: 0xd8c8ff, bold: !!u.size && u.size > 10 });
+      const ut = bs.txt(u.x, u.y, u.text, {
+        face: u.size && u.size > 10 ? 'stone' : 'hand',
+        size: u.size ?? 7,
+        color: 0xd8c8ff,
+        bold: !!u.size && u.size > 10,
+      });
       if (u.angle) ut.setAngle(u.angle);
       // A stamp in fluorescent ink: it glows, edged darker, so it reads under the violet light.
       if (u.size && u.size > 10) ut.setColor('#f0e4ff').setStroke('#5a2aa0', 3);
@@ -428,13 +556,22 @@ export class DocumentView extends Phaser.GameObjects.Container {
     }
     if (d.carbon) {
       // Raised from the carbon below any note written on it (it used to print on top of the note).
-      const ct = bs.txt(14, Math.max(40, this.bodyBottom + 10), d.carbon, { face: 'type', size: 6.5, color: 0x2a3048, wrap: this.dw - 28, lineSpacing: 2 });
+      const ct = bs.txt(14, Math.max(40, this.bodyBottom + 10), d.carbon, {
+        face: 'type',
+        size: 6.5,
+        color: 0x2a3048,
+        wrap: this.dw - 28,
+        lineSpacing: 2,
+      });
       ct.setAlpha(0).setData('layer', 'carbon');
       this.addBody(ct);
       this.hiddenLayers.push(ct);
     }
     if (d.watermark === 'heron') {
-      const wm = bs.add.image(this.dw / 2, this.dh / 2, 'doc.heron_watermark').setAlpha(0).setData('layer', 'uv');
+      const wm = bs.add
+        .image(this.dw / 2, this.dh / 2, 'doc.heron_watermark')
+        .setAlpha(0)
+        .setData('layer', 'uv');
       this.addBody(wm);
       this.hiddenLayers.push(wm);
     }
@@ -463,7 +600,11 @@ export class DocumentView extends Phaser.GameObjects.Container {
     c.add(g);
     const code = this.docType?.code ?? '';
     const title = (this.doc.title ?? this.docType?.title ?? '').toUpperCase();
-    const head = bs.txt(4, 3, code ? `${code} · ${title}` : title, { face: 'label', size: 4, color: PAL.inkSoft });
+    const head = bs.txt(4, 3, code ? `${code} · ${title}` : title, {
+      face: 'label',
+      size: 4,
+      color: PAL.inkSoft,
+    });
     fit(head, FOLD_W - 8, 8);
     const name = this.doc.values.name ?? this.doc.values.nameA ?? this.doc.values.lostName ?? '';
     const who = bs.txt(4, 16, name, { face: this.hand() ? 'hand' : 'type', size: 5.5, color: PAL.ink });
@@ -492,7 +633,14 @@ export class DocumentView extends Phaser.GameObjects.Container {
     // Hovered, the corner lifts a little off the paper.
     g.fillStyle(PAL.woodDark, hot ? 0.9 : 0.55).fillTriangle(x - s, 0, x, 0, x, s);
     if (hot) g.fillStyle(0x000000, 0.25).fillTriangle(x - s + 1, 1, x - s + 1, s + 1, x + 1, s + 1);
-    g.fillStyle(hot ? PAL.paperLight : PAL.paperShadow, 1).fillTriangle(x - s - lift, -lift, x - s - lift, s, x, s);
+    g.fillStyle(hot ? PAL.paperLight : PAL.paperShadow, 1).fillTriangle(
+      x - s - lift,
+      -lift,
+      x - s - lift,
+      s,
+      x,
+      s,
+    );
     g.lineStyle(1, PAL.paperDark, 1).lineBetween(x - s - lift, -lift, x, s);
     this.corner.setPosition(this.vw - TAB, 0);
   }
@@ -515,7 +663,8 @@ export class DocumentView extends Phaser.GameObjects.Container {
     const g = this.hoverG;
     g.clear();
     if (this.focused) g.lineStyle(1.5, PAL.highlight, 1).strokeRect(-1.5, -1.5, this.vw + 3, this.vh + 3);
-    else if (this.hovered) g.lineStyle(1, PAL.highlight, 0.45).strokeRect(-0.5, -0.5, this.vw + 1, this.vh + 1);
+    else if (this.hovered)
+      g.lineStyle(1, PAL.highlight, 0.45).strokeRect(-0.5, -0.5, this.vw + 1, this.vh + 1);
   }
 
   fold(on: boolean, animate = true): void {
@@ -574,7 +723,9 @@ export class DocumentView extends Phaser.GameObjects.Container {
   /** Fields that can't be circled at their own centre (another zone wins there). Empty when all can. */
   zoneAudit(): string[] {
     if (this.folded) return [];
-    return this.fieldZones.filter((z) => this.fieldAt(z.rect.centerX, z.rect.centerY) !== z.field).map((z) => `${this.doc.type}.${z.field}→${this.fieldAt(z.rect.centerX, z.rect.centerY)}`);
+    return this.fieldZones
+      .filter((z) => this.fieldAt(z.rect.centerX, z.rect.centerY) !== z.field)
+      .map((z) => `${this.doc.type}.${z.field}→${this.fieldAt(z.rect.centerX, z.rect.centerY)}`);
   }
 
   /** Centre of a field in the paper's own coordinates (the folded slip's centre when folded). */
@@ -598,7 +749,9 @@ export class DocumentView extends Phaser.GameObjects.Container {
 
   fieldSize(field: string): { w: number; h: number } | null {
     const z = this.fieldZones.find((f) => f.field === field);
-    return z ? { w: this.folded ? FOLD_W - 4 : z.rect.width, h: this.folded ? FOLD_H - 4 : z.rect.height } : null;
+    return z
+      ? { w: this.folded ? FOLD_W - 4 : z.rect.width, h: this.folded ? FOLD_H - 4 : z.rect.height }
+      : null;
   }
 
   /** Keyboard/gamepad focus is on this paper. */
@@ -662,12 +815,16 @@ export class DocumentView extends Phaser.GameObjects.Container {
         const c = patterns ? PAL.cbA : PAL.highlight;
         g.fillStyle(c, 0.3).fillRect(r.x, r.y, r.width, r.height);
         g.lineStyle(1, c, 1).strokeRect(r.x + 0.5, r.y + 0.5, r.width - 1, r.height - 1);
-        if (patterns) for (let x = r.x; x < r.x + r.width; x += 4) g.lineStyle(1, c, 0.6).lineBetween(x, r.y + r.height, x + 3, r.y);
+        if (patterns)
+          for (let x = r.x; x < r.x + r.width; x += 4)
+            g.lineStyle(1, c, 0.6).lineBetween(x, r.y + r.height, x + 3, r.y);
       } else if (state === 'flagged') {
         const c = patterns ? PAL.cbB : PAL.bad;
         g.fillStyle(c, 0.16).fillRect(r.x, r.y, r.width, r.height);
         g.lineStyle(1.5, c, 1).strokeRect(r.x + 0.5, r.y + 0.5, r.width - 1, r.height - 1);
-        if (patterns) for (let x = r.x; x < r.x + r.width; x += 5) g.lineStyle(1, c, 0.5).lineBetween(x, r.y, x + 4, r.y + r.height);
+        if (patterns)
+          for (let x = r.x; x < r.x + r.width; x += 5)
+            g.lineStyle(1, c, 0.5).lineBetween(x, r.y, x + 4, r.y + r.height);
       } else if (state === 'match') {
         g.lineStyle(1.5, PAL.good, 1).strokeRect(r.x + 0.5, r.y + 0.5, r.width - 1, r.height - 1);
       } else if (hover === z.field) {
@@ -688,19 +845,91 @@ export class DocumentView extends Phaser.GameObjects.Container {
     g.fillStyle(color, 0.22).fillRect(r.x, r.y, r.width, r.height);
     g.lineStyle(1.5, color, 1).strokeRect(r.x + 0.5, r.y + 0.5, r.width - 1, r.height - 1);
     this.addBody(g);
-    this.bs.tweens.add({ targets: g, alpha: 0, delay: 350, duration: services.settings.reducedMotion ? 1 : 650, onComplete: () => g.destroy() });
+    this.bs.tweens.add({
+      targets: g,
+      alpha: 0,
+      delay: 350,
+      duration: services.settings.reducedMotion ? 1 : 650,
+      onComplete: () => g.destroy(),
+    });
+  }
+
+  /** Where a photograph was torn out (Round 18): the pale square it left, smears of glue, a corner still stuck. */
+  private tornOut(ph: { x: number; y: number; w: number; h: number }): Phaser.GameObjects.Graphics {
+    const g = this.bs.add.graphics();
+    g.fillStyle(0xf6efdc, 1).fillRect(ph.x + 4, ph.y + 4, ph.w - 8, ph.h - 8);
+    g.lineStyle(1, 0xc8b890, 0.7).strokeRect(ph.x + 4.5, ph.y + 4.5, ph.w - 9, ph.h - 9);
+    // glue, gone yellow
+    for (const [gx, gy, gw] of [
+      [8, 9, 14],
+      [18, 24, 10],
+      [10, 38, 16],
+      [24, 44, 8],
+    ] as const)
+      g.fillStyle(0xd8c070, 0.45).fillRect(ph.x + gx, ph.y + gy, gw, 2);
+    // a torn corner of the photograph left behind, grey on the white
+    g.fillStyle(0x6a6a66, 1).fillTriangle(
+      ph.x + ph.w - 4,
+      ph.y + 4,
+      ph.x + ph.w - 4,
+      ph.y + 13,
+      ph.x + ph.w - 12,
+      ph.y + 4,
+    );
+    g.lineStyle(1, 0xf6efdc, 1).lineBetween(ph.x + ph.w - 12, ph.y + 4, ph.x + ph.w - 4, ph.y + 13);
+    return g;
+  }
+
+  /** The dry stamp's embossed ring across the photograph's lower right corner; `broken`: its photograph quarter shifted. */
+  private dryStamp(
+    ph: { x: number; y: number; w: number; h: number },
+    broken: boolean,
+  ): Phaser.GameObjects.Graphics {
+    const g = this.bs.add.graphics();
+    const cx = ph.x + ph.w - 4,
+      cy = ph.y + ph.h - 6;
+    const D = Phaser.Math.DegToRad;
+    const ring = (dx: number, dy: number, a0: number, a1: number) => {
+      for (const [r, col, off] of [
+        [7, 0xffffff, -0.5],
+        [7, 0x7a6a50, 0.5],
+        [5, 0xffffff, -0.5],
+        [5, 0x7a6a50, 0.5],
+      ] as const) {
+        g.lineStyle(1, col, col === 0xffffff ? 0.55 : 0.5);
+        g.beginPath();
+        g.arc(cx + dx + off, cy + dy + off, r, D(a0), D(a1), false);
+        g.strokePath();
+      }
+    };
+    // The page's three quarters, then the photograph's (up and to the left of the corner).
+    ring(0, 0, -90, 180);
+    ring(broken ? 2.5 : 0, broken ? -2 : 0, 180, 270);
+    return g;
   }
 
   // ------------------------------------------------------------------ Round 17: what the instruments see (D-088)
 
   /** The line of microprint along a permit's band, as the loupe reads it (null: not a permit). */
   microprint(): string | null {
+    // Round 18: on a booklet the loupe reads the dry stamp across the photograph.
+    if (this.doc.type === 'id_booklet' && (this.doc.photo || this.doc.photoState))
+      return this.doc.photoState === 'resealed'
+        ? 'DRY STAMP: THE RING DOES NOT MEET'
+        : this.doc.photoState === 'missing'
+          ? 'DRY STAMP: NO PHOTOGRAPH UNDER IT'
+          : 'DRY STAMP: THE RING RUNS ON UNBROKEN';
     return this.docType?.tint ? this.microWords() : null;
   }
 
   private microWords(): string {
     if (this.doc.forgery?.kind !== 'microprint') return 'HALL OF RECORDS · ANSELBURY · HALL OF RECORDS';
-    const forged = ['· · · · · · · · · · · · · · · · · · ·', 'HALL OF RECORS · ANSELBURY · HALL OF RECORS', 'HALL OF RECORDS · ANSELBURG · HALL OF RECORDS', 'HAIL OF RECORDS · ANSELBURY · HAIL OF RECORDS'];
+    const forged = [
+      '· · · · · · · · · · · · · · · · · · ·',
+      'HALL OF RECORS · ANSELBURY · HALL OF RECORS',
+      'HALL OF RECORDS · ANSELBURG · HALL OF RECORDS',
+      'HAIL OF RECORDS · ANSELBURY · HAIL OF RECORDS',
+    ];
     return forged[(this.doc.id.length * 7 + this.doc.id.charCodeAt(this.doc.id.length - 1)) % forged.length]!;
   }
 
@@ -714,7 +943,11 @@ export class DocumentView extends Phaser.GameObjects.Container {
     const g = this.bs.add.graphics();
     this.addBody(g);
     const rnd = cosmeticRng(`${this.doc.id}:${field}:stain`);
-    const blobs = Array.from({ length: kind === 'bleeds' ? 7 : 3 }, () => ({ dx: (rnd() - 0.5) * 6, dy: (rnd() - 0.5) * 4, r: 0.6 + rnd() }));
+    const blobs = Array.from({ length: kind === 'bleeds' ? 7 : 3 }, () => ({
+      dx: (rnd() - 0.5) * 6,
+      dy: (rnd() - 0.5) * 4,
+      r: 0.6 + rnd(),
+    }));
     const st = { k: services.settings.reducedMotion ? 1 : 0 };
     const draw = () => {
       g.clear();
@@ -722,14 +955,33 @@ export class DocumentView extends Phaser.GameObjects.Container {
         g.fillStyle(0x1a2238, 0.75).fillCircle(cx, cy, 1.8 * st.k + 0.4);
         g.lineStyle(0.75, 0x2a3a6a, 0.5 * st.k).strokeCircle(cx, cy, 2.8 * st.k);
       } else {
-        for (const b of blobs) g.fillStyle(0x8a5a2a, 0.45).fillCircle(cx + b.dx * st.k, cy + b.dy * st.k, (b.r + 1.4) * st.k + 0.3);
+        for (const b of blobs)
+          g.fillStyle(0x8a5a2a, 0.45).fillCircle(
+            cx + b.dx * st.k,
+            cy + b.dy * st.k,
+            (b.r + 1.4) * st.k + 0.3,
+          );
         g.fillStyle(0x6a3a1a, 0.6).fillCircle(cx, cy, 2.2 * st.k + 0.4);
         // the bleed runs along the entry, under the letters
-        if (vt) g.fillStyle(0x8a5a2a, 0.18 * st.k).fillRect(vt.x - 1, vt.y + vt.displayHeight * 0.4, (vt.displayWidth + 2) * st.k, vt.displayHeight * 0.5);
+        if (vt)
+          g.fillStyle(0x8a5a2a, 0.18 * st.k).fillRect(
+            vt.x - 1,
+            vt.y + vt.displayHeight * 0.4,
+            (vt.displayWidth + 2) * st.k,
+            vt.displayHeight * 0.5,
+          );
       }
     };
     draw();
-    if (st.k < 1) this.bs.tweens.add({ targets: st, k: 1, duration: kind === 'bleeds' ? 900 : 300, ease: 'Sine.easeOut', onUpdate: draw, onComplete: draw });
+    if (st.k < 1)
+      this.bs.tweens.add({
+        targets: st,
+        k: 1,
+        duration: kind === 'bleeds' ? 900 : 300,
+        ease: 'Sine.easeOut',
+        onUpdate: draw,
+        onComplete: draw,
+      });
   }
 
   // ------------------------------------------------------------------ the pen's circle (Round 17, D-085)
@@ -762,17 +1014,47 @@ export class DocumentView extends Phaser.GameObjects.Container {
     this.addBody(g);
     this.circleG = g;
     const rnd = cosmeticRng(`${this.doc.id}:${field}:circle`);
-    const shape = { cx: z.rect.centerX, cy: z.rect.centerY, rx: z.rect.width / 2 + 5, ry: z.rect.height / 2 + 4, a0: -2.5 - rnd() * 0.4, phase: rnd() * 6 };
+    const shape = {
+      cx: z.rect.centerX,
+      cy: z.rect.centerY,
+      rx: z.rect.width / 2 + 5,
+      ry: z.rect.height / 2 + 4,
+      a0: -2.5 - rnd() * 0.4,
+      phase: rnd() * 6,
+    };
     const pen = { k: animate && !services.settings.reducedMotion ? 0 : 1 };
     const draw = () => {
       g.clear();
       const k1 = Math.min(1, pen.k * 1.4),
         k2 = Math.max(0, (pen.k - 0.55) / 0.45);
       traceEllipse(g, shape, k1, 1.4, 0.9, 0);
-      if (k2 > 0) traceEllipse(g, { ...shape, cx: shape.cx + 0.8, cy: shape.cy - 0.6, rx: shape.rx + 1.5, ry: shape.ry - 1, a0: shape.a0 + 0.35 }, k2, 1, 0.5, 1);
+      if (k2 > 0)
+        traceEllipse(
+          g,
+          {
+            ...shape,
+            cx: shape.cx + 0.8,
+            cy: shape.cy - 0.6,
+            rx: shape.rx + 1.5,
+            ry: shape.ry - 1,
+            a0: shape.a0 + 0.35,
+          },
+          k2,
+          1,
+          0.5,
+          1,
+        );
     };
     draw();
-    if (pen.k < 1) this.circleTween = this.bs.tweens.add({ targets: pen, k: 1, duration: 320, ease: 'Sine.easeInOut', onUpdate: draw, onComplete: draw });
+    if (pen.k < 1)
+      this.circleTween = this.bs.tweens.add({
+        targets: pen,
+        k: 1,
+        duration: 320,
+        ease: 'Sine.easeInOut',
+        onUpdate: draw,
+        onComplete: draw,
+      });
   }
 
   /** Where the circle would go, pencilled faintly with a hand's slight tremor (the pen hovering over an entry). */
@@ -791,7 +1073,21 @@ export class DocumentView extends Phaser.GameObjects.Container {
     const g = this.previewG;
     g.clear();
     const wob = services.settings.reducedMotion ? 0 : Math.sin(now / 160) * 0.7;
-    traceEllipse(g, { cx: z.rect.centerX, cy: z.rect.centerY, rx: z.rect.width / 2 + 5 + wob, ry: z.rect.height / 2 + 4 - wob, a0: -2.6, phase: 0 }, 1, 1, 0.4, 0);
+    traceEllipse(
+      g,
+      {
+        cx: z.rect.centerX,
+        cy: z.rect.centerY,
+        rx: z.rect.width / 2 + 5 + wob,
+        ry: z.rect.height / 2 + 4 - wob,
+        a0: -2.6,
+        phase: 0,
+      },
+      1,
+      1,
+      0.4,
+      0,
+    );
   }
 
   /**
@@ -827,11 +1123,29 @@ export class DocumentView extends Phaser.GameObjects.Container {
         g.clear();
         const k1 = Math.min(1, pen.k * 2),
           k2 = Math.max(0, pen.k * 2 - 1);
-        g.lineStyle(1.25, red, 0.85).lineBetween(r.x + pad, r.y + pad, r.x + pad + (r.width - 2 * pad) * k1, r.y + pad + (r.height - 2 * pad) * k1);
-        if (k2 > 0) g.lineBetween(r.right - pad, r.y + pad, r.right - pad - (r.width - 2 * pad) * k2, r.y + pad + (r.height - 2 * pad) * k2);
+        g.lineStyle(1.25, red, 0.85).lineBetween(
+          r.x + pad,
+          r.y + pad,
+          r.x + pad + (r.width - 2 * pad) * k1,
+          r.y + pad + (r.height - 2 * pad) * k1,
+        );
+        if (k2 > 0)
+          g.lineBetween(
+            r.right - pad,
+            r.y + pad,
+            r.right - pad - (r.width - 2 * pad) * k2,
+            r.y + pad + (r.height - 2 * pad) * k2,
+          );
       };
     }
-    bs.tweens.add({ targets: pen, k: 1, duration: quick ? 1 : 180, ease: 'Quad.easeOut', onUpdate: draw, onComplete: draw });
+    bs.tweens.add({
+      targets: pen,
+      k: 1,
+      duration: quick ? 1 : 180,
+      ease: 'Quad.easeOut',
+      onUpdate: draw,
+      onComplete: draw,
+    });
     if (!value) return;
     // The true value, pencilled small above the entry (inside the paper).
     const t = bs.txt(0, 0, value, { face: 'hand', size: 6.5, color: red, bold: true });
@@ -869,7 +1183,10 @@ export class DocumentView extends Phaser.GameObjects.Container {
     const rnd = cosmeticRng(`${s.seed ?? s.x * 31 + s.y}`);
     const z = this.zoom;
     const c = bs.make.container({ x: 0, y: 0 }, false).setName('imprint');
-    const style = buildStyle({ face: 'stamp', size: (s.action === 'HERON' ? 7 : 8) * z, color, bold: true, fixedFace: true }, services.settings);
+    const style = buildStyle(
+      { face: 'stamp', size: (s.action === 'HERON' ? 7 : 8) * z, color, bold: true, fixedFace: true },
+      services.settings,
+    );
     const t = bs.make.text({ x: 0, y: 0, text: word, style }, false).setOrigin(0.5);
     const w = Math.max(56 * z, t.width + 12 * z),
       h = 18 * z;
@@ -883,17 +1200,30 @@ export class DocumentView extends Phaser.GameObjects.Container {
       halo.lineStyle(4 * z, color, 0.12 * (pressure - 0.9) * 4).strokeRect(-w / 2, -h / 2, w, h);
       c.add(halo);
     }
-    if (s.action === 'HERON' || s.stamp === 'HERON') c.add(bs.make.image({ x: -w / 2 - 12 * z, y: 0, key: 'fx.heron_emblem', scale: 0.4 * z }, false));
+    if (s.action === 'HERON' || s.stamp === 'HERON')
+      c.add(bs.make.image({ x: -w / 2 - 12 * z, y: 0, key: 'fx.heron_emblem', scale: 0.4 * z }, false));
     // Gaps in the ink, heavier on the side the stamp rocked off.
     const gaps = bs.make.graphics({}, false);
     const side = rnd() < 0.5 ? -1 : 1;
     const n = Math.floor((1.25 - ink * Math.min(1.1, pressure)) * 80);
     for (let i = 0; i < n; i++) {
       const bias = rnd() < 0.6 ? side : rnd() < 0.5 ? -1 : 1;
-      gaps.fillStyle(PAL.paperLight, 0.5 + rnd() * 0.5).fillRect((bias * (0.2 + rnd() * 0.8) * w) / 2, (rnd() - 0.5) * h, (1 + Math.floor(rnd() * 2)) * z, z);
+      gaps
+        .fillStyle(PAL.paperLight, 0.5 + rnd() * 0.5)
+        .fillRect(
+          (bias * (0.2 + rnd() * 0.8) * w) / 2,
+          (rnd() - 0.5) * h,
+          (1 + Math.floor(rnd() * 2)) * z,
+          z,
+        );
     }
     c.add(gaps);
-    c.add(bs.make.image({ x: 0, y: 0, key: 'fx.ink_wear' }, false).setDisplaySize(w + 4 * z, h + 4 * z).setAlpha(0.45));
+    c.add(
+      bs.make
+        .image({ x: 0, y: 0, key: 'fx.ink_wear' }, false)
+        .setDisplaySize(w + 4 * z, h + 4 * z)
+        .setAlpha(0.45),
+    );
     c.setRotation(s.rot);
     return c;
   }
@@ -936,7 +1266,9 @@ export class DocumentView extends Phaser.GameObjects.Container {
   inkAlpha(lx: number, ly: number): Promise<number> {
     const z = this.zoom;
     return new Promise((res) => {
-      this.ink.snapshotPixel(Math.round(lx * z), Math.round(ly * z), (c) => res((c as Phaser.Display.Color).alpha / 255));
+      this.ink.snapshotPixel(Math.round(lx * z), Math.round(ly * z), (c) =>
+        res((c as Phaser.Display.Color).alpha / 255),
+      );
     });
   }
 
@@ -944,7 +1276,17 @@ export class DocumentView extends Phaser.GameObjects.Container {
   dip(): void {
     if (services.settings.reducedMotion) return;
     const p = this.paper;
-    this.bs.tweens.add({ targets: p, scaleX: 0.992, scaleY: 0.985, x: this.dw * 0.004, y: this.dh * 0.008, duration: 60, yoyo: true, ease: 'Quad.easeOut', onComplete: () => p.setScale(1).setPosition(0, 0) });
+    this.bs.tweens.add({
+      targets: p,
+      scaleX: 0.992,
+      scaleY: 0.985,
+      x: this.dw * 0.004,
+      y: this.dh * 0.008,
+      duration: 60,
+      yoyo: true,
+      ease: 'Quad.easeOut',
+      onComplete: () => p.setScale(1).setPosition(0, 0),
+    });
   }
 
   /** Knocked by a stamp coming down nearby. */
@@ -955,13 +1297,29 @@ export class DocumentView extends Phaser.GameObjects.Container {
       r = this.rotation;
     const dx = (Math.random() - 0.5) * 3 * strength,
       dy = (Math.random() - 0.5) * 2 * strength;
-    this.bs.tweens.add({ targets: this, x: x + dx, y: y + dy, rotation: r + (Math.random() - 0.5) * 0.02 * strength, duration: 70, yoyo: true, ease: 'Quad.easeOut', onComplete: () => this.setPosition(x, y).setRotation(r) });
+    this.bs.tweens.add({
+      targets: this,
+      x: x + dx,
+      y: y + dy,
+      rotation: r + (Math.random() - 0.5) * 0.02 * strength,
+      duration: 70,
+      yoyo: true,
+      ease: 'Quad.easeOut',
+      onComplete: () => this.setPosition(x, y).setRotation(r),
+    });
   }
 
   /** The paper jumps a little under the stamp. */
   jolt(): void {
     const y = this.y;
-    this.bs.tweens.add({ targets: this, y: y + 1.5, duration: 45, yoyo: true, ease: 'Quad.easeOut', onComplete: () => this.setY(y) });
+    this.bs.tweens.add({
+      targets: this,
+      y: y + 1.5,
+      duration: 45,
+      yoyo: true,
+      ease: 'Quad.easeOut',
+      onComplete: () => this.setY(y),
+    });
   }
 
   /** Lift effect while dragging. */

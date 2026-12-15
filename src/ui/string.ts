@@ -16,7 +16,12 @@ function partPoints(curve: Phaser.Curves.QuadraticBezier, k: number, n = 18): Ph
   return out;
 }
 
-function stroke(g: Phaser.GameObjects.Graphics, pts: Phaser.Math.Vector2[], dx = 0, dy = 0): void {
+export function strokePts(
+  g: Phaser.GameObjects.Graphics,
+  pts: { x: number; y: number }[],
+  dx = 0,
+  dy = 0,
+): void {
   if (pts.length < 2) return;
   g.beginPath();
   g.moveTo(pts[0]!.x + dx, pts[0]!.y + dy);
@@ -25,8 +30,12 @@ function stroke(g: Phaser.GameObjects.Graphics, pts: Phaser.Math.Vector2[], dx =
 }
 
 /** Part of a curve (k from 0 to 1), as one stroke in the current line style. */
-export function drawPart(g: Phaser.GameObjects.Graphics, curve: Phaser.Curves.QuadraticBezier, k: number): void {
-  stroke(g, partPoints(curve, k));
+export function drawPart(
+  g: Phaser.GameObjects.Graphics,
+  curve: Phaser.Curves.QuadraticBezier,
+  k: number,
+): void {
+  strokePts(g, partPoints(curve, k));
 }
 
 export interface StringStyle {
@@ -39,23 +48,160 @@ export interface StringStyle {
 }
 
 /** The thread as string: shadow, underside, body, glint. */
-export function drawString(g: Phaser.GameObjects.Graphics, curve: Phaser.Curves.QuadraticBezier, k: number, s: StringStyle): void {
+export function drawString(
+  g: Phaser.GameObjects.Graphics,
+  curve: Phaser.Curves.QuadraticBezier,
+  k: number,
+  s: StringStyle,
+): void {
   const pts = partPoints(curve, k);
   if (pts.length < 2) return;
   if (s.shadow !== false) {
     g.lineStyle(s.width + 0.6, 0x000000, 0.16 * s.alpha);
-    stroke(g, pts, 1.2, 1.8);
+    strokePts(g, pts, 1.2, 1.8);
   }
   g.lineStyle(s.width + 0.8, mix(s.color, 0x000000, 0.45), 0.85 * s.alpha);
-  stroke(g, pts, 0, 0.35);
+  strokePts(g, pts, 0, 0.35);
   g.lineStyle(s.width, s.color, s.alpha);
-  stroke(g, pts);
+  strokePts(g, pts);
   g.lineStyle(Math.max(0.5, s.width * 0.35), mix(s.color, 0xffffff, 0.45), 0.55 * s.alpha);
-  stroke(g, pts, -0.2, -0.45);
+  strokePts(g, pts, -0.2, -0.45);
+}
+
+/** The thread as string, along any run of points (a rope's), smoothed into a curve first. */
+export function drawStringPts(
+  g: Phaser.GameObjects.Graphics,
+  raw: { x: number; y: number }[],
+  s: StringStyle,
+): void {
+  if (raw.length < 2) return;
+  const pts =
+    raw.length > 2
+      ? new Phaser.Curves.Spline(raw.map((p) => new Phaser.Math.Vector2(p.x, p.y))).getPoints(raw.length * 2)
+      : raw.map((p) => new Phaser.Math.Vector2(p.x, p.y));
+  if (s.shadow !== false) {
+    g.lineStyle(s.width + 0.6, 0x000000, 0.16 * s.alpha);
+    strokePts(g, pts, 1.2, 1.8);
+  }
+  g.lineStyle(s.width + 0.8, mix(s.color, 0x000000, 0.45), 0.85 * s.alpha);
+  strokePts(g, pts, 0, 0.35);
+  g.lineStyle(s.width, s.color, s.alpha);
+  strokePts(g, pts);
+  g.lineStyle(Math.max(0.5, s.width * 0.35), mix(s.color, 0xffffff, 0.45), 0.55 * s.alpha);
+  strokePts(g, pts, -0.2, -0.45);
+}
+
+/**
+ * Round 18 (docs/ROUND18.md §1, D-091): the thread as a rope. Verlet points under a little gravity, both ends held
+ * where they are put each frame (a pin, or the hand), stepped at a fixed rate so it swings the same on any screen.
+ * Moving an end drags the rest behind it; shortening it (tying) takes up the slack with a twang of its own.
+ */
+export class Rope {
+  private pts: { x: number; y: number; px: number; py: number }[] = [];
+  private acc = 0;
+  /** The length the rope wants, eased toward `slack × the distance between its ends`. */
+  private len: number;
+
+  constructor(
+    ax: number,
+    ay: number,
+    bx: number,
+    by: number,
+    private n = 14,
+  ) {
+    for (let i = 0; i <= n; i++) {
+      const k = i / n;
+      const x = ax + (bx - ax) * k,
+        y = ay + (by - ay) * k;
+      this.pts.push({ x, y, px: x, py: y });
+    }
+    this.len = Math.hypot(bx - ax, by - ay);
+  }
+
+  /**
+   * Hold the ends at a and b and step the rope on by `dtMs`. `slack` is how much longer than the straight run it
+   * hangs (1.008 taut … 1.06 loose); `gravity` in px/s².
+   */
+  step(
+    a: { x: number; y: number },
+    b: { x: number; y: number },
+    dtMs: number,
+    slack: number,
+    gravity = 900,
+  ): void {
+    const dist = Math.hypot(b.x - a.x, b.y - a.y);
+    // (A hanging string's sag goes as the square root of its spare length: 1% spare on 200 px hangs about 12 px.)
+    const want = Math.max(4, dist * slack + 0.5);
+    // Lengthening follows the hand at once (it would pull the pin out otherwise); shortening is quick, not instant.
+    this.len = want > this.len ? want : this.len + (want - this.len) * Math.min(1, dtMs / 60);
+    const H = 1000 / 120;
+    this.acc = Math.min(this.acc + Math.min(dtMs, 50), 50);
+    const first = this.pts[0]!,
+      last = this.pts[this.n]!;
+    while (this.acc >= H) {
+      this.acc -= H;
+      const dt = H / 1000;
+      for (let i = 1; i < this.n; i++) {
+        const p = this.pts[i]!;
+        const vx = (p.x - p.px) * 0.94,
+          vy = (p.y - p.py) * 0.94;
+        p.px = p.x;
+        p.py = p.y;
+        p.x += vx;
+        p.y += vy + gravity * dt * dt;
+      }
+      first.x = first.px = a.x;
+      first.y = first.py = a.y;
+      last.x = last.px = b.x;
+      last.y = last.py = b.y;
+      const seg = this.len / this.n;
+      for (let it = 0; it < 12; it++) {
+        for (let i = 0; i < this.n; i++) {
+          const p = this.pts[i]!,
+            q = this.pts[i + 1]!;
+          const dx = q.x - p.x,
+            dy = q.y - p.y;
+          const d = Math.hypot(dx, dy) || 0.0001;
+          // A string, not a rod: it only pulls (never pushes) its points apart.
+          if (d <= seg) continue;
+          const diff = (d - seg) / d;
+          const pa = i === 0 ? 0 : i + 1 === this.n ? 1 : 0.5;
+          const pb = i === 0 ? 1 : i + 1 === this.n ? 0 : 0.5;
+          p.x += dx * diff * pa;
+          p.y += dy * diff * pa;
+          q.x -= dx * diff * pb;
+          q.y -= dy * diff * pb;
+        }
+      }
+    }
+    // The ends are exactly where they were put, whatever the remainder of the step.
+    first.x = a.x;
+    first.y = a.y;
+    last.x = b.x;
+    last.y = b.y;
+  }
+
+  points(): { x: number; y: number }[] {
+    return this.pts;
+  }
+
+  /** The point halfway along (where a tag hangs). */
+  middle(): { x: number; y: number } {
+    const m = this.pts[Math.floor(this.n / 2)]!;
+    return { x: m.x, y: m.y };
+  }
 }
 
 /** A dashed straight run (where the thread will go when it is tied). */
-export function drawDashed(g: Phaser.GameObjects.Graphics, x1: number, y1: number, x2: number, y2: number, color: number, alpha: number): void {
+export function drawDashed(
+  g: Phaser.GameObjects.Graphics,
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  color: number,
+  alpha: number,
+): void {
   const len = Math.hypot(x2 - x1, y2 - y1);
   const n = Math.max(1, Math.floor(len / 6));
   g.lineStyle(1, color, alpha);
@@ -67,7 +213,14 @@ export function drawDashed(g: Phaser.GameObjects.Graphics, x1: number, y1: numbe
 }
 
 /** A pin pressed into the paper at (x, y): a round head (its colour says what the thread found), lit from the top left, with its shadow. */
-export function drawPin(g: Phaser.GameObjects.Graphics, x: number, y: number, head: number, scale = 1, alpha = 1): void {
+export function drawPin(
+  g: Phaser.GameObjects.Graphics,
+  x: number,
+  y: number,
+  head: number,
+  scale = 1,
+  alpha = 1,
+): void {
   const r = 3.4 * scale;
   g.fillStyle(0x000000, 0.3 * alpha).fillEllipse(x + 1.8 * scale, y + 2.2 * scale, r * 2.2, r * 1.3);
   // The shank, where it goes into the paper.
@@ -86,8 +239,18 @@ export function drawGhostPin(g: Phaser.GameObjects.Graphics, x: number, y: numbe
 
 export type ThreadMark = 'match' | 'mismatch' | 'explained' | 'cannot';
 
-const TAG_TEXT: Record<ThreadMark, string> = { match: 'MATCH', mismatch: 'MISMATCH', explained: 'EXPLAINED', cannot: '—' };
-const TAG_COLOR: Record<ThreadMark, number> = { match: PAL.stampGreen, mismatch: PAL.stampRed, explained: PAL.inkSoft, cannot: PAL.inkFaded };
+const TAG_TEXT: Record<ThreadMark, string> = {
+  match: 'MATCH',
+  mismatch: 'MISMATCH',
+  explained: 'EXPLAINED',
+  cannot: '—',
+};
+const TAG_COLOR: Record<ThreadMark, number> = {
+  match: PAL.stampGreen,
+  mismatch: PAL.stampRed,
+  explained: PAL.inkSoft,
+  cannot: PAL.inkFaded,
+};
 
 /**
  * The tags hung at tied threads' middles: one per thread, kept while it is on the desk, a tiny card of paper
@@ -97,7 +260,9 @@ export class ThreadTags {
   private tags = new Map<string, { c: Phaser.GameObjects.Container; mark: ThreadMark; born: number }>();
 
   constructor(
-    private scene: Phaser.Scene & { txt(x: number, y: number, s: string, o: Record<string, unknown>): Phaser.GameObjects.Text },
+    private scene: Phaser.Scene & {
+      txt(x: number, y: number, s: string, o: Record<string, unknown>): Phaser.GameObjects.Text;
+    },
     private depth: number,
   ) {}
 
@@ -111,7 +276,12 @@ export class ThreadTags {
     if (!t) {
       const s = this.scene;
       const c = s.add.container(0, 0).setDepth(this.depth);
-      const text = s.txt(0, 0, TAG_TEXT[mark], { face: 'label', size: 4.5, color: TAG_COLOR[mark], bold: mark === 'mismatch' });
+      const text = s.txt(0, 0, TAG_TEXT[mark], {
+        face: 'label',
+        size: 4.5,
+        color: TAG_COLOR[mark],
+        bold: mark === 'mismatch',
+      });
       text.setOrigin(0.5, 0);
       const w = Math.ceil(text.width) + 6,
         h = Math.ceil(text.height) + 2;

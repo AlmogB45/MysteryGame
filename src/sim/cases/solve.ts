@@ -22,7 +22,8 @@ export function reachableSource(shift: Shift, issue: Issue, print = true): strin
   const desk = shift.deskDocs();
   for (const s of issue.sources ?? []) {
     if (desk.some((d) => d.id === s)) return s;
-    if (s === 'calendar' || s === 'face' || s === 'notice' || s.startsWith('rule:') || s.startsWith('note:')) return s;
+    if (s === 'calendar' || s === 'face' || s === 'notice' || s.startsWith('rule:') || s.startsWith('note:'))
+      return s;
   }
   for (const s of issue.sources ?? []) {
     if (!s.startsWith('ledger:')) continue;
@@ -46,7 +47,11 @@ export function solveCase(shift: Shift, c: Case, print = true): Solution {
     const req = c.docs.find((d) => d.type.startsWith('form_')) ?? c.docs[0];
     return { action, slip: { field: `${req?.id}._form`, value: null, source: req?.id ?? null }, issue: null };
   }
-  return { action, slip: { field: issue.wrong, value: issue.truth ?? null, source: reachableSource(shift, issue, print) }, issue };
+  return {
+    action,
+    slip: { field: issue.wrong, value: issue.truth ?? null, source: reachableSource(shift, issue, print) },
+    issue,
+  };
 }
 
 /** Play the current case perfectly. */
@@ -64,25 +69,43 @@ export function actPerfectly(shift: Shift): ReturnType<Shift['act']> {
  * there, as a player would. Null when no single thread can show the fault (the pen's cases). Used by the
  * last of Oske's hints and by tests; never to grade.
  */
-export function threadRoute(shift: Shift, c: Case, print = true): { wrong: XRef; other: XRef; slip: CorrectionSlip } | null {
+export function threadRoute(
+  shift: Shift,
+  c: Case,
+  print = true,
+): { wrong: XRef; other: XRef; slip: CorrectionSlip } | null {
   const issue = contestable(c)[0];
   if (!issue?.wrong) return null;
   if (print) reachableSource(shift, issue, true);
   const content = shift.content;
   const desk = shift.deskDocs();
   const others: XRef[] = [{ kind: 'calendar' }, { kind: 'face' }];
-  for (const r of shift.rulesInForce()) if (r.cite || r.check || r.bar || Object.keys(r.requires).length || /seal/i.test(r.text)) others.push({ kind: 'rule', ruleId: r.id });
+  for (const r of shift.rulesInForce())
+    if (r.cite || r.check || r.bar || Object.keys(r.requires).length || /seal/i.test(r.text))
+      others.push({ kind: 'rule', ruleId: r.id });
   for (const d of desk) {
-    for (const f of docType(content, d)?.fields ?? []) others.push({ kind: 'field', docId: d.id, field: f.key });
-    for (const k of ['_rev', '_seal', '_photo', '_sig', '_form']) others.push({ kind: 'field', docId: d.id, field: k });
+    for (const f of docType(content, d)?.fields ?? [])
+      others.push({ kind: 'field', docId: d.id, field: f.key });
+    for (const k of ['_rev', '_seal', '_photo', '_sig', '_form'])
+      others.push({ kind: 'field', docId: d.id, field: k });
   }
   for (const end of [issue.wrong, ...(issue.alsoWrong ?? [])]) {
     const wrong = refFromKey(end);
     for (const other of others) {
-      if (other.kind === 'field' && wrong.kind === 'field' && other.docId === wrong.docId && other.field === wrong.field) continue;
+      if (
+        other.kind === 'field' &&
+        wrong.kind === 'field' &&
+        other.docId === wrong.docId &&
+        other.field === wrong.field
+      )
+        continue;
       const t = pullThread(content, c, desk, wrong, other, shift.plan.date);
       if (t.result !== 'mismatch' || t.explained) continue;
-      const slip: CorrectionSlip = { field: end, value: refValue(content, c, desk, other, shift.plan.date, wrong), source: `thread:${t.id}` };
+      const slip: CorrectionSlip = {
+        field: end,
+        value: refValue(content, c, desk, other, shift.plan.date, wrong),
+        source: `thread:${t.id}`,
+      };
       if (scoreSlip(c, slip, desk, [t]).result === 'full') return { wrong, other, slip };
     }
   }

@@ -7,7 +7,8 @@ export type Stamp = 'APPROVE' | 'AMEND' | 'REJECT' | 'REFER' | 'SEAL' | 'HERON';
 export const BASIC_STAMPS: Stamp[] = ['APPROVE', 'AMEND', 'REJECT', 'REFER'];
 
 /** Request forms (the story's papers) and, from Round 7, the four permits of everyday business. */
-export type FormCode = 'L-12' | 'R-3' | 'D-1' | 'P-4' | 'Q-9' | 'M-7' | 'RR-1' | 'STORY' | 'RP' | 'WP' | 'VP' | 'PP' | 'DR' | 'DL';
+export type FormCode =
+  'L-12' | 'R-3' | 'D-1' | 'P-4' | 'Q-9' | 'M-7' | 'RR-1' | 'STORY' | 'RP' | 'WP' | 'VP' | 'PP' | 'DR' | 'DL';
 
 export interface StampMark {
   stamp: Stamp;
@@ -42,6 +43,13 @@ export interface Doc {
   photo?: PortraitSpec & { hair: number; clothes: number };
   /** Whose face the photograph actually shows (when it is not the subject's). */
   photoOf?: string;
+  /**
+   * Round 18 (D-092): the photograph torn out of the booklet (`missing`), or taken out and put back (`resealed`: the
+   * Hall's dry-stamp ring, which runs from the photograph onto the page, no longer meets).
+   */
+  photoState?: 'missing' | 'resealed';
+  /** Round 18 (D-093): a paper the bearer keeps in their pocket until the clerk ASKs for it (a notice's demand). */
+  held?: boolean;
   /** Drawn portrait art for the photograph (a story character whose face at the window is drawn, not assembled). */
   photoKey?: string;
   /** A counterfeit seal (wrong lettering, one ring). */
@@ -52,7 +60,11 @@ export interface Doc {
    * heading, the band a shade off, another permit's emblem, the wrong typewriter); invisible kinds only an instrument
    * shows (the loupe's microprint, the reagent's ink).
    */
-  forgery?: { kind: ForgeryKind; header?: string; /** The entry washed out and written again (the reagent's kind). */ field?: string };
+  forgery?: {
+    kind: ForgeryKind;
+    header?: string;
+    /** The entry washed out and written again (the reagent's kind). */ field?: string;
+  };
   /** Free-text body (letters, memos, statements). */
   body?: string;
   /** Hidden layers. */
@@ -90,7 +102,17 @@ export interface Doc {
   imageOverlay?: { text: string; x: number; y: number; size: number; face: string; color: string }[];
 }
 
-export type ForgeryKind = 'crayon' | 'very-official' | 'beermat' | 'duck' | 'header-typo' | 'band-shade' | 'wrong-emblem' | 'typeface' | 'microprint' | 'ink';
+export type ForgeryKind =
+  | 'crayon'
+  | 'very-official'
+  | 'beermat'
+  | 'duck'
+  | 'header-typo'
+  | 'band-shade'
+  | 'wrong-emblem'
+  | 'typeface'
+  | 'microprint'
+  | 'ink';
 export const CRUDE_FORGERIES: ForgeryKind[] = ['crayon', 'very-official', 'beermat', 'duck'];
 export const CAREFUL_FORGERIES: ForgeryKind[] = ['header-typo', 'band-shade', 'wrong-emblem', 'typeface'];
 

@@ -37,8 +37,22 @@ export const VISIT_MAX_DAYS = 14;
 export type ConditionCheck = 'from-district' | 'own-district' | 'min-age' | 'visit-length' | 'breed';
 
 /** Round 17: the Board of Health's list of dangerous dogs (no licence), and breeds it has no quarrel with. */
-export const BANNED_BREEDS = ['Kessmoor Pit Hound', 'Saltmere Ratter', 'Ostrel Bull-Terrier', 'Fennick Marsh Wolf'];
-export const LAWFUL_BREEDS = ['Corrow Spaniel', 'Hallow Collie', 'Varrow Lurcher', 'Whippet', 'Mongrel', 'Dachshund', 'Terrier (other)', 'Sheepdog'];
+export const BANNED_BREEDS = [
+  'Kessmoor Pit Hound',
+  'Saltmere Ratter',
+  'Ostrel Bull-Terrier',
+  'Fennick Marsh Wolf',
+];
+export const LAWFUL_BREEDS = [
+  'Corrow Spaniel',
+  'Hallow Collie',
+  'Varrow Lurcher',
+  'Whippet',
+  'Mongrel',
+  'Dachshund',
+  'Terrier (other)',
+  'Sheepdog',
+];
 
 /** Is a breed on the Board's list? Spelling as printed, case aside. */
 export function bannedBreed(breed: string): boolean {
@@ -48,7 +62,15 @@ export function bannedBreed(breed: string): boolean {
 
 /** The permit entry a condition governs: the one a contest from a thread to CONDITIONS is about. */
 export function governedKey(check: ConditionCheck): string | null {
-  return check === 'from-district' ? 'from' : check === 'own-district' ? 'district' : check === 'visit-length' ? 'expiry' : check === 'breed' ? 'breed' : null;
+  return check === 'from-district'
+    ? 'from'
+    : check === 'own-district'
+      ? 'district'
+      : check === 'visit-length'
+        ? 'expiry'
+        : check === 'breed'
+          ? 'breed'
+          : null;
 }
 
 /** Whole years of age on a day. */
@@ -64,7 +86,11 @@ export function visitDays(from: GameDate, until: GameDate): number {
 }
 
 /** Is a visit too long? Null when either date can't be read. */
-export function visitTooLong(fromText: string, untilText: string, max = VISIT_MAX_DAYS): { days: number; tooLong: boolean } | null {
+export function visitTooLong(
+  fromText: string,
+  untilText: string,
+  max = VISIT_MAX_DAYS,
+): { days: number; tooLong: boolean } | null {
   const a = parseOfficial(fromText);
   const b = parseOfficial(untilText);
   if (!a || !b) return null;
@@ -85,7 +111,11 @@ export function boundaryExplained(a: string, b: string, address: string): boolea
 }
 
 /** Is the bearer under age? Null when the date can't be read. */
-export function underAge(birthText: string, today: GameDate, min = WORK_MIN_AGE): { age: number; under: boolean } | null {
+export function underAge(
+  birthText: string,
+  today: GameDate,
+  min = WORK_MIN_AGE,
+): { age: number; under: boolean } | null {
   const b = parseOfficial(birthText);
   if (!b) return null;
   const age = ageOn(b, today);
