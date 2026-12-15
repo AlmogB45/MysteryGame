@@ -2,6 +2,7 @@
  * Cross-reference mode: the player selects 1–4 things (document fields, rulebook clauses, the desk
  * calendar) and asserts. Comparable selections that disagree become Findings.
  */
+import { reaches } from '../rules/rules';
 import type { Content } from '../../content/loader';
 import { compareDates, formatOfficial, parseOfficial, type GameDate } from '../calendar/calendar';
 import { correctionAttrOf, docType, FORM_DOC } from './analyze';
@@ -107,6 +108,8 @@ function resolve(content: Content, c: Case, docs: Doc[], ref: XRef, today: GameD
       : null;
   if (ref.kind === 'rule') {
     const r = content.ruleById.get(ref.ruleId);
+    // Round 18 (D-093): a notice that demands a paper, sends permits to the tray, or wants a look-up.
+    if (r?.demand || r?.tray || r?.lookup) return { ref: `rule:${ref.ruleId}`, attr: 'notice', person: null, value: r.id, label: r.title };
     // A Handbook page that checks a kind of entry: the map, the prefix table, a sanction.
     if (r?.check || r?.bar)
       return {
@@ -331,6 +334,10 @@ export function crossReference(
     }
     return { result: 'wrong', text: 'Select two things to compare.' };
   }
+
+  // Round 18: a notice of the day against a permit.
+  const notice = rs.length === 2 ? rs.find((r) => r.attr === 'notice') : undefined;
+  if (notice) return noticeCheck(content, c, desk, notice, rs.find((r) => r !== notice) as Resolved, rs);
 
   // A Handbook page against an entry: the map, the prefix table, a sanction.
   const page =
@@ -975,6 +982,26 @@ function handbookCheck(
       'barred',
     );
   return { result: 'consistent', text: `Not barred by ${rule.title} (${barWho(content, rule)}).` };
+}
+
+/**
+ * Round 18 (docs/ROUND18.md §3, D-093): a notice tied to a permit. Is the bearer one it is about? Then: is the paper
+ * it demands on the desk (handed over at ASK); or this permit is for the tray; or the bearer is to be looked up.
+ */
+function noticeCheck(content: Content, c: Case, desk: Doc[], page: Resolved, entry: Resolved, rs: Resolved[]): XResult {
+  const rule = content.ruleById.get(page.value);
+  if (!rule || !entry.doc?.type.startsWith('permit_')) return { result: 'wrong', text: '', hint: 'This notice is about a permit: tie it to the permit itself.' };
+  const name = districtOnDesk(content, desk, entry);
+  const id = content.districts.find((d) => d.name.toLowerCase() === (name ?? '').trim().toLowerCase())?.id;
+  const m = rule.demand ?? rule.tray ?? rule.lookup;
+  if (!m || !reaches(m, id, c.form)) return { result: 'consistent', text: `${rule.title}: about ${rule.who ?? 'others'}. Not this bearer.` };
+  if (rule.demand) {
+    const title = content.docTypeById.get(rule.demand.paper)?.title ?? 'paper';
+    if (desk.some((d) => d.type === rule.demand?.paper && !d.held)) return { result: 'consistent', text: `${rule.title}: the ${title} is on the desk. Read it.` };
+    return finding(c, rs, `${rule.title}: no ${title} has been shown. ASK for it; none to show: CONTESTED.`, 'demand-missing');
+  }
+  if (rule.tray) return { result: 'consistent', text: `${rule.title}: not ours to decide. Oske's tray.` };
+  return { result: 'consistent', text: `${rule.title}: look the bearer up at the terminal before anything is recorded.` };
 }
 
 function finding(c: Case, rs: Resolved[], text: string, kind: IssueKind): XResult {

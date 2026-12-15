@@ -20,7 +20,10 @@ export interface Solution {
 /** Pick a reachable source for an issue, printing a Ledger extract if that is the only way. */
 export function reachableSource(shift: Shift, issue: Issue, print = true): string | null {
   const desk = shift.deskDocs();
-  for (const s of issue.sources ?? []) {
+  // (When only the Ledger holds the true value — a borrowed number, Round 18 — print it first, so the slip can say it.)
+  const truth = issue.truth;
+  const onlyLedger = !!truth && (issue.sources ?? []).some((s) => s.startsWith('ledger:')) && !desk.some((d) => Object.values(d.values).includes(truth));
+  for (const s of onlyLedger ? [] : (issue.sources ?? [])) {
     if (desk.some((d) => d.id === s)) return s;
     if (s === 'calendar' || s === 'face' || s === 'notice' || s.startsWith('rule:') || s.startsWith('note:'))
       return s;
@@ -39,6 +42,11 @@ export function reachableSource(shift: Shift, issue: Issue, print = true): strin
 }
 
 export function solveCase(shift: Shift, c: Case, print = true): Solution {
+  // Round 18 (D-093): what the day's notices ask of every such bearer first: the paper asked for; the name looked up.
+  if (shift.current === c) {
+    if (c.demand && !c.demand.asked) shift.askForPaper();
+    if (shift.noticeSkipped(c)) shift.query({ name: c.docs.find((d) => d.type === 'id_booklet')?.values.name ?? '' });
+  }
   const action = actionFor(c.expected[0] ?? 'APPROVE');
   if (action !== 'CONTEST') return { action, slip: null, issue: null };
   const issue = contestable(c)[0] ?? null;
@@ -81,7 +89,7 @@ export function threadRoute(
   const desk = shift.deskDocs();
   const others: XRef[] = [{ kind: 'calendar' }, { kind: 'face' }];
   for (const r of shift.rulesInForce())
-    if (r.cite || r.check || r.bar || Object.keys(r.requires).length || /seal/i.test(r.text))
+    if (r.cite || r.check || r.bar || r.demand || Object.keys(r.requires).length || /seal/i.test(r.text))
       others.push({ kind: 'rule', ruleId: r.id });
   for (const d of desk) {
     for (const f of docType(content, d)?.fields ?? [])

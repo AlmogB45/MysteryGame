@@ -7,7 +7,8 @@ export default defineConfig({
   workers: 1,
   reporter: [['list']],
   // The all-days sweep (~18 min) runs only when asked for: npm run test:sweep (--grep @sweep).
-  grepInvert: process.argv.some((a) => a.includes('@sweep')) ? undefined : /@sweep/,
+  // The gallery (Round 18: a screenshot of every kind of case, notice and incident) likewise: --grep @gallery.
+  grepInvert: process.argv.some((a) => a.includes('@sweep') || a.includes('@gallery')) ? undefined : /@sweep|@gallery/,
   use: {
     baseURL: 'http://localhost:5174',
     viewport: { width: 1280, height: 720 },

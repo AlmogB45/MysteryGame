@@ -342,3 +342,18 @@ tutorials:
       Choose the form revision, the paper, the letter shapes, the ink and the date; trace the Warden's signature; stamp the heron. Nothing tells you if it is right. The warden at the gate will.
     steps:
       - { text: "Every choice here is something you've seen on real papers from above: revision, paper, typeface, ink, how they write a date. Nothing tells you if it's right." }
+
+  # Round 18 (docs/ROUND18.md §3, D-093): notices that change the window.
+  - id: desk.notices
+    title: Notices
+    section: The desk
+    order: 23
+    page: |
+      Some days a notice comes down with the circular: a slip on your desk, its word stamped across it — ASK, CONTEST, TRAY, LOOK UP or ALLOWED. Drag it up onto the cork strip on the wall to keep it in sight; click the strip to read what is pinned there.
+      A notice says WHO it is about (a district, a kind of permit) and what to DO. A paper it demands stays in the bearer's pocket until you ASK for it; recording them without asking is a mistake, however good the papers. A LOOK UP notice wants the bearer's name at the terminal before anything is recorded. A TRAY notice sends their permit to Oske, unread.
+      The ? on the counter says today's notices plainly, and whether one is about the person at the window.
+    steps:
+      - { text: "A notice of the day is on your desk. Its stamp says what to do. Drag it up onto the wall to keep it in sight.", target: papers }
+      - { text: "This one wants a paper the bearer won't show unless asked. For anyone it is about: press ASK first.", target: ticket }
+      - { text: "Not sure a notice is about the person at the window? The ? on the counter will tell you.", target: help }
+

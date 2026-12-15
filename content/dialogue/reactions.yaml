@@ -171,6 +171,18 @@ reactions:
       funny: ["That's my sister. We're very alike. In some lights. In the dark."]
       angry: ["Everybody looks the same in those photographs. They take them in a cupboard."]
       sad: ["It was hers. She doesn't need it now. I thought I might."]
+    photo-missing:
+      funny: ["There's a photograph in there. In spirit."]
+      angry: ["You can see my face! It's right here! What do you want a picture of it for?"]
+      sad: ["It was the only photograph of me there was. I gave it to my mother. She's gone now, and so is it."]
+    photo-lookalike:
+      funny: ["He's better looking than me, I'll grant you. I'd hoped you'd not notice."]
+      angry: ["Spectacles! You'd turn a man away for spectacles?"]
+      sad: ["My brother's. He won't need it where he's gone. I thought it might do for me."]
+    photo-resealed:
+      funny: ["Paste and a steady hand. I thought I'd done a lovely job."]
+      angry: ["It's MY face. You've just said it's my face!"]
+      sad: ["It fell out. That's all. Things fall out."]
     unsealed-permit:
       funny: ["They ran out of wax. They'll run out of me next."]
       angry: ["The office forgot its own seal and I'M the one sent back."]

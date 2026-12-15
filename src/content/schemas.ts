@@ -173,6 +173,19 @@ export const RuleSchema = z.object({
   short: z.string().optional(),
   /** Round 17: the clause's name on its law's ⇄ button in the one-page Lawbook ("in date", "the Map"). */
   chip: z.string().optional(),
+  /**
+   * Round 18 (docs/ROUND18.md §3, D-093): a notice as one instruction. `who` it is about and what to `do`, in a line
+   * each; `verb`, the rubber stamp on its slip and wall card.
+   */
+  who: z.string().optional(),
+  do: z.string().optional(),
+  verb: z.enum(['ASK', 'CONTEST', 'TRAY', 'LOOK UP', 'ALLOWED']).optional(),
+  /** More paperwork: bearers it applies to carry `paper`, handed over only when ASKed (`has`/`none`: what they say). */
+  demand: z.object({ paper: z.string(), district: z.string().optional(), forms: z.array(z.string()).optional(), has: z.array(z.string()).min(1), none: z.array(z.string()).min(1) }).optional(),
+  /** Not ours to decide: these permits go to Oske's tray. */
+  tray: z.object({ district: z.string(), forms: z.array(z.string()).optional() }).optional(),
+  /** Every bearer it applies to is looked up at the terminal before anything is recorded. */
+  lookup: z.object({ district: z.string(), forms: z.array(z.string()).optional() }).optional(),
   /** The forms this page is about, when nothing else says so: shown only on days one comes (src/sim/cases/handbook.ts). */
   forms: z.array(z.string()).default([]),
   /** A page of the office's own lore (why the permits come here, what a stamp does): read, not cross-referenced. */

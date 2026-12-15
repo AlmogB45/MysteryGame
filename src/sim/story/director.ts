@@ -264,11 +264,14 @@ export class StoryDirector {
         title: r.pin,
         roles: {},
         values: {},
+        // Round 18 (D-093): one instruction — who it is about, what to do — and its word stamped across it.
         body: `NOTICE — ${r.title}
 
-${r.short ?? ''}${r.memo ? `
+WHO: ${r.who ?? ''}
+DO: ${r.do ?? r.short ?? ''}${r.memo ? `
 
 — ${r.memo.author}, ${r.memo.date}` : ''}`,
+        ...(r.verb ? { verb: r.verb } : {}),
         stamps: [],
         reference: true,
         persistent: true,

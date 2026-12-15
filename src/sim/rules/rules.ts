@@ -17,6 +17,15 @@ export interface RuleParams {
   /** Round 16: the longest visit and the youngest worker today (a notice may change them). */
   visitMax: number;
   workMin: number;
+  /** Round 18 (D-093): papers demanded, permits for the tray, bearers to look up — by district and form. */
+  demands: { ruleId: string; paper: string; district?: string; forms?: string[] }[];
+  trays: { ruleId: string; district: string; forms?: string[] }[];
+  lookups: { ruleId: string; district: string; forms?: string[] }[];
+}
+
+/** Does a notice's district/forms reach a bearer of `district` (an id) on `form`? */
+export function reaches(m: { district?: string; forms?: string[] }, district: string | undefined, form: string): boolean {
+  return (!m.district || m.district === district) && (!m.forms || m.forms.includes(form));
 }
 
 export function activeRules(content: Content, day: number, extra: string[] = [], suppressed: string[] = []): Rule[] {
@@ -27,7 +36,7 @@ export function activeRules(content: Content, day: number, extra: string[] = [],
 }
 
 export function mergeParams(rules: Rule[]): RuleParams {
-  const p: RuleParams = { refer: new Set(), seal: new Set(), revision: {}, requires: {}, permitDistricts: new Set(), allow: [], grace: [], visitMax: VISIT_MAX_DAYS, workMin: WORK_MIN_AGE };
+  const p: RuleParams = { refer: new Set(), seal: new Set(), revision: {}, requires: {}, permitDistricts: new Set(), allow: [], grace: [], visitMax: VISIT_MAX_DAYS, workMin: WORK_MIN_AGE, demands: [], trays: [], lookups: [] };
   for (const r of rules) {
     for (const c of r.refer) p.refer.add(c);
     for (const c of r.seal) p.seal.add(c);
@@ -38,6 +47,12 @@ export function mergeParams(rules: Rule[]): RuleParams {
     if (r.graceExpiry) p.grace.push({ ...r.graceExpiry, ruleId: r.id });
     if (r.visitMax) p.visitMax = r.visitMax;
     if (r.workMin) p.workMin = r.workMin;
+    if (r.demand) p.demands.push({ ruleId: r.id, paper: r.demand.paper, district: r.demand.district, forms: r.demand.forms });
+    if (r.tray) {
+      p.trays.push({ ruleId: r.id, ...r.tray });
+      p.refer.add('notice-tray');
+    }
+    if (r.lookup) p.lookups.push({ ruleId: r.id, ...r.lookup });
   }
   return p;
 }

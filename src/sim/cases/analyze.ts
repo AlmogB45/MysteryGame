@@ -9,7 +9,7 @@ import type { Content } from '../../content/loader';
 import type { DocType, Rule } from '../../content/schemas';
 import { addDays, compareDates, formatOfficial, parseOfficial, type GameDate } from '../calendar/calendar';
 import type { LedgerRecord, Population } from '../population/types';
-import type { RuleParams } from '../rules/rules';
+import { reaches, type RuleParams } from '../rules/rules';
 import { difference } from './compare';
 import type { Case, Doc, FormCode, ForgeryKind, Issue, Stamp } from './types';
 import { barApplies, onMap, PLACE_ATTRS, prefixOf, prefixOfDistrict } from './handbook';
@@ -429,6 +429,7 @@ export function analyzeCase(
     }
 
   if (opts.handbook) handbookIssues(c, ctx, docs, req, issues);
+  if (opts.handbook && req) noticeIssues(c, ctx, docs, req, issues);
 
   // --- form-specific checks
   if (req) formChecks(form, req, c, ctx, issues);
@@ -1220,6 +1221,30 @@ function siblings(pop: Population, id: string): string[] {
   const out = new Set<string>();
   for (const p of c.parentIds) for (const k of pop.byId.get(p)?.childIds ?? []) if (k !== id) out.add(k);
   return [...out];
+}
+
+/**
+ * Round 18 (docs/ROUND18.md §3, D-093): the day's notices on a permit. A bearer a notice demands a paper of, without
+ * it; a permit the notice sends to the tray; a borrowed Ledger number on a day bearers are looked up.
+ */
+function noticeIssues(c: Pick<Case, 'form' | 'docs' | 'people' | 'petitioner'>, ctx: AnalysisContext, docs: Doc[], req: Doc, issues: Issue[]): void {
+  if (!req.type.startsWith('permit_')) return;
+  const book = docs.find((d) => d.type === 'id_booklet');
+  const name = (book?.values.district ?? req.values.district ?? req.values.from ?? '').trim().toLowerCase();
+  const district = ctx.content.districts.find((d) => d.name.toLowerCase() === name)?.id;
+  const P = ctx.params;
+  for (const d of P.demands) {
+    if (!reaches(d, district, c.form) || docs.some((x) => x.type === d.paper)) continue;
+    const title = ctx.content.docTypeById.get(d.paper)?.title ?? d.paper;
+    issues.push({ kind: 'demand-missing', severity: 'substantive', refs: [`rule:${d.ruleId}`, `${req.id}._form`], text: `No ${title}, which ${ctx.content.ruleById.get(d.ruleId)?.title ?? 'the notice'} demands.`, wrong: `${req.id}._form`, truth: null, sources: [`rule:${d.ruleId}`, ...(c.petitioner ? ['face'] : [])] });
+  }
+  for (const t of P.trays) {
+    if (!reaches(t, district, c.form)) continue;
+    issues.push({ kind: 'notice-tray', severity: 'restricted', category: 'notice-tray', refs: [`rule:${t.ruleId}`, `${req.id}._form`], text: `${ctx.content.ruleById.get(t.ruleId)?.title ?? 'A notice'}: this permit goes to Oske's tray.` });
+  }
+  // A number the Ledger gives the bearer otherwise, on both papers alike: the look-up shows it, and the bearer, asked, says whose it is.
+  const look = P.lookups.find((l) => reaches(l, district, c.form));
+  if (look) for (const i of issues) if (i.kind === 'identity' && i.truthAttr === 'ledgerNo') i.sources = [...new Set([...(i.sources ?? []), `rule:${look.ruleId}`, ...(c.petitioner ? ['face'] : [])])];
 }
 
 function decide(form: FormCode, issues: Issue[], params: RuleParams): Analysis {

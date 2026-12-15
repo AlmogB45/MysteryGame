@@ -28,7 +28,8 @@ import { scoreSlip, contestableEnd } from '../src/sim/cases/slip';
 import { boundaryExplained, isPermitForm } from '../src/sim/cases/permits';
 import { solveCase } from '../src/sim/cases/solve';
 import { requestDoc, docType, districtName } from '../src/sim/cases/analyze';
-import { addDays, compareDates, parseOfficial } from '../src/sim/calendar/calendar';
+import { reaches } from '../src/sim/rules/rules';
+import { addDays, compareDates, formatOfficial, parseOfficial } from '../src/sim/calendar/calendar';
 import type { XRef } from '../src/sim/cases/crossref';
 
 const content = buildContent(nodeContentFiles());
@@ -63,12 +64,23 @@ for (let s = 0; s < seeds; s++) {
       const book = c.docs.find((d) => d.type === 'id_booklet');
       const t = docType(content, permit)!;
       let action: 'RECORD' | 'CONTEST' | 'TRAY' = 'RECORD';
+      // Round 18 (D-093): the day's notices, by the district on the booklet and the kind of permit. ASK for a paper
+      // demanded; the tray's go to the tray; a bearer to be looked up is looked up by name, and the record printed.
+      const P = g.analysisContext().params;
+      const from = content.districts.find((d) => d.name.toLowerCase() === (book?.values.district ?? '').toLowerCase())?.id;
+      for (const d of P.demands) if (reaches(d, from, c.form)) shift.askForPaper();
+      const trayIt = P.trays.some((d) => reaches(d, from, c.form));
+      let extract: string | null = null;
+      if (book && P.lookups.some((d) => reaches(d, from, c.form))) {
+        const rec = shift.query({ name: book.values.name ?? '' }).records.find((r) => `${r.given} ${r.surname}` === book.values.name && formatOfficial(r.birth) === book.values.birth);
+        if (rec) extract = shift.print(rec.key)?.id ?? null;
+      }
       // Visits to the closed (Round 13): the host, by name, at the terminal; DECEASED and CLASS Q, and the only one
       // of that name, goes to the tray.
       const host = c.form === 'VP' && rules.some((r) => r.refer.includes('hostDead')) ? permit.values.host : undefined;
       const hostRecs = host ? shift.query({ name: host }).records.filter((r) => `${r.given} ${r.surname}` === host) : [];
       const hostClosed = hostRecs.length === 1 && hostRecs[0]!.status === 'dead' && !!hostRecs[0]!.qclass;
-      if ((book?.values.class ?? '').toUpperCase() === 'Q' || hostClosed) action = 'TRAY';
+      if ((book?.values.class ?? '').toUpperCase() === 'Q' || hostClosed || trayIt) action = 'TRAY';
       else {
         const pairs: [XRef, XRef][] = [];
         if (book) {
@@ -117,6 +129,14 @@ for (let s = 0; s < seeds; s++) {
         for (const r of rules.filter((r) => r.check === 'void')) pairs.push([{ kind: 'rule', ruleId: r.id }, F(permit.id, '_form')]);
         for (const r of rules.filter((r) => r.check === 'outlast')) pairs.push([{ kind: 'rule', ruleId: r.id }, F(permit.id, 'expiry')]);
         for (const r of rules.filter((r) => r.check === 'closed')) for (const k of ['to', 'visiting']) if (permit.values[k]) pairs.push([{ kind: 'rule', ruleId: r.id }, F(permit.id, k)]);
+        // Round 18: the notice tied to the permit (is the paper it demands here?); the paper read against the booklet
+        // and the calendar; the booklet's and the permit's numbers against the Ledger's printed record.
+        for (const r of rules.filter((r) => r.demand)) pairs.push([{ kind: 'rule', ruleId: r.id }, F(permit.id, '_form')]);
+        for (const d of shift.deskDocs().filter((d) => P.demands.some((m) => m.paper === d.type))) {
+          if (book) pairs.push([F(d.id, 'name'), F(book.id, 'name')]);
+          pairs.push([F(d.id, 'expiry'), { kind: 'calendar' }]);
+        }
+        if (extract) for (const d of [book, permit]) if (d) pairs.push([F(d.id, 'ledgerNo'), F(extract, 'ledgerNo')]);
         for (const [a, b] of pairs) shift.thread(a, b);
         // The Handbook's Exceptions, as a reader of it knows them: the redraw of 380 (an old booklet says
         // Ostrel for Sallow Street and the Towpath) and the flood grace (a Saltmere booklet a little out of date).
@@ -138,7 +158,10 @@ for (let s = 0; s < seeds; s++) {
           action = 'CONTEST';
           // A fault of the booklet's own, shown without the permit (the calendar, the face, the map), first;
           // then, where the two papers disagree, the permit's end (the booklet is the authority).
-          const own = opts.find((o) => book && o.slip.field.startsWith(book.id) && !o.other.startsWith(permit.id));
+          // (A paper a notice demands is the one at fault when it and the booklet disagree: the booklet is the authority.)
+          const papers = shift.deskDocs().filter((d) => P.demands.some((m) => m.paper === d.type)).map((d) => d.id);
+          const paper = opts.find((o) => papers.some((id) => o.slip.field.startsWith(`${id}.`)));
+          const own = paper ?? opts.find((o) => book && o.slip.field.startsWith(book.id) && !o.other.startsWith(permit.id) && !papers.some((id) => o.other.startsWith(`${id}.`)));
           const pick = own ?? opts.find((o) => o.slip.field.startsWith(permit.id) && o.other.startsWith(book?.id ?? '#')) ?? opts.find((o) => o.slip.field.startsWith(permit.id)) ?? opts.find((o) => contestableEnd(o.slip.field)) ?? opts[0]!;
           shift.setSlip(pick.slip);
         }

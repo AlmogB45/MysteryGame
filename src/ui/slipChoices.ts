@@ -108,7 +108,7 @@ export function pickSources(sim: Game, shift: Shift): Choice[] {
   for (const n of sim.state.notebook.slice(-8)) if (n.entities[0]) out.push({ label: `Notebook: ${sim.text(n.title)}`, value: `note:${n.entities[0]}` });
   // Pages that check something first (the map, a permit's own page, void if altered, a notice…), then the
   // pages that only explain (Round 14: fifty pages in Handbook order buried the one that proves it).
-  const checks = (r: (typeof rules)[number]) => !!(r.check || r.bar || r.permit || r.cite || Object.keys(r.requires).length || r.refer.length || /seal|photograph/i.test(r.title));
+  const checks = (r: (typeof rules)[number]) => !!(r.check || r.bar || r.demand || r.permit || r.cite || Object.keys(r.requires).length || r.refer.length || /seal|photograph/i.test(r.title));
   const rules = sim.rules();
   for (const r of rules.filter(checks)) out.push({ label: `Handbook: ${r.title}`, value: `rule:${r.id}` });
   for (const r of rules.filter((r) => !checks(r))) out.push({ label: `Handbook (explains): ${r.title}`, value: `rule:${r.id}` });
@@ -133,14 +133,14 @@ function pageBears(r: ReturnType<Game['rules']>[number], attr: string, form: str
   const district = ['district', 'newDistrict', 'permitDistrict', 'birthDistrict'].includes(attr);
   if (doc?.overwritten?.[key] && r.check === 'altered') return true;
   if (district && (r.check === 'map' || r.check === 'closed')) return true;
-  if (attr === 'ledgerNo' && r.check === 'prefix') return true;
+  if (attr === 'ledgerNo' && (r.check === 'prefix' || !!r.lookup)) return true;
   if (attr === 'expiry' && (r.cite?.attr === 'expiry' || r.check === 'outlast' || (form === 'VP' && r.permit === 'VP') || r.visitMax !== undefined || r.graceExpiry)) return true;
   if (attr === 'visitFrom' && (r.permit === 'VP' || r.visitMax !== undefined)) return true;
   if (attr === 'birth' && (!!r.bar || (form === 'WP' && r.permit === 'WP') || r.workMin !== undefined || r.cite?.attr === 'birth')) return true;
   if (['seller', 'witness', 'deedDate', 'propertyAddress'].includes(attr) && r.check === 'deed') return true;
   if (attr === 'household' && r.id.startsWith('census')) return true;
   if (attr === '_seal' && /seal/i.test(r.title)) return true;
-  if (attr === '_form' && (r.check === 'void' || r.check === 'forgery' || r.permit === form || Object.keys(r.requires).length > 0)) return true;
+  if (attr === '_form' && (r.check === 'void' || r.check === 'forgery' || r.permit === form || (!!r.demand && (!r.demand.forms || r.demand.forms.includes(form))) || Object.keys(r.requires).length > 0)) return true;
   if (attr === '_rev' && r.cite?.attr === 'revision') return true;
   // A permit's own condition governs its FROM / DISTRICT (and the page shows its specimen).
   if (r.permit === form && ((form === 'RP' && attr === 'district') || (form === 'PP' && attr === 'permitDistrict'))) return true;

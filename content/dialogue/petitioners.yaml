@@ -203,6 +203,18 @@ petitionerLines:
       - It's my sister's booklet. Mine went in the fire at Rook Yard. We look alike, everyone says.
       - A man in the market put my name in it. He said the photograph didn't matter; nobody looks.
       - That was me. Before. I've changed. Haven't I changed?
+    photo-missing:
+      - "It came out in the wash. The booklet went through the mangle with my Sunday shirt. You can see it's mine, can't you? It's got my name in."
+      - "The baby got hold of it. She ate the photograph. Most of it. I've the corner here somewhere, if that helps."
+      - "I took it out to put in my locket. For my mother. She wanted a picture of me and I've only the one."
+    photo-lookalike:
+      - "That's me. Before the war. Before the moustache. Before a lot of things."
+      - "It's my cousin. We're very alike in the family. Everybody says. Nobody at the gate ever looked twice."
+      - "The man who sold it me said nobody looks at the photograph. He said that especially about you lot."
+    photo-resealed:
+      - "It came loose. I glued it back in myself, nice and straight. Is that not allowed? Nobody said."
+      - "A friend of a friend changed it for me. A better photograph, he said. It's still me. It's more me."
+      - "It fell out on the tram. I stuck it back with paste. The stamp's a bit off, I know, but it's me."
     unsealed-permit:
       - They said they'd run out of wax at the office. The man said it would do.
       - No seal? He just signed it and pushed it back. I said thank you.
@@ -318,5 +330,11 @@ petitionerLines:
       - "Three crowns. Three. I'll be having a word with a man with a briefcase."
     photo-other REJECT:
       - "She'd have wanted me to have it. It's no good to her now."
+    photo-missing REJECT:
+      - "I'll have another one taken, then. At the chemist's. Another two shillings."
+    photo-lookalike REJECT:
+      - "He'll want his booklet back, and all."
+    photo-resealed REJECT:
+      - "It's my face. It's my own face."
     prov-district REJECT:
       - "Two ounces. That's all it was."

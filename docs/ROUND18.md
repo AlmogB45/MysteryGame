@@ -58,3 +58,43 @@ number, tray) are drawn four times as often; grace notices bring booklets a few 
 a longer visit brings visits that use it. A notice every two or three working days, new mechanics on days 3–4
 (Saltmere health), 5 (Corrow to the tray), 9–10 (Varrow look-ups), 16–17 (Letters of Engagement), 22–23 (Hallow to
 the tray), 25–26 (Kessmoor look-ups), 26–27 (Lodging Certificates), 33–34 (Ostrel look-ups).
+
+## 4. Help about now (D-094)
+
+The maintainer, after the first part of this round: *"make the Help button more relevant"*. Help at the desk didn't
+exist; elsewhere it pointed at the next board assertion after two days without progress. Now:
+
+- **At the desk**, a "?" on the counter, any time: today's notices as *who — what to do*; **And this one?** says
+  whether a notice is about the person at the window (by their booklet's district and their permit). Never the
+  verdict.
+- **After Hours**, Help is tonight's first open lead, offered at once, with a reminder that every lock opens from
+  something in the building.
+
+## 5. The gallery
+
+`npx playwright test --grep @gallery` (opt-in, ~6 min) writes `screenshots/gallery/`: the four photograph faults
+(threaded to the face), crude and careful forgeries, typos, the Dog Licence, the deed; a notice on the desk and on the
+wall; ASK handing over a paper, none to show, someone else's; the tray; a borrowed number and the desk's Help; the
+Letter of Engagement and the Lodging Certificate; every incident with its prompt and its ending.
+
+## Measured (tools/notice-frequency.ts, four seeds, the day's queue and six extra cases)
+
+| day | notice | carry its paper | caught by it |
+|---|---|---|---|
+| 3 | Saltmere health | 11 of 36 | 5 (missing, other) |
+| 5 | Corrow to the tray | — | 11 of 40 |
+| 16 | Letters of Engagement | 21 of 44 | 4+ |
+| 25 | Kessmoor look-up | — | 3 borrowed numbers |
+| 26 | Lodging | 20 of 48 | a few |
+| 33 | Ostrel look-up | — | 3 borrowed numbers (21 of 42 to look up) |
+
+## 6. Flow
+
+- The first day a notice asks for a paper, the tray or a look-up, Oske's coach lesson `desk.notices` says how
+  notices work (the wall, ASK first, the ? on the counter).
+- A RECORD that skipped what a notice asked shows at once (*Saltmere: the dock certificates: recorded without asking for
+  the Health Certificate.*) and again in the evening's notes.
+- A paper handed over at ASK is laid in the free top-left of the desk, clear of the permit, the booklet and the
+  stamp rack.
+- Notice pins are short enough for a folded slip's tab (SALTMERE HEALTH, CORROW: TRAY, VARROW: LOOK UP…).
+- The gun's first prompt lasts 4.2 s (6.5 s relaxed): three seconds was too short to read and reach on a phone.

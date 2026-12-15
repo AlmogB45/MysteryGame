@@ -5,6 +5,9 @@
  * (content/story/help.yaml), and a little more if asked.
  */
 import type { Game } from '../game';
+import type { Shift } from '../shift/shift';
+import { reaches } from '../rules/rules';
+import { isPermitForm } from '../cases/permits';
 
 /** Days the story may stand still before Help is offered. */
 export const HELP_AFTER_DAYS = 2;
@@ -46,4 +49,28 @@ export function nextHint(g: Game): Hint | null {
 /** Help is offered: the story stands still and there is something to point at. */
 export function helpOffered(g: Game): Hint | null {
   return stuck(g) ? nextHint(g) : null;
+}
+
+/**
+ * Round 18 (D-094): Help at the desk, any time — what today's notices ask (who → what to do), and whether one of them
+ * is about the person at the window now. The rules of the day, said plainly; never the verdict.
+ */
+export function deskHelp(g: Game, shift: Shift): Hint {
+  const notices = g.rules().filter((r) => r.pin && r.who && r.do);
+  const lines = notices.map((r) => `• ${r.who} — ${r.do}`);
+  const hint = lines.length ? `Today's notices:\n${lines.join('\n')}` : "No notice is in force today: the Laws and the permits' own conditions are all there is.";
+  const c = shift.current;
+  let more: string;
+  if (!c || !c.petitioner) more = 'Nobody at the window. Ring the bell for the next.';
+  else if (!isPermitForm(c.form)) more = 'This one is not an everyday permit: read what they brought, and what they say, before anything else.';
+  else {
+    const book = shift.deskDocs().find((d) => d.type === 'id_booklet');
+    const name = (book?.values.district ?? '').trim();
+    const id = g.content.districts.find((d) => d.name.toLowerCase() === name.toLowerCase())?.id;
+    const P = g.analysisContext().params;
+    const about = [...P.demands, ...P.trays, ...P.lookups].filter((m) => reaches(m, id, c.form)).map((m) => g.content.ruleById.get(m.ruleId)).filter((r): r is NonNullable<typeof r> => !!r);
+    const head = about.length ? `${name ? `Their booklet says ${name}. ` : ''}${about.map((r) => `${r.title} is about them: ${r.do}`).join(' ')}` : `${name ? `Their booklet says ${name}. ` : ''}None of today's notices that ask, send to the tray or want a look-up is about them.`;
+    more = `${head}\nThen: tie every entry the permit shares with the booklet, the photograph to the face, each date to the calendar, the permit's conditions to what they govern.`;
+  }
+  return { id: 'desk', hint, more };
 }

@@ -285,6 +285,24 @@ the wall, the loupe, the gun) 0 flags; the permit bot 419/419 right and EXACT ov
 *Canon (D-090):* Ada Merrin's card (d23) no longer comes "from the hill": it reaches her in a sack the sorting
 office couldn't place, a quince loose in it, under a sorting label — a misrouting, as the story bible allows.
 
+**Round 18 (16.XII.2026; docs/ROUND18.md, D-091–D-094):** the maintainer asked for a string that follows the mouse,
+more to contest (a photograph that doesn't match), notices that are clearer and change the game, and (later) a play
+check of everything, a more relevant Help, and a polished flow. *The string* is a verlet rope (`Rope`,
+`src/ui/string.ts`): the loose end is the pointer, it trails and swings, tied threads swing with their papers, the
+loose rope becomes the tied one; entries light during a drag-to-tie. *Photographs:* `photo-missing` (torn out, glue,
+a corner left), `photo-lookalike`, `photo-resealed` (the dry-stamp ring printed on every booklet no longer meets; the
+loupe reads it), weighted up with `photo-other`; lines for each. *Notices:* every pinned rule has `who`/`do`/`verb`
+(loader-checked) and a stamp on its slip and wall card; new mechanics `demand` (Health Certificate, Letter of
+Engagement, Lodging Certificate, handed over at ASK; `demand-missing/-expired/-other`), `tray` (`notice-tray`, REFER)
+and `lookup` (`borrowed-number`); recording without the ASK or the look-up is a mistake (`Shift.noticeSkipped`);
+eight new notices (days 3–4, 5, 9–10, 16–17, 22–23, 25–26, 26–27, 33–34); the generator draws 40% of a notice day's
+permits from the people it is about (`noticeFocus`) and a third of their refusals for it (`noticeFault`). The solver,
+the permit bot and the thread tests know it all. *Help:* a "?" on the desk's counter (today's notices; "And this
+one?" — is a notice about the bearer); at night, tonight's lead. The gun's prompt is 4.2 s (6.5 relaxed), was 3.
+*Gallery:* `npx playwright test --grep @gallery` → `screenshots/gallery/` (58 shots: photographs, forgeries, typos,
+the Dog Licence, every notice mechanic, the wall, Help, every incident with its prompt and ending).
+Verified: 300 unit; the permit bot 553/553 right and EXACT over 4 seeds.
+
 ## Exact next step (optional — nothing is broken)
 0. Mobile: play it on the real iPhone and iPad (frame rate, Safari's bars, the soft keyboard, the feel of the pinch), away from home it is at https://almogb45.github.io/MysteryGame/ after `npm run deploy:pages` (docs/MOBILE.md §4).
 1. Bring the Wall up to the finish of the rooms (the booth and archive were done in Round 9; `tools/art/office.ts`).

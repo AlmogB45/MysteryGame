@@ -61,7 +61,8 @@ describe('the permits', () => {
           expect(isPermitForm(c.form), `day ${day} ${c.form}`).toBe(true);
           expect(day, `${c.form} before its day`).toBeGreaterThanOrEqual(PERMIT_FROM_DAY[c.form as PermitForm]);
           // (A property sale brings its deed; a census day's ration permit, the enumerator's return.)
-          expect(c.docs.length, `day ${day} ${c.id}`).toBeLessThanOrEqual(c.form === 'DR' || c.docs.some((d) => d.type === 'census_return') ? 3 : 2);
+          // (Round 18: a paper a notice demands rides along in the pocket.)
+          expect(c.docs.filter((d) => d.type !== c.demand?.paper).length, `day ${day} ${c.id}`).toBeLessThanOrEqual(c.form === 'DR' || c.docs.some((d) => d.type === 'census_return') ? 3 : 2);
           expect(c.docs[0]!.type).toMatch(/^permit_/);
         }
       }

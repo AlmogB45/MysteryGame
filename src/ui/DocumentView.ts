@@ -5,6 +5,7 @@
  * ink). A correction that went through is struck through in red pencil, the true value written above.
  */
 import Phaser from 'phaser';
+import { verbStamp } from './WallBoard';
 import type { BaseScene } from '../scenes/BaseScene';
 import type { DocType } from '../content/schemas';
 import type { Doc, StampMark, Stamp } from '../sim/cases/types';
@@ -434,6 +435,8 @@ export class DocumentView extends Phaser.GameObjects.Container {
       this.addBody(b);
       this.bodyBottom = top + b.displayHeight;
     }
+    // Round 18 (D-093): a notice's word, rubber-stamped across its corner.
+    if (d.verb) this.addBody(verbStamp(bs, this.dw - 30, this.dh - 14, d.verb, d.verb.length > 5 ? 6 : 7, -0.12));
     // Photo
     if (t?.photo && (d.photo || d.photoState === 'missing')) {
       const ph = t.photo;

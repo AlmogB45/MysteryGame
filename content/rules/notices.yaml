@@ -7,6 +7,9 @@ rules:
     until: 9
     section: Restrictions
     pin: FENNICK CLOSED
+    who: "Permits TO or VISITING Fennick"
+    do: "CONTEST them. Tie TO or VISITING to this notice."
+    verb: CONTEST
     title: "Fennick: the dykes"
     short: "Nobody may move to or visit Fennick. A permit TO or VISITING Fennick: CONTEST it."
     text: "The sea dykes at Long Drove have gone. Until the water is down, no Residence or Visitation Permit into Fennick is recorded. Permits out of Fennick are recorded as usual. Tie TO or VISITING to this notice. Into Fennick: CONTESTED."
@@ -19,6 +22,9 @@ rules:
     until: 13
     section: Papers
     pin: KESSMOOR +10 DAYS
+    who: "Bearers with a Kessmoor booklet"
+    do: "Up to 10 days out of date still counts as in date. More than 10: expired."
+    verb: ALLOWED
     title: "Kessmoor: the renewals office"
     short: "A Kessmoor booklet up to 10 days out of date still counts as in date."
     text: "The Kessmoor renewals office is shut by the strike. Until it opens, an Identity Booklet issued in Kessmoor may be up to ten days past its date and is to be treated as current. More than ten days: expired as usual."
@@ -30,6 +36,9 @@ rules:
     until: 16
     section: Papers
     pin: WORK FROM 15
+    who: "Work Permits"
+    do: "A bearer of 15 may work (the card says 16: this notice wins)."
+    verb: ALLOWED
     title: "The Apprentice Order"
     short: "A Work Permit holder may be 15 (the card says 16; the notice wins)."
     text: "By order of the Ministry, for the spring hiring: a Work Permit may be recorded for a bearer of fifteen. The card still says sixteen. This notice says fifteen. The notice is the law today."
@@ -41,6 +50,9 @@ rules:
     until: 20
     section: Papers
     pin: "VISITS: 21 DAYS"
+    who: "Visitation Permits"
+    do: "A visit may run 21 days (the card says 14: this notice wins)."
+    verb: ALLOWED
     title: "Remembrance visits"
     short: "A visit may last up to 21 days (the card says 14; the notice wins)."
     text: "For Remembrance, families may stay longer: a Visitation Permit may run twenty-one days, FROM to UNTIL. The card still says fourteen; today the notice is the law."
@@ -52,6 +64,9 @@ rules:
     until: 30
     section: Restrictions
     pin: MILL ORDER
+    who: "Varrow bearers born 360–368, on a Work Permit"
+    do: "CONTEST the Work Permit. Tie the date of birth to this notice."
+    verb: CONTEST
     title: "The Mill Order"
     short: "No Work Permit for a Varrow bearer born 360–368. CONTEST it."
     text: "The Varrow mills are short of hands. For the week, no Work Permit is recorded for a bearer of Varrow born between 360 and 368. CONTESTED: tie the date of birth to this notice."
@@ -63,6 +78,9 @@ rules:
     until: 32
     section: Restrictions
     pin: HALLOW CLOSED
+    who: "Permits TO or VISITING Hallow Junction"
+    do: "CONTEST them. Tie TO or VISITING to this notice."
+    verb: CONTEST
     title: "Hallow Junction: the railway cottages"
     short: "Nobody may move to or visit Hallow Junction. A permit TO or VISITING it: CONTEST it."
     text: "The railway cottages at Hallow Junction are requisitioned for the line works. No Residence or Visitation Permit into Hallow Junction is recorded until further notice. Tie TO or VISITING to this notice."
@@ -75,8 +93,155 @@ rules:
     until: 33
     section: Papers
     pin: "VISITS: 7 DAYS"
+    who: "Visitation Permits"
+    do: "A visit may run 7 days at most (the card says 14: this notice wins). Longer: CONTEST."
+    verb: CONTEST
     title: "Assembly week"
     short: "A visit may last 7 days at most (the card says 14; the notice wins)."
     text: "For Assembly week, lodgings are wanted for the delegates: no Visitation Permit may run longer than seven days, FROM to UNTIL. The card says fourteen; the notice is the law this week."
     visitMax: 7
     memo: { author: H. Oske, date: 2.IV.388 }
+
+  # ---------------------------------------------------------------- Round 18 (docs/ROUND18.md §3, D-093)
+  # Notices that change how the window works: more paperwork (handed over at ASK), the tray, the terminal.
+  - id: notice.saltmere-health
+    from: 3
+    until: 4
+    section: Papers
+    pin: "SALTMERE HEALTH"
+    who: "Bearers from Saltmere (their booklet says so)"
+    do: "ASK for their Health Certificate. None, out of date or not theirs: CONTEST."
+    verb: ASK
+    title: "Saltmere: the dock certificates"
+    short: "Anyone from Saltmere must show a Health Certificate. ASK for it. None, out of date, or someone else's: CONTEST."
+    text: "There is talk of fever at the Saltmere docks; the Board of Health would rather have certificates than talk. Until it lifts the order, nobody from Saltmere is recorded without a Health Certificate in their own name and in date. They will not show it unless they are asked: ASK. None to show: tie this notice to the permit and CONTEST it."
+    demand:
+      paper: health_cert
+      district: saltmere
+      has:
+        - "(A folded card from an inside pocket, warm.) The doctor at the docks gave it me this morning. I'm clean, look."
+        - "Oh, that. Here. They had us queue for it in the rain at the Seamen's Mission."
+        - "(It comes out of a tobacco tin.) Kept it dry. The doctor said you'd ask."
+      none:
+        - "A what? Nobody said anything about a certificate. I'm not ill. Do I look ill?"
+        - "I've not got one. The queue at the Mission went round the block twice. I've a permit to get."
+        - "(Pats every pocket, slowly.) I had it. I'm sure I had it."
+    memo: { author: Board of Health, date: 4.III.388 }
+
+  - id: notice.corrow-tray
+    from: 5
+    until: 5
+    section: Restrictions
+    pin: "CORROW: TRAY"
+    who: "Residence and Provision Permits of bearers from Corrow"
+    do: "Not ours to decide. Into Oske's tray, every one."
+    verb: TRAY
+    title: "Corrow: the Ministry's audit"
+    short: "Every Residence or Provision Permit for a bearer from Corrow goes to Oske's tray, whatever it says."
+    text: "The Ministry of Provision is auditing Corrow's registers. For today, no Residence or Provision Permit for a bearer from Corrow is recorded or contested at the counter: each goes, unopened, into the Deputy Registrar's tray."
+    tray: { district: corrow, forms: [RP, PP] }
+    memo: { author: H. Oske, date: 6.III.388 }
+
+  - id: notice.varrow-lookup
+    from: 9
+    until: 10
+    section: Papers
+    pin: "VARROW: LOOK UP"
+    who: "Bearers from Varrow"
+    do: "LOOK UP their name at the terminal. The Ledger's number not the booklet's: CONTEST the number."
+    verb: "LOOK UP"
+    title: "Varrow: borrowed numbers"
+    short: "Look up every Varrow bearer's name at the terminal before recording. A number the Ledger doesn't give them: CONTEST."
+    text: "Numbers are being lent in Varrow, booklet and permit alike, so the papers agree with each other and not with the Ledger. Every bearer from Varrow is looked up by name at the terminal before anything is recorded. If the Ledger gives them another number, tie the booklet's number to the Ledger's and CONTEST."
+    lookup: { district: varrow }
+    memo: { author: Central Registry, date: 10.III.388 }
+
+  - id: notice.engagement
+    from: 16
+    until: 17
+    section: Papers
+    pin: "WORK LETTERS"
+    who: "Every Work Permit"
+    do: "ASK for the Letter of Engagement. None, out of date or not theirs: CONTEST."
+    verb: ASK
+    title: "The Labour Exchange"
+    short: "No Work Permit is recorded without a Letter of Engagement from the Exchange. ASK for it. None, out of date, or someone else's: CONTEST."
+    text: "The Labour Exchange will have its letters seen. A Work Permit is recorded only for a bearer who shows a Letter of Engagement, in their own name and in date. ASK for it; none to show: tie this notice to the permit and CONTEST it."
+    demand:
+      paper: engagement_letter
+      forms: [WP]
+      has:
+        - "Here. The foreman wrote it out on the Exchange's paper. He spells like a foreman."
+        - "(A card, folded in four.) They said you'd want it. I queued at the Exchange from six."
+        - "I have it, I have it. (It is inside his cap.)"
+      none:
+        - "A letter? From who? The foreman said come Monday. That's the letter."
+        - "The Exchange was shut. It's always shut. I've a job waiting and no paper for it."
+        - "Nobody told me. Nobody tells you anything until you're at the front."
+    memo: { author: Ministry of Provision, date: 17.III.388 }
+
+  - id: notice.hallow-tray
+    from: 22
+    until: 23
+    section: Restrictions
+    pin: "HALLOW: TRAY"
+    who: "Residence and Visitation Permits of bearers from Hallow Junction"
+    do: "Not ours to decide. Into Oske's tray, every one."
+    verb: TRAY
+    title: "Hallow Junction: the line works"
+    short: "Every Residence or Visitation Permit for a bearer from Hallow Junction goes to Oske's tray."
+    text: "The railway is buying out the cottages for the line works and the Board of Works wants every removal from Hallow Junction before it. Residence and Visitation Permits for bearers from Hallow Junction go, unopened, into the Deputy Registrar's tray."
+    tray: { district: hallow, forms: [RP, VP] }
+    memo: { author: Board of Works, date: 23.III.388 }
+
+  - id: notice.kessmoor-lookup
+    from: 25
+    until: 26
+    section: Papers
+    pin: "KESSMOOR: LOOK UP"
+    who: "Bearers from Kessmoor"
+    do: "LOOK UP their name at the terminal. The Ledger's number not the booklet's: CONTEST the number."
+    verb: "LOOK UP"
+    title: "Kessmoor: the strike numbers"
+    short: "Look up every Kessmoor bearer's name at the terminal before recording. A number the Ledger doesn't give them: CONTEST."
+    text: "Strikers' families have been travelling on other people's numbers. Every bearer from Kessmoor is looked up by name at the terminal before anything is recorded. If the Ledger gives them another number, tie the booklet's number to the Ledger's and CONTEST."
+    lookup: { district: kessmoor }
+    memo: { author: Central Registry, date: 26.III.388 }
+
+  - id: notice.lodging
+    from: 26
+    until: 27
+    section: Papers
+    pin: "LODGING CERTS"
+    who: "Every Residence Permit"
+    do: "ASK for the Lodging Certificate. None, out of date or not theirs: CONTEST."
+    verb: ASK
+    title: "The Lodging Order"
+    short: "No Residence Permit is recorded without a Lodging Certificate for the new address. ASK for it. None, out of date, or someone else's: CONTEST."
+    text: "The Board of Works will know where everybody sleeps. A Residence Permit is recorded only for a bearer who shows a Lodging Certificate, in their own name and in date. ASK for it; none to show: tie this notice to the permit and CONTEST it."
+    demand:
+      paper: lodging_cert
+      forms: [RP]
+      has:
+        - "The landlady signed it. She made me pay for the ink."
+        - "Here. (A card, smelling of cabbage.) The landlord says I'm a model lodger. It says so on the back."
+        - "I've got it. I knew you'd ask. Everyone said you'd ask."
+      none:
+        - "I haven't moved in yet. How can I have a certificate for a room I'm not in?"
+        - "The landlord won't sign till I've the permit, and you won't give the permit till he's signed."
+        - "Certificate? It's a box room. Nobody certifies a box room."
+    memo: { author: Board of Works, date: 27.III.388 }
+
+  - id: notice.ostrel-lookup
+    from: 33
+    until: 34
+    section: Papers
+    pin: "OSTREL: LOOK UP"
+    who: "Bearers from Ostrel"
+    do: "LOOK UP their name at the terminal. The Ledger's number not the booklet's: CONTEST the number."
+    verb: "LOOK UP"
+    title: "Ostrel: the Assembly's census"
+    short: "Look up every Ostrel bearer's name at the terminal before recording. A number the Ledger doesn't give them: CONTEST."
+    text: "For the Assembly, every Ostrel bearer who comes to the window is looked up by name at the terminal before anything is recorded. If the Ledger gives them another number, tie the booklet's number to the Ledger's and CONTEST."
+    lookup: { district: ostrel }
+    memo: { author: H. Oske, date: 3.IV.388 }

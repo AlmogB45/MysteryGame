@@ -50,6 +50,8 @@ export interface Doc {
   photoState?: 'missing' | 'resealed';
   /** Round 18 (D-093): a paper the bearer keeps in their pocket until the clerk ASKs for it (a notice's demand). */
   held?: boolean;
+  /** Round 18: a notice's one word, rubber-stamped on its slip (ASK, CONTEST, TRAY, LOOK UP, ALLOWED). */
+  verb?: string;
   /** Drawn portrait art for the photograph (a story character whose face at the window is drawn, not assembled). */
   photoKey?: string;
   /** A counterfeit seal (wrong lettering, one ring). */
@@ -117,6 +119,8 @@ export const CRUDE_FORGERIES: ForgeryKind[] = ['crayon', 'very-official', 'beerm
 export const CAREFUL_FORGERIES: ForgeryKind[] = ['header-typo', 'band-shade', 'wrong-emblem', 'typeface'];
 
 export type IssueKind =
+  | 'demand-missing'
+  | 'notice-tray'
   | 'clerical'
   | 'identity'
   | 'expired'
@@ -246,6 +250,11 @@ export interface Case {
   herrings?: string[];
   /** Debug: what the generator intended. */
   intent: { outcome: Stamp; error: string | null };
+  /**
+   * Round 18 (D-093): a notice demands a paper of this bearer. `has`: they carry it (a `held` doc until ASKed);
+   * `asked`: the clerk has asked for it this visit.
+   */
+  demand?: { ruleId: string; paper: string; has: boolean; asked: boolean };
   /** A petitioner with a story of their own (content/dialogue/vignettes.yaml). */
   vignette?: string;
   /** His pencil in the margin once it is decided, by ruling (or `any`). */

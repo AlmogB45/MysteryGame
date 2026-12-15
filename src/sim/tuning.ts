@@ -64,6 +64,8 @@ export const TUNING = {
   },
 
   /** Round 17 (D-089): trouble at the window (src/sim/story/incidents.ts). */
+  /** Round 18 (docs/ROUND18.md §3, D-093): the share of generated permit cases a notice in force is about. */
+  round18: { noticeFocus: 0.4, noticeFault: 0.35 },
   round17: {
     incidentsPerShift: 2,
     /** Per refusal (or per old person, for a faint): the chance it comes to more than words. */

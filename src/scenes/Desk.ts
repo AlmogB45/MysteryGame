@@ -8,6 +8,8 @@
 import { officeToday, thoughtFor, type MarginThought } from '../sim/story/innerLife';
 import { showMargin } from '../ui/innerLife';
 import Phaser from 'phaser';
+import { openHelp } from '../ui/help';
+import { deskHelp } from '../sim/story/help';
 import { BaseScene, fitLabel, fitWrapped, type UIButton } from './BaseScene';
 import { services } from '../app/services';
 import { shownKey } from '../settings/settings';
@@ -443,6 +445,10 @@ export class DeskScene extends BaseScene implements DeskHost {
     const bellZone = this.add.zone(290, 122, 34, 20).setOrigin(0, 0).setInteractive({ useHandCursor: true });
     bellZone.on('pointerup', () => this.callNext());
     this.bellLabel = this.txt(262, 128, 'NEXT', { face: 'label', size: 5, color: PAL.paperLight });
+    // Round 18 (D-094): Help at the desk, any time: today's notices, and whether one is about the person at the window.
+    const help = this.button(320, 124, '?', () => openHelp(this, this.sim, deskHelp(this.sim, this.shift), t('help.desk')), { w: 16, h: 14, size: 7, face: 'label', bg: PAL.sootDark, bgHover: PAL.soot, border: PAL.brass, textColor: PAL.paperLight });
+    this.coach.anchor('help', 318, 122, 20, 18);
+    void help;
     this.buildCounterFixtures();
     this.coach.anchor('bell', 258, 120, 66, 24);
   }
@@ -991,8 +997,10 @@ export class DeskScene extends BaseScene implements DeskHost {
       this.coach.anchor('ticket', 220, 102, 34, 16);
       if (c.petitioner.bribe) this.showEnvelope(c.petitioner.bribe);
     }
-    const req = c.docs.find((d) => d.type.startsWith('form_')) ?? c.docs[0];
-    const rest = c.docs.filter((d) => d !== req).sort((a, b) => this.area(b) - this.area(a));
+    // (A paper a notice demands stays in the bearer's pocket until ASKed for: Round 18.)
+    const shown = c.docs.filter((d) => !d.held);
+    const req = shown.find((d) => d.type.startsWith('form_')) ?? shown[0];
+    const rest = shown.filter((d) => d !== req).sort((a, b) => this.area(b) - this.area(a));
     // A permit and its booklet (Round 7): the permit low on the left, the booklet high on the right, neither
     // hiding a word of the other. The permit first, then (a beat later) the booklet.
     if (req && isPermitForm(c.form) && rest.length <= 1) {
@@ -1025,6 +1033,8 @@ export class DeskScene extends BaseScene implements DeskHost {
       'd1.c4': 'desk.tray',
     };
     this.time.delayedCall(500, () => this.coach.offer(lessons[c.id] ?? 'desk.thread'));
+    // Round 18: the first day a notice asks for a paper, the tray or a look-up, Oske says how notices work.
+    if (this.sim.rules().some((r) => r.demand || r.tray || r.lookup)) this.time.delayedCall(700, () => this.coach.offer('desk.notices'));
   }
 
   /** What the request comes to, as they say it (Round 16: the tag on the counter is gone). */
@@ -1061,6 +1071,25 @@ export class DeskScene extends BaseScene implements DeskHost {
    * they are (the old ASK); after that, the request again.
    */
   private ask(c: Case): void {
+    // Round 18 (D-093): a notice demands a paper of this bearer: the first ASK asks for it. Handed over, it is laid on
+    // the desk; none to show, they say so.
+    const waiting = this.shift.demandWaiting();
+    if (waiting) {
+      const got = this.shift.askForPaper();
+      this.speechToken++;
+      this.say(`Your ${waiting.title}, please.`, true);
+      const token = this.speechToken;
+      this.time.delayedCall(1100, () => {
+        if (token !== this.speechToken || this.shift.current !== c) return;
+        if (got?.line) this.say(got.line);
+        if (got?.doc) {
+          services.audio.sfx('sfx.paper', { volume: 0.5 });
+          this.placeDoc(got.doc, 160, 136, true);
+        }
+        this.updateClock();
+      });
+      return;
+    }
     this.asked++;
     this.speechToken++;
     const why = c.petitioner?.ask[0];
@@ -2206,7 +2235,8 @@ export class DeskScene extends BaseScene implements DeskHost {
           title: this.sim.text(d.title ?? docType(services.content, d)?.title ?? 'Paper'),
           body: this.sim.text(d.body ?? ''),
           notice: d.type === 'notice',
-          ...(r && (r.check || r.bar) ? { ruleId: r.id } : {}),
+          ...(d.verb ? { verb: d.verb } : {}),
+          ...(r && (r.check || r.bar || r.demand || r.tray || r.lookup) ? { ruleId: r.id } : {}),
         };
       });
   }
@@ -4046,7 +4076,7 @@ export class DeskScene extends BaseScene implements DeskHost {
   /** Names and Ledger numbers on the current case's own papers (one-click look-ups at the terminal). */
   private paperNames(): string[] {
     const out = new Set<string>();
-    for (const d of this.shift.current?.docs ?? []) {
+    for (const d of (this.shift.current?.docs ?? []).filter((x) => !x.held)) {
       for (const f of docType(services.content, d)?.fields ?? []) {
         const v = (d.values[f.key] ?? '').trim();
         if (v && /^(name|ledgerNo)$/.test(f.attr) && !/^[-—–\s]+$/.test(v)) out.add(v);
@@ -4667,6 +4697,18 @@ export class DeskScene extends BaseScene implements DeskHost {
     });
     this.shift.queue.splice(this.shift.index + 1, 0, c);
     return c.id;
+  }
+  /** Round 18: the desk's Help card (today's notices; with `more`, whether one is about the person at the window). */
+  testOpenHelp(): string {
+    const h = deskHelp(this.sim, this.shift);
+    openHelp(this, this.sim, h, t('help.desk'));
+    return `${h.hint}
+${h.more ?? ''}`;
+  }
+  /** Round 18: press ASK for the person at the window (a notice's paper, then the old ASK). */
+  testAsk(): void {
+    const c = this.shift.current;
+    if (c && this.deskState === 'serving') this.ask(c);
   }
   /** How many thread pins are drawn on the desk (two per thread, one for a loose end). */
   testPins(): number {

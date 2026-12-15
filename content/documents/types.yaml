@@ -383,6 +383,43 @@ docTypes:
       - { key: route, label: Route, attr: route, role: doc, x: 8, y: 52, w: 100, size: 5 }
       - { key: expiry, label: Valid until, attr: expiry, role: doc, x: 8, y: 68, w: 70 }
 
+  # Round 18 (D-093): papers a notice demands, kept in the bearer's pocket until the clerk ASKs for them.
+  - id: health_cert
+    title: Health Certificate
+    stock: doc.card
+    header: BOARD OF HEALTH · CERTIFICATE OF FITNESS
+    seal: { x: 124, y: 70 }
+    fields:
+      - { key: name, label: Bearer, attr: name, role: subject, x: 8, y: 20, w: 134 }
+      - { key: ledgerNo, label: Ledger No., attr: ledgerNo, role: subject, x: 8, y: 36, w: 70 }
+      - { key: officer, label: Medical officer, attr: officer, role: doc, x: 82, y: 36, w: 60, size: 5 }
+      - { key: finding, label: Found, attr: finding, role: doc, x: 8, y: 52, w: 100, size: 5 }
+      - { key: expiry, label: Valid until, attr: expiry, role: doc, x: 8, y: 68, w: 70 }
+
+  - id: engagement_letter
+    title: Letter of Engagement
+    stock: doc.card
+    header: LABOUR EXCHANGE · LETTER OF ENGAGEMENT
+    seal: { x: 124, y: 70 }
+    fields:
+      - { key: name, label: Engaged, attr: name, role: subject, x: 8, y: 20, w: 134 }
+      - { key: ledgerNo, label: Ledger No., attr: ledgerNo, role: subject, x: 8, y: 36, w: 70 }
+      - { key: employer, label: By, attr: employer, role: doc, x: 82, y: 36, w: 60, size: 5 }
+      - { key: trade, label: As, attr: trade, role: doc, x: 8, y: 52, w: 100, size: 5 }
+      - { key: expiry, label: Valid until, attr: expiry, role: doc, x: 8, y: 68, w: 70 }
+
+  - id: lodging_cert
+    title: Lodging Certificate
+    stock: doc.card
+    header: BOARD OF WORKS · CERTIFICATE OF LODGING
+    seal: { x: 124, y: 70 }
+    fields:
+      - { key: name, label: Lodger, attr: name, role: subject, x: 8, y: 20, w: 134 }
+      - { key: ledgerNo, label: Ledger No., attr: ledgerNo, role: subject, x: 8, y: 36, w: 70 }
+      - { key: landlord, label: Landlord, attr: landlord, role: doc, x: 82, y: 36, w: 60, size: 5 }
+      - { key: newAddress, label: Lodging at, attr: newAddress, role: subject, x: 8, y: 52, w: 100, size: 5 }
+      - { key: expiry, label: Valid until, attr: expiry, role: doc, x: 8, y: 68, w: 70 }
+
   - id: form_s1
     title: Statement for the Record
     stock: doc.form

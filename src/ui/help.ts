@@ -30,7 +30,9 @@ export function addHelpButton(scene: BaseScene, sim: Game, x = 8, y = 8): void {
     // A slow breath, so it can be noticed and ignored.
     scene.tweens.add({ targets: b.container, alpha: 0.7, duration: 1400, yoyo: true, repeat: -1, delay: 700 });
   };
-  const now = helpOffered(sim);
+  // Round 18 (D-094): at night the help is tonight's — the first lead still open, at once.
+  const lead = scene.scene.key === 'AfterHours' ? sim.night?.leads()[0] : undefined;
+  const now = lead ? { id: `night:${lead.id}`, hint: lead.text, more: 'Every lock in the building opens from something the building itself holds: a list, a label, a scratch on a frame. Look in the rooms near it, by lamplight if they are dark.' } : helpOffered(sim);
   if (now) show(now);
   else
     scene.time.delayedCall(IDLE_MS, () => {
@@ -41,13 +43,13 @@ export function addHelpButton(scene: BaseScene, sim: Game, x = 8, y = 8): void {
     });
 }
 
-function openHelp(scene: BaseScene, sim: Game, h: Hint): void {
+export function openHelp(scene: BaseScene, sim: Game, h: Hint, heading?: string): void {
   services.audio.sfx('sfx.paper', { volume: 0.4, rate: 1.3 });
   const c = scene.add.container(0, 0).setDepth(9450);
   const shade = scene.add.rectangle(0, 0, 640, 360, 0x000000, 0.45).setOrigin(0, 0).setInteractive();
   const W = 300;
-  const body = scene.txt(0, 0, h.hint, { face: 'hand', size: 9, color: 0x1c1a16, wrap: W - 32, lineSpacing: 3 });
-  const more = h.more ? scene.txt(0, 0, h.more, { face: 'hand', size: 8.5, color: 0x3a4a7a, wrap: W - 32, lineSpacing: 3 }).setVisible(false) : null;
+  const body = scene.txt(0, 0, h.hint, { face: 'hand', size: h.id === 'desk' ? 7.5 : 9, color: 0x1c1a16, wrap: W - 32, lineSpacing: 3 });
+  const more = h.more ? scene.txt(0, 0, h.more, { face: 'hand', size: h.id === 'desk' ? 7.5 : 8.5, color: 0x3a4a7a, wrap: W - 32, lineSpacing: 3 }).setVisible(false) : null;
   const layout = () => {
     const bh = body.height + (more?.visible ? more.height + 8 : 0);
     const H = 34 + bh + 34;
@@ -65,12 +67,12 @@ function openHelp(scene: BaseScene, sim: Game, h: Hint): void {
     okBtn.container.setPosition(x0 + W - 86, by);
   };
   const g = scene.add.graphics();
-  const title = scene.txt(0, 0, t('help.title').toUpperCase(), { face: 'label', size: 6.5, color: PAL.stampRed });
+  const title = scene.txt(0, 0, (heading ?? t('help.title')).toUpperCase(), { face: 'label', size: 6.5, color: PAL.stampRed });
   const close = () => c.destroy();
   shade.on('pointerup', close);
   const okBtn = scene.button(0, 0, t('help.ok'), close, { w: 70, h: 16, size: 7, face: 'label', bg: PAL.paper, bgHover: PAL.paperLight, border: PAL.ink });
   const moreBtn = more
-    ? scene.button(0, 0, t('help.more'), () => {
+    ? scene.button(0, 0, t(h.id === 'desk' ? 'help.desk.more' : 'help.more'), () => {
         more.setVisible(true);
         sim.setFlag(`help:more:${h.id}`);
         layout();

@@ -147,11 +147,13 @@ describe('coverage', () => {
         if (c.authored || acceptedActions(c).length !== 1 || acceptedActions(c)[0] !== 'CONTEST' || !contestable(c)[0]) continue;
         shift.index = shift.queue.indexOf(c);
         for (const who of new Set(Object.values(c.people))) shift.print(`civic:${who}`);
+        // (Round 18: a paper a notice demands is asked for first.)
+        if (c.demand) shift.askForPaper();
         const desk = shift.deskDocs();
         // Every paper held under the lamp and the violet bulb, as a careful clerk would (Round 14).
         for (const d of desk) d.lit = ['lamp', 'uv'];
         const refs: XRef[] = [{ kind: 'calendar' }, { kind: 'face' }];
-        for (const r of g.rules()) if (r.cite || r.check || r.bar || Object.keys(r.requires).length || /seal/i.test(r.text)) refs.push({ kind: 'rule', ruleId: r.id });
+        for (const r of g.rules()) if (r.cite || r.check || r.bar || r.demand || Object.keys(r.requires).length || /seal/i.test(r.text)) refs.push({ kind: 'rule', ruleId: r.id });
         for (const d of desk) {
           for (const f of docType(content, d)?.fields ?? []) refs.push(field(d.id, f.key));
           for (const k of ['_rev', '_seal', '_photo', '_sig', '_form']) refs.push(field(d.id, k));

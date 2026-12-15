@@ -27,8 +27,8 @@ rules:
     section: Papers
     title: Photographs
     chip: "the photograph"
-    short: "The photograph must be of the person at the window."
-    text: An Identity Booklet whose photograph is not of the person at the window is CONTESTED, whatever else it says. Thread the photograph to the face in front of you.
+    short: "The photograph must be there, be of the person at the window, and sit under the Hall's dry stamp."
+    text: "An Identity Booklet is CONTESTED, whatever else it says, if its photograph is not of the person at the window, is missing, or has been taken out and put back (the Hall's dry stamp, pressed across the photograph's corner onto the page, then no longer meets). Thread the photograph to the face in front of you."
 
   - id: core.seals
     law: 5
@@ -139,6 +139,9 @@ rules:
 
   - id: notice.varrow
     pin: "VARROW CLOSED"
+    who: "Permits TO or VISITING Varrow"
+    do: "CONTEST them. Tie TO or VISITING to this notice."
+    verb: CONTEST
     from: 18
     until: 23
     section: Restrictions
@@ -152,6 +155,9 @@ rules:
 
   - id: power.cut
     pin: "NO CURRENT TILL NOON"
+    who: "Everyone, until noon"
+    do: "No terminal. Work from the papers and the booklet."
+    verb: ALLOWED
     from: 11
     until: 11
     section: The Ledger
@@ -165,6 +171,9 @@ rules:
 
   - id: census.return
     pin: "CENSUS: HOUSEHOLDS"
+    who: "Provision Permits"
+    do: "HOUSEHOLD must be the number on the census return. Not the same: CONTEST."
+    verb: CONTEST
     from: 22
     until: 27
     section: Papers
@@ -372,6 +381,9 @@ rules:
 
   - id: flood.grace
     pin: "SALTMERE +30 DAYS"
+    who: "Bearers with a Saltmere booklet"
+    do: "Up to 30 days out of date still counts as in date. More than 30: expired."
+    verb: ALLOWED
     from: 24
     until: 30
     section: Papers

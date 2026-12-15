@@ -2,6 +2,7 @@
  * Procedural case generation. Builds clean documents from the Ledger, injects 0–1 errors chosen to
  * produce a target verdict, then analyzes the result and keeps it only if the analysis agrees.
  */
+import { reaches } from '../rules/rules';
 import { Rng } from '../rng/rng';
 import {
   addDays,
@@ -287,8 +288,12 @@ const PERMIT_COMMON: Record<'AMEND' | 'REJECT' | 'REFER', string[]> = {
     'photo-missing',
     'photo-lookalike',
     'photo-resealed',
+    'demand-missing',
+    'demand-expired',
+    'demand-other',
+    'borrowed-number',
   ],
-  REFER: ['qclass-id'],
+  REFER: ['qclass-id', 'notice-tray'],
 };
 /** Each permit's own condition broken (picked about half the time a permit is refused, so its rule matters). */
 const PERMIT_OWN: Record<PermitForm, string[]> = {
@@ -358,6 +363,19 @@ const DOG_NAMES = [
   'Rover',
 ];
 
+/**
+ * Round 18 (D-093): the faults a notice of the day makes (drawn four times as often while it stands), and which kind
+ * of notice makes each.
+ */
+const NOTICE_FAULTS: Record<string, 'demand' | 'lookup' | 'tray' | 'closed' | 'bar'> = {
+  'demand-missing': 'demand',
+  'demand-expired': 'demand',
+  'demand-other': 'demand',
+  'borrowed-number': 'lookup',
+  'notice-tray': 'tray',
+  quarantine: 'closed',
+  barred: 'bar',
+};
 /** How often a fault is drawn from its pool, against 1 for the rest (Round 17, D-086). */
 const ERROR_WEIGHT: Record<string, number> = {
   'photo-other': 3,
@@ -1273,9 +1291,13 @@ export class CaseGenerator {
   /** A permit case: pick the kind and the fault, build it, and keep it only if the analysis agrees. */
   private generatePermit(rng: Rng, day: number, opts: GenOptions): Case {
     const kinds = PERMIT_WEIGHTS.filter(([f]) => day >= PERMIT_FROM_DAY[f]);
+    const free = !opts.district && !opts.subjectId && !opts.error && !opts.outcome && !opts.form && !opts.age && !opts.sex && !opts.values;
     for (let attempt = 0; attempt < 40; attempt++) {
+      // Round 18 (D-093): while a notice is in force the hall fills with the people it is about. Now and then the
+      // case is one of theirs: from its district, of its forms; and the tray's go to the tray.
+      const focus = free ? this.noticeFocus(rng, day) : null;
       const form =
-        (opts.form as PermitForm | undefined) ?? (rng.weighted(kinds, ([, w]) => w)[0] as PermitForm);
+        (opts.form as PermitForm | undefined) ?? focus?.form ?? (rng.weighted(kinds, ([, w]) => w)[0] as PermitForm);
       let outcome = opts.outcome ?? (rng.weighted(PERMIT_OUTCOMES, ([, w]) => w)[0] as Stamp);
       // Day 1 is gentle: nobody is sent to the tray but the one Oske shows you.
       if (outcome === 'REFER' && day < 2 && !opts.outcome) outcome = 'REJECT';
@@ -1309,7 +1331,9 @@ export class CaseGenerator {
                                   ? rules.some((r) => r.check === 'forgery')
                                   : e.startsWith('photo-')
                                     ? rules.some((r) => r.id === 'core.photo')
-                                    : true;
+                                    : NOTICE_FAULTS[e]
+                                      ? !!this.noticeFor(e, form)
+                                      : true;
       // A vignette says who comes (their age, their sex): no fault that would send someone else instead.
       const fits = (e: string) =>
         !(
@@ -1325,6 +1349,18 @@ export class CaseGenerator {
       const open = (e: string) =>
         (day >= (PERMIT_ERROR_FROM_DAY[e] ?? 0) && shown(e) && fits(e)) || opts.error === e;
       let error: string | null = opts.error ?? null;
+      if (focus?.tray) {
+        outcome = 'REFER';
+        error = 'notice-tray';
+      }
+      // …and about half the time one of theirs is refused, it is for what the notice is about.
+      if (focus && !error && rng.chance(TUNING.round18.noticeFault)) {
+        const faults = focus.faults.filter(open);
+        if (faults.length) {
+          outcome = 'REJECT';
+          error = rng.pick(faults);
+        }
+      }
       if (!error && outcome !== 'APPROVE') {
         // A permit's own way to go wrong: its condition broken (REJECT), or a visit to the closed (REFER, VP).
         const own =
@@ -1337,11 +1373,12 @@ export class CaseGenerator {
         const pool = own.length && (rng.chance(0.5) || !common.length) ? own : common;
         if (!pool.length) continue;
         // Round 17: the faults that make the booklet's Map and the specimens matter come more often.
-        error = rng.weighted(pool, (e) => ERROR_WEIGHT[e] ?? 1);
+        // Round 18: and those a notice of the day is about, four times as often again.
+        error = rng.weighted(pool, (e) => (ERROR_WEIGHT[e] ?? 1) * (NOTICE_FAULTS[e] ? 4 : 1));
       }
       const mark = this.sink.mark();
       try {
-        const c = this.buildPermit(rng, day, form, outcome, error, opts);
+        const c = this.buildPermit(rng, day, form, outcome, error, focus?.district ? { ...opts, district: focus.district } : opts);
         if (!c) {
           this.sink.rollback(mark);
           continue;
@@ -1396,6 +1433,44 @@ export class CaseGenerator {
     const c = this.buildPermit(rng, day, 'RP', 'APPROVE', null, {}) as Case;
     const a = analyzeCase(c, this.ctx(), { handbook: true });
     return { ...c, expected: a.expected, issues: a.issues, tags: a.tags };
+  }
+
+  /** Round 18: the notice in force that makes fault `e` on this form (its district, if it has one). */
+  private noticeFor(e: string, form: string): { ruleId: string; district?: string } | null {
+    const P = this.ctx().params;
+    const kind = NOTICE_FAULTS[e];
+    const fits = (m: { forms?: string[] }) => !m.forms || m.forms.includes(form);
+    if (kind === 'demand') return P.demands.find(fits) ?? null;
+    if (kind === 'lookup') return P.lookups.find(fits) ?? null;
+    if (kind === 'tray') return P.trays.find(fits) ?? null;
+    if (kind === 'closed') return this.ctx().rules.some((r) => r.check === 'closed') ? { ruleId: 'closed' } : null;
+    if (kind === 'bar') return this.ctx().rules.some((r) => r.bar?.form === form) ? { ruleId: 'bar' } : null;
+    return null;
+  }
+
+  /**
+   * Round 18: about two cases in five, while a notice stands, are of the people it is about: its district, its kind
+   * of permit; with the faults it makes to hand.
+   */
+  private noticeFocus(rng: Rng, day: number): { district?: string; form?: PermitForm; tray?: boolean; faults: string[] } | null {
+    const P = this.ctx().params;
+    const rules = this.ctx().rules;
+    const ok = (f: string): f is PermitForm => (PERMIT_FORMS as readonly string[]).includes(f) && day >= PERMIT_FROM_DAY[f as PermitForm];
+    const formOf = (forms?: string[]) => {
+      const fs = (forms ?? []).filter(ok);
+      return fs.length ? rng.pick(fs) : undefined;
+    };
+    const DEMAND = ['demand-missing', 'demand-expired', 'demand-other'];
+    const pool: { district?: string; form?: PermitForm; tray?: boolean; faults: string[] }[] = [
+      ...P.demands.map((d) => ({ district: d.district, form: formOf(d.forms), faults: DEMAND })),
+      ...P.lookups.map((d) => ({ district: d.district, form: formOf(d.forms), faults: ['borrowed-number'] })),
+      ...P.trays.map((d) => ({ district: d.district, form: formOf(d.forms), tray: true, faults: [] })),
+      ...P.grace.map((g) => ({ district: g.district, faults: [] })),
+      ...(rules.some((r) => r.check === 'closed') ? [{ form: formOf(['RP', 'VP']), faults: ['quarantine'] }] : []),
+      ...rules.filter((r) => r.bar && ok(r.bar.form)).map((r) => ({ form: r.bar!.form as PermitForm, faults: ['barred'] })),
+    ];
+    if (!pool.length || !rng.chance(TUNING.round18.noticeFocus)) return null;
+    return rng.pick(pool);
   }
 
   /** The census drive's days (Round 9): a Provision Permit comes with the enumerator's return. */
@@ -1499,7 +1574,12 @@ export class CaseGenerator {
         (c, r) => sexOk(c) && (form !== 'WP' || clearOfBirthday(c, r)),
       );
     else if (opts.sex) subject = this.adults(rng, opts.district, today, (c) => sexOk(c));
-    else if (form === 'WP' && error === 'underage')
+    // Round 18: the people a notice is about, for the fault it makes.
+    else if (error && NOTICE_FAULTS[error] && ['demand', 'lookup', 'tray'].includes(NOTICE_FAULTS[error]!)) {
+      const n = this.noticeFor(error, form);
+      if (!n) return null;
+      subject = form === 'WP' ? this.ofAge(rng, n.district ?? opts.district, today, Math.max(18, ctx.params.workMin), 60, clearOfBirthday) : this.adults(rng, n.district ?? opts.district, today);
+    } else if (form === 'WP' && error === 'underage')
       subject = this.ofAge(rng, opts.district, today, 13, ctx.params.workMin - 1, clearOfBirthday);
     else if (form === 'WP' && rng.chance(0.3))
       subject = this.ofAge(rng, opts.district, today, ctx.params.workMin, 17, clearOfBirthday);
@@ -1514,6 +1594,12 @@ export class CaseGenerator {
       subject = this.adults(rng, 'ostrel', today, (c) => BOUNDARY_380.some((st) => c.street.includes(st)));
     else subject = this.adults(rng, opts.district, today);
     if (!subject) return null;
+    // (A notice's fault only on someone the notice is about: a vignette's own bearer may be from elsewhere.)
+    if (error && NOTICE_FAULTS[error] && ['demand', 'lookup', 'tray'].includes(NOTICE_FAULTS[error]!)) {
+      const P = ctx.params;
+      const list = NOTICE_FAULTS[error] === 'demand' ? P.demands : NOTICE_FAULTS[error] === 'lookup' ? P.lookups : P.trays;
+      if (!list.some((m) => reaches(m, subject.district, form))) return null;
+    }
     const rec = ctx.civic(subject.id) as LedgerRecord;
     const id = `p${day}-${rng.int(1000, 999999)}`;
     const people: Record<string, string> = { subject: subject.id };
@@ -1981,6 +2067,35 @@ export class CaseGenerator {
       idDoc.values.expiry = formatOfficial(addDays(today, -rng.int(2, Math.max(2, grace.days - 2))));
       herrings.push('flood-grace');
     }
+    // A Ledger number borrowed from someone else of the district, on the booklet and the permit alike (only a
+    // look-up of the name shows it).
+    if (error === 'borrowed-number') {
+      const other = this.adults(rng, subject.district, today, (c2, r2) => c2.id !== subject.id && r2.ledgerNo.slice(0, 2) === rec.ledgerNo.slice(0, 2));
+      const no = ctx.civic(other.id)?.ledgerNo;
+      if (!no || no === rec.ledgerNo) return null;
+      idDoc.values.ledgerNo = no;
+      values.ledgerNo = no;
+    }
+    // Round 18 (D-093): a notice's demand. The bearer carries the paper (in a pocket until ASKed), unless that is
+    // the fault; out of date, or someone else's, when that is.
+    let demand: Case['demand'];
+    const dm = ctx.params.demands.find((d) => reaches(d, subject.district, form));
+    if (error?.startsWith('demand-') && !dm) return null;
+    if (dm) {
+      const has = error !== 'demand-missing';
+      demand = { ruleId: dm.ruleId, paper: dm.paper, has, asked: false };
+      if (has) {
+        const pv: Record<string, string> = { name: `${rec.given} ${rec.surname}`, ledgerNo: idDoc.values.ledgerNo as string, expiry: formatOfficial(addDays(today, error === 'demand-expired' ? -rng.int(3, 90) : rng.int(20, 400))) };
+        if (error === 'demand-other') {
+          const kin = rng.pick(subject.sex === 'f' ? this.content.populationNames.female : this.content.populationNames.male);
+          pv.name = `${kin === rec.given ? `${kin}a` : kin} ${rec.surname}`;
+        }
+        if (dm.paper === 'health_cert') Object.assign(pv, { officer: rng.pick(['Dr A. Venn', 'Dr H. Coyle', 'Dr M. Strand', 'Nurse E. Pole']), finding: rng.pick(['Free of fever', 'Fit; no sign of fever', 'Clean bill of health']) });
+        if (dm.paper === 'engagement_letter') Object.assign(pv, { employer: values.employer ?? rng.pick(TRADES)[1], trade: values.trade ?? rng.pick(TRADES)[0] });
+        if (dm.paper === 'lodging_cert') Object.assign(pv, { landlord: `${rng.pick(['Mrs', 'Mr'])} ${rng.pick(this.content.populationNames.common)}`, newAddress: values.newAddress ?? rec.address });
+        docs.push({ id: docId('dm'), type: dm.paper, roles: { subject: subject.id }, values: pv, sealed: true, stamps: [], held: true });
+      }
+    }
     const petitioner = opts.petitioner === false ? null : this.petitioner(rng, subject, form, vars, today);
     return {
       id,
@@ -1999,6 +2114,7 @@ export class CaseGenerator {
       ledgerKeys: [`civic:${subject.id}`],
       intent: { outcome, error },
       herrings,
+      ...(demand ? { demand } : {}),
     };
   }
 

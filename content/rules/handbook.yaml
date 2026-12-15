@@ -30,6 +30,9 @@ rules:
     from: 6
     until: 8
     pin: COAL ORDER
+    who: "Kessmoor bearers born 350–369, on a Residence Permit"
+    do: "CONTEST the Residence Permit. Tie the date of birth to this notice."
+    verb: CONTEST
     section: Restrictions
     title: The Coal Order
     short: "Nobody born 350–369 may move out of Kessmoor. CONTEST their Residence Permit."
@@ -41,6 +44,9 @@ rules:
     from: 11
     until: 13
     pin: ELDERS' DOLE
+    who: "Fennick bearers born before 340, on a Provision Permit"
+    do: "CONTEST the Provision Permit. Tie the date of birth to this notice."
+    verb: CONTEST
     section: Restrictions
     title: The Elders' Dole
     short: "A Fennick bearer born before 340 gets no Provision Permit (they draw the Dole). CONTEST it."

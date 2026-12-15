@@ -17,6 +17,26 @@ export interface WallItem {
   /** A notice whose page a thread can be tied to. */
   ruleId?: string;
   notice: boolean;
+  /** Round 18: the notice's stamped word (ASK, CONTEST, TRAY, LOOK UP, ALLOWED). */
+  verb?: string;
+}
+
+/** Round 18 (D-093): each verb its own ink, so the wall reads at a glance. */
+export const VERB_INK: Record<string, number> = { ASK: 0x2a5a9a, CONTEST: 0xa8302a, TRAY: 0x7a5a2a, 'LOOK UP': 0x2a7a5a, ALLOWED: 0x3a7a3a };
+
+/** A rubber-stamped word in a ruled box, a little askew, its ink a little uneven. */
+export function verbStamp(s: BaseScene, x: number, y: number, verb: string, size: number, angle = -0.08): Phaser.GameObjects.Container {
+  const ink = VERB_INK[verb] ?? PAL.stampRed;
+  const c = s.add.container(x, y);
+  const t = s.txt(0, 0, verb, { face: 'label', size, color: ink, bold: true }).setOrigin(0.5);
+  const w = Math.ceil(t.width) + size * 1.4,
+    h = Math.ceil(t.height) + size * 0.6;
+  const g = s.add.graphics();
+  g.lineStyle(Math.max(1, size / 5), ink, 0.85).strokeRect(-w / 2, -h / 2, w, h);
+  g.lineStyle(1, ink, 0.35).strokeRect(-w / 2 + 1.5, -h / 2 + 1.5, w - 3, h - 3);
+  c.add([g, t]);
+  c.setRotation(angle).setAlpha(0.88);
+  return c;
 }
 
 /** The strip on the wall, in screen coordinates (clear of Oske's door, the clock, and Mr Fell's hatch). */
@@ -80,9 +100,11 @@ export class WallStrip {
       const size = Math.max(3.4, Math.min(4.5, (4.5 * (w - 5)) / Math.max(1, probe.width)));
       probe.destroy();
       const t = s.txt(x + 2, y + 3, '', { face: 'label', size, color: it.notice ? PAL.stampRed : PAL.ink, lineSpacing: 0 });
-      fitWrapped(t, label, { x: x + 2, y: y + 3, w: w - 4, h: h - 6 }, 0.6);
+      fitWrapped(t, label, { x: x + 2, y: y + 3, w: w - 4, h: it.verb ? h - 18 : h - 6 }, 0.6);
       t.setText(label);
       this.layer.add([g, t]);
+      // Round 18: the verb, stamped across the foot of the card, readable from the desk.
+      if (it.verb) this.layer.add(verbStamp(s, x + w / 2, y + h - 7, it.verb, it.verb.length > 5 ? 3.6 : 4.2));
     });
   }
 }
@@ -142,7 +164,8 @@ export class WallView {
       cg.fillStyle(it.notice ? PAL.stampRed : PAL.stampBlue, 1).fillCircle(x + cw / 2, y + 2, 2.5);
       c.add(cg);
       const title = s.txt(x + 6, y + 7, '', { face: 'label', size: 5.5, color: it.notice ? PAL.stampRed : PAL.ink, lineSpacing: 0 });
-      fitWrapped(title, it.title, { x: x + 6, y: y + 7, w: cw - 12, h: 16 }, 0.7);
+      fitWrapped(title, it.title, { x: x + 6, y: y + 7, w: it.verb ? cw - 58 : cw - 12, h: 16 }, 0.7);
+      if (it.verb) c.add(verbStamp(s, x + cw - 26, y + 14, it.verb, 6));
       title.setText(it.title);
       const body = s.txt(x + 6, y + 25, '', { face: 'type', size: 6, color: PAL.ink, lineSpacing: 1 });
       fitWrapped(body, it.body, { x: x + 6, y: y + 25, w: cw - 12, h: ch - 25 - 20 }, 0.6);

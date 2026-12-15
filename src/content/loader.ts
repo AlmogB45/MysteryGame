@@ -163,6 +163,10 @@ export function buildContent(files: Record<string, string>): Content {
   for (const r of rules) {
     for (const [form, docs] of Object.entries(r.requires)) for (const d of docs) if (!docTypeIds.has(d)) problems.push(`rule ${r.id}: requires unknown docType ${d} for ${form}`);
     if (r.until !== undefined && r.until < r.from) problems.push(`rule ${r.id}: until < from`);
+    // Round 18: a notice's demand, tray and look-up name real districts and papers.
+    for (const m of [r.demand, r.tray, r.lookup]) if (m?.district && !districts.some((d) => d.id === m.district)) problems.push(`rule ${r.id}: unknown district ${m.district}`);
+    if (r.demand && !docTypeIds.has(r.demand.paper)) problems.push(`rule ${r.id}: demands unknown docType ${r.demand.paper}`);
+    if (r.pin && (!r.who || !r.do || !r.verb)) problems.push(`rule ${r.id}: a pinned notice needs who, do and verb`);
     if (r.bar) {
       if (!['L-12', 'R-3', 'D-1', 'P-4', 'Q-9', 'M-7', 'RP', 'WP', 'VP', 'PP'].includes(r.bar.form)) problems.push(`rule ${r.id}: bar on unknown form ${r.bar.form}`);
       if (r.bar.district && !districts.some((d) => d.id === r.bar?.district)) problems.push(`rule ${r.id}: bar on unknown district ${r.bar.district}`);

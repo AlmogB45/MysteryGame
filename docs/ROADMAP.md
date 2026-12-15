@@ -271,3 +271,11 @@ Design: docs/ROUND17.md.
 - [x] Phase 3: the Laws on one spread; plain notices; the office wall board
 - [x] Phase 4: instruments (the loupe, the reagent) and forgeries only they show
 - [x] Phase 5: the Dog Licence; reactions with consequences (the gun, the shutter, the guards; ink, snatching, a faint)
+
+## P18 — Round 18 (the string that follows the hand; photographs; notices that change the day; Help about now)
+Design: docs/ROUND18.md.
+- [x] The thread as a rope (D-091)
+- [x] Photographs torn out, a lookalike's, put back (D-092)
+- [x] Notices with who/do/verb; papers at ASK, the tray, the look-up; the hall full of the people a notice is about (D-093)
+- [x] Help at the desk and at night (D-094)
+- [x] The gallery: a screenshot of every kind of case, notice and incident (`--grep @gallery`)

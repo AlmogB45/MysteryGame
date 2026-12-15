@@ -91,6 +91,12 @@ Then read `docs/ROADMAP.md` and `docs/DECISIONS.md`, run `git log --oneline -30`
   - *Notices and the wall:* each rule with `pin` is planned as a desk paper `notice-<ruleId>` (`StoryDirector.noticeDocs`); papers from the day's plan can be dragged onto the office wall (`overWall`) and pinned (`wall:<docId>` flags; `src/ui/WallBoard.ts`: the strip on the wainscot and `WallView`). The tally board no longer pins notices itself.
   - *Instruments:* LOUPE (M, tool `loupe`, day 9) and REAGENT (R, tool `reagent`, day 25) in `DeskTools` (`ToolMode`), sharing a row; DRAWER/TIDY share the row above.
   - *Incidents:* `incidentFor` (seeded per case, ≤2 a shift, the gun once for certain by day 15) runs in `Shift.act` (`ActResult.incident`; `Shift.forcedIncident` for tests/dev); the Desk plays it with `src/ui/incidents.ts` (`IncidentPlayer`: prompt card with countdown, shutter, constables, porter; keys S/A forwarded) and pays through `Game.resolveIncident` (`TUNING.round17.incident`). Lines in `content/dialogue/incidents.yaml` carry `[m]`/`[f]`; the loader wants both for every response.
+- **Round 18 (docs/ROUND18.md, D-091–D-094):**
+  - *The string* is a verlet `Rope` (`src/ui/string.ts`), stepped in `Desk.drawThreads` (`ropes`, `looseRope`, `spoolRope`); the loose end is the pointer; the magnet only lights the entry and pulses a ghost pin. Reduced motion keeps the quadratic curve.
+  - *Photographs:* `Doc.photoState` (`missing`, `resealed`) and `photo-lookalike` (via `photoOf`); every booklet draws the dry-stamp ring (`DocumentView.dryStamp`), the loupe reads it (`microprint()`).
+  - *Notices:* a pinned rule needs `who`, `do`, `verb` (loader). Mechanics `demand` (a `held` paper, `Case.demand`, `Shift.askForPaper`/`demandWaiting`; the desk's first ASK asks for it), `tray` (REFER via category `notice-tray`), `lookup` (`Shift.noticeSkipped` makes an unasked/unlooked-up RECORD a mistake); `RuleParams.demands/trays/lookups`, `reaches()`; analysis `noticeIssues`, crossref `noticeCheck`; generator `NOTICE_FAULTS`, `noticeFocus` (`TUNING.round18`). `Shift.deskDocs()` leaves out held papers; `solveCase` asks and looks up first. A new demanded paper needs a doc type and `has`/`none` lines on the notice.
+  - *Help:* `deskHelp()` (src/sim/story/help.ts) behind the "?" on the counter; at night `addHelpButton` shows tonight's first lead.
+  - *Gallery:* `npx playwright test --grep @gallery` writes `screenshots/gallery/` (every fault kind, notice mechanic, incident); `testAsk()`, `testOpenHelp()` hooks.
 - The desk is not a `RoomScene`; its ESC pause launches `Pause` with `noSave` — shift progress lives in the scene, so mid-shift saves would replay the day's tips and standing.
 
 ## Conventions
@@ -106,8 +112,8 @@ Then read `docs/ROADMAP.md` and `docs/DECISIONS.md`, run `git log --oneline -30`
 ## Debug (dev builds only)
 F1 overlay (meters, day, flags, seed) · F2 scene/day jumper · F3 reveal truths on current case · F4 set meters · `window.__ledger` exposes the `Game` facade and scene jumps for Playwright.
 
-## TO-DO (open after Round 17 — keep this list current)
-1. **Play-test Round 17 by hand**: the pen card and the thread's drag on a phone (a drag from an entry now draws the thread; check a pinch and a paper drag still feel right), the gun's countdown on touch (buttons, no keys), the wall strip's drop area on a small screen.
+## TO-DO (open after Round 18 — keep this list current)
+1. **Play-test Rounds 17–18 by hand**: the rope and the pen card on a phone (a drag from an entry now draws the thread; check a pinch and a paper drag still feel right), the gun's countdown on touch (buttons, no keys), the wall strip's drop area on a small screen.
 2. **More request kinds** if the maintainer wants them (the Dog Licence is the first; a Marriage Licence or a Market Stall Licence would follow the same checklist).
 3. **A segment tour** (`npx tsx tools/segment-tour.ts`) to send the maintainer: add shots for the wall, the slip card, a forgery and the gun.
 4. **Deploy** (`npm run deploy:pages`) only when the maintainer asks.

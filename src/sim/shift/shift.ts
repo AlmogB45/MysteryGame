@@ -19,7 +19,8 @@ import { acceptedActions, legacyRuling, type Action } from '../cases/verdict';
 import { contestableEnd, scoreSlip, type ContestOption, type CorrectionSlip, type SlipScore } from '../cases/slip';
 import { pullThread, refFromKey, type Thread } from '../cases/thread';
 import { refValue } from '../cases/crossref';
-import { governedKey } from '../cases/permits';
+import { governedKey, isPermitForm } from '../cases/permits';
+import { reaches } from '../rules/rules';
 import { outcomeOf, reactionFor, type Tone } from '../story/reactions';
 import { incidentFor, linesFor, type Incident, type IncidentKind } from '../story/incidents';
 
@@ -230,6 +231,11 @@ export class Shift {
     const c = this.current;
     if (c) {
       this.caseStarted = this.clock;
+      // (The day's plan is cached: a replayed day's bearer has the paper back in their pocket.)
+      if (c.demand) {
+        c.demand.asked = false;
+        for (const d of c.docs) if (d.type === c.demand.paper) d.held = true;
+      }
       this.game.learn(c.learn ?? []);
       this.game.bus.emit('case.opened', { caseId: c.id });
     }
@@ -240,7 +246,53 @@ export class Shift {
   deskDocs(): Doc[] {
     const c = this.current;
     if (!c) return [...(this.references.get('') ?? [])];
-    return [...c.docs, ...(this.references.get(c.id) ?? []), ...(this.references.get('') ?? [])];
+    // (A paper still in the bearer's pocket is not on the desk until it is asked for: Round 18.)
+    return [...c.docs.filter((d) => !d.held), ...(this.references.get(c.id) ?? []), ...(this.references.get('') ?? [])];
+  }
+
+  // ------------------------------------------------------------------ Round 18: the day's notices (D-093)
+
+  /** What a notice asked and the clerk didn't do, case by case (for the evening's report). */
+  noticeMisses: string[] = [];
+  /** Cases whose bearer was looked up at the terminal (by name or number) this shift. */
+  private lookedUp = new Set<string>();
+
+  /** The paper today's notice demands of the bearer at the window, not yet asked for (null: nothing to ask). */
+  demandWaiting(): { paper: string; title: string } | null {
+    const d = this.current?.demand;
+    if (!d || d.asked) return null;
+    return { paper: d.paper, title: this.game.content.docTypeById.get(d.paper)?.title ?? 'paper' };
+  }
+
+  /**
+   * ASK for the paper the notice demands. They hand it over (it comes out of their pocket onto the desk) or say they
+   * have none. Returns what they say, and the paper (null if they have none, or nothing was demanded).
+   */
+  askForPaper(): { line: string; doc: Doc | null } | null {
+    const c = this.current;
+    const d = c?.demand;
+    if (!c || !d || d.asked) return null;
+    d.asked = true;
+    this.tick(1);
+    const rule = this.game.content.ruleById.get(d.ruleId);
+    const rng = new Rng(`${this.game.state.seed}:${c.id}:demand`);
+    const lines = (d.has ? rule?.demand?.has : rule?.demand?.none) ?? [];
+    const line = lines.length ? this.game.text(rng.pick(lines)) : '';
+    const doc = c.docs.find((x) => x.held && x.type === d.paper) ?? null;
+    if (doc) doc.held = false;
+    return { line, doc };
+  }
+
+  /** What a notice of the day says was skipped on this case (asked for nothing; looked nobody up), or null. */
+  noticeSkipped(c: Case): string | null {
+    if (c.demand && !c.demand.asked) return `${this.game.content.ruleById.get(c.demand.ruleId)?.title ?? 'The notice'}: recorded without asking for the ${this.game.content.docTypeById.get(c.demand.paper)?.title ?? 'paper'}.`;
+    const look = this.game.analysisContext().params.lookups;
+    if (look.length && !this.lookedUp.has(c.id) && isPermitForm(c.form) && !c.authored) {
+      const id = c.subjectId ? this.game.population.byId.get(c.subjectId)?.district : undefined;
+      const l = look.find((x) => reaches(x, id, c.form));
+      if (l) return `${this.game.content.ruleById.get(l.ruleId)?.title ?? 'The notice'}: recorded without looking the bearer up.`;
+    }
+    return null;
   }
 
   // ------------------------------------------------------------------ the thread
@@ -434,6 +486,7 @@ export class Shift {
 
   query(q: LedgerQuery): QueryResult {
     const res = this.game.ledger.query(q);
+    if (this.current) this.lookedUp.add(this.current.id);
     // A deed's seller, looked up by name (Round 16): the deed's page can now be tied to it.
     if (q.name) {
       const norm = (v: string) => v.replace(/\s+/g, '').toUpperCase();
@@ -521,6 +574,13 @@ export class Shift {
     const accepted = acceptedActions(c);
     const ruling: Stamp = legacyRuling(action, c);
     let correct = accepted.includes(action);
+    // Round 18 (D-093): recorded without doing what a notice of the day asks (ASK for the paper; look them up) is a
+    // mistake, whatever the papers would have shown.
+    const skipped = action === 'RECORD' ? this.noticeSkipped(c) : null;
+    if (skipped) {
+      correct = false;
+      this.noticeMisses.push(skipped);
+    }
     let score: SlipScore | null = null;
     let passedTheBuck = false;
     let gain = 0;
@@ -588,7 +648,7 @@ export class Shift {
     // Keeping a Q file at the counter that should have gone upstairs draws attention — except on
     // Remembrance Day, when the Deputy Registrar himself asks the counter to issue certificates. The
     // clerk is told, in the office's way (Scrutiny itself is never shown).
-    let noted = '';
+    let noted = skipped ?? '';
     if (c.expected.includes('REFER') && action !== 'TRAY' && c.issues.some((i) => i.category === 'qclass') && this.game.state.flags.certificatesDay !== this.plan.day) {
       this.game.adjust('scrutiny', TUNING.scrutiny.disobeyRefer, 'kept a Q file');
       noted = 'A Q file kept at the counter. Through the frosted glass, somebody writes something down.';
@@ -680,6 +740,8 @@ export class Shift {
         notes.push(`Mr Fell's book: ${ticks} ticks, a clean page. He says so upstairs.`);
       } else notes.push(`Mr Fell's book: ${ticks} tick${ticks === 1 ? '' : 's'}, ${crosses} cross${crosses === 1 ? '' : 'es'}.`);
     }
+    // Round 18: what the day's notices asked and was not done (each counted wrong above).
+    if (this.noticeMisses.length) notes.push(`Notices: ${this.noticeMisses.length} recorded without doing what a notice asked. ${[...new Set(this.noticeMisses)].join(' ')}`);
     const cases: CaseRecord[] = this.verdicts.map((v) => ({
       caseId: v.caseId,
       stamp: v.action,

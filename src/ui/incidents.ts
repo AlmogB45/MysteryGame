@@ -146,7 +146,7 @@ export class IncidentPlayer {
     this.prompt('A gun. PULL THE SHUTTER.', [
       { label: 'PULL THE SHUTTER', key: 'shutter', run: pull },
       { label: 'RING THE ALARM', key: 'alarm', run: ringed },
-    ], relaxed ? 5200 : 3000, () => {
+    ], relaxed ? 6500 : 4200, () => {
       // Frozen: he reaches through the grille for his papers and walks out.
       h.papersSnatched();
       this.walkAway(() => this.finish('none'), false);
