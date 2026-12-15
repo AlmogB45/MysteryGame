@@ -275,10 +275,10 @@ days:
           name: Ada Merrin
           portrait: portrait.marrow
           greet: Morning, love. It's my card. They say it's not a proper one.
-          purpose: "The baker on Mercy Street won't take it. It came in the post at Christmas, with a quince in the parcel. A quince! In December."
-          ask: ["No letter with it. Just the card, and the quince, and a bit of paper that said 'from the hill'. I thought it was the church."]
+          purpose: "The baker on Mercy Street won't take it. The postman brought it at Christmas, out of a sack the sorting office couldn't place. There was a quince rolling about loose in the sack, and he gave me that too. A quince! In December."
+          ask: ["Nobody sent it, love, it just came. A brown wrapper with my name and number on, and a sorting label: 'Found in returns. Not known on this line. Sent on to the bearer.' I thought the Board had remembered me at last."]
           after:
-            REJECT: Then where did it come from, love? Who sends a widow a quince?
+            REJECT: Then whose card is it, love? It's got my name on it.
             APPROVE: There. I knew it was a proper card.
             REFER: Upstairs? For a ration card?
         docs:

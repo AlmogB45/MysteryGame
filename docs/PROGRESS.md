@@ -282,6 +282,8 @@ incident every three working days. Tests: `round17.test.ts` (14), `tests/e2e/rou
 Verified: 289 unit; e2e 66/66; the all-days sweep at A++ clean; the UI audit at A++ (new steps: Forms, the slip card,
 the wall, the loupe, the gun) 0 flags; the permit bot 419/419 right and EXACT over 3 seeds; the progression audit
 (every correction ≥2 routes).
+*Canon (D-090):* Ada Merrin's card (d23) no longer comes "from the hill": it reaches her in a sack the sorting
+office couldn't place, a quince loose in it, under a sorting label — a misrouting, as the story bible allows.
 
 ## Exact next step (optional — nothing is broken)
 0. Mobile: play it on the real iPhone and iPad (frame rate, Safari's bars, the soft keyboard, the feel of the pinch), away from home it is at https://almogb45.github.io/MysteryGame/ after `npm run deploy:pages` (docs/MOBILE.md §4).

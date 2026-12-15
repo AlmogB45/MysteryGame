@@ -107,8 +107,7 @@ Then read `docs/ROADMAP.md` and `docs/DECISIONS.md`, run `git log --oneline -30`
 F1 overlay (meters, day, flags, seed) · F2 scene/day jumper · F3 reveal truths on current case · F4 set meters · `window.__ledger` exposes the `Game` facade and scene jumps for Playwright.
 
 ## TO-DO (open after Round 17 — keep this list current)
-1. **Ada Merrin's quince (d23.merrin)**: a card and a quince come to a living widow in the post at Christmas, labelled "from the hill". Canon (docs/ROUND16.md problem 3) allows only misroutings from up the hill. Decide with the maintainer: reword it as a misrouted parcel, or let it stand.
-2. **Play-test Round 17 by hand**: the pen card and the thread's drag on a phone (a drag from an entry now draws the thread; check a pinch and a paper drag still feel right), the gun's countdown on touch (buttons, no keys), the wall strip's drop area on a small screen.
-3. **More request kinds** if the maintainer wants them (the Dog Licence is the first; a Marriage Licence or a Market Stall Licence would follow the same checklist).
-4. **A segment tour** (`npx tsx tools/segment-tour.ts`) to send the maintainer: add shots for the wall, the slip card, a forgery and the gun.
-5. **Deploy** (`npm run deploy:pages`) only when the maintainer asks.
+1. **Play-test Round 17 by hand**: the pen card and the thread's drag on a phone (a drag from an entry now draws the thread; check a pinch and a paper drag still feel right), the gun's countdown on touch (buttons, no keys), the wall strip's drop area on a small screen.
+2. **More request kinds** if the maintainer wants them (the Dog Licence is the first; a Marriage Licence or a Market Stall Licence would follow the same checklist).
+3. **A segment tour** (`npx tsx tools/segment-tour.ts`) to send the maintainer: add shots for the wall, the slip card, a forgery and the gun.
+4. **Deploy** (`npm run deploy:pages`) only when the maintainer asks.
