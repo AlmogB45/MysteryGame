@@ -61,6 +61,29 @@ export function fit(t: Phaser.GameObjects.Text, maxW: number, maxH: number): voi
   t.setScale(Math.min(even, maxW / Math.max(1, t.width)), even);
 }
 
+/**
+ * A hand-drawn ellipse in red pencil (Round 17): begins at `a0`, runs a little past its start (the pencil's
+ * overshoot), its radius breathing slightly as a hand's does. `k` is how much of it has been drawn (0–1).
+ */
+export function traceEllipse(g: Phaser.GameObjects.Graphics, s: { cx: number; cy: number; rx: number; ry: number; a0: number; phase: number }, k: number, width: number, alpha: number, pass: number): void {
+  if (k <= 0) return;
+  const sweep = Math.PI * 2 + 0.5;
+  const n = Math.max(2, Math.ceil(40 * k));
+  g.lineStyle(width, 0xa8302a, alpha);
+  g.beginPath();
+  for (let i = 0; i <= n; i++) {
+    const a = s.a0 + (sweep * k * i) / n;
+    const wob = 1 + 0.045 * Math.sin(3 * a + s.phase + pass) + 0.02 * Math.sin(7 * a + s.phase);
+    // The end drifts outward a touch, as a pencil does when it comes round past where it began.
+    const drift = 1 + Math.max(0, (a - s.a0 - Math.PI * 2) * 0.12);
+    const x = s.cx + Math.cos(a) * s.rx * wob * drift,
+      y = s.cy + Math.sin(a) * s.ry * wob * drift;
+    if (i === 0) g.moveTo(x, y);
+    else g.lineTo(x, y);
+  }
+  g.strokePath();
+}
+
 /** Small deterministic PRNG for cosmetic variety (not part of the simulation). */
 export function cosmeticRng(key: string): () => number {
   let h = 2166136261;
@@ -646,6 +669,68 @@ export class DocumentView extends Phaser.GameObjects.Container {
     g.lineStyle(1.5, color, 1).strokeRect(r.x + 0.5, r.y + 0.5, r.width - 1, r.height - 1);
     this.addBody(g);
     this.bs.tweens.add({ targets: g, alpha: 0, delay: 350, duration: services.settings.reducedMotion ? 1 : 650, onComplete: () => g.destroy() });
+  }
+
+  // ------------------------------------------------------------------ the pen's circle (Round 17, D-085)
+
+  private circleG: Phaser.GameObjects.Graphics | null = null;
+  private previewG: Phaser.GameObjects.Graphics | null = null;
+  private circleTween: Phaser.Tweens.Tween | null = null;
+  private circled: string | null = null;
+
+  /** The entry circled in red pencil on this paper, if any. */
+  circledField(): string | null {
+    return this.circled;
+  }
+
+  /**
+   * Circle an entry in red pencil (or take the circle off): drawn on the paper itself, so it turns and moves with
+   * it and lies under any paper on top; traced by hand, a little past where it began, then gone over once more.
+   */
+  setCircle(field: string | null, animate = true): void {
+    if (field === this.circled && (field === null || this.circleG)) return;
+    this.circleTween?.stop();
+    this.circleTween = null;
+    this.circleG?.destroy();
+    this.circleG = null;
+    this.circled = field;
+    if (!field) return;
+    const z = this.fieldZones.find((f) => f.field === field);
+    if (!z) return;
+    const g = this.bs.add.graphics();
+    this.addBody(g);
+    this.circleG = g;
+    const rnd = cosmeticRng(`${this.doc.id}:${field}:circle`);
+    const shape = { cx: z.rect.centerX, cy: z.rect.centerY, rx: z.rect.width / 2 + 5, ry: z.rect.height / 2 + 4, a0: -2.5 - rnd() * 0.4, phase: rnd() * 6 };
+    const pen = { k: animate && !services.settings.reducedMotion ? 0 : 1 };
+    const draw = () => {
+      g.clear();
+      const k1 = Math.min(1, pen.k * 1.4),
+        k2 = Math.max(0, (pen.k - 0.55) / 0.45);
+      traceEllipse(g, shape, k1, 1.4, 0.9, 0);
+      if (k2 > 0) traceEllipse(g, { ...shape, cx: shape.cx + 0.8, cy: shape.cy - 0.6, rx: shape.rx + 1.5, ry: shape.ry - 1, a0: shape.a0 + 0.35 }, k2, 1, 0.5, 1);
+    };
+    draw();
+    if (pen.k < 1) this.circleTween = this.bs.tweens.add({ targets: pen, k: 1, duration: 320, ease: 'Sine.easeInOut', onUpdate: draw, onComplete: draw });
+  }
+
+  /** Where the circle would go, pencilled faintly with a hand's slight tremor (the pen hovering over an entry). */
+  previewCircle(field: string | null, now = 0): void {
+    if (!field || field === this.circled || this.folded) {
+      this.previewG?.destroy();
+      this.previewG = null;
+      return;
+    }
+    const z = this.fieldZones.find((f) => f.field === field);
+    if (!z) return;
+    if (!this.previewG) {
+      this.previewG = this.bs.add.graphics();
+      this.addBody(this.previewG);
+    }
+    const g = this.previewG;
+    g.clear();
+    const wob = services.settings.reducedMotion ? 0 : Math.sin(now / 160) * 0.7;
+    traceEllipse(g, { cx: z.rect.centerX, cy: z.rect.centerY, rx: z.rect.width / 2 + 5 + wob, ry: z.rect.height / 2 + 4 - wob, a0: -2.6, phase: 0 }, 1, 1, 0.4, 0);
   }
 
   /**

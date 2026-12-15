@@ -455,6 +455,102 @@ export const AUDIO_GENERATORS: Record<string, AudioGen> = {
     tr.mix(filtered(noise(0.025, rng, { decay: 0.007 }), 1800, 7000), 0.002, 0.25);
     return tr.normalize(0.75).fadeEdges(0.0003, 0.03);
   },
+  // ------- Round 17: the red pencil; trouble at the window; the new instruments
+  // The circle: graphite dragged round in one loop, a little louder as it comes round, a tap at the end.
+  'sfx.pencil': (rng) => {
+    const tr = new Track(0.42);
+    const n = Math.floor(0.34 * SR);
+    const buf = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const t = i / SR;
+      const grain = (rng.next() * 2 - 1) * (0.5 + 0.5 * Math.abs(Math.sin(2 * Math.PI * 9 * t)));
+      buf[i] = grain * Math.min(1, t / 0.02) * (0.6 + 0.4 * Math.sin(Math.PI * (t / 0.34)));
+    }
+    tr.mix(filtered(buf, 2200, 7500), 0, 0.5);
+    tr.mix(modes([[2400, 0.01, 0.2], [900, 0.02, 0.15]], 0.06, rng), 0.33, 0.6);
+    return tr.normalize(0.4).fadeEdges(0.005, 0.04);
+  },
+  'sfx.pen_take': (rng) => {
+    const tr = new Track(0.15);
+    tr.mix(modes([[1900, 0.012, 0.3], [3100, 0.008, 0.15], [420, 0.02, 0.2]], 0.1, rng), 0, 1);
+    tr.mix(filtered(noise(0.04, rng, { decay: 0.012 }), 2000, 7000), 0.01, 0.15);
+    return tr.normalize(0.45).fadeEdges(0.0005, 0.03);
+  },
+  'sfx.pen_put': (rng) => {
+    const tr = new Track(0.2);
+    tr.mix(modes([[1500, 0.01, 0.25], [2600, 0.007, 0.12], [380, 0.025, 0.25]], 0.12, rng), 0, 1);
+    tr.mix(modes([[1650, 0.008, 0.15], [360, 0.02, 0.15]], 0.08, rng), 0.045, 0.7);
+    return tr.normalize(0.4).fadeEdges(0.0005, 0.03);
+  },
+  // The steel shutter of the window pulled down hard: a rattle of slats, then the bang at the sill.
+  'sfx.shutter_down': (rng) => {
+    const tr = new Track(1.0);
+    let t = 0;
+    for (let k = 0; k < 14; k++) {
+      tr.mix(modes([[620 + rng.next() * 300, 0.02, 0.25], [1400 + rng.next() * 500, 0.01, 0.12]], 0.06, rng), t, 0.5 + k * 0.02);
+      t += 0.028 - k * 0.0008;
+    }
+    tr.mix(filtered(noise(0.35, rng, { attack: 0.02, decay: 0.15 }), 300, 4000), 0, 0.35);
+    tr.mix(glideThump(120, 50, 0.04, 0.12, 0.4), t + 0.02, 1);
+    tr.mix(modes([[210, 0.12, 0.5], [530, 0.06, 0.3], [1170, 0.04, 0.2]], 0.5, rng), t + 0.02, 1);
+    tr.room(0.25, 0.8);
+    return saturate(tr, 1.4).normalize(0.95).fadeEdges(0.002, 0.15);
+  },
+  // The bell to the porter's lodge: an electric bell, its hammer chattering on the gong.
+  'sfx.alarm_bell': (rng) => {
+    const tr = new Track(1.8);
+    for (let t = 0; t < 1.45; t += 1 / 22) tr.mix(modes([[2093, 0.18, 0.35], [2637, 0.12, 0.2], [4186, 0.05, 0.1], [5600, 0.03, 0.06]], 0.25, rng), t, 0.32);
+    tr.room(0.3, 1.1);
+    return tr.normalize(0.8).fadeEdges(0.003, 0.25);
+  },
+  // A fist on the glass: a dull thud and the pane's ring.
+  'sfx.glass_thud': (rng) => {
+    const tr = new Track(0.7);
+    tr.mix(glideThump(110, 60, 0.02, 0.05, 0.25), 0, 0.9);
+    tr.mix(modes([[1830, 0.15, 0.25], [2950, 0.1, 0.15], [4700, 0.06, 0.08]], 0.6, rng), 0.003, 0.7);
+    tr.mix(filtered(noise(0.03, rng, { decay: 0.01 }), 600, 4000), 0, 0.4);
+    return saturate(tr, 1.2).normalize(0.9).fadeEdges(0.0005, 0.15);
+  },
+  // An inkpot thrown at the glass: the pot's knock and the wet slap of ink.
+  'sfx.ink_splash': (rng) => {
+    const tr = new Track(0.7);
+    tr.mix(modes([[1600, 0.03, 0.3], [2900, 0.02, 0.15]], 0.1, rng), 0, 0.8);
+    tr.mix(filtered(noise(0.25, rng, { attack: 0.004, decay: 0.07 }), 400, 3000), 0.01, 0.9);
+    for (let k = 0; k < 6; k++) tr.mix(filtered(noise(0.02, rng, { decay: 0.006 }), 800, 5000), 0.1 + rng.next() * 0.4, 0.2);
+    return tr.normalize(0.85).fadeEdges(0.0005, 0.1);
+  },
+  // A revolver's hammer drawn back: two hard clicks.
+  'sfx.revolver_cock': (rng) => {
+    const tr = new Track(0.35);
+    tr.mix(modes([[3400, 0.006, 0.4], [5200, 0.004, 0.25], [1500, 0.01, 0.2]], 0.05, rng), 0, 1);
+    tr.mix(modes([[2800, 0.008, 0.45], [4600, 0.005, 0.3], [1200, 0.015, 0.25]], 0.06, rng), 0.14, 1.1);
+    return tr.normalize(0.8).fadeEdges(0.0003, 0.05);
+  },
+  // Paper torn in two.
+  'sfx.paper_tear': (rng) => {
+    const tr = new Track(0.55);
+    const n = Math.floor(0.45 * SR);
+    const buf = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const t = i / SR;
+      buf[i] = (rng.next() * 2 - 1) * (rng.next() < 0.3 ? 1 : 0.35) * Math.min(1, t / 0.01) * Math.exp(-t / 0.3);
+    }
+    tr.mix(filtered(buf, 900, 6500), 0, 0.9);
+    return tr.normalize(0.7).fadeEdges(0.002, 0.06);
+  },
+  // The loupe set down on a paper: a small glass-and-brass knock.
+  'sfx.loupe': (rng) => {
+    const tr = new Track(0.25);
+    tr.mix(modes([[3900, 0.03, 0.3], [5800, 0.02, 0.15], [1200, 0.015, 0.15]], 0.2, rng), 0, 1);
+    return tr.normalize(0.4).fadeEdges(0.0005, 0.05);
+  },
+  // A drop of reagent from the dropper: a soft plip, and the faint fizz of it taking.
+  'sfx.dropper': (rng) => {
+    const tr = new Track(0.6);
+    tr.mix(glideThump(900, 1700, 0.03, 0.02, 0.06), 0, 0.5);
+    tr.mix(filtered(noise(0.4, rng, { attack: 0.05, decay: 0.15 }), 4000, 9000), 0.05, 0.12);
+    return tr.normalize(0.45).fadeEdges(0.001, 0.08);
+  },
   'sfx.thread_taut': (rng) => {
     const tr = new Track(0.7);
     tr.mix(filtered(noise(0.06, rng, { attack: 0.02, decay: 0.03 }), 2500, 8000), 0, 0.2); // drawn through the fingers

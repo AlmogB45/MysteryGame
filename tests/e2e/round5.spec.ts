@@ -23,7 +23,7 @@ type Desk = {
   testCompare(on?: boolean): boolean;
   testHandbookButton(ruleId: string): { x: number; y: number } | null;
   testHandbookTab(ch: string): { x: number; y: number } | null;
-  shift: { currentThreads(): { result: string }[]; verdicts: { caseId: string; slipResult: string | null; correct: boolean }[]; current: { id: string } | null };
+  shift: { currentThreads(): { result: string }[]; clearThreads(): void; verdicts: { caseId: string; slipResult: string | null; correct: boolean }[]; current: { id: string } | null };
 };
 const desk = (page: Page) => page.evaluateHandle(() => window.__ledger!.game.scene.getScene('Desk') as unknown as Desk);
 
@@ -138,14 +138,26 @@ test('letting go of a loose end, the Handbook’s CROSS-REFERENCE, and the pen f
   await click(page, a.x, a.y);
   await click(page, a.x, a.y);
   expect(await d.evaluate((x) => x.threading())).toBe(false);
-  // A paper dragged by an entry moves; it does not start a thread.
+  // Round 17 (D-084): with the thread up, an entry pressed and dragged draws the thread; let go on another entry,
+  // it is tied there; let go on nothing, it is let go.
+  const bn = (await d.evaluate((x, id) => x.testAnchor({ kind: 'field', docId: id, field: 'name' }), booklet.id))!;
   const p0 = await point(page, a.x, a.y);
+  const p1 = await point(page, bn.x, bn.y);
   await page.mouse.move(p0.x, p0.y);
   await page.mouse.down();
-  await page.mouse.move(p0.x + 30, p0.y + 12, { steps: 6 });
+  await page.mouse.move(p1.x, p1.y, { steps: 10 });
+  await page.mouse.up();
+  await page.waitForTimeout(500);
+  expect(await d.evaluate((x) => x.threading())).toBe(false);
+  expect(await d.evaluate((x) => x.shift.currentThreads().length)).toBe(1);
+  await page.mouse.move(p0.x, p0.y);
+  await page.mouse.down();
+  const bare = await point(page, 600, 345);
+  await page.mouse.move(bare.x, bare.y, { steps: 8 });
   await page.mouse.up();
   await page.waitForTimeout(200);
   expect(await d.evaluate((x) => x.threading())).toBe(false);
+  await d.evaluate((x) => x.shift.clearThreads());
   // The Handbook (Round 6): CROSS-REFERENCE on the map lays the page on the desk; the booklet's district
   // finishes the thread.
   await page.keyboard.press('b');

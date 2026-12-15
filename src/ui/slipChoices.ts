@@ -114,3 +114,82 @@ export function pickSources(sim: Game, shift: Shift): Choice[] {
   for (const r of rules.filter((r) => !checks(r))) out.push({ label: `Handbook (explains): ${r.title}`, value: `rule:${r.id}` });
   return out;
 }
+
+// ------------------------------------------------------------------ Round 17: what bears on this entry (D-085)
+
+/** The raw attribute of a circled entry (`docId.key`), or a marker for the paper's own parts. */
+function attrOf(sim: Game, shift: Shift, ref: string): { attr: string; doc: Doc | undefined; key: string } {
+  const i = ref.indexOf('.');
+  const doc = shift.deskDocs().find((d) => d.id === ref.slice(0, i));
+  const key = ref.slice(i + 1);
+  if (!doc) return { attr: ref === 'face' ? '_photo' : '', doc, key };
+  if (key.startsWith('_')) return { attr: key, doc, key };
+  const f = sim.content.docTypeById.get(doc.type)?.fields.find((x) => x.key === key);
+  return { attr: f?.attr ?? '', doc, key };
+}
+
+/** Does a Handbook page bear on an entry of this kind (the page that would check it)? */
+function pageBears(r: ReturnType<Game['rules']>[number], attr: string, form: string, doc: Doc | undefined, key: string): boolean {
+  const district = ['district', 'newDistrict', 'permitDistrict', 'birthDistrict'].includes(attr);
+  if (doc?.overwritten?.[key] && r.check === 'altered') return true;
+  if (district && (r.check === 'map' || r.check === 'closed')) return true;
+  if (attr === 'ledgerNo' && r.check === 'prefix') return true;
+  if (attr === 'expiry' && (r.cite?.attr === 'expiry' || r.check === 'outlast' || (form === 'VP' && r.permit === 'VP') || r.visitMax !== undefined || r.graceExpiry)) return true;
+  if (attr === 'visitFrom' && (r.permit === 'VP' || r.visitMax !== undefined)) return true;
+  if (attr === 'birth' && (!!r.bar || (form === 'WP' && r.permit === 'WP') || r.workMin !== undefined || r.cite?.attr === 'birth')) return true;
+  if (['seller', 'witness', 'deedDate', 'propertyAddress'].includes(attr) && r.check === 'deed') return true;
+  if (attr === 'household' && r.id.startsWith('census')) return true;
+  if (attr === '_seal' && /seal/i.test(r.title)) return true;
+  if (attr === '_form' && (r.check === 'void' || r.check === 'forgery' || r.permit === form || Object.keys(r.requires).length > 0)) return true;
+  if (attr === '_rev' && r.cite?.attr === 'revision') return true;
+  // A permit's own condition governs its FROM / DISTRICT (and the page shows its specimen).
+  if (r.permit === form && ((form === 'RP' && attr === 'district') || (form === 'PP' && attr === 'permitDistrict'))) return true;
+  return false;
+}
+
+/**
+ * The proofs worth offering for a circled entry, best first: the clerk's own threads from it (a mismatch first),
+ * the other papers that carry the same kind of entry, the page that checks it, the calendar for a date, the face
+ * for a photograph. What bears on nothing is left for "more…" (`pickSources`).
+ */
+export function relevantSources(sim: Game, shift: Shift, field: string, limit = 5): Choice[] {
+  const { attr, doc, key } = attrOf(sim, shift, field);
+  const fam = familyOf(attr);
+  const form = shift.current?.form ?? '';
+  const scored: { c: Choice; s: number }[] = [];
+  for (const t of shift.currentThreads()) {
+    if (t.result === 'cannot' || (t.a !== field && t.b !== field)) continue;
+    const other = t.a === field ? t.b : t.a;
+    const said = t.result === 'mismatch' && !t.explained ? 'they disagree' : t.explained ? 'explained' : 'they agree';
+    scored.push({ c: { label: `Your thread to ${labelOfRef(sim, shift, other)} — ${said}`, value: `thread:${t.id}` }, s: t.result === 'mismatch' && !t.explained ? 100 : 70 });
+  }
+  for (const d of shift.deskDocs()) {
+    if (d === doc || d.type === 'tray_letter' || d.type === 'circular') continue;
+    const t = sim.content.docTypeById.get(d.type);
+    const same = fam !== 'other' && fam !== 'none' && (t?.fields ?? []).some((f) => familyOf(f.attr) === fam && !!d.values[f.key]);
+    if (same) scored.push({ c: { label: docTitle(sim, d), value: d.id }, s: d.type === 'ledger_extract' ? 65 : d.type === 'id_booklet' ? 62 : 60 });
+  }
+  if (attr === '_photo' && shift.current?.petitioner) scored.push({ c: { label: 'The person at the window', value: 'face' }, s: 90 });
+  if (attr === 'expiry') scored.push({ c: { label: 'The wall calendar', value: 'calendar' }, s: 55 });
+  for (const r of sim.rules()) if (pageBears(r, attr, form, doc, key)) scored.push({ c: { label: `Handbook: ${r.title}`, value: `rule:${r.id}` }, s: r.check || r.bar || r.permit ? 52 : 45 });
+  const seen = new Set<string | null>();
+  return scored
+    .sort((a, b) => b.s - a.s)
+    .map((x) => x.c)
+    .filter((c) => (seen.has(c.value) ? false : (seen.add(c.value), true)))
+    .slice(0, limit);
+}
+
+/**
+ * The true values worth offering: what the other papers say for an entry of this kind (not the circled entry's own
+ * words), and today's date for a date. Null when the fault has no value (a seal, a face, the paper itself).
+ */
+export function relevantValues(sim: Game, shift: Shift, field: string, limit = 5): Choice[] | null {
+  const { attr, doc, key } = attrOf(sim, shift, field);
+  const fam = familyOf(attr);
+  if (fam === 'none' || attr.startsWith('_') && attr !== '_rev') return null;
+  const own = doc?.values[key]?.trim();
+  const all = pickValues(sim, shift, field).filter((c) => c.value !== null && c.value.trim() !== own);
+  if (fam === 'other') return all.length ? all.slice(0, limit) : null;
+  return all.slice(0, limit);
+}

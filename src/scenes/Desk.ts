@@ -47,7 +47,9 @@ const PERMIT_SHORT = { RP: 'RESID.', WP: 'WORK', VP: 'VISIT', PP: 'PROV.', DR: '
 import { DeskTools, type DeskHost } from '../ui/DeskTools';
 import { DeskMechanics } from '../ui/DeskMechanics';
 import { Coach } from '../ui/Coach';
-import { pickValues, pickSources, labelOfRef } from '../ui/slipChoices';
+import { pickValues, pickSources, labelOfRef, relevantSources, relevantValues } from '../ui/slipChoices';
+import { drawDashed, drawGhostPin, drawPart, drawPin, drawString, ThreadTags, type ThreadMark } from '../ui/string';
+import { SlipCard } from '../ui/SlipCard';
 
 type DeskState = 'intro' | 'idle' | 'arriving' | 'serving' | 'leaving' | 'closing' | 'report';
 
@@ -60,33 +62,9 @@ const NAME_NUDGE = { RECORD: -3, CONTEST: 1, HERON: 3 } as const;
 /** How high the carried stamp hovers over the desk. */
 const STAMP_HOVER = 10;
 /** A thread's pin takes this long to go in; the thread this long to be drawn out to it. */
-const PIN_DROP_MS = 70;
-const THREAD_DRAW_MS = 150;
+const PIN_DROP_MS = 110;
+const THREAD_DRAW_MS = 170;
 
-/** Part of a curve, from its start to `k` (0 … 1) of the way along. */
-function drawPart(g: Phaser.GameObjects.Graphics, curve: Phaser.Curves.QuadraticBezier, k: number): void {
-  if (k >= 1) {
-    curve.draw(g, 16);
-    return;
-  }
-  if (k <= 0) return;
-  const pts = curve.getPoints(16).filter((_, i) => i <= Math.ceil(16 * k));
-  const end = curve.getPoint(k);
-  g.beginPath();
-  g.moveTo(pts[0]?.x ?? end.x, pts[0]?.y ?? end.y);
-  for (const p of pts.slice(1)) g.lineTo(p.x, p.y);
-  g.lineTo(end.x, end.y);
-  g.strokePath();
-}
-
-/** A pin pressed into the paper at (x, y): a round head (its colour says what the thread found), lit from the top left, with its shadow. */
-function drawPin(g: Phaser.GameObjects.Graphics, x: number, y: number, head: number, scale = 1, alpha = 1): void {
-  const r = 3.2 * scale;
-  g.fillStyle(0x000000, 0.28 * alpha).fillEllipse(x + 1.6 * scale, y + 2 * scale, r * 2.1, r * 1.3);
-  g.fillStyle(0x3a3a3a, alpha).fillCircle(x, y, r);
-  g.fillStyle(head, alpha).fillCircle(x - 0.3, y - 0.3, r - 0.7);
-  g.fillStyle(0xffffff, 0.55 * alpha).fillCircle(x - r * 0.35, y - r * 0.4, r * 0.32);
-}
 /** Papers stack from depth 100 up to this (renumbered when they reach it); the stamp rack sits just above. */
 const PAPER_MAX_DEPTH = 1100;
 /** Above every paper, below the margin scrap (1300), panels (3000), dialogue (5000) and held stamps. */
@@ -207,6 +185,11 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.officeShown = false;
     this.marginNote = null;
     this.pen = false;
+    this.penSprite = null;
+    this.slipCard = null;
+    this.magnet = null;
+    this.threadPress = null;
+    this.tiedPins = [];
     this.threadStart = null;
     this.ticket = null;
     this.comparing = false;
@@ -252,6 +235,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.mech.build();
     this.hintG = this.add.graphics().setDepth(1240);
     this.circleG = this.add.graphics().setDepth(1250);
+    this.tags = new ThreadTags(this, 1265);
     // Threads, circles and hints lie on the desk: above the papers and rack, under panels (3000).
     this.threadG = this.add.graphics().setDepth(1260);
     // Whatever came up the tube overnight is waiting in the basket.
@@ -549,6 +533,8 @@ export class DeskScene extends BaseScene implements DeskHost {
         else if (this.pen) this.setPen(false);
         return;
       }
+      // Round 17: with the thread in hand, a click on a tied thread's pin pulls it out (the thread goes).
+      if (this.comparing && !this.held && !this.pen && !this.threadStart && this.pullPinAt(p.worldX, p.worldY)) return;
       const onRack = over.some((o) => [...this.rackStamps.values()].includes(o as Phaser.GameObjects.Image));
       // Anywhere on the desk, or on a paper wherever it lies (one dragged up over the counter can be stamped too).
       if (this.held && !this.pressing && !onRack && (p.worldY > 140 || this.topDocAt(p.worldX, p.worldY))) this.windUp();
@@ -572,6 +558,7 @@ export class DeskScene extends BaseScene implements DeskHost {
       // A loose thread end let go over the bare desk (nothing there to tie it to) is dropped.
       else if (this.threadStart && !over.length && !this.held && !p.rightButtonReleased()) this.letGo();
       this.pressedEnd = null;
+      this.threadPress = null;
     });
     this.pointerIn = false;
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
@@ -986,17 +973,31 @@ export class DeskScene extends BaseScene implements DeskHost {
     v.on('pointerout', () => v.setHover(false));
     v.on('pointerdown', (p: Phaser.Input.Pointer) => {
       this.dragMoved = false;
+      this.threadPress = null;
       if (p.rightButtonDown() || this.held) return;
       this.raise(v);
+      // Round 17: with the thread in hand, pressing an entry pins it at once; drag to another entry and let go
+      // there to tie it (or let go here and click the other, as before). Elsewhere on the paper, it drags.
+      if (this.comparing && !this.pen && !v.folded && this.deskState === 'serving' && !this.hasOverlay()) {
+        const l = this.local(v, p.worldX, p.worldY);
+        const f = v.fieldAt(l.x, l.y);
+        if (!f || v.isFoldTab(l.x, l.y)) return;
+        const ref: XRef = { kind: 'field', docId: v.doc.id, field: f };
+        const fresh = !this.threadStart;
+        this.threadPress = { ref, x: p.worldX, y: p.worldY, pinned: fresh };
+        if (fresh) this.endPointUp(ref);
+      }
     });
     v.on('dragstart', () => {
+      if (this.threadPress) return;
       if (this.held || this.pressing || this.pen) return;
       services.audio.sfx('sfx.paper', { volume: 0.5, rate: 0.9 + Math.random() * 0.2 });
       v.setLifted(true);
       this.mech?.dragging(v.doc, true);
     });
     v.on('drag', (p: Phaser.Input.Pointer, dx: number, dy: number) => {
-      if (this.held || this.pressing || this.pen) return;
+      // An entry pressed with the thread in hand: the drag is the thread's, not the paper's.
+      if (this.threadPress || this.held || this.pressing || this.pen) return;
       if (Math.abs(dx - v.x) + Math.abs(dy - v.y) > 1) this.dragMoved = true;
       // Moves from exactly where it was taken hold of (Phaser keeps the grab offset).
       v.setPosition(Phaser.Math.Clamp(dx, -v.vw + 30, 610), Phaser.Math.Clamp(dy, 0, 340));
@@ -1021,12 +1022,23 @@ export class DeskScene extends BaseScene implements DeskHost {
     });
     // A click (no drag) on an entry: one end of a thread, or the other end; with the pen, a circle.
     v.on('pointerup', (p: Phaser.Input.Pointer) => {
+      const press = this.threadPress;
+      this.threadPress = null;
       if (this.dragMoved || this.held || this.pressing || p.rightButtonReleased() || v.folded) return;
       // A letter for Oske, picked up and looked at (Round 16).
       if (v.doc.type === 'tray_letter' && !this.pen && !this.comparing && !this.hasOverlay()) return this.examineLetter(v);
       const l = this.local(v, p.worldX, p.worldY);
       const f = v.fieldAt(l.x, l.y);
-      if (f) this.endPointUp({ kind: 'field', docId: v.doc.id, field: f });
+      const dragged = !!press && Math.hypot(p.worldX - press.x, p.worldY - press.y) > 6;
+      // A thread dragged from an entry and let go on no entry: the end is let go.
+      if (!f) {
+        if (dragged) this.letGo();
+        return;
+      }
+      const ref: XRef = { kind: 'field', docId: v.doc.id, field: f };
+      // Let go on the entry just pinned (a click, not a drag): the end stays loose in the hand, waiting.
+      if (press?.pinned && refKey(press.ref) === refKey(ref)) return;
+      this.endPointUp(ref);
     });
   }
 
@@ -1094,14 +1106,19 @@ export class DeskScene extends BaseScene implements DeskHost {
     if (on && this.tools.mode) this.tools.off();
     if (on) this.setCompare(false, true);
     if (on) this.letGo();
+    if (on !== this.pen) services.audio.sfx(on ? 'sfx.pen_take' : 'sfx.pen_put', { volume: 0.45, rate: 0.95 + Math.random() * 0.1 });
     this.pen = on;
-    this.input.setDefaultCursor(on ? 'crosshair' : 'default');
+    this.input.setDefaultCursor(on && !isTouchDevice() ? 'none' : on ? 'crosshair' : 'default');
     this.showTargets();
     if (on) {
       this.coach.event('pen-on');
-      toast(this, 'The pen: click the entry that is wrong. (Right-click or ESC puts it down.)', 'info', 160);
+      // Said the first two times a day; after that the pencil in the hand says it.
+      if (this.penTips++ < 2) toast(this, keyed(isTouchDevice() ? 'The pen: tap the entry that is wrong.' : 'The pen: click the entry that is wrong. [key:pen], right-click or ESC puts it down.'), 'info', 160);
     } else this.contestAfterPen = false;
+    this.drawPen();
   }
+
+  private penTips = 0;
 
   /** While a thread end is loose (or the pen is out), every entry that can take it shows faintly. */
   private showTargets(): void {
@@ -1238,6 +1255,20 @@ export class DeskScene extends BaseScene implements DeskHost {
     if (this.threadStart) toast(this, 'Now the entry to tie it to.', 'info', 150);
   }
 
+  /** A tied thread's pin under (x, y): pulled out, and its thread taken off the desk. */
+  private pullPinAt(x: number, y: number): boolean {
+    for (const t of [...this.tiedPins].reverse()) {
+      const end = [t.a, t.b].find((e) => Math.hypot(e.x - x, e.y - y) <= 4.5);
+      if (!end) continue;
+      this.shift.dropThread(t.id);
+      this.pulledPin = { ...end, at: this.time.now };
+      services.audio.sfx('sfx.thread_slack', { volume: 0.5, rate: 1.05 });
+      this.refreshPad();
+      return true;
+    }
+    return false;
+  }
+
   /** Let go of a loose thread end (its pin comes out). Tying it is not letting go. */
   private letGo(tied = false): void {
     if (!this.threadStart) return;
@@ -1322,6 +1353,8 @@ export class DeskScene extends BaseScene implements DeskHost {
         this.flashThread.set(t.id, this.time.now);
       }
       if (!this.mismatchAt) this.mismatchAt = this.time.now;
+      // A short buzz in the hand, where the device has one (Round 17).
+      if (isTouchDevice() && !services.settings.reducedMotion) navigator.vibrate?.(28);
       this.coach.event('mismatch');
       for (const r of [a, b]) if (r.kind === 'field') this.docViews.get(r.docId)?.pulse(r.field, PAL.bad);
     } else if (t.result === 'mismatch') {
@@ -1348,7 +1381,12 @@ export class DeskScene extends BaseScene implements DeskHost {
     }
   }
 
-  /** The pen: circle the entry that's wrong, and a correction slip clips to the form. */
+  /**
+   * The pen: circle the entry that's wrong (Round 17, D-085). The circle is pencilled on the paper itself; the
+   * correction slip opens as a small card beside it with the proofs and true values that bear on that entry.
+   * A thread of the clerk's own from the entry fills it at once. The CONTESTED stamp then wakes (it is not put in
+   * the hand, unless CONTESTED was picked up first and the pen taken from its card).
+   */
   private circle(ref: XRef): void {
     if (ref.kind !== 'field' && ref.kind !== 'face') return;
     const prev = this.shift.currentSlip();
@@ -1358,7 +1396,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     const slip: CorrectionSlip = fromThread ? fromThread.slip : { field, value: prev?.field === field ? prev.value : null, source: prev?.field === field ? prev.source : null };
     this.shift.setSlip(slip);
     if (fromThread) this.valueChosenFor = `${this.shift.current?.id}:${field}`;
-    services.audio.sfx('sfx.paper', { volume: 0.45, rate: 1.7 });
+    services.audio.sfx('sfx.pencil', { volume: 0.5, rate: 0.95 + Math.random() * 0.1 });
     if (ref.kind === 'field') {
       const d = this.shift.deskDocs().find((x) => x.id === ref.docId);
       if (d?.entities?.length) this.sim.noteDoc(d);
@@ -1367,13 +1405,98 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.refreshPad();
     this.coach.event('circled');
     this.setPen(false);
-    // Everything the slip needs is there: the red stamp comes to hand.
-    if (slip.source && thenStamp) this.pickStamp('CONTEST');
-    else if (!slip.source) {
-      // No thread of his to fill it: ask how he knows, then what is true, then the red stamp comes to hand.
-      this.pickerChain = true;
-      this.time.delayedCall(140, () => this.shift.currentSlip()?.field === field && this.openPicker('source'));
+    if (slip.source && thenStamp) {
+      this.pickStamp('CONTEST');
+      return;
     }
+    // Let the circle be drawn before the card comes up beside it.
+    this.time.delayedCall(services.settings.reducedMotion ? 0 : 240, () => this.shift.currentSlip()?.field === field && this.openSlipCard(thenStamp));
+  }
+
+  /** The correction slip's card, beside the circled entry: proofs and true values that bear on it. */
+  private slipCard: SlipCard | null = null;
+
+  private openSlipCard(thenStamp = false): void {
+    const slip = this.shift.currentSlip();
+    if (!slip) return;
+    this.closePicker();
+    const ref = refFromKey(slip.field);
+    const at = this.anchorOf(ref) ?? { x: 320, y: 220 };
+    const chosenValue = (s: CorrectionSlip) => (s.value !== null || this.valueChosenFor === `${this.shift.current?.id}:${s.field}` ? s.value : undefined);
+    const values = relevantValues(this.sim, this.shift, slip.field);
+    const finish = () => {
+      const s = this.shift.currentSlip();
+      if (!s?.source || (values !== null && chosenValue(s) === undefined)) return;
+      this.time.delayedCall(services.settings.reducedMotion ? 0 : 650, () => {
+        if (this.slipCard !== card) return;
+        this.closePicker();
+        if (thenStamp) this.pickStamp('CONTEST');
+        else this.glintStamp('CONTEST');
+      });
+    };
+    const card: SlipCard = new SlipCard(this, {
+      at,
+      entry: this.shortRef(slip.field, true),
+      sources: relevantSources(this.sim, this.shift, slip.field),
+      values,
+      source: slip.source,
+      value: chosenValue(slip),
+      onSource: (v) => {
+        const s = this.shift.currentSlip();
+        if (!s) return;
+        this.shift.setSlip({ ...s, source: v });
+        this.coach.event('slip-source');
+        this.refreshPad();
+        card.update(v, chosenValue(this.shift.currentSlip()!));
+        finish();
+      },
+      onValue: (v) => {
+        const s = this.shift.currentSlip();
+        if (!s) return;
+        this.valueChosenFor = `${this.shift.current?.id}:${s.field}`;
+        this.shift.setSlip({ ...s, value: v });
+        this.coach.event('slip-value');
+        this.refreshPad();
+        card.update(s.source, v);
+        finish();
+      },
+      onMore: (which) => {
+        this.closePicker();
+        this.openPicker(which);
+      },
+      onClose: () => {
+        if (this.picker === card.container) this.picker = null;
+        if (this.slipCard === card) this.slipCard = null;
+      },
+    });
+    this.slipCard = card;
+    this.picker = card.container;
+    finish();
+  }
+
+  /** The stamp to reach for next shines on the rack (Round 17: it is no longer put in the hand unasked). */
+  private glintStamp(s: 'RECORD' | 'CONTEST' | 'HERON'): void {
+    const img = this.rackStamps.get(s);
+    if (!img || this.held) return;
+    services.audio.sfx('sfx.stamp_rattle', { volume: 0.35, rate: 1.2, ui: true });
+    if (services.settings.reducedMotion) return;
+    this.tweens.add({ targets: img, y: RACK_Y - 5, duration: 120, yoyo: true, repeat: 2, ease: 'Quad.easeOut', onComplete: () => img.setY(RACK_Y) });
+    const glint = this.add.graphics().setDepth(RACK_DEPTH + 2);
+    const cx = img.x + 17,
+      cy = img.y + 8;
+    const st = { k: 0 };
+    this.tweens.add({
+      targets: st,
+      k: 1,
+      duration: 700,
+      onUpdate: () => {
+        glint.clear();
+        const r = 4 + st.k * 10;
+        glint.lineStyle(1.5, 0xfff0c0, 1 - st.k).lineBetween(cx - r, cy, cx + r, cy).lineBetween(cx, cy - r, cx, cy + r);
+        glint.fillStyle(0xfff6d8, 0.9 * (1 - st.k)).fillCircle(cx, cy, 2.5);
+      },
+      onComplete: () => glint.destroy(),
+    });
   }
 
   /** When each thread was tied (for its twang). */
@@ -1630,44 +1753,62 @@ export class DeskScene extends BaseScene implements DeskHost {
       this.hoverFields(p.worldX, p.worldY);
     }
     const pins: { x: number; y: number; head: number; at: number }[] = [];
+    this.tiedPins = [];
     for (const t of this.shift.current ? this.shift.currentThreads() : []) {
       const a = this.pinOf(refFromKey(t.a)),
         b = this.pinOf(refFromKey(t.b));
       if (!a || !b) continue;
       const tied = this.tiedAt.get(t.id) ?? -1e6;
+      const fault = t.result === 'mismatch' && !t.explained;
       // Until it is taut the thread is red string; then it takes the colour of what it found.
       const settled = now >= tied;
-      const col = !settled || (t.result === 'mismatch' && !t.explained) ? color : t.result === 'match' || t.explained ? 0x6a8a5a : PAL.inkFaded;
+      const col = !settled || fault ? color : t.result === 'match' || t.explained ? 0x6a8a5a : PAL.inkFaded;
       // Drawn out from the first pin to the second, then a twang, then it hangs with its usual sag.
       const k = reduced ? 1 : Phaser.Math.Clamp(1 - (tied - now) / THREAD_DRAW_MS, 0, 1);
       const age = now - tied;
-      const twang = reduced || age < 0 ? 0 : 16 * Math.exp(-age / 110) * Math.cos(age / 38);
-      const sag = (Math.min(14, Math.hypot(a.x - b.x, a.y - b.y) * 0.08) + twang) * (settled ? 1 : 0.25);
+      const twang = reduced || age < 0 ? 0 : 14 * Math.exp(-age / 120) * Math.cos(age / 36);
+      const sag = (Math.min(12, Math.hypot(a.x - b.x, a.y - b.y) * 0.07) + twang) * (settled ? 1 : 0.25);
       const curve = new Phaser.Curves.QuadraticBezier(new Phaser.Math.Vector2(a.x, a.y), new Phaser.Math.Vector2((a.x + b.x) / 2, (a.y + b.y) / 2 + sag), new Phaser.Math.Vector2(b.x, b.y));
-      // A mismatch flashes along its length when it lands.
+      // A mismatch flashes along its length when it lands, and keeps a slow pulse while it stays.
       const flash = now - (this.flashThread.get(t.id) ?? -1e6);
       const hot = flash < 420 ? 1 - flash / 420 : 0;
       if (hot > 0) {
-        g.lineStyle(5, PAL.bad, 0.35 * hot);
+        g.lineStyle(6, PAL.bad, 0.3 * hot);
         drawPart(g, curve, k);
+      } else if (fault && settled && !reduced) {
+        g.lineStyle(4, PAL.bad, 0.08 + 0.07 * Math.sin(now / 420));
+        drawPart(g, curve, 1);
       }
-      g.lineStyle(t.result === 'mismatch' && !t.explained ? 1.5 : 1, hot > 0 ? Phaser.Display.Color.GetColor(255, Math.round(90 + 120 * hot), Math.round(80 + 120 * hot)) : col, settled && (t.result === 'match' || t.explained) && hot === 0 ? 0.55 : 0.92);
-      drawPart(g, curve, k);
-      const head = !settled ? PAL.brass : t.result === 'mismatch' && !t.explained ? PAL.stampRed : t.result === 'match' || t.explained ? PAL.good : PAL.steel;
+      const width = !settled ? 1.4 : fault ? 2 : 1.4;
+      drawString(g, curve, k, { color: hot > 0 ? Phaser.Display.Color.GetColor(255, Math.round(90 + 120 * hot), Math.round(80 + 120 * hot)) : col, width, alpha: settled && (t.result === 'match' || t.explained) && hot === 0 ? 0.7 : 0.95 });
+      const head = !settled ? PAL.brass : fault ? PAL.stampRed : t.result === 'match' || t.explained ? PAL.good : PAL.steel;
       pins.push({ ...a, head, at: this.pinAt.get(`${t.id}:a`) ?? 0 }, { ...b, head, at: this.pinAt.get(`${t.id}:b`) ?? 0 });
+      this.tiedPins.push({ id: t.id, a, b });
+      // What it found hangs at its middle, on a little paper tag, for as long as the thread stays.
+      if (settled && t.result !== 'cannot') {
+        const mid = curve.getPoint(0.5);
+        this.tags.place(t.id, (fault ? 'mismatch' : t.explained ? 'explained' : t.result) as ThreadMark, mid.x, mid.y, now, reduced);
+      }
     }
+    this.tags.sweep(now);
     if (this.threadStart) {
       const a = this.pinOf(this.threadStart);
       const p = this.input.activePointer;
       if (a) {
-        // The loose end hangs from its pin to the hand, sagging with its length.
-        const sag = Math.min(18, Math.hypot(a.x - p.worldX, a.y - p.worldY) * 0.12);
-        const curve = new Phaser.Curves.QuadraticBezier(new Phaser.Math.Vector2(a.x, a.y), new Phaser.Math.Vector2((a.x + p.worldX) / 2, (a.y + p.worldY) / 2 + sag), new Phaser.Math.Vector2(p.worldX, p.worldY));
-        g.lineStyle(1.5, color, 0.8);
-        curve.draw(g, 14);
+        // The magnet (Round 17): over an entry it can be tied to, the end goes to that entry's margin and waits.
+        const m = this.magnet ? this.pinOf(this.magnet) : null;
+        const ex = m?.x ?? p.worldX,
+          ey = m?.y ?? p.worldY;
+        const sag = m ? Math.min(8, Math.hypot(a.x - ex, a.y - ey) * 0.05) : Math.min(18, Math.hypot(a.x - ex, a.y - ey) * 0.12);
+        const curve = new Phaser.Curves.QuadraticBezier(new Phaser.Math.Vector2(a.x, a.y), new Phaser.Math.Vector2((a.x + ex) / 2, (a.y + ey) / 2 + sag), new Phaser.Math.Vector2(ex, ey));
+        drawString(g, curve, 1, { color, width: 1.4, alpha: m ? 0.9 : 0.75, shadow: !!m });
         pins.push({ ...a, head: PAL.brass, at: this.looseAt });
+        if (m) {
+          drawGhostPin(g, m.x, m.y, now);
+          drawDashed(g, m.x, m.y, p.worldX, p.worldY, PAL.inkFaded, 0.25);
+        }
         // the other pin, in the hand
-        drawPin(g, p.worldX + 5, p.worldY - 6, PAL.brass, 0.75);
+        drawPin(g, p.worldX + 5, p.worldY - 6, PAL.brass, 0.8);
       }
     } else if (this.comparing && !this.hasOverlay() && this.pointerIn) {
       // The thread taken up: it runs from the spool to the hand, a pin ready between the fingers.
@@ -1677,48 +1818,47 @@ export class DeskScene extends BaseScene implements DeskHost {
         sy = SPOOL.y - 1;
       const sag = Math.min(30, Math.hypot(sx - p.worldX, sy - p.worldY) * 0.15);
       const curve = new Phaser.Curves.QuadraticBezier(new Phaser.Math.Vector2(sx, sy), new Phaser.Math.Vector2((sx + p.worldX) / 2, (sy + p.worldY) / 2 + sag), new Phaser.Math.Vector2(p.worldX, p.worldY));
-      g.lineStyle(1, color, 0.45);
-      curve.draw(g, 16);
-      drawPin(g, p.worldX + 5, p.worldY - 6, PAL.brass, 0.75);
+      drawString(g, curve, 1, { color, width: 1, alpha: 0.45, shadow: false });
+      const m = this.magnet ? this.pinOf(this.magnet) : null;
+      if (m) drawGhostPin(g, m.x, m.y, now);
+      drawPin(g, p.worldX + 5, p.worldY - 6, PAL.brass, 0.8);
     }
     if (this.comparing) {
       // A red rule round the desk while the thread is up: entries take pins now.
       g.lineStyle(2, PAL.stampRed, 0.35 + Math.sin(now / 300) * 0.08).strokeRect(1, 141, 638, 218);
     }
     for (const pin of pins) {
-      // Pressed in: it comes down from above the paper, a little large, and seats itself.
+      // Pressed in: it comes down from above the paper, a little large, bounces once, and seats itself.
       const age = now - pin.at;
       const d = reduced || age >= PIN_DROP_MS ? 0 : 1 - age / PIN_DROP_MS;
-      drawPin(g, pin.x, pin.y - 8 * d * d, pin.head, 1 + 0.9 * d * d);
+      const bounce = reduced || age < PIN_DROP_MS || age > PIN_DROP_MS + 120 ? 0 : Math.sin(((age - PIN_DROP_MS) / 120) * Math.PI) * 1.2;
+      drawPin(g, pin.x, pin.y - 9 * d * d - bounce, pin.head, 1 + 0.9 * d * d);
     }
     if (this.pulledPin) {
       const age = now - this.pulledPin.at;
       if (age > 220 || reduced) this.pulledPin = null;
       else drawPin(g, this.pulledPin.x + age * 0.02, this.pulledPin.y - age * 0.05, PAL.brass, 1 + age / 300, 1 - age / 220);
     }
-    // The pen's circle.
+    // The pen's circle (Round 17): pencilled on the papers themselves (it turns with them and lies under a paper on
+    // top); only the face at the window, which is not a paper, is circled on the glass.
     const cg = this.circleG;
     cg.clear();
-    if (this.pen && this.penHover?.kind === 'field') {
-      const at = this.anchorOf(this.penHover);
-      const size = this.docViews.get(this.penHover.docId)?.fieldSize(this.penHover.field);
-      if (at && size) {
-        // Where the circle will go, pencilled faintly, with a slow wobble like a hand about to draw.
-        const wob = Math.sin(now / 160) * 0.8;
-        cg.lineStyle(1, 0xa8302a, 0.45).strokeEllipse(at.x, at.y, size.w + 10 + wob, size.h + 8 - wob);
-      }
-    }
     const open = this.caseOpen();
     const slip = open ? this.shift.currentSlip() : null;
-    if (slip) {
-      const r = refFromKey(slip.field);
-      const at = this.anchorOf(r);
-      const size = r.kind === 'field' ? this.docViews.get(r.docId)?.fieldSize(r.field) : { w: 70, h: 80 };
-      if (at && size) {
-        cg.lineStyle(1.5, 0xa8302a, 0.85).strokeEllipse(at.x, at.y, size.w + 10, size.h + 8);
-        cg.lineStyle(1, 0xa8302a, 0.5).strokeEllipse(at.x + 1, at.y - 1, size.w + 13, size.h + 6);
+    const hover = this.pen && this.penHover?.kind === 'field' ? this.penHover : null;
+    for (const v of this.docViews.values()) {
+      v.setCircle(slip && slip.field.startsWith(`${v.doc.id}.`) ? slip.field.slice(v.doc.id.length + 1) : null);
+      v.previewCircle(hover?.docId === v.doc.id ? hover.field : null, now);
+    }
+    if (slip?.field === 'face') {
+      const at = this.anchorOf({ kind: 'face' });
+      if (at) {
+        cg.lineStyle(1.5, 0xa8302a, 0.85).strokeEllipse(at.x, at.y, 80, 90);
+        cg.lineStyle(1, 0xa8302a, 0.5).strokeEllipse(at.x + 1, at.y - 1, 83, 88);
       }
     }
+    // The pen in the hand (not on a touch screen, where there is no pointer to follow).
+    this.drawPen();
   }
 
   /** Gentle mode: when a thread is started, the papers worth comparing glow faintly. */
@@ -1740,12 +1880,47 @@ export class DeskScene extends BaseScene implements DeskHost {
   /** The entry under the pointer lights up: it can be clicked (a thread end, or the pen's circle). */
   /** The entry the pen is over (Round 14): a pencilled ellipse shows where the circle will go. */
   private penHover: XRef | null = null;
+  /** Round 17: the entry a loose thread end (or the thread in hand) would be tied to, under the pointer. */
+  private magnet: XRef | null = null;
+  /** The pins of tied threads this frame (a click on one pulls it out). */
+  private tiedPins: { id: string; a: { x: number; y: number }; b: { x: number; y: number } }[] = [];
+  /** The tags hung on tied threads. */
+  private tags!: ThreadTags;
+  /** The red pencil in the hand while the pen is out (the cursor). */
+  private penSprite: Phaser.GameObjects.Graphics | null = null;
+  /** An entry pressed with the thread in hand: let go over another entry, and the thread is tied (a drag). */
+  private threadPress: { ref: XRef; x: number; y: number; pinned: boolean } | null = null;
+
+  /** The red pencil follows the pointer, its point on it. */
+  private drawPen(): void {
+    const show = this.pen && this.pointerIn && !isTouchDevice() && !this.hasOverlay();
+    if (!show) {
+      this.penSprite?.setVisible(false);
+      return;
+    }
+    if (!this.penSprite) {
+      const g = this.add.graphics().setDepth(8900);
+      // Drawn pointing down-left from its tip at (0, 0): graphite, cut wood, red lacquer, a brass band, the end.
+      g.fillStyle(0x000000, 0.22).fillTriangle(3, 3, 10, -2, 7, 6).fillRect(8, -16, 4, 18);
+      g.fillStyle(0x2a2a2e, 1).fillTriangle(0, 0, 3, -4, 4, -1);
+      g.fillStyle(0xd8b888, 1).fillTriangle(1.5, -2.5, 7, -9, 9, -5);
+      g.fillStyle(0xa8302a, 1).fillPoints([new Phaser.Math.Vector2(6, -8), new Phaser.Math.Vector2(22, -24), new Phaser.Math.Vector2(25, -21), new Phaser.Math.Vector2(9, -5)], true);
+      g.fillStyle(0xc85a4a, 1).fillPoints([new Phaser.Math.Vector2(6.5, -7.5), new Phaser.Math.Vector2(22.5, -23.5), new Phaser.Math.Vector2(23.5, -22.5), new Phaser.Math.Vector2(7.5, -6.5)], true);
+      g.fillStyle(PAL.brass, 1).fillPoints([new Phaser.Math.Vector2(22, -24), new Phaser.Math.Vector2(24, -26), new Phaser.Math.Vector2(27, -23), new Phaser.Math.Vector2(25, -21)], true);
+      g.fillStyle(0xd88a8a, 1).fillPoints([new Phaser.Math.Vector2(24, -26), new Phaser.Math.Vector2(26, -28), new Phaser.Math.Vector2(29, -25), new Phaser.Math.Vector2(27, -23)], true);
+      this.penSprite = g;
+    }
+    const p = this.input.activePointer;
+    // Over an entry the pencil tips forward, ready to draw.
+    this.penSprite.setVisible(true).setPosition(Math.round(p.worldX), Math.round(p.worldY)).setRotation(this.penHover ? -0.12 : 0);
+  }
   /** Circled by hand with no thread to fill the slip: the proof, then the true value, are asked in turn. */
   private pickerChain = false;
 
   private hoverFields(x: number, y: number): void {
     const patterns = services.settings.colorblindPatterns;
     this.penHover = null;
+    this.magnet = null;
     const live = this.deskState === 'serving' && !this.held && !this.hasOverlay() && this.sim.hasTool('crossref') && !this.input.activePointer.isDown;
     const top = live ? this.topDocAt(x, y) : null;
     let over: string | null = null;
@@ -1758,8 +1933,13 @@ export class DeskScene extends BaseScene implements DeskHost {
       over = v.isFoldTab(l.x, l.y) ? null : v.fieldAt(l.x, l.y);
       v.hover(over, patterns);
       if (this.pen && over) this.penHover = { kind: 'field', docId: v.doc.id, field: over };
+      // The thread's magnet: an entry it can go to, not the one it is already pinned to.
+      if (this.comparing && over && !this.pen) {
+        const ref: XRef = { kind: 'field', docId: v.doc.id, field: over };
+        if (!this.threadStart || refKey(this.threadStart) !== refKey(ref)) this.magnet = ref;
+      }
     }
-    if (!this.held) this.input.setDefaultCursor(this.pen || this.comparing ? 'crosshair' : 'default');
+    if (!this.held) this.input.setDefaultCursor(this.pen && !isTouchDevice() ? 'none' : this.pen || this.comparing ? 'crosshair' : 'default');
     this.showReadTag(top, over, x, y);
   }
 
@@ -1989,6 +2169,9 @@ export class DeskScene extends BaseScene implements DeskHost {
   }
 
   private closePicker(): void {
+    const card = this.slipCard;
+    this.slipCard = null;
+    if (card?.active) card.close();
     this.picker?.destroy();
     this.picker = null;
   }

@@ -1075,6 +1075,17 @@
       "status": "placeholder"
     },
     {
+      "key": "sfx.alarm_bell",
+      "kind": "audio",
+      "file": "audio/alarm_bell.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "The bell to the porter's lodge: an electric bell ringing.",
+      "status": "placeholder"
+    },
+    {
       "key": "sfx.bell_shift",
       "kind": "audio",
       "file": "audio/bell_shift.wav",
@@ -1196,6 +1207,17 @@
       "status": "placeholder"
     },
     {
+      "key": "sfx.dropper",
+      "kind": "audio",
+      "file": "audio/dropper.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A drop of reagent from the dropper.",
+      "status": "placeholder"
+    },
+    {
       "key": "sfx.footsteps",
       "kind": "audio",
       "file": "audio/footsteps.wav",
@@ -1218,6 +1240,28 @@
       "status": "placeholder"
     },
     {
+      "key": "sfx.glass_thud",
+      "kind": "audio",
+      "file": "audio/glass_thud.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A fist on the glass of the window.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.ink_splash",
+      "kind": "audio",
+      "file": "audio/ink_splash.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "An inkpot thrown at the glass.",
+      "status": "placeholder"
+    },
+    {
       "key": "sfx.keypad",
       "kind": "audio",
       "file": "audio/keypad.wav",
@@ -1237,6 +1281,17 @@
         "loop": false
       },
       "notes": "Kiosk key beep.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.loupe",
+      "kind": "audio",
+      "file": "audio/loupe.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "The loupe set down on a paper.",
       "status": "placeholder"
     },
     {
@@ -1306,6 +1361,50 @@
       "status": "placeholder"
     },
     {
+      "key": "sfx.paper_tear",
+      "kind": "audio",
+      "file": "audio/paper_tear.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Paper torn in two.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.pen_put",
+      "kind": "audio",
+      "file": "audio/pen_put.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "The red pencil laid down.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.pen_take",
+      "kind": "audio",
+      "file": "audio/pen_take.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "The red pencil picked up.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.pencil",
+      "kind": "audio",
+      "file": "audio/pencil.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "The red pencil drawn round an entry: graphite on paper, one loop and a tap.",
+      "status": "placeholder"
+    },
+    {
       "key": "sfx.phone_pickup",
       "kind": "audio",
       "file": "audio/phone_pickup.wav",
@@ -1369,6 +1468,28 @@
         "loop": false
       },
       "notes": "The twist lands: sub hit, bowed minor cluster, a far bell.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.revolver_cock",
+      "kind": "audio",
+      "file": "audio/revolver_cock.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A revolver's hammer drawn back.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.shutter_down",
+      "kind": "audio",
+      "file": "audio/shutter_down.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "The steel shutter of the window pulled down hard: slats, then the bang at the sill.",
       "status": "placeholder"
     },
     {

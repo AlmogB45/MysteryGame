@@ -264,3 +264,10 @@ Design: docs/ROUND16.md, docs/STORY_BIBLE.md.
 - [x] The request said at the window (no tag; ASK repeats it); Oske's letter as a paper among the rest
 - [x] Phase 4 follow-ups: the story forms (L-12, R-3, D-1, P-4, Q-9, M-7, RR-1) say their request too; the letter's cards in the string table; a letter put in the tray or opened stays so on a replayed day (`Game.trayLetter`, Scrutiny once); Oske on the Varrow notice (day 18); Hallow's children on the special; the 6:10's date and Garrity's line made canon
 
+## P17 — Round 17 (the thread and the pen; cases with more in them; the Lawbook on one page; the wall; instruments; trouble at the window)
+Design: docs/ROUND17.md.
+- [x] Phase 1: the thread as string (pins, tags, magnet, drag to tie, pull a pin out); the pen in the hand, its circle on the paper, the slip as a short card beside it
+- [ ] Phase 2: typos in every entry; forgeries crude and careful, against the specimen; booklets from districts on no map
+- [ ] Phase 3: the Laws on one spread; plain notices; the office wall board
+- [ ] Phase 4: instruments (the loupe, the reagent) and forgeries only they show
+- [ ] Phase 5: the Dog Licence; reactions with consequences (the gun, the shutter, the guards; ink, snatching, a faint)

@@ -241,6 +241,18 @@ its request with no gaps; the letter charged once). PROGRESSION.md regenerated (
 Verified: 275 unit, e2e 62/62, the all-days sweep at A++ — which caught the envelope's heading squashed (0.53×) on every
 letter day; it now reads DEPUTY REGISTRAR (B-163), re-swept clean on days 6, 7, 18 (`SWEEP_DAYS=6,7,18`), build.
 
+**Round 17 (16.XII.2026, in progress; docs/ROUND17.md, D-084…):** after three days played, the maintainer asked for a
+better thread and pen, more varied cases (typos, forgeries, booklets from nowhere), a one-page Lawbook, plain
+notices and a wall to pin them on, new instruments, more requests and people who do something when refused.
+**Phase 1 done** (D-084, D-085): the thread is drawn as string (shadow, underside, glint) with bouncing pins; what it
+found hangs at its middle on a tag; a loose end snaps to the entry under the pointer (a ghost pin, a dashed run);
+press an entry and drag to another to tie it; click a tied pin to pull it out. The pen is a red pencil in the hand
+(the cursor); its circle is pencilled on the paper (`DocumentView.setCircle`, traced with overshoot, turns with
+the paper, under papers on top); the slip opens as a short card beside the circle (`src/ui/SlipCard.ts`) offering
+the proofs and values that bear on that entry (`relevantSources`/`relevantValues` in `slipChoices.ts`; "more…"
+for the old full list); when complete, CONTESTED glints on the rack (no longer put in the hand). New sounds:
+pencil, pen take/put (and, for later phases, shutter, alarm bell, glass, ink, revolver, tear, loupe, dropper).
+
 ## Exact next step (optional — nothing is broken)
 0. Mobile: play it on the real iPhone and iPad (frame rate, Safari's bars, the soft keyboard, the feel of the pinch), away from home it is at https://almogb45.github.io/MysteryGame/ after `npm run deploy:pages` (docs/MOBILE.md §4).
 1. Bring the Wall up to the finish of the rooms (the booth and archive were done in Round 9; `tools/art/office.ts`).
