@@ -57,7 +57,7 @@ come from its district (or are of its forms), and the faults it makes (quarantin
 number, tray) are drawn four times as often; grace notices bring booklets a few days out of date that are fine;
 a longer visit brings visits that use it. A notice every two or three working days, new mechanics on days 3–4
 (Saltmere health), 5 (Corrow to the tray), 9–10 (Varrow look-ups), 16–17 (Letters of Engagement), 22–23 (Hallow to
-the tray), 25–26 (Kessmoor look-ups), 26–27 (Lodging Certificates), 33–34 (Ostrel look-ups).
+the tray), 24–25 (Kessmoor look-ups), 26–27 (Lodging Certificates), 33–34 (Ostrel look-ups).
 
 ## 4. Help about now (D-094)
 
@@ -84,7 +84,7 @@ Letter of Engagement and the Lodging Certificate; every incident with its prompt
 | 3 | Saltmere health | 11 of 36 | 5 (missing, other) |
 | 5 | Corrow to the tray | — | 11 of 40 |
 | 16 | Letters of Engagement | 21 of 44 | 4+ |
-| 25 | Kessmoor look-up | — | 3 borrowed numbers |
+| 24–25 | Kessmoor look-up | — | 3 borrowed numbers |
 | 26 | Lodging | 20 of 48 | a few |
 | 33 | Ostrel look-up | — | 3 borrowed numbers (21 of 42 to look up) |
 

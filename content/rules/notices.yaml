@@ -195,8 +195,8 @@ rules:
     memo: { author: Board of Works, date: 23.III.388 }
 
   - id: notice.kessmoor-lookup
-    from: 25
-    until: 26
+    from: 24
+    until: 25
     section: Papers
     pin: "KESSMOOR: LOOK UP"
     who: "Bearers from Kessmoor"
@@ -206,7 +206,7 @@ rules:
     short: "Look up every Kessmoor bearer's name at the terminal before recording. A number the Ledger doesn't give them: CONTEST."
     text: "Strikers' families have been travelling on other people's numbers. Every bearer from Kessmoor is looked up by name at the terminal before anything is recorded. If the Ledger gives them another number, tie the booklet's number to the Ledger's and CONTEST."
     lookup: { district: kessmoor }
-    memo: { author: Central Registry, date: 26.III.388 }
+    memo: { author: Central Registry, date: 25.III.388 }
 
   - id: notice.lodging
     from: 26

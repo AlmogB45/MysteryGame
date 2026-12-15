@@ -215,6 +215,19 @@ petitionerLines:
       - "It came loose. I glued it back in myself, nice and straight. Is that not allowed? Nobody said."
       - "A friend of a friend changed it for me. A better photograph, he said. It's still me. It's more me."
       - "It fell out on the tram. I stuck it back with paste. The stamp's a bit off, I know, but it's me."
+    demand-missing:
+      - "Nobody told me about any certificate till I was at the front. I'm not going back to the end of that queue."
+      - "I was going to get one. Tomorrow. Today I need the permit."
+    demand-expired:
+      - "It's only a little out of date. The doctor's the same, the fever's the same, I'm the same."
+      - "They don't give new ones out at the Mission unless you're dying, and if you're dying you don't need one."
+    demand-other:
+      - "It's my sister's. Same family, same house, same fever or no fever. What difference does a name make?"
+      - "My brother had his done. I thought one would do for the both of us."
+    borrowed-number:
+      - "A man at the Lamb and Flag lent it me. He said the number had a clean record. Cleaner than mine."
+      - "My cousin's number. He's working away. He said I could use it while he's gone."
+      - "Everybody in our street does it. You look up one of us, you look up all of us."
     unsealed-permit:
       - They said they'd run out of wax at the office. The man said it would do.
       - No seal? He just signed it and pushed it back. I said thank you.
@@ -336,5 +349,15 @@ petitionerLines:
       - "He'll want his booklet back, and all."
     photo-resealed REJECT:
       - "It's my face. It's my own face."
+    demand-missing REJECT:
+      - "Back to the end of the queue, then. Back to the Mission. Back here."
+    demand-expired REJECT:
+      - "A week out. One week."
+    demand-other REJECT:
+      - "She'll laugh at me. She said it wouldn't work."
+    borrowed-number REJECT:
+      - "He said nobody ever looks."
+    notice-tray REFER:
+      - "Upstairs? I only want to move house."
     prov-district REJECT:
       - "Two ounces. That's all it was."

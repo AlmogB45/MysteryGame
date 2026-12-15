@@ -295,7 +295,7 @@ loupe reads it), weighted up with `photo-other`; lines for each. *Notices:* ever
 (loader-checked) and a stamp on its slip and wall card; new mechanics `demand` (Health Certificate, Letter of
 Engagement, Lodging Certificate, handed over at ASK; `demand-missing/-expired/-other`), `tray` (`notice-tray`, REFER)
 and `lookup` (`borrowed-number`); recording without the ASK or the look-up is a mistake (`Shift.noticeSkipped`);
-eight new notices (days 3–4, 5, 9–10, 16–17, 22–23, 25–26, 26–27, 33–34); the generator draws 40% of a notice day's
+eight new notices (days 3–4, 5, 9–10, 16–17, 22–23, 24–25, 26–27, 33–34); the generator draws 40% of a notice day's
 permits from the people it is about (`noticeFocus`) and a third of their refusals for it (`noticeFault`). The solver,
 the permit bot and the thread tests know it all. *Help:* a "?" on the desk's counter (today's notices; "And this
 one?" — is a notice about the bearer); at night, tonight's lead. The gun's prompt is 4.2 s (6.5 relaxed), was 3.

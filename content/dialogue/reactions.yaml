@@ -183,6 +183,22 @@ reactions:
       funny: ["Paste and a steady hand. I thought I'd done a lovely job."]
       angry: ["It's MY face. You've just said it's my face!"]
       sad: ["It fell out. That's all. Things fall out."]
+    demand-missing:
+      funny: ["A certificate. For being healthy. I'll get one for being tall while I'm at it."]
+      angry: ["Nobody SAID! There's no sign! How was I to know?"]
+      sad: ["I queued since six. I'll queue again tomorrow, I suppose."]
+    demand-expired:
+      funny: ["It was in date when I set out. It's a long queue."]
+      angry: ["One week! The fever doesn't care what day it is!"]
+      sad: ["I couldn't afford the doctor twice."]
+    demand-other:
+      funny: ["We do look very alike. On paper."]
+      angry: ["It's the same family! The same blood!"]
+      sad: ["It was hers. I thought it might stretch."]
+    borrowed-number:
+      funny: ["Well. It was a very good number while it lasted."]
+      angry: ["Who looks things UP? Nobody looks things up!"]
+      sad: ["I haven't a number of my own that works. Not any more."]
     unsealed-permit:
       funny: ["They ran out of wax. They'll run out of me next."]
       angry: ["The office forgot its own seal and I'M the one sent back."]
