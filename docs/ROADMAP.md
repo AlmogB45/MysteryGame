@@ -267,7 +267,7 @@ Design: docs/ROUND16.md, docs/STORY_BIBLE.md.
 ## P17 — Round 17 (the thread and the pen; cases with more in them; the Lawbook on one page; the wall; instruments; trouble at the window)
 Design: docs/ROUND17.md.
 - [x] Phase 1: the thread as string (pins, tags, magnet, drag to tie, pull a pin out); the pen in the hand, its circle on the paper, the slip as a short card beside it
-- [ ] Phase 2: typos in every entry; forgeries crude and careful, against the specimen; booklets from districts on no map
-- [ ] Phase 3: the Laws on one spread; plain notices; the office wall board
-- [ ] Phase 4: instruments (the loupe, the reagent) and forgeries only they show
+- [x] Phase 2: typos in every entry; forgeries crude and careful, against the specimen; booklets from districts on no map
+- [x] Phase 3: the Laws on one spread; plain notices; the office wall board
+- [x] Phase 4: instruments (the loupe, the reagent) and forgeries only they show
 - [ ] Phase 5: the Dog Licence; reactions with consequences (the gun, the shutter, the guards; ink, snatching, a faint)

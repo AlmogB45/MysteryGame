@@ -11,7 +11,7 @@ import { addDays, compareDates, formatOfficial, parseOfficial, type GameDate } f
 import type { LedgerRecord, Population } from '../population/types';
 import type { RuleParams } from '../rules/rules';
 import { difference } from './compare';
-import type { Case, Doc, FormCode, Issue, Stamp } from './types';
+import type { Case, Doc, FormCode, ForgeryKind, Issue, Stamp } from './types';
 import { barApplies, onMap, PLACE_ATTRS, prefixOf, prefixOfDistrict } from './handbook';
 import { boundaryExplained, underAge, visitTooLong } from './permits';
 
@@ -288,6 +288,13 @@ export function analyzeCase(c: Pick<Case, 'form' | 'docs' | 'people' | 'petition
 
   // --- form-specific checks
   if (req) formChecks(form, req, c, ctx, issues);
+  // Round 17: a forger's customer, asked, says where the paper came from (the nephew, the man with a briefcase);
+  // a band a shade off its colour is also shown by the key to the permits' colours on the office board.
+  for (const i of issues)
+    if (i.kind === 'forged') {
+      if (c.petitioner) i.sources = [...(i.sources ?? []), 'face'];
+      if (req?.forgery?.kind === 'band-shade') i.sources = [...(i.sources ?? []), 'notice'];
+    }
 
   return decide(form, issues, params);
 }
@@ -471,6 +478,13 @@ function permitChecks(form: FormCode, permit: Doc, docs: Doc[], ctx: AnalysisCon
   const altered = pageOf('altered');
   if (altered.length && permit.overwritten)
     for (const [k, under] of Object.entries(permit.overwritten)) issues.push({ kind: 'altered', severity: 'substantive', refs: [`${permit.id}.${k}`, ...altered], text: `The permit's ${k} is written over (${under} beneath): void if altered.`, wrong: `${permit.id}.${k}`, truth: null, sources: [...altered, permit.id] });
+  // Round 17 (D-086, D-088): a forged paper, shown by the specimen in Forms, or by the loupe, or by the reagent.
+  if (permit.forgery) {
+    const k = permit.forgery.kind;
+    const pages = k === 'microprint' ? pageOf('microprint') : k === 'ink' ? pageOf('ink') : pageOf('forgery');
+    const wrong = k === 'ink' && permit.forgery.field ? `${permit.id}.${permit.forgery.field}` : `${permit.id}._form`;
+    if (pages.length) issues.push({ kind: 'forged', severity: 'substantive', refs: [wrong, ...pages], text: FORGERY_TEXT[k], wrong, alsoWrong: wrong.endsWith('._form') ? [] : [`${permit.id}._form`], truth: null, sources: [...pages, ...(k === 'microprint' || k === 'ink' ? [] : rule)] });
+  }
   const voidPage = pageOf('void');
   if (voidPage.length && permit.voided) issues.push({ kind: 'void', severity: 'substantive', refs: [`${permit.id}._form`, ...voidPage], text: 'Under the violet bulb the permit reads VOID: its office cancelled it.', wrong: `${permit.id}._form`, truth: null, sources: [...voidPage, permit.id] });
   const outlast = pageOf('outlast');
@@ -511,6 +525,15 @@ function permitChecks(form: FormCode, permit: Doc, docs: Doc[], ctx: AnalysisCon
       // A property sale (Round 16, Law 7): the seller as the Ledger has them, the witness, the date.
       const deed = docs.find((d) => d.type === 'deed');
       const page = rulesWhere(ctx, (r) => r.check === 'deed');
+      // Round 17: the registration copies the deed; a slip in the copy is corrected from the deed.
+      if (deed)
+        for (const k of ['seller', 'propertyAddress'] as const) {
+          const a = (permit.values[k] ?? '').trim(),
+            b = (deed.values[k] ?? '').trim();
+          const d = a && b ? difference(k, a, b) : 'same';
+          if (d === 'same') continue;
+          issues.push({ kind: d === 'clerical' ? 'clerical' : 'identity', severity: d === 'clerical' ? 'clerical' : 'substantive', refs: [`${permit.id}.${k}`, `${deed.id}.${k}`], text: `The registration's ${k === 'seller' ? 'seller' : 'property'} is "${a}"; the deed has "${b}".`, wrong: `${permit.id}.${k}`, truth: b, truthAttr: k, sources: [deed.id] });
+        }
       if (!deed || !page.length) break;
       const standing = sellerStanding(ctx, deed.values.seller ?? '', deed.values.propertyAddress ?? '');
       if (standing === 'unknown')
@@ -537,6 +560,20 @@ function permitChecks(form: FormCode, permit: Doc, docs: Doc[], ctx: AnalysisCon
     }
   }
 }
+
+/** What a forgery is, in the analyzer's words (Round 17). */
+const FORGERY_TEXT: Record<ForgeryKind, string> = {
+  crayon: 'The permit is drawn in crayon.',
+  'very-official': "The permit calls itself VERY OFFICIAL. The Hall's do not.",
+  beermat: 'The permit is printed on a beer mat from the Lamb and Flag.',
+  duck: 'Where the emblem should be, there is a duck.',
+  'header-typo': "The printed heading is spelt wrong: not the Hall's stock.",
+  'band-shade': "The band is not the permit's colour: not the Hall's stock.",
+  'wrong-emblem': "The emblem is another permit's: not the Hall's stock.",
+  typeface: "The entries are typed on another machine than the Hall's.",
+  microprint: "Under the loupe the border's microprint is wrong: not the Hall's stock.",
+  ink: "Under the reagent an entry bleeds brown: washed out and written again.",
+};
 
 /** Reunion Registry: is the person above the person recorded dead below? Same given name, same birth. */
 function analyzeReunion(c: Pick<Case, 'docs' | 'people'>, issues: Issue[]): Analysis {

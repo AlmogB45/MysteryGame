@@ -46,6 +46,13 @@ export interface Doc {
   photoKey?: string;
   /** A counterfeit seal (wrong lettering, one ring). */
   sealForged?: boolean;
+  /**
+   * Round 17 (D-086): the paper itself is false. Crude kinds anyone can see (a crayon drawing, VERY OFFICIAL, a beer
+   * mat, a duck for an emblem); careful kinds only a comparison with the specimen shows (a letter wrong in the
+   * heading, the band a shade off, another permit's emblem, the wrong typewriter); invisible kinds only an instrument
+   * shows (the loupe's microprint, the reagent's ink).
+   */
+  forgery?: { kind: ForgeryKind; header?: string; /** The entry washed out and written again (the reagent's kind). */ field?: string };
   /** Free-text body (letters, memos, statements). */
   body?: string;
   /** Hidden layers. */
@@ -60,7 +67,9 @@ export interface Doc {
   /** Round 16: what the clerk has looked up at the terminal for this paper this case (`seller`). */
   checked?: string[];
   /** Which lights the clerk has held this paper under, this case (Round 14; not saved). */
-  lit?: ('lamp' | 'uv')[];
+  lit?: ('lamp' | 'uv' | 'loupe')[];
+  /** Round 17: entries the reagent has been dropped on (the ink test answers only for them). */
+  tested?: string[];
   /** Carbon impression recoverable by scrubbing. */
   carbon?: string;
   ink?: 'pilcher' | 'verdigris' | 'pencil';
@@ -80,6 +89,10 @@ export interface Doc {
   beatOn?: 'arrive' | 'hand';
   imageOverlay?: { text: string; x: number; y: number; size: number; face: string; color: string }[];
 }
+
+export type ForgeryKind = 'crayon' | 'very-official' | 'beermat' | 'duck' | 'header-typo' | 'band-shade' | 'wrong-emblem' | 'typeface' | 'microprint' | 'ink';
+export const CRUDE_FORGERIES: ForgeryKind[] = ['crayon', 'very-official', 'beermat', 'duck'];
+export const CAREFUL_FORGERIES: ForgeryKind[] = ['header-typo', 'band-shade', 'wrong-emblem', 'typeface'];
 
 export type IssueKind =
   | 'clerical'
@@ -124,7 +137,8 @@ export type IssueKind =
   | 'deed-unknown'
   | 'deed-not-owner'
   | 'deed-unwitnessed'
-  | 'deed-postdated';
+  | 'deed-postdated'
+  | 'forged';
 
 export type Severity = 'clerical' | 'substantive' | 'restricted';
 

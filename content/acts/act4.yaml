@@ -46,7 +46,7 @@ days:
       paper: The Corrow Standard
       headline: CLOSED RECORDS "TO BE STREAMLINED"
       sub: Q files to be sealed at the counter
-    unlock: [seal]
+    unlock: [seal, reagent]
     shiftIntro: oske.d25
     procedural: 7
     cases:

@@ -198,6 +198,8 @@ describe('the one-thread route (the last of the hints)', () => {
       const shift = g.startShift();
       for (const c of shift.queue) {
         if (c.authored || acceptedActions(c).length !== 1 || acceptedActions(c)[0] !== 'CONTEST' || !contestable(c)[0]) continue;
+        // (Round 17: a fault only an instrument shows (VOID, the loupe's microprint, the reagent's ink) has no thread until it is used.)
+        if (c.docs.some((d) => d.voided || d.forgery?.kind === 'microprint' || d.forgery?.kind === 'ink')) continue;
         shift.index = shift.queue.indexOf(c);
         n++;
         if (threadRoute(shift, c)) ok++;

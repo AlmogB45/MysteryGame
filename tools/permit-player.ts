@@ -8,7 +8,7 @@
  *      DISTRICT to the booklet's District);
  *   3. the permit's CONDITIONS are threaded to what they govern (the booklet's date of birth, the
  *      booklet's District, the card's UNTIL);
- *   4. both expiries to the calendar; the photograph to the face; the permit's seal to the seals page
+ *   4. the permit's heading to the specimen page (Round 17: is it the Hall's stock?); both expiries to the calendar; the photograph to the face; the permit's seal to the seals page
  *      (from the day it is in force); places to the map; Ledger numbers to the prefix table; dates of
  *      birth to every sanction in force; the "every permit with a booklet" page to the permit;
  *   5. if a thread disagrees (and isn't explained), CONTEST — choosing the permit's end wherever the
@@ -96,7 +96,17 @@ for (let s = 0; s < seeds; s++) {
           shift.query({ name: deed.values.seller ?? '' });
           for (const r of rules.filter((r) => r.check === 'deed')) for (const k of ['seller', 'witness', 'deedDate']) pairs.push([{ kind: 'rule', ruleId: r.id }, F(deed.id, k)]);
           if (book) pairs.push([F(deed.id, 'name'), F(book.id, 'name')]);
+          // Round 17: the registration copies the deed's seller and property.
+          for (const k of ['seller', 'propertyAddress']) pairs.push([F(permit.id, k), F(deed.id, k)]);
         }
+        // Round 17: the permit laid beside its specimen (the heading tied to the page on the Hall's stock).
+        for (const r of rules.filter((r) => r.check === 'forgery')) pairs.push([{ kind: 'rule', ruleId: r.id }, F(permit.id, '_form')]);
+        // Round 17 (D-088): the loupe over the permit, then its heading to the microprint page; a drop of reagent on
+        // each entry that matters, then each to the ink page.
+        if (g.hasTool('loupe')) shift.light(permit.id, 'loupe');
+        for (const r of rules.filter((r) => r.check === 'microprint')) pairs.push([{ kind: 'rule', ruleId: r.id }, F(permit.id, '_form')]);
+        if (g.hasTool('reagent')) for (const k of ['name', 'expiry', 'birth']) if (permit.values[k] !== undefined) shift.drop(permit.id, k);
+        for (const r of rules.filter((r) => r.check === 'ink')) for (const k of ['name', 'expiry', 'birth']) if (permit.values[k] !== undefined) pairs.push([{ kind: 'rule', ruleId: r.id }, F(permit.id, k)]);
         // Round 14: every permit under the lamp and the violet bulb, then tied to the pages about what they show;
         // its VALID UNTIL to the page on outlasting the booklet; where it goes to any notice that closes a district.
         if (g.hasTool('magnifier')) shift.light(permit.id, 'lamp');

@@ -6,6 +6,8 @@ rules:
     from: 1
     section: Anselbury
     title: The map of Anselbury
+    chip: "the Map"
+    law: 3
     short: Every place on a paper is on this map.
     text: |
       The public map (Revision 11) shows seven districts: Corrow, Saltmere, Kessmoor, Fennick, Hallow Junction, Varrow and Ostrel. A district on a paper that is not on this map is not a district. CONTESTED.
@@ -16,6 +18,8 @@ rules:
     from: 1
     section: Anselbury
     title: Ledger prefixes
+    chip: "the letters"
+    law: 4
     short: A Ledger number begins with the letters of the district that issued it.
     text: |
       CR Corrow · SM Saltmere · KM Kessmoor · FN Fennick · HJ Hallow Junction · VR Varrow · OS Ostrel.
@@ -28,7 +32,7 @@ rules:
     pin: COAL ORDER
     section: Restrictions
     title: The Coal Order
-    short: No one born 350–369 may move out of Kessmoor.
+    short: "Nobody born 350–369 may move out of Kessmoor. CONTEST their Residence Permit."
     text: For the winter, a Residence Permit out of Kessmoor is closed to anyone born between 350 and 369. The pits need every pair of hands. CONTESTED — cross-reference the date of birth with this page.
     memo: { author: Ministry of Provision, date: 7.III.388 }
     bar: { form: RP, born: [350, 369], district: kessmoor }
@@ -39,7 +43,7 @@ rules:
     pin: ELDERS' DOLE
     section: Restrictions
     title: The Elders' Dole
-    short: Fennick holders born before 340 draw the Dole, not a Provision Permit.
+    short: "A Fennick bearer born before 340 gets no Provision Permit (they draw the Dole). CONTEST it."
     text: Since the requisition, Fennick's elders draw the Elders' Dole at the depot. A Provision Permit is not granted to a Fennick holder born before 340. CONTESTED — cross-reference the date of birth with this page.
     memo: { author: Ministry of Provision, date: 12.III.388 }
     bar: { form: PP, born: [0, 339], district: fennick }

@@ -26,6 +26,7 @@ rules:
     from: 3
     section: Papers
     title: Photographs
+    chip: "the photograph"
     short: "The photograph must be of the person at the window."
     text: An Identity Booklet whose photograph is not of the person at the window is CONTESTED, whatever else it says. Thread the photograph to the face in front of you.
 
@@ -34,6 +35,7 @@ rules:
     from: 9
     section: Papers
     title: The Registry seal
+    chip: "the seal"
     short: "A Registry seal is two red rings lettered SEAL."
     text: |
       The Registry seal is two red rings with SEAL lettered across them. A single ring, a brown ring, or anything else lettered there is not the Registry's.
@@ -70,6 +72,7 @@ rules:
     from: 1
     section: Papers
     title: In date
+    chip: "in date"
     short: "Booklets and permits must be in date today."
     text: Identity booklets and permits must be valid on the day of application. Check the calendar, or the date on the request. An expired paper is CONTESTED with today's date.
     cite: { attr: expiry, value: today }
@@ -104,6 +107,7 @@ rules:
     from: 4
     section: Papers
     title: Void if altered
+    chip: "written over (lamp)"
     short: "A figure written over makes a permit void. Look under the lamp."
     text: |
       Ink laid on ink sits heavier; under the lamp the figure beneath shows. Hold the permit under the lamp, then tie that entry to this page: CONTESTED.
@@ -115,6 +119,7 @@ rules:
     from: 8
     section: Papers
     title: No permit outlasts its booklet
+    chip: "not past its booklet"
     short: "A permit may not run past the bearer's booklet."
     text: |
       A permit whose VALID UNTIL falls after the booklet's was issued in error. Tie its VALID UNTIL to this page: CONTESTED. (A booklet already out of date goes to the calendar instead.)
@@ -125,6 +130,7 @@ rules:
     from: 17
     section: Papers
     title: VOID in violet ink
+    chip: "VOID (violet)"
     short: "Cancelled permits are stamped VOID in ink only the UV bulb shows."
     text: |
       A cancelled permit is stamped VOID in ink that shows only under the violet bulb. Look at every permit under it; if it reads VOID, tie the permit's heading to this page: CONTESTED.
@@ -137,7 +143,7 @@ rules:
     until: 23
     section: Restrictions
     title: "Board of Health: Varrow closed"
-    short: "No Residence or Visitation Permit INTO Varrow while the notice stands."
+    short: "Nobody may move to or visit Varrow. A permit TO or VISITING Varrow: CONTEST it."
     text: |
       By order of the Board of Health, until further notice. Out of Varrow is recorded as usual. There is no cause for alarm. Deaths in Varrow are registered by the Board, and the remains are not released. Tie TO or VISITING to this notice. Into Varrow: CONTESTED.
     check: closed
@@ -151,7 +157,7 @@ rules:
     section: The Ledger
     lore: true
     title: "The strike: no current till noon"
-    short: "The terminal is dark till noon. The counter works by lamplight."
+    short: "No terminal until noon: work from the papers and the booklet."
     text: |
       The coal strike has reached the Customs House: the generator is started at noon and not before. Until then the desk is lit by its own lamp and the terminal is dark.
       The Recording Act is not suspended for want of a light. Anything that needs the Ledger can wait for noon, or go in the tray.
@@ -164,7 +170,7 @@ rules:
     section: Papers
     forms: [PP]
     title: The census drive (Provision Permits)
-    short: "HOUSEHOLD must be the persons the census counted at the address."
+    short: "HOUSEHOLD on a Provision Permit must be the number the census counted. If not, CONTEST."
     text: |
       While the census is taken, a Provision Permit comes with the enumerator's Census Return for the bearer's address. Rations are drawn for the household the census counted: HOUSEHOLD on the permit must be the Persons counted on the return.
       A permit for more (or fewer) is CONTESTED, with the return's figure. Thread HOUSEHOLD to Persons counted.
@@ -370,6 +376,6 @@ rules:
     until: 30
     section: Papers
     title: Saltmere booklets (flood)
-    short: "Saltmere booklets up to thirty days out of date are still current."
+    short: "A Saltmere booklet up to 30 days out of date still counts as in date."
     text: "By order of the Central Registry, after the Saltmere flood: an identity booklet issued in Saltmere may be up to thirty days past its expiry date and is to be treated as current. Do not contest it. Booklets more than thirty days out of date are expired as usual."
     graceExpiry: { district: saltmere, days: 30 }

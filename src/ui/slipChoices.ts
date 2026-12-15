@@ -18,11 +18,11 @@ type Family = 'name' | 'date' | 'ledgerNo' | 'address' | 'district' | 'revision'
 function familyOf(attr: string): Family {
   // "Recorded as" / "Correct entry" hold whatever is being corrected: a name, a date, a number.
   if (attr === 'recordedAs' || attr === 'correctValue') return 'record';
-  if (['name', 'fatherName', 'motherName', 'given', 'belowName'].includes(attr)) return 'name';
+  if (['name', 'fatherName', 'motherName', 'given', 'belowName', 'seller', 'witness'].includes(attr)) return 'name';
   if (attr === 'office') return 'office';
   if (['birth', 'deathDate', 'expiry', 'issued', 'formDate', 'ceremonyDate'].includes(attr)) return 'date';
   if (attr === 'ledgerNo' || attr === 'cardNo') return 'ledgerNo';
-  if (attr === 'address' || attr === 'newAddress') return 'address';
+  if (attr === 'address' || attr === 'newAddress' || attr === 'propertyAddress') return 'address';
   if (['district', 'newDistrict', 'permitDistrict', 'birthDistrict'].includes(attr)) return 'district';
   if (attr === 'revision') return 'revision';
   // A household's size (the census drive): one count against another.
@@ -170,6 +170,8 @@ export function relevantSources(sim: Game, shift: Shift, field: string, limit = 
     if (same) scored.push({ c: { label: docTitle(sim, d), value: d.id }, s: d.type === 'ledger_extract' ? 65 : d.type === 'id_booklet' ? 62 : 60 });
   }
   if (attr === '_photo' && shift.current?.petitioner) scored.push({ c: { label: 'The person at the window', value: 'face' }, s: 90 });
+  // (Round 17: asked, a forger's customer says where the paper came from.)
+  if (attr === '_form' && shift.current?.petitioner) scored.push({ c: { label: 'The person at the window (asked)', value: 'face' }, s: 40 });
   if (attr === 'expiry') scored.push({ c: { label: 'The wall calendar', value: 'calendar' }, s: 55 });
   for (const r of sim.rules()) if (pageBears(r, attr, form, doc, key)) scored.push({ c: { label: `Handbook: ${r.title}`, value: `rule:${r.id}` }, s: r.check || r.bar || r.permit ? 52 : 45 });
   const seen = new Set<string | null>();

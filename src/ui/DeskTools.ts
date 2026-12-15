@@ -18,7 +18,7 @@ import { cardToDoc } from './FicheView';
 import { docId } from '../sim/cases/docs';
 import type { XRef } from '../sim/cases/crossref';
 
-export type ToolMode = 'lamp' | 'uv' | null;
+export type ToolMode = 'lamp' | 'uv' | 'loupe' | 'reagent' | null;
 
 export interface DeskHost extends BaseScene {
   sim: Game;
@@ -35,7 +35,9 @@ export interface DeskHost extends BaseScene {
   threading(): boolean;
   coach: Coach;
   /** The paper under the lamp or the UV bulb (Round 14). */
-  lightDoc(docId: string, mode: 'lamp' | 'uv'): void;
+  lightDoc(docId: string, mode: 'lamp' | 'uv' | 'loupe'): void;
+  /** Round 17: an instrument taken up puts the thread and the pen down. */
+  putDownHands(): void;
 }
 
 export class DeskTools {
@@ -43,6 +45,11 @@ export class DeskTools {
   private light: Phaser.GameObjects.Image | null = null;
   private uvShade: Phaser.GameObjects.Rectangle | null = null;
   private capsule: Phaser.GameObjects.Image | null = null;
+  /** Round 17: the loupe's lens and what it reads; the reagent's dropper. */
+  private lens: Phaser.GameObjects.Graphics | null = null;
+  private readout: Phaser.GameObjects.Container | null = null;
+  private readKey = '';
+  private dropper: Phaser.GameObjects.Graphics | null = null;
   private carbonProgress = new Map<string, number>();
   private lastMinute = -1;
 
@@ -54,6 +61,8 @@ export class DeskTools {
     const K = services.settings.keys;
     kb?.on(`keydown-${K.lamp}`, () => this.lampAvailable() && !h.hasOverlay() && this.cycleLamp());
     kb?.on(`keydown-${K.notebook}`, () => !h.hasOverlay() && this.openNotebook());
+    kb?.on(`keydown-${K.loupe}`, () => h.sim.hasTool('loupe') && !h.hasOverlay() && this.toggle('loupe'));
+    kb?.on(`keydown-${K.reagent}`, () => h.sim.hasTool('reagent') && !h.hasOverlay() && this.toggle('reagent'));
     h.input.on('pointermove', (p: Phaser.Input.Pointer) => this.move(p));
   }
 
@@ -71,10 +80,38 @@ export class DeskTools {
     this.set(next);
   }
 
+  /** An instrument taken up, or put down if it was in the hand. */
+  toggle(m: 'loupe' | 'reagent'): void {
+    this.set(this.mode === m ? null : m);
+  }
+
   set(m: ToolMode): void {
     const h = this.host;
     this.off();
+    if (m === 'loupe' || m === 'reagent') h.putDownHands();
     this.mode = m;
+    if (m === 'loupe') {
+      // A watchmaker's loupe: a brass ring and a disc of glass, held over the paper.
+      const g = h.add.graphics().setDepth(8500);
+      g.fillStyle(0xd8e8f0, 0.12).fillCircle(0, 0, 15);
+      g.lineStyle(3, PAL.brass, 1).strokeCircle(0, 0, 16);
+      g.lineStyle(1, 0x6a4a1a, 1).strokeCircle(0, 0, 17.5);
+      g.fillStyle(0xffffff, 0.35).fillEllipse(-6, -7, 8, 4);
+      this.lens = g;
+      services.audio.sfx('sfx.loupe', { volume: 0.5 });
+    } else if (m === 'reagent') {
+      // Stores' dropper: a glass tube, a black bulb, a bead of reagent at its tip.
+      const g = h.add.graphics().setDepth(8500);
+      g.fillStyle(0x000000, 0.2).fillRect(3, -24, 4, 22);
+      g.fillStyle(0xc8d8e0, 0.9).fillRect(0, -22, 3, 18);
+      g.fillStyle(0x8ab0c0, 0.9).fillRect(0.5, -10, 2, 6);
+      g.fillStyle(0x1a1a1e, 1).fillRoundedRect(-1.5, -32, 6, 11, 2);
+      g.fillStyle(0xc8d8e0, 1).fillTriangle(0, -4, 3, -4, 1.5, 0);
+      g.fillStyle(0x6a9ab0, 1).fillCircle(1.5, 0.5, 1);
+      this.dropper = g;
+      services.audio.sfx('sfx.dropper', { volume: 0.3, rate: 1.3 });
+      h.input.setDefaultCursor('none');
+    }
     if (m === 'lamp') {
       this.light = h.add.image(0, 0, 'fx.lens').setDepth(8500).setAlpha(0.9);
       services.audio.sfx('sfx.match', { volume: 0.25, rate: 1.6 });
@@ -94,6 +131,14 @@ export class DeskTools {
     this.light = null;
     this.uvShade?.destroy();
     this.uvShade = null;
+    this.lens?.destroy();
+    this.lens = null;
+    this.readout?.destroy();
+    this.readout = null;
+    this.readKey = '';
+    if (this.dropper) this.host.input.setDefaultCursor('default');
+    this.dropper?.destroy();
+    this.dropper = null;
     for (const v of h.docViewsList()) {
       v.showLayer('magnifier', false);
       v.showLayer('uv', false);
@@ -103,6 +148,8 @@ export class DeskTools {
 
   private move(p: Phaser.Input.Pointer): void {
     const h = this.host;
+    if (this.dropper) this.dropper.setPosition(Math.round(p.worldX), Math.round(p.worldY));
+    if (this.lens) return this.moveLoupe(p);
     if (!this.light) return;
     this.light.setPosition(p.worldX, p.worldY);
     if (this.mode === 'uv') {
@@ -128,6 +175,39 @@ export class DeskTools {
       }
     }
     if (top?.hasLayer('magnifier') && top.doc.entities?.length) h.sim.noteDoc(top.doc);
+  }
+
+  /** The loupe over a paper: its microprint, read out large under the lens (Round 17). */
+  private moveLoupe(p: Phaser.Input.Pointer): void {
+    const h = this.host;
+    this.lens!.setPosition(Math.round(p.worldX), Math.round(p.worldY));
+    const top = h.topDocAt(p.worldX, p.worldY);
+    const words = top && !top.folded ? top.microprint() : null;
+    if (top && words) h.lightDoc(top.doc.id, 'loupe');
+    const key = words ? `${top!.doc.id}` : '';
+    if (key !== this.readKey) {
+      this.readKey = key;
+      this.readout?.destroy();
+      this.readout = null;
+      if (words) {
+        const c = h.add.container(0, 0).setDepth(8501);
+        const t = h.txt(0, 0, words, { face: 'label', size: 6, color: 0x2a2e3a });
+        const w = Math.ceil(t.width) + 10,
+          hh = Math.ceil(t.height) + 6;
+        t.setPosition(-w / 2 + 5, 3);
+        const g = h.add.graphics();
+        g.fillStyle(0x000000, 0.3).fillRect(-w / 2 + 2, 2, w, hh);
+        g.fillStyle(0xf4ecd8, 1).fillRect(-w / 2, 0, w, hh);
+        g.lineStyle(1, PAL.brass, 1).strokeRect(-w / 2 + 0.5, 0.5, w - 1, hh - 1);
+        c.add([g, t]);
+        c.setSize(w, hh);
+        this.readout = c;
+      }
+    }
+    if (this.readout) {
+      const w = this.readout.width;
+      this.readout.setPosition(Math.round(Phaser.Math.Clamp(p.worldX, w / 2 + 4, 636 - w / 2)), Math.round(Math.min(p.worldY + 22, 340)));
+    }
   }
 
   // ------------------------------------------------------------------ the pocket notebook

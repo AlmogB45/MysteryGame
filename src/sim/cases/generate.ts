@@ -9,7 +9,7 @@ import type { Content } from '../../content/loader';
 import { analyzeCase, districtName, FORM_DOC, BOUNDARY_380, requestDoc, type AnalysisContext } from './analyze';
 import { birthCert, docId, idBooklet, portraitFor, remembranceFile, signatureOf } from './docs';
 import { farDate, misspell, nudgeDate, transposeDigits } from './compare';
-import type { Case, CaseEffects, Doc, FormCode, Petitioner, Stamp } from './types';
+import { CAREFUL_FORGERIES, CRUDE_FORGERIES, type Case, type CaseEffects, type Doc, type FormCode, type Petitioner, type Stamp } from './types';
 import type { Personality, Vignette } from '../../content/schemas';
 import { TUNING } from '../tuning';
 import { render, type TemplateContext } from '../../content/template';
@@ -18,7 +18,40 @@ import { onMap, withPrefix } from './handbook';
 import { ageOn, isPermitForm, PERMIT_DOC, PERMIT_FROM_DAY, PERMIT_FORMS, type PermitForm } from './permits';
 
 /** Towns a forger or a careless clerk writes that are on no map of Anselbury (some of them nearly are). */
-const UNMAPPED_PLACES = ['Marrowby', 'Hollin Cross', 'Pellam', 'Stour End', 'Brackwater', 'Saltmere Reach', 'Ostrelford', 'Kessmoor Vale', 'Fennick Fen'];
+// Round 17: names that sound like Anselbury and are on no map of it (a booklet from nowhere is the common case now).
+const UNMAPPED_PLACES = ['Marrowby', 'Hollin Cross', 'Pellam', 'Stour End', 'Brackwater', 'Saltmere Reach', 'Ostrelford', 'Kessmoor Vale', 'Fennick Fen', 'Westmoor', 'Corrowby', 'Saltmarsh', 'Upper Fennick', 'Kessford', 'Varrowdale', 'Hallowmere', 'Northgate', 'Lower Varrow', 'Gullhaven'];
+
+/** A real district's name misspelt so that, as written, it is on no map (Round 17: "Corow", "Fenick"). */
+function misspellPlace(rng: Rng, content: Content, name: string): string | null {
+  for (let k = 0; k < 12; k++) {
+    const t = misspell(rng, name);
+    if (t !== name && !onMap(content, t)) return t;
+  }
+  return null;
+}
+
+/** A printed heading with one letter wrong: a forger's careful copy (RESIDENSE PERMIT). */
+function misspellHeader(rng: Rng, header: string): string {
+  const words = header.split(' ');
+  const i = words.reduce((best, w, k) => (w.length > (words[best] ?? '').length ? k : best), 0);
+  const w = words[i] ?? header;
+  const title = w.charAt(0) + w.slice(1).toLowerCase();
+  let t = misspell(rng, title);
+  for (let k = 0; k < 6 && t.toLowerCase() === title.toLowerCase(); k++) t = misspell(rng, title);
+  words[i] = t.toUpperCase();
+  return words.join(' ');
+}
+
+/** An address copied with one letter dropped from the street's name (12 Pale Stret). */
+function misspellAddress(rng: Rng, address: string): string {
+  const m = /^(\S+\s+)(.+)$/.exec(address);
+  const head = m ? m[1]! : '';
+  const street = m ? m[2]! : address;
+  if (street.length < 4) return address;
+  const i = rng.int(1, street.length - 2);
+  if (street[i] === ' ') return address;
+  return head + street.slice(0, i) + street.slice(i + 1);
+}
 
 export interface GenOptions {
   form?: FormCode;
@@ -90,8 +123,8 @@ const ERROR_FROM_DAY: Record<string, number> = { 'photo-other': 3, 'forged-seal'
 const PERMIT_WEIGHTS: [PermitForm, number][] = [['RP', 30], ['WP', 26], ['VP', 24], ['PP', 20], ['DR', 14]];
 const PERMIT_OUTCOMES: [Stamp, number][] = [['APPROVE', 32], ['AMEND', 22], ['REJECT', 38], ['REFER', 8]];
 const PERMIT_COMMON: Record<'AMEND' | 'REJECT' | 'REFER', string[]> = {
-  AMEND: ['permit-name', 'permit-ledgerNo', 'permit-birth', 'permit-prefix'],
-  REJECT: ['expired-id', 'permit-expired', 'permit-other-person', 'photo-other', 'unsealed-permit', 'forged-seal', 'unknown-place', 'missing-id', 'altered', 'outlasts', 'void'],
+  AMEND: ['permit-name', 'permit-ledgerNo', 'permit-birth', 'permit-prefix', 'deed-seller-typo', 'deed-address-typo'],
+  REJECT: ['expired-id', 'permit-expired', 'permit-other-person', 'photo-other', 'unsealed-permit', 'forged-seal', 'unknown-place', 'missing-id', 'altered', 'outlasts', 'void', 'place-typo', 'forged-crude', 'forged-careful', 'forged-invisible'],
   REFER: ['qclass-id'],
 };
 /** Each permit's own condition broken (picked about half the time a permit is refused, so its rule matters). */
@@ -106,7 +139,16 @@ const PERMIT_ERROR_FROM_DAY: Record<string, number> = {
   'unsealed-permit': 4,
   'missing-id': 4,
   'forged-seal': 9,
-  'unknown-place': 7,
+  // Round 17 (D-086): booklets from districts on no map from the second day; a district misspelt from the third;
+  // forgeries a child could spot from the second day, careful ones from the fifth; slips in a deed's copy.
+  'unknown-place': 2,
+  'place-typo': 3,
+  'forged-crude': 2,
+  'forged-careful': 5,
+  // Round 17 (D-088): forgeries no eye can see, once the instrument that shows them is on the desk.
+  'forged-invisible': 9,
+  'deed-seller-typo': 10,
+  'deed-address-typo': 10,
   barred: 6,
   // Round 13: a visit to someone the Ledger has closed (the host looked up at the terminal).
   'host-dead': 16,
@@ -122,6 +164,8 @@ const PERMIT_ERROR_FROM_DAY: Record<string, number> = {
   'deed-unwitnessed': 10,
   'deed-postdated': 10,
 };
+/** How often a fault is drawn from its pool, against 1 for the rest (Round 17, D-086). */
+const ERROR_WEIGHT: Record<string, number> = { 'unknown-place': 4, 'place-typo': 3.5, 'forged-crude': 3.5, 'forged-careful': 4, 'forged-invisible': 3, 'deed-seller-typo': 2, 'deed-address-typo': 2 };
 const TRADES: [string, string][] = [
   ['Pit hand', 'Kessmoor Colliery'],
   ['Docker', 'Saltmere Docks'],
@@ -658,9 +702,9 @@ export class CaseGenerator {
       // Day 1 is gentle: nobody is sent to the tray but the one Oske shows you.
       if (outcome === 'REFER' && day < 2 && !opts.outcome) outcome = 'REJECT';
       const rules = this.ctx().rules;
-      const shown = (e: string) => (e === 'barred' ? rules.some((r) => r.bar?.form === form) : e === 'unknown-place' ? rules.some((r) => r.check === 'map') : e === 'permit-prefix' ? rules.some((r) => r.check === 'prefix') : e === 'host-dead' ? rules.some((r) => r.refer.includes('hostDead')) : e === 'altered' ? rules.some((r) => r.check === 'altered') : e === 'void' ? rules.some((r) => r.check === 'void') : e === 'outlasts' ? rules.some((r) => r.check === 'outlast') : e === 'quarantine' ? rules.some((r) => r.check === 'closed') : e.startsWith('deed-') ? rules.some((r) => r.check === 'deed') : true);
+      const shown = (e: string) => (e === 'barred' ? rules.some((r) => r.bar?.form === form) : e === 'unknown-place' ? rules.some((r) => r.check === 'map') : e === 'permit-prefix' ? rules.some((r) => r.check === 'prefix') : e === 'host-dead' ? rules.some((r) => r.refer.includes('hostDead')) : e === 'altered' ? rules.some((r) => r.check === 'altered') : e === 'void' ? rules.some((r) => r.check === 'void') : e === 'outlasts' ? rules.some((r) => r.check === 'outlast') : e === 'quarantine' ? rules.some((r) => r.check === 'closed') : e.startsWith('deed-') ? rules.some((r) => r.check === 'deed') : e === 'place-typo' ? rules.some((r) => r.check === 'map') : e === 'forged-invisible' ? rules.some((r) => r.check === 'microprint' || r.check === 'ink') : e.startsWith('forged-') && e !== 'forged-seal' ? rules.some((r) => r.check === 'forgery') : true);
       // A vignette says who comes (their age, their sex): no fault that would send someone else instead.
-      const fits = (e: string) => !((e === 'underage' && opts.age && opts.age[0] >= this.ctx().params.workMin) || (e === 'barred' && (opts.age || opts.sex)) || ((e === 'res-from' || e === 'prov-district') && opts.values?.from) || ((e === 'altered' || e === 'outlasts') && form === 'VP') || (e === 'quarantine' && (opts.values?.to || opts.values?.visiting)) || (e === 'altered' && opts.values?.expiry));
+      const fits = (e: string) => !((e === 'underage' && opts.age && opts.age[0] >= this.ctx().params.workMin) || (e === 'barred' && (opts.age || opts.sex)) || ((e === 'res-from' || e === 'prov-district') && opts.values?.from) || ((e === 'altered' || e === 'outlasts') && form === 'VP') || (e === 'quarantine' && (opts.values?.to || opts.values?.visiting)) || (e === 'altered' && opts.values?.expiry) || (e.startsWith('deed-') && form !== 'DR') || (e === 'place-typo' && form === 'WP') || (e === 'place-typo' && form === 'DR'));
       const open = (e: string) => (day >= (PERMIT_ERROR_FROM_DAY[e] ?? 0) && shown(e) && fits(e)) || opts.error === e;
       let error: string | null = opts.error ?? null;
       if (!error && outcome !== 'APPROVE') {
@@ -669,7 +713,8 @@ export class CaseGenerator {
         const common = (PERMIT_COMMON[outcome as 'AMEND' | 'REJECT' | 'REFER'] ?? []).filter(open);
         const pool = own.length && (rng.chance(0.5) || !common.length) ? own : common;
         if (!pool.length) continue;
-        error = rng.pick(pool);
+        // Round 17: the faults that make the booklet's Map and the specimens matter come more often.
+        error = rng.weighted(pool, (e) => ERROR_WEIGHT[e] ?? 1);
       }
       const mark = this.sink.mark();
       try {
@@ -948,9 +993,58 @@ export class CaseGenerator {
         // real place keeps it (the fault goes on the booklet instead).
         if ((opts.values?.to && !onMap(this.content, opts.values.to)) || (opts.values?.visiting && !onMap(this.content, opts.values.visiting))) break;
         const place = rng.pick(UNMAPPED_PLACES.filter((p) => !onMap(this.content, p)));
-        if (form === 'RP' && !opts.values?.to && rng.chance(0.5)) values.to = place;
-        else if (form === 'VP' && !opts.values?.visiting && rng.chance(0.5)) values.visiting = place;
-        else idDoc.values.district = place;
+        // Round 17: mostly the booklet itself, from a district that is on no map (its permit copies it).
+        if (form === 'RP' && !opts.values?.to && rng.chance(0.25)) values.to = place;
+        else if (form === 'VP' && !opts.values?.visiting && rng.chance(0.25)) values.visiting = place;
+        else {
+          idDoc.values.district = place;
+          if (form === 'RP' && !opts.values?.from) values.from = place;
+          if (form === 'PP') values.district = place;
+        }
+        break;
+      }
+      case 'place-typo': {
+        // Round 17: a real district, misspelt ("Corow", "Fenick"): not on the Map as written; the booklet or the
+        // Map gives the right spelling.
+        const slips: string[] = [];
+        if (form === 'RP') slips.push(...(opts.values?.from ? [] : ['from']), ...(opts.values?.to ? [] : ['to']));
+        if (form === 'VP' && !opts.values?.visiting) slips.push('visiting');
+        if (form === 'PP') slips.push('district');
+        if (!slips.length) return null;
+        const key = rng.pick(slips);
+        const typo = misspellPlace(rng, this.content, values[key] ?? '');
+        if (!typo) return null;
+        values[key] = typo;
+        break;
+      }
+      case 'forged-crude':
+      case 'forged-careful': {
+        // Round 17: the paper itself is false (crude: anyone can see it; careful: against the specimen).
+        const kind = rng.pick(error === 'forged-crude' ? CRUDE_FORGERIES : CAREFUL_FORGERIES);
+        const header = this.content.docTypeById.get(PERMIT_DOC[form])?.header ?? '';
+        permit.forgery = { kind, ...(kind === 'header-typo' ? { header: misspellHeader(rng, header) } : kind === 'very-official' ? { header: `VERY OFFICIAL ${header}` } : {}) };
+        break;
+      }
+      case 'forged-invisible': {
+        // Round 17: a good forgery. The loupe's microprint, or (once Stores issue the reagent) an entry washed and rewritten.
+        const pages = this.ctx().rules;
+        const ink = pages.some((r) => r.check === 'ink') && (!pages.some((r) => r.check === 'microprint') || rng.chance(0.5));
+        if (ink) permit.forgery = { kind: 'ink', field: rng.pick(['name', 'expiry', 'birth'].filter((k) => values[k] !== undefined)) };
+        else permit.forgery = { kind: 'microprint' };
+        break;
+      }
+      case 'deed-seller-typo':
+        // Round 17: the registration copies the deed, and copies the seller's name wrong.
+        if (!deed) return null;
+        values.seller = misspell(rng, values.seller ?? '');
+        break;
+      case 'deed-address-typo': {
+        if (!deed) return null;
+        const a = values.propertyAddress ?? '';
+        const m = /^(\d+)(.*)$/.exec(a);
+        // A house number one off, or a letter out in the street.
+        values.propertyAddress = m && rng.chance(0.5) ? `${Number(m[1]) + rng.pick([-1, 1, 10])}${m[2]}`.replace(/^0/, '1') : misspellAddress(rng, a);
+        if (values.propertyAddress === a) return null;
         break;
       }
       case 'missing-id':

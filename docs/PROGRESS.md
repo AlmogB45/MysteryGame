@@ -252,6 +252,23 @@ the paper, under papers on top); the slip opens as a short card beside the circl
 the proofs and values that bear on that entry (`relevantSources`/`relevantValues` in `slipChoices.ts`; "more…"
 for the old full list); when complete, CONTESTED glints on the rack (no longer put in the hand). New sounds:
 pencil, pen take/put (and, for later phases, shutter, alarm bell, glass, ink, revolver, tear, loupe, dropper).
+**Phases 2–4 done** (D-086–D-088). *Cases:* more kinds of slip (a dropped letter; the year's figures swapped); a
+district misspelt on a permit (`place-typo`, from day 3: not on the Map as written); a deed copied wrong onto the
+registration (`deed-seller-typo`, `deed-address-typo`); booklets from districts on no map from day 2, mostly on the
+booklet itself (`unknown-place`, new plausible names); forgeries (`Doc.forgery`, `src/ui/forgery.ts`): crude from day 2
+(crayon, VERY OFFICIAL, a Lamb and Flag beer mat, a duck for an emblem), careful from day 5 (heading misspelt, band a
+shade off, another permit's emblem, the wrong typewriter), proved against the specimen (`core.specimen`, Law 5, or the
+permit's own page in Forms, which now shows its specimen card) and by the bearer asked; the new faults are weighted up
+(`ERROR_WEIGHT`, ~13% of cases). *The booklet:* the Laws chapter is one spread — eight laws, a plain sentence each,
+"not a fault" lines, ⇄ buttons for each clause in force (`chip:` on a rule, `lawRole()`); permit pages moved to Forms;
+the eight laws and every notice reworded plainly. *The wall:* each notice in force is a slip on the desk (doc type
+`notice`, planned by `StoryDirector.noticeDocs`); drag a notice, the circular or a memo up onto the office wall to pin
+it (`src/ui/WallBoard.ts`: a cork strip on the wainscot; click it for the wall close up, ⇄ from a notice, TAKE DOWN);
+pins are flags `wall:<docId>`; the auto-pinned red cards on the tally board are gone. *Instruments:* the loupe (day 9,
+M; the band's microprint read out under the lens) and the reagent (day 25, R; a drop on an entry: blue-black, or a
+brown bleed where it was washed and rewritten) with their Law 5 pages (`core.microprint`, `core.ink`) and a
+`forged-invisible` fault each answers (`Shift.light(…, 'loupe')`, `Shift.drop`); DRAWER/TIDY and LOUPE/REAGENT share
+rows; the last hint names the instrument. The permit bot plays them all (419/419 EXACT over 3 seeds). 289 unit.
 
 ## Exact next step (optional — nothing is broken)
 0. Mobile: play it on the real iPhone and iPad (frame rate, Safari's bars, the soft keyboard, the feel of the pinch), away from home it is at https://almogb45.github.io/MysteryGame/ after `npm run deploy:pages` (docs/MOBILE.md §4).

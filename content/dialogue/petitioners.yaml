@@ -207,6 +207,33 @@ petitionerLines:
     unknown-place:
       - That's where it was done. The man at the market wrote it. I've never been, I'll be honest.
       - It's a real place. It's near somewhere. My aunt's from there, or near there.
+      - "Westmoor? It's — it's past Kessmoor. Up a bit. You'd not have heard of it, it's very quiet."
+      - "The man who did my booklet said it was a new district. He said they'd put it on the map soon."
+      - "I'm from there. I've always been from there. Where else would I be from?"
+    place-typo:
+      - "Is it spelt wrong? I didn't write it. The clerk in the district office wrote it and he had a cold."
+      - "One letter. It's the same place. Everyone knows where I mean."
+      - "I can't spell it myself, to be honest. I've never had to. I just live there."
+    forged-crude:
+      - "My nephew made it. He's eleven. He's very good at drawing, everyone says so."
+      - "The office was shut, so I did my own. I copied it off my neighbour's. Mostly."
+      - "A man in the Lamb and Flag did it on the back of a mat. He said they never look at the back."
+      - "It's official. It says so. In big letters. Look: VERY OFFICIAL."
+      - "That's not a duck. That's a — it's an emblem. It's a sort of house. With a beak."
+    forged-careful:
+      - "It came from the district office. Well, from a man outside the district office. He had a briefcase."
+      - "Three crowns that cost. The man said the Hall itself couldn't tell the difference."
+      - "It's the same as everyone's. Isn't it? It looks the same as everyone's."
+    forged-invisible:
+      - "It's as good as the Hall's. Better. The man said not even the Hall could tell."
+      - "Genuine. I watched them print it. Well. I watched a man print it, in a back room. On a proper press."
+      - "Five crowns, that cost. You don't pay five crowns for a bad one."
+    deed-seller-typo:
+      - "The registry clerk wrote the name. I just paid him. Is it wrong?"
+      - "That's his name. Near enough. He wrote it himself, on the deed. Look at the deed."
+    deed-address-typo:
+      - "It's the house with the green door. The number's on the deed. Whoever wrote that one can't count."
+      - "I know which house it is. I've the keys. The clerk copied it wrong, that's all."
     missing-id:
       - My booklet's with the landlord. He keeps them till the rent's paid.
       - I didn't know I needed it. The permit's the important thing, isn't it?
@@ -275,6 +302,11 @@ petitionerLines:
       - "I'll ask for fourteen days, then. And then I'll ask for fourteen more."
     forged-seal REJECT:
       - "A crown. That was a whole crown."
+    forged-crude REJECT:
+      - "He'll be ever so upset. He worked on that all Sunday."
+      - "Fair enough. I'll tell my nephew to practise his lettering."
+    forged-careful REJECT:
+      - "Three crowns. Three. I'll be having a word with a man with a briefcase."
     photo-other REJECT:
       - "She'd have wanted me to have it. It's no good to her now."
     prov-district REJECT:

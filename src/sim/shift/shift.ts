@@ -273,7 +273,7 @@ export class Shift {
    * The clerk held a paper on the desk under the lamp or the UV bulb (Round 14): the Handbook's pages about
    * what those lights show (void if altered, VOID in violet ink) can now be tied to it.
    */
-  light(docId: string, mode: 'lamp' | 'uv'): void {
+  light(docId: string, mode: 'lamp' | 'uv' | 'loupe'): void {
     const d = this.deskDocs().find((x) => x.id === docId);
     if (!d) return;
     const lit = (d.lit ??= []);
@@ -282,6 +282,21 @@ export class Shift {
       if (mode === 'lamp' && d.overwritten && Object.keys(d.overwritten).length) this.game.bus.emit('doc.revealed', { docId, what: 'overwritten' });
       if (mode === 'uv' && d.voided) this.game.bus.emit('doc.revealed', { docId, what: 'void' });
     }
+  }
+
+  /**
+   * Round 17 (D-088): a drop of Stores' reagent on an entry. The Hall's ink goes blue-black; a forger's (the entry
+   * washed out and written again) bleeds brown. Returns which, and marks the entry tested (the ink page answers then).
+   */
+  drop(docId: string, field: string): 'hall' | 'bleeds' | null {
+    const d = this.deskDocs().find((x) => x.id === docId);
+    if (!d || field.startsWith('_') || d.values[field] === undefined) return null;
+    const t = (d.tested ??= []);
+    if (!t.includes(field)) {
+      t.push(field);
+      this.tick(1);
+    }
+    return d.forgery?.kind === 'ink' && d.forgery.field === field ? 'bleeds' : 'hall';
   }
 
   currentThreads(): Thread[] {

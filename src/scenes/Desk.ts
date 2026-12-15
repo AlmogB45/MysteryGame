@@ -50,6 +50,7 @@ import { Coach } from '../ui/Coach';
 import { pickValues, pickSources, labelOfRef, relevantSources, relevantValues } from '../ui/slipChoices';
 import { drawDashed, drawGhostPin, drawPart, drawPin, drawString, ThreadTags, type ThreadMark } from '../ui/string';
 import { SlipCard } from '../ui/SlipCard';
+import { WallStrip, WallView, overWall, type WallItem } from '../ui/WallBoard';
 
 type DeskState = 'intro' | 'idle' | 'arriving' | 'serving' | 'leaving' | 'closing' | 'report';
 
@@ -95,6 +96,7 @@ export class DeskScene extends BaseScene implements DeskHost {
   // the thread (always in hand) and the pen (out only to circle one entry)
   private pen = false;
   private modeButtons = new Map<string, UIButton>();
+  private shownMode: string | null = null;
   private threadStart: XRef | null = null;
   /** The red thread taken up (COMPARE): entries take pins only then. */
   private comparing = false;
@@ -213,6 +215,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.rackStamps.clear();
     this.mech = null;
     this.modeButtons.clear();
+    this.shownMode = null;
     this.hintsShown.clear();
     this.bounceCount = 0;
     this.partialCount = 0;
@@ -225,6 +228,8 @@ export class DeskScene extends BaseScene implements DeskHost {
     this.add.image(0, 144, 'desk.surface').setOrigin(0, 0);
     this.coach = new Coach(this, false);
     this.buildBooth();
+    // Round 17: the office wall, where the clerk pins what he wants in sight.
+    this.wall = new WallStrip(this, () => this.openWallView());
     this.buildDesk();
     this.buildStamps();
     this.buildInput();
@@ -241,8 +246,16 @@ export class DeskScene extends BaseScene implements DeskHost {
     // Whatever came up the tube overnight is waiting in the basket.
     this.tools.tick(this.shift.clock);
     // Papers left on the desk for today.
+    let notices = 0;
     this.shift.plan.deskDocs.forEach((d, i) => {
       if (!this.shift.references.get('')?.some((r) => r.id === d.id)) this.shift.receive(d, true);
+      // On the wall already (Round 17): it stays up there, not on the desk.
+      if (this.onWall(d.id)) return;
+      // A notice slip: folded on the mat above the circular, its heading showing, waiting to be read and pinned.
+      if (d.type === 'notice') {
+        this.placeDoc({ ...d, reference: true, persistent: true }, 404, 300 - 16 * notices++, false).fold(true, false);
+        return;
+      }
       // The day's circular comes folded, on the mat at the right, out of the way of the day's papers (Round 14).
       if (d.type === 'circular') this.placeDoc({ ...d, reference: true, persistent: true }, 404, 316, false).fold(true, false);
       // A letter for Oske (Round 16): on the mat right of the permit, where nothing else lands, waiting to go up to him.
@@ -252,6 +265,7 @@ export class DeskScene extends BaseScene implements DeskHost {
       } else this.placeDoc({ ...d, reference: true, persistent: true }, 156 + i * 150, 150 + i * 12, false);
     });
 
+    this.refreshWall();
     services.audio.stop('music', 1500);
     services.audio.ambience('ambience.office', { fadeMs: 1200 });
     this.fadeIn(600);
@@ -306,23 +320,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     });
     if (revs) fitLabel(this.txt(549, 23 + permits.length * 7, revs, { face: 'type', size: 5, color: PAL.ink, lineSpacing: 0 }), 37, revLines * 6 + 1);
     if (!permits.length && !revs) this.txt(567, 22, '—', { face: 'label', size: 5, color: PAL.inkFaded, align: 'center' }).setOrigin(0.5, 0);
-    // The day's notices (Round 16), each a red card pinned on the board: under the forms card, then under the tally.
-    const pins = this.sim.rules().filter((x) => x.pin);
-    // (Both under the tally, clear of the forms card, which grows a row with every permit.)
-    const spots: [number, number][] = [[506, 44], [506, 61]];
-    for (const [i, r] of pins.slice(0, spots.length).entries()) {
-      const [px, y] = spots[i]!;
-      ng.fillStyle(0x000000, 0.22).fillRect(px + 2, y + 2, 38, 15);
-      ng.fillStyle(0xf2e6d0, 1).fillRect(px, y, 38, 15);
-      ng.lineStyle(1, PAL.stampRed, 1).strokeRect(px + 0.5, y + 0.5, 37, 14);
-      ng.fillStyle(PAL.stampRed, 1).fillCircle(px + 19, y, 1.8);
-      const nt = this.txt(px + 2, y + 2, '', { face: 'label', size: 5, color: PAL.stampRed, lineSpacing: 0 });
-      fitWrapped(nt, (r.pin ?? '').toUpperCase(), { x: px + 2, y: y + 1.5, w: 34, h: 12 }, 0.55);
-      nt.setText((r.pin ?? '').toUpperCase());
-      const z = this.add.zone(px, y, 38, 15).setOrigin(0, 0).setInteractive({ useHandCursor: true });
-      const more = pins.length > spots.length ? ` (and ${pins.length - spots.length} more in the booklet's Notices)` : '';
-      z.on('pointerup', () => toast(this, `${r.title}: ${r.short ?? ''}${more}`, 'info', 150));
-    }
+    // (Round 17: the day's notices are papers now, pinned by the clerk on the office wall: WallBoard.)
     const nz = this.add.zone(546, 18, 42, cardH).setOrigin(0, 0).setInteractive({ useHandCursor: true });
     nz.on('pointerup', () => toast(this, `Permits in force: ${permits.map((f) => services.content.docTypeById.get(PERMIT_DOC[f])?.title).join(', ')}.${revs ? ` Forms today: ${revs.replace(/\n/g, ' · ')}.` : ''}`, 'info', 150));
     this.coach.anchor('quota', 504, 14, 86, 50);
@@ -381,8 +379,17 @@ export class DeskScene extends BaseScene implements DeskHost {
     // The pen comes out when a contest needs it; the red thread has its own spool (COMPARE).
     tool('lamp', 252, `LAMP${keyHint(K.lamp)}`, () => this.tools.cycleLamp(), true);
     tool('notebook', 266, `NOTEBOOK${keyHint(K.notebook)}`, () => this.tools.openNotebook(), true);
-    tool('drawer', 280, 'DRAWER', () => this.tools.openDrawer(), true);
-    tool('tidy', 294, `TIDY${keyHint(K.tidy)}`, () => this.tidy(), true);
+    // (Round 17: DRAWER and TIDY share a row; the instruments have the next.)
+    const half = (id: string, x: number, y: number, label: string, fn: () => void, show = true) => {
+      const b = this.button(x, y, label, fn, { w: 36, h: 13, size: 5, face: 'label', bg: PAL.woodDark, bgHover: PAL.wood, border: PAL.brass, textColor: PAL.paperLight });
+      b.container.setVisible(show);
+      this.modeButtons.set(id, b);
+      this.coach.anchor(id, x - 2, y - 2, 40, 17);
+    };
+    half('drawer', 10, 280, 'DRAWER', () => this.tools.openDrawer());
+    half('tidy', 48, 280, `TIDY${keyHint(K.tidy)}`, () => this.tidy());
+    half('loupe', 10, 294, `LOUPE${keyHint(K.loupe)}`, () => this.tools.toggle('loupe'), this.sim.hasTool('loupe'));
+    half('reagent', 48, 294, `REAGENT${keyHint(K.reagent)}`, () => this.tools.toggle('reagent'), this.sim.hasTool('reagent'));
     this.buildSpool();
     this.coach.anchor('thread', 148, 146, 336, 212);
     this.coach.anchor('pen', 148, 146, 336, 212);
@@ -1016,6 +1023,8 @@ export class DeskScene extends BaseScene implements DeskHost {
       }
       // A letter for Oske dropped in his tray (Round 16): delivered, unread.
       if (v.doc.type === 'tray_letter' && TRAY.contains(p.worldX, p.worldY)) return this.deliverLetter(v);
+      // Round 17: a notice, the circular, a memo let go on the office wall: pinned there.
+      if (this.pinnable(v.doc) && overWall(p.worldX, p.worldY)) return this.pinToWall(v);
       services.audio.sfx('sfx.paper_slide', { volume: 0.25 });
       // The request dropped in Oske's tray: not mine to decide.
       if (this.isRequest(v) && TRAY.contains(p.worldX, p.worldY) && this.deskState === 'serving') this.toTray();
@@ -1026,7 +1035,14 @@ export class DeskScene extends BaseScene implements DeskHost {
       this.threadPress = null;
       if (this.dragMoved || this.held || this.pressing || p.rightButtonReleased() || v.folded) return;
       // A letter for Oske, picked up and looked at (Round 16).
-      if (v.doc.type === 'tray_letter' && !this.pen && !this.comparing && !this.hasOverlay()) return this.examineLetter(v);
+      if (v.doc.type === 'tray_letter' && !this.pen && !this.comparing && !this.hasOverlay() && this.tools.mode !== 'reagent') return this.examineLetter(v);
+      // The reagent in the hand (Round 17): a drop on the entry clicked.
+      if (this.tools.mode === 'reagent') {
+        const lr = this.local(v, p.worldX, p.worldY);
+        const fr = v.fieldAt(lr.x, lr.y);
+        if (fr) this.dropReagent(v, fr);
+        return;
+      }
       const l = this.local(v, p.worldX, p.worldY);
       const f = v.fieldAt(l.x, l.y);
       const dragged = !!press && Math.hypot(p.worldX - press.x, p.worldY - press.y) > 6;
@@ -1707,6 +1723,99 @@ export class DeskScene extends BaseScene implements DeskHost {
     });
   }
 
+  // ------------------------------------------------------------------ Round 17: the office wall (D-087)
+
+  private wall!: WallStrip;
+
+  private onWall(id: string): boolean {
+    return !!this.sim.state.flags[`wall:${id}`];
+  }
+
+  /** The day's own papers (notices, the circular, memos) can go up on the wall; a petitioner's cannot. */
+  private pinnable(d: Doc): boolean {
+    return d.type !== 'tray_letter' && this.shift.plan.deskDocs.some((x) => x.id === d.id);
+  }
+
+  private wallItems(): WallItem[] {
+    return this.shift.plan.deskDocs
+      .filter((d) => this.onWall(d.id))
+      .sort((a, b) => Number(this.sim.state.flags[`wall:${a.id}`]) - Number(this.sim.state.flags[`wall:${b.id}`]))
+      .map((d) => {
+        const ruleId = d.type === 'notice' ? d.id.replace(/^notice-/, '') : undefined;
+        const r = ruleId ? services.content.ruleById.get(ruleId) : undefined;
+        return { id: d.id, title: this.sim.text(d.title ?? docType(services.content, d)?.title ?? 'Paper'), body: this.sim.text(d.body ?? ''), notice: d.type === 'notice', ...(r && (r.check || r.bar) ? { ruleId: r.id } : {}) };
+      });
+  }
+
+  private refreshWall(): void {
+    this.wall?.set(this.wallItems());
+  }
+
+  /** A paper let go on the wall: it goes up, pinned. It stays there for as long as it is the day's (a notice, while it stands). */
+  private pinToWall(v: DocumentView): void {
+    this.sim.setFlag(`wall:${v.doc.id}`, this.time.now);
+    this.docViews.delete(v.doc.id);
+    this.tweens.add({ targets: v, x: 430, y: 96, scale: 0.2, alpha: 0, duration: 260, ease: 'Quad.easeIn', onComplete: () => v.destroy() });
+    services.audio.sfx('sfx.note_pin', { volume: 0.6 });
+    this.time.delayedCall(240, () => this.refreshWall());
+    if (this.wallTips++ < 1) toast(this, 'Pinned on the wall. Click the wall to read what is up there.', 'info', 150);
+  }
+
+  private wallTips = 0;
+
+  private openWallView(): void {
+    if (this.overlay || this.held) return;
+    const view = new WallView(this, this.wallItems(), {
+      canCrossRef: this.sim.hasTool('crossref') && this.deskState === 'serving',
+      onCrossRef: (id) => {
+        if (this.threadStart?.kind === 'rule') this.letGo();
+        this.threadEnd({ kind: 'rule', ruleId: id });
+      },
+      onTakeDown: (id) => {
+        delete this.sim.state.flags[`wall:${id}`];
+        const d = this.shift.plan.deskDocs.find((x) => x.id === id);
+        if (d && !this.docViews.has(id)) this.placeDoc({ ...d, reference: true, persistent: true }, 404, 280, false);
+        services.audio.sfx('sfx.paper', { volume: 0.5 });
+        this.refreshWall();
+      },
+      onClose: () => (this.overlay = null),
+    });
+    this.overlay = view;
+  }
+
+  /** Test hooks: what is on the wall; pin a paper by id. */
+  testWall(): string[] {
+    return this.wallItems().map((i) => i.id);
+  }
+
+  testPinToWall(id: string): boolean {
+    const v = this.docViews.get(id);
+    if (!v || !this.pinnable(v.doc)) return false;
+    this.pinToWall(v);
+    return true;
+  }
+
+  /** Round 17: an instrument taken up — the thread and the pen are put down, a stamp back in the rack. */
+  putDownHands(): void {
+    if (this.held) this.dropStamp();
+    if (this.comparing) this.setCompare(false, true);
+    if (this.pen) this.setPen(false);
+  }
+
+  /** A drop of Stores' reagent on an entry (Round 17, D-088). */
+  private dropReagent(v: DocumentView, field: string): void {
+    if (!this.caseOpen()) return;
+    const res = this.shift.drop(v.doc.id, field);
+    if (!res) {
+      toast(this, 'The reagent is for an entry written in ink.', 'info', 120);
+      return;
+    }
+    v.addStain(field, res);
+    services.audio.sfx('sfx.dropper', { volume: 0.5, rate: res === 'bleeds' ? 0.85 : 1 });
+    toast(this, res === 'bleeds' ? 'It bleeds brown. That entry was written in later.' : "Blue-black: the Hall's ink.", res === 'bleeds' ? 'bad' : 'info', 140);
+    this.updateClock();
+  }
+
   /** A letter for Oske dropped in his tray (Round 16): delivered, unread. */
   private deliverLetter(v: DocumentView): void {
     this.sim.trayLetter(v.doc.id.replace(/^tray-/, ''), 'delivered');
@@ -1748,7 +1857,7 @@ export class DeskScene extends BaseScene implements DeskHost {
     // The reading tag goes with its paper.
     if (this.readKey && (!this.docViews.has(this.readKey.split('.')[0] as string) || this.hasOverlay() || this.held || this.deskState !== 'serving')) this.showReadTag(null, null, 0, 0);
     // …and changes with the thread (pin it / tie it here / pull it out).
-    else if (this.readTag && !this.readKey.endsWith(`|${this.threadStart ? refKey(this.threadStart) : ''}|${this.pen}|${this.comparing}`)) {
+    else if (this.readTag && !this.readKey.endsWith(`|${this.threadStart ? refKey(this.threadStart) : ''}|${this.pen}|${this.comparing}|${this.tools.mode}`)) {
       const p = this.input.activePointer;
       this.hoverFields(p.worldX, p.worldY);
     }
@@ -1955,7 +2064,7 @@ export class DeskScene extends BaseScene implements DeskHost {
       this.readKey = '';
       return;
     }
-    const state = `${key}|${this.threadStart ? refKey(this.threadStart) : ''}|${this.pen}|${this.comparing}`;
+    const state = `${key}|${this.threadStart ? refKey(this.threadStart) : ''}|${this.pen}|${this.comparing}|${this.tools.mode}`;
     if (state !== this.readKey) {
       this.readKey = state;
       this.readTag?.destroy();
@@ -1965,7 +2074,7 @@ export class DeskScene extends BaseScene implements DeskHost {
       const special: Record<string, string> = { _seal: v.doc.sealed === false ? 'no seal' : 'the seal', _photo: 'the photograph', _cond: v.docType?.condition?.text ?? '', _form: 'the whole paper', _rev: `Rev. ${v.doc.revision ?? 1}`, _sig: 'the signature' };
       const value = field.startsWith('_') ? (special[field] ?? '') : (v.doc.values[field] ?? '');
       const start = this.threadStart;
-      const action = keyed(this.pen ? 'click: circle it as the wrong entry' : !this.comparing ? '[key:thread]: compare it with another' : !start ? 'click: pin the thread here' : refKey(start) === key ? 'click: pull the pin out' : 'click: tie the thread here — do they agree?');
+      const action = keyed(this.tools.mode === 'reagent' ? 'click: a drop of reagent on it' : this.pen ? 'click: circle it as the wrong entry' : !this.comparing ? '[key:thread]: compare it with another' : !start ? 'click: pin the thread here' : refKey(start) === key ? 'click: pull the pin out' : 'click: tie the thread here — do they agree?');
       const c = this.add.container(0, 0).setDepth(7800);
       const t1 = this.txt(5, 3, (v.docType?.title ? `${v.docType.title} · ${label}` : label).toUpperCase(), { face: 'label', size: 4.5, color: PAL.inkSoft });
       const t2 = this.txt(5, 10, value || '—', { face: field === '_cond' ? 'ui' : 'type', size: field === '_cond' ? 7 : 9, color: PAL.ink, wrap: 200 });
@@ -2606,6 +2715,10 @@ export class DeskScene extends BaseScene implements DeskHost {
     if (tier === 1) this.oskeNote(keyed('A mismatch is only a mismatch. If it matters, pick up CONTESTED ([key:stampContest]) and say which end of your thread is wrong.'));
     else if (tier === 2) this.oskeNote('A contest carries a slip: which entry is wrong, what is true, and what proves it. A thread between the two gives you all three.');
     else {
+      // Round 17: a forgery only an instrument shows: the hint names the instrument first.
+      const forged = c.docs.find((d) => d.forgery?.kind === 'microprint' || d.forgery?.kind === 'ink');
+      const need = forged?.forgery?.kind === 'microprint' ? (forged.lit?.includes('loupe') ? null : 'Hold the loupe over the permit, along its band.') : forged?.forgery?.kind === 'ink' && !forged.tested?.includes(forged.forgery.field ?? '') ? 'Try a drop of the reagent on its entries, one by one.' : null;
+      if (need) return this.oskeNote(`${need} Some papers are only wrong where the eye can't go.`);
       // The last hint names the thread to pull, if one can show it; otherwise what to circle and cite.
       const route = threadRoute(this.shift, c, false);
       if (route) {
@@ -2862,6 +2975,14 @@ export class DeskScene extends BaseScene implements DeskHost {
     // The thread goes back in its box when the petitioner does.
     if (this.comparing && this.deskState !== 'serving') this.setCompare(false, true);
     this.drawThreads();
+    // The instrument in the hand shows on its button (Round 17).
+    const m = this.tools.mode;
+    if (m !== this.shownMode) {
+      this.shownMode = m;
+      this.modeButtons.get('lamp')?.setSelected(m === 'lamp' || m === 'uv');
+      this.modeButtons.get('loupe')?.setSelected(m === 'loupe');
+      this.modeButtons.get('reagent')?.setSelected(m === 'reagent');
+    }
     this.pollGamepad();
     this.tutorialCard?.setVisible(!this.coach.active);
     if (this.deskState === 'report' || this.deskState === 'intro' || this.deskState === 'closing') return;
@@ -3187,12 +3308,13 @@ export class DeskScene extends BaseScene implements DeskHost {
 
   // ------------------------------------------------------------------ DeskHost
 
-  lightDoc(docId: string, mode: 'lamp' | 'uv'): void {
+  lightDoc(docId: string, mode: 'lamp' | 'uv' | 'loupe'): void {
     if (!this.caseOpen()) return;
     const d = this.shift.deskDocs().find((x) => x.id === docId);
     const seen = !!d?.lit?.includes(mode);
     this.shift.light(docId, mode);
     if (!d || seen) return;
+    if (mode === 'loupe' && d.forgery?.kind === 'microprint') toast(this, "Under the loupe, the line along the band isn't what the Hall prints.", 'info', 170);
     // What the light shows, said once (Round 14).
     if (mode === 'lamp' && d.overwritten && Object.keys(d.overwritten).length) toast(this, 'Under the lamp: one figure written over another.', 'info', 170);
     if (mode === 'uv' && d.voided) toast(this, 'Under the violet light, across the permit: VOID.', 'info', 170);

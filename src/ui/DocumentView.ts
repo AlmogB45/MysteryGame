@@ -8,6 +8,7 @@ import Phaser from 'phaser';
 import type { BaseScene } from '../scenes/BaseScene';
 import type { DocType } from '../content/schemas';
 import type { Doc, StampMark, Stamp } from '../sim/cases/types';
+import { paintForgery, type ForgeryLook } from './forgery';
 import { PAL, hex, mix as mixColor } from './palette';
 import { makePortrait } from './portrait';
 import { getZoom } from '../app/viewport';
@@ -243,8 +244,10 @@ export class DocumentView extends Phaser.GameObjects.Container {
     const fade = t?.terminal ? 1 : rnd() < 0.25 ? 0.72 + rnd() * 0.15 : 1;
     const inkColor = d.ink === 'verdigris' ? PAL.verdigris : d.ink === 'pencil' ? PAL.inkSoft : this.hand() ? PAL.inkBlue : PAL.ink;
     const typeFace = d.typeface === 'vale' ? 'type' : t?.terminal ? 'terminal' : 'type';
+    // Round 17: a forged permit's differences, painted over its stock before anything is printed on it.
+    const look: ForgeryLook = d.forgery && t?.tint ? paintForgery(bs, (o) => this.addBody(o), d, d.type, parseInt(t.tint.slice(1), 16), this.dw, this.dh) : {};
     // Header + form code + revision
-    const headerText = d.title ?? t?.header ?? t?.title ?? '';
+    const headerText = look.header ?? d.title ?? t?.header ?? t?.title ?? '';
     // An open booklet has a spine down the middle: its heading goes half on each page, not across the fold.
     const spine = t?.stock === 'doc.id' && headerText.includes(' · ');
     const heads: [string, number, number][] = spine
@@ -259,7 +262,9 @@ export class DocumentView extends Phaser.GameObjects.Container {
     // A permit's band is its colour: the title sits in it, dark, clear of the emblem on the left.
     const tint = t?.tint ? parseInt(t.tint.slice(1), 16) : null;
     for (const [text, cx, room] of heads) {
-      const hdr = tint
+      const hdr = tint && look.face === 'hand'
+        ? bs.txt(cx + 6, 4, text, { face: 'hand', size: 8, color: look.ink ?? 0xf0e0c0, align: 'center' })
+        : tint
         ? bs.txt(cx + 6, 6, text.toUpperCase(), { face: 'label', size: 6.5, color: mixColor(tint, 0x000000, 0.45), align: 'center', fixedFace: false })
         : bs.txt(cx, t?.terminal ? 3 : spine ? 6 : 10, text.toUpperCase(), { face: 'label', size: 5, color: PAL.inkSoft, align: 'center', fixedFace: false });
       hdr.setOrigin(0.5, 0);
@@ -286,7 +291,7 @@ export class DocumentView extends Phaser.GameObjects.Container {
       this.addBody(label);
       const value = d.values[f.key] ?? '';
       const isSig = f.attr === 'signature';
-      const face = isSig || this.hand() ? 'hand' : typeFace;
+      const face = isSig || this.hand() || look.face === 'hand' ? 'hand' : look.face === 'ui' ? 'ui' : typeFace;
       const size = f.size ?? (face === 'hand' ? 7 : face === 'terminal' ? 8 : 6.5);
       // A Q in a booklet's Class is stamped in red: it is the one thing on the booklet that is not the clerk's.
       const isQ = f.attr === 'recordClass' && value.trim().toUpperCase() === 'Q';
@@ -294,7 +299,7 @@ export class DocumentView extends Phaser.GameObjects.Container {
       // Larger text settings make the labels taller too: the entry moves down with them.
       const below = (tint ? 7 : 6) + Math.round((services.settings.textScale - 1) * 3);
       const width = Math.min(f.w, this.dw - f.x - 3);
-      const vt = bs.txt(f.x, f.y + below, value, { face, size, color: isQ ? PAL.stampRed : face === 'terminal' ? PAL.ink : inkColor, bold: isQ, ...(f.lines > 1 ? { wrap: width, lineSpacing: 0 } : {}) });
+      const vt = bs.txt(f.x, f.y + below, value, { face, size, color: isQ ? PAL.stampRed : face === 'terminal' ? PAL.ink : (look.ink ?? inkColor), bold: isQ, ...(f.lines > 1 ? { wrap: width, lineSpacing: 0 } : {}) });
       // The entry fits its box and the paper (the right page of a booklet used to cut "Hallow Junction"); an
       // entry allowed more lines wraps onto them before it shrinks.
       fit(vt, width, (tint ? 10 : 12) + (f.lines - 1) * Math.round(size * services.settings.textScale * 1.15));
@@ -313,6 +318,13 @@ export class DocumentView extends Phaser.GameObjects.Container {
         this.addBody(ghost);
         this.hiddenLayers.push(ghost);
       }
+    }
+    // Round 17 (D-088): the microprint along a permit's band. To the eye a fine dotted rule; the loupe reads it.
+    if (tint) {
+      const mg = bs.add.graphics();
+      const dots = d.forgery?.kind === 'microprint' && this.microWords().startsWith('·');
+      for (let x = 6; x < this.dw - 6; x += dots ? 3 : 1.5) mg.fillStyle(mixColor(tint, PAL.black, 0.35), dots ? 0.55 : 0.4).fillRect(x, 20.2, dots ? 1 : 0.8, 0.7);
+      this.addBody(mg);
     }
     // A permit's own condition, printed along its foot under CONDITIONS. A thread from it checks it.
     if (t?.condition) {
@@ -345,7 +357,15 @@ export class DocumentView extends Phaser.GameObjects.Container {
     // Seal (or its absence)
     if (t?.seal) {
       const g = bs.add.graphics();
-      if (d.sealed !== false && d.sealForged) {
+      if (d.sealed !== false && look.seal) {
+        // A forger's own seal (Round 17): REAL, SEEL — one ring, the wrong colour.
+        g.lineStyle(1.25, look.seal.color, 0.8).strokeCircle(t.seal.x, t.seal.y, 10);
+        if (look.seal.rings === 2) g.lineStyle(1, look.seal.color, 0.5).strokeCircle(t.seal.x, t.seal.y, 7);
+        const st = bs.txt(t.seal.x, t.seal.y, look.seal.text, { face: look.face === 'hand' ? 'hand' : 'label', size: look.face === 'hand' ? 6 : 4, color: look.seal.color, align: 'center' });
+        st.setOrigin(0.5).setAlpha(0.85);
+        this.addBody(g);
+        this.addBody(st);
+      } else if (d.sealed !== false && d.sealForged) {
         // A counterfeit: one ring, browner, lettered wrong.
         g.lineStyle(1, 0x8a4a32, 0.75).strokeCircle(t.seal.x, t.seal.y, 10);
         const st = bs.txt(t.seal.x, t.seal.y, 'SEAI', { face: 'label', size: 4, color: 0x8a4a32, align: 'center' });
@@ -669,6 +689,47 @@ export class DocumentView extends Phaser.GameObjects.Container {
     g.lineStyle(1.5, color, 1).strokeRect(r.x + 0.5, r.y + 0.5, r.width - 1, r.height - 1);
     this.addBody(g);
     this.bs.tweens.add({ targets: g, alpha: 0, delay: 350, duration: services.settings.reducedMotion ? 1 : 650, onComplete: () => g.destroy() });
+  }
+
+  // ------------------------------------------------------------------ Round 17: what the instruments see (D-088)
+
+  /** The line of microprint along a permit's band, as the loupe reads it (null: not a permit). */
+  microprint(): string | null {
+    return this.docType?.tint ? this.microWords() : null;
+  }
+
+  private microWords(): string {
+    if (this.doc.forgery?.kind !== 'microprint') return 'HALL OF RECORDS · ANSELBURY · HALL OF RECORDS';
+    const forged = ['· · · · · · · · · · · · · · · · · · ·', 'HALL OF RECORS · ANSELBURY · HALL OF RECORS', 'HALL OF RECORDS · ANSELBURG · HALL OF RECORDS', 'HAIL OF RECORDS · ANSELBURY · HAIL OF RECORDS'];
+    return forged[(this.doc.id.length * 7 + this.doc.id.charCodeAt(this.doc.id.length - 1)) % forged.length]!;
+  }
+
+  /** A drop of reagent on an entry: blue-black where the ink is the Hall's; a brown bleed where it is not. */
+  addStain(field: string, kind: 'hall' | 'bleeds'): void {
+    const z = this.fieldZones.find((f) => f.field === field);
+    if (!z) return;
+    const vt = this.valueTexts.get(field);
+    const cx = vt ? Math.min(vt.x + vt.displayWidth + 4, z.rect.right - 4) : z.rect.right - 6,
+      cy = z.rect.centerY + 2;
+    const g = this.bs.add.graphics();
+    this.addBody(g);
+    const rnd = cosmeticRng(`${this.doc.id}:${field}:stain`);
+    const blobs = Array.from({ length: kind === 'bleeds' ? 7 : 3 }, () => ({ dx: (rnd() - 0.5) * 6, dy: (rnd() - 0.5) * 4, r: 0.6 + rnd() }));
+    const st = { k: services.settings.reducedMotion ? 1 : 0 };
+    const draw = () => {
+      g.clear();
+      if (kind === 'hall') {
+        g.fillStyle(0x1a2238, 0.75).fillCircle(cx, cy, 1.8 * st.k + 0.4);
+        g.lineStyle(0.75, 0x2a3a6a, 0.5 * st.k).strokeCircle(cx, cy, 2.8 * st.k);
+      } else {
+        for (const b of blobs) g.fillStyle(0x8a5a2a, 0.45).fillCircle(cx + b.dx * st.k, cy + b.dy * st.k, (b.r + 1.4) * st.k + 0.3);
+        g.fillStyle(0x6a3a1a, 0.6).fillCircle(cx, cy, 2.2 * st.k + 0.4);
+        // the bleed runs along the entry, under the letters
+        if (vt) g.fillStyle(0x8a5a2a, 0.18 * st.k).fillRect(vt.x - 1, vt.y + vt.displayHeight * 0.4, (vt.displayWidth + 2) * st.k, vt.displayHeight * 0.5);
+      }
+    };
+    draw();
+    if (st.k < 1) this.bs.tweens.add({ targets: st, k: 1, duration: kind === 'bleeds' ? 900 : 300, ease: 'Sine.easeOut', onUpdate: draw, onComplete: draw });
   }
 
   // ------------------------------------------------------------------ the pen's circle (Round 17, D-085)

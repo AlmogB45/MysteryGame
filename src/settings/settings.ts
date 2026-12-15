@@ -13,6 +13,9 @@ export interface KeyBindings {
   stampHeron: string;
   pen: string;
   lamp: string;
+  /** Round 17: the loupe (microprint) and the reagent (ink). */
+  loupe: string;
+  reagent: string;
   notebook: string;
   /** Send the request to Oske's tray. */
   tray: string;
@@ -64,6 +67,8 @@ export const DEFAULT_KEYS: KeyBindings = {
   stampHeron: 'THREE',
   pen: 'P',
   lamp: 'L',
+  loupe: 'M',
+  reagent: 'R',
   notebook: 'N',
   tray: 'O',
   question: 'Q',

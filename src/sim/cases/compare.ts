@@ -33,7 +33,8 @@ export function isAdjacentSwap(a: string, b: string): boolean {
 
 export type Difference = 'same' | 'clerical' | 'substantive';
 
-const NAME_ATTRS = new Set(['name', 'fatherName', 'motherName', 'recordedAs', 'correctValue']);
+// (Round 17: a deed's seller and witness are names; a slip in one is a slip of the pen like any other.)
+const NAME_ATTRS = new Set(['name', 'fatherName', 'motherName', 'recordedAs', 'correctValue', 'seller', 'witness']);
 const DATE_ATTRS = new Set(['birth', 'deathDate', 'expiry', 'issued', 'formDate', 'ceremonyDate']);
 
 /** How two values of the same attribute differ. */
@@ -64,7 +65,7 @@ export function difference(attr: string, a: string, b: string): Difference {
     if (da.d === db.d && da.m === db.m && isAdjacentSwap(String(da.y), String(db.y))) return 'clerical';
     return 'substantive';
   }
-  if (attr === 'address' || attr === 'newAddress') {
+  if (attr === 'address' || attr === 'newAddress' || attr === 'propertyAddress') {
     return levenshtein(normalize(a), normalize(b)) <= 1 ? 'clerical' : 'substantive';
   }
   return 'substantive';
@@ -83,18 +84,19 @@ export function isBefore(a: string, b: GameDate): boolean {
 
 const VOWELS = 'aeiou';
 
-/** A plausible misspelling: double/undouble a letter, swap two adjacent letters, or change a vowel. */
+/** A plausible misspelling: double/undouble a letter, swap two adjacent letters, change a vowel, or drop a letter. */
 export function misspell(rng: Rng, name: string): string {
   const parts = name.split(' ');
   const idx = parts.length > 1 ? rng.int(0, parts.length - 1) : 0;
   let w = parts[idx] as string;
   if (w.length < 3) w = w + w[w.length - 1];
   else {
-    const op = rng.int(0, 2);
+    const op = rng.int(0, 3);
     const i = rng.int(1, w.length - 2);
     if (op === 0 && w[i] === w[i + 1]) w = w.slice(0, i) + w.slice(i + 1);
     else if (op === 0) w = w.slice(0, i) + w[i] + w.slice(i);
     else if (op === 1) w = w.slice(0, i) + w[i + 1] + w[i] + w.slice(i + 2);
+    else if (op === 3) w = w.slice(0, i) + w.slice(i + 1);
     else {
       const vi = [...w].findIndex((ch, k) => k > 0 && VOWELS.includes(ch));
       if (vi > 0) {
@@ -123,6 +125,9 @@ export function transposeDigits(rng: Rng, no: string): string {
 
 /** A date one day out (clerical). */
 export function nudgeDate(rng: Rng, d: GameDate): GameDate {
+  // Round 17: now and then the year's last two figures change places (358 → 385), also a slip of the pen.
+  const ys = String(d.y);
+  if (rng.chance(0.25) && ys.length === 3 && ys[1] !== ys[2]) return { ...d, y: Number(ys[0]! + ys[2]! + ys[1]!) };
   const delta = rng.chance(0.5) ? 1 : -1;
   let day = d.d + delta;
   if (day < 1) day = 2;

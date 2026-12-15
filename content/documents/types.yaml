@@ -430,6 +430,12 @@ docTypes:
     stock: doc.slip
     body: { x: 12, y: 8, w: 146, face: type, size: 6 }
     fields: []
+  # Round 17 (D-087): a day notice as a paper on the desk, to be read and pinned on the office wall.
+  - id: notice
+    title: Notice
+    stock: doc.slip
+    body: { x: 12, y: 8, w: 146, face: type, size: 6 }
+    fields: []
   - id: statement
     title: Statement
     stock: doc.slip

@@ -180,9 +180,34 @@ reactions:
       angry: ["The man said it was as good as the Registry's. He said it with his hand on his heart."]
       sad: ["A whole crown. That was a crown."]
     unknown-place:
-      funny: ["It's a real place. It's just very small. And possibly in a different country."]
-      angry: ["My aunt LIVES there. Are you telling me my aunt lives nowhere?"]
+      funny: ["It's a real place. It's just very small. And possibly in a different country.", "Not on the map? Then I've been nowhere all my life. Explains a lot."]
+      angry: ["My aunt LIVES there. Are you telling me my aunt lives nowhere?", "Then where have I been paying rent for thirty years?"]
       sad: ["Not on the map. Maybe that's why nobody ever visits."]
+    place-typo:
+      funny: ["One letter! The place doesn't care how it's spelt. It's a place."]
+      angry: ["I didn't write it! The office wrote it! Send THEM back!"]
+      neutral: ["I'll have it spelt properly, then."]
+    forged-crude:
+      funny: ["You noticed the duck. Everyone notices the duck.", "He'll be heartbroken. He's eleven. He thinks you're a monster now.", "Worth a try. My uncle said you lot never read past the first line."]
+      angry: ["It's a perfectly good permit! It's got a SEAL!", "Who are you to say what a permit looks like?"]
+      sad: ["I know. I knew. I just hoped you'd be having a long day."]
+      neutral: ["Yes. Well. I'll get a real one."]
+    forged-careful:
+      funny: ["Three crowns, and you spotted it in three seconds. A crown a second."]
+      angry: ["It's IDENTICAL. Show me. Show me where it's different. — Oh."]
+      sad: ["Three crowns. We'll not eat this week, then."]
+      neutral: ["I see. I'll go to the office myself."]
+    forged-invisible:
+      funny: ["A magnifying glass! That's cheating, that is. That's not a fair fight.", "Five crowns, and undone by a little bottle. I'll write to the papers."]
+      angry: ["You needed a MACHINE to tell, and you still say it's false?", "Nobody can see that! Nobody! It's invisible!"]
+      sad: ["Five crowns. He said nobody could tell. He was so sure."]
+      neutral: ["Hm. Well. He did say 'nearly nobody'."]
+    deed-seller-typo:
+      funny: ["He can't spell his own name and I've bought his house. Lovely."]
+      neutral: ["Put it right, then. The deed's the deed."]
+    deed-address-typo:
+      funny: ["So I've bought the house next door. They'll be surprised."]
+      neutral: ["I'll have the number put right."]
     missing-id:
       funny: ["My booklet's with the landlord. He's holding it for ransom. The ransom is rent."]
       angry: ["Nobody SAID to bring the booklet. Nobody says anything in this town."]

@@ -288,7 +288,33 @@ function visitCheck(content: Content, permit: Doc, rs: Resolved[], c: Case): XRe
 }
 
 /** A permit's printed condition (or its page in the Handbook) against an entry on the desk. */
+/** A permit laid beside its specimen (Round 17): is it the Hall's stock? Only what the eye can see answers here. */
+function specimenCheck(c: Case, entry: Resolved, rs: Resolved[]): XResult {
+  const d = entry.doc;
+  if (!d || !d.type.startsWith('permit_') || !['paper', 'seal'].includes(entry.attr)) return { result: 'wrong', text: '', hint: 'Lay the permit itself beside its specimen: tie its heading.' };
+  const f = d.forgery;
+  // Forgeries only an instrument shows look like the specimen to the naked eye.
+  if (f && f.kind !== 'microprint' && f.kind !== 'ink') return finding(c, rs, SPECIMEN_SAYS[f.kind] ?? 'Not the Hall’s stock.', 'forged');
+  return { result: 'consistent', text: `${entry.label}: heading, colour, emblem and type as on the specimen.` };
+}
+
+const SPECIMEN_SAYS: Record<string, string> = {
+  crayon: 'Drawn in crayon. The specimen is printed.',
+  'very-official': 'The specimen does not call itself VERY OFFICIAL.',
+  beermat: 'A beer mat. The specimen is card, and does not advertise the Lamb and Flag.',
+  duck: 'The specimen has no duck.',
+  'header-typo': 'The heading is spelt differently from the specimen’s.',
+  'band-shade': 'The band is not the specimen’s colour.',
+  'wrong-emblem': 'The emblem is not the specimen’s.',
+  typeface: 'The entries are not in the specimen’s type.',
+};
+
 function conditionCheck(content: Content, c: Case, desk: Doc[], cond: Resolved, entry: Resolved, rs: Resolved[], today: GameDate): XResult {
+  // Round 17: a permit's page in Forms is also its specimen: the heading tied to it asks "is this the Hall's?"
+  if (cond.attr === 'permit-page' && entry.attr === 'paper') {
+    if (entry.doc && PERMIT_DOC[cond.value as PermitForm] !== entry.doc.type) return { result: 'wrong', text: '', hint: `That is the ${cond.label}'s page: lay the same kind of permit beside it.` };
+    return specimenCheck(c, entry, rs);
+  }
   const permit = cond.doc ?? desk.find((d) => d.type === PERMIT_DOC[cond.value as PermitForm] && !d.reference);
   const t = permit ? docType(content, permit) : undefined;
   if (!permit || !t?.condition) return { result: 'wrong', text: '', hint: `There is no ${cond.label} on the desk to check.` };
@@ -393,6 +419,23 @@ function handbookCheck(content: Content, c: Case, desk: Doc[], page: Resolved, e
       return { result: 'consistent', text: `Dated ${v}: before today.` };
     }
     return { result: 'wrong', text: '', hint: 'Tie it to the deed’s seller, its witness, or its date.' };
+  }
+  // Round 17 (D-086): the permit against the Hall's specimen (its heading, colour, emblem, type).
+  if (page.attr === 'handbook-forgery') return specimenCheck(c, entry, rs);
+  // Round 17 (D-088): the loupe's microprint along the band; the reagent's drop on an entry.
+  if (page.attr === 'handbook-microprint') {
+    const d = entry.doc;
+    if (!d || !d.type.startsWith('permit_') || key !== '_form') return { result: 'wrong', text: '', hint: 'This page is about a whole permit: tie it to the permit itself (its heading).' };
+    if (!d.lit?.includes('loupe')) return { result: 'wrong', text: '', hint: 'Hold the loupe over the permit first. The microprint is too small for the eye.' };
+    if (d.forgery?.kind === 'microprint') return finding(c, rs, `${entry.label}: under the loupe the band's line is not HALL OF RECORDS · ANSELBURY. Not the Hall's press.`, 'forged');
+    return { result: 'consistent', text: `${entry.label}: under the loupe, HALL OF RECORDS · ANSELBURY, over and over.` };
+  }
+  if (page.attr === 'handbook-ink') {
+    const d = entry.doc;
+    if (!d || !d.type.startsWith('permit_') || key.startsWith('_')) return { result: 'wrong', text: '', hint: 'This page is about the ink of an entry: tie it to the entry you put the reagent on.' };
+    if (!d.tested?.includes(key)) return { result: 'wrong', text: '', hint: 'Put a drop of reagent on that entry first.' };
+    if (d.forgery?.kind === 'ink' && d.forgery.field === key) return finding(c, rs, `${entry.label}: the reagent bleeds brown. Washed out and written again.`, 'forged');
+    return { result: 'consistent', text: `${entry.label}: the reagent turns it blue-black. The Hall's ink.` };
   }
   if (page.attr === 'handbook-closed') {
     if (!PLACE_ATTRS.has(entry.attr) || !v) return { result: 'wrong', text: '', hint: 'The notice is about where a permit takes the bearer: TO, or VISITING.' };

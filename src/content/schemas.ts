@@ -171,6 +171,8 @@ export const RuleSchema = z.object({
   permit: z.enum(['RP', 'WP', 'VP', 'PP']).optional(),
   /** The fact in one line, set large in the Handbook above the full text. */
   short: z.string().optional(),
+  /** Round 17: the clause's name on its law's ⇄ button in the one-page Lawbook ("in date", "the Map"). */
+  chip: z.string().optional(),
   /** The forms this page is about, when nothing else says so: shown only on days one comes (src/sim/cases/handbook.ts). */
   forms: z.array(z.string()).default([]),
   /** A page of the office's own lore (why the permits come here, what a stamp does): read, not cross-referenced. */

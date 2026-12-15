@@ -49,7 +49,7 @@ export function actForDay(day: number): number {
 }
 
 /** Tools the desk can show; unlocked by day scripts (`unlock:`) or effects. */
-export const TOOLS = ['stamps', 'crossref', 'rulebook', 'terminal', 'magnifier', 'phone', 'tube', 'carbon', 'handwriting', 'uv', 'maps', 'seal', 'fiche', 'typewriter', 'heron'] as const;
+export const TOOLS = ['stamps', 'crossref', 'rulebook', 'terminal', 'magnifier', 'phone', 'tube', 'carbon', 'handwriting', 'uv', 'maps', 'seal', 'fiche', 'typewriter', 'heron', 'loupe', 'reagent'] as const;
 
 const METER_RANGE: Record<MeterName, [number, number]> = {
   standing: [0, 100],

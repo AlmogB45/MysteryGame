@@ -14,6 +14,7 @@ rules:
     from: 9
     section: Papers
     title: Carbon copies
+    chip: "carbons"
     short: "A carbon copy is not an original."
     text: A carbon copy is not an original. Requests supported only by carbons are CONTESTED until the original is found.
     memo: { author: H. Oske, date: 10.III.388 }
@@ -33,6 +34,7 @@ rules:
     from: 10
     section: Papers
     title: Signatures
+    chip: "signatures"
     short: "A signature must be in the hand of the officer named."
     text: Permits and certificates signed in the name of this Office must be in the hand of the officer named. Run a thread to a known hand. Forgeries are CONTESTED.
     memo: { author: H. Oske, date: 11.III.388 }

@@ -17,6 +17,7 @@ rules:
     from: 1
     section: Papers
     title: Every permit comes with a booklet
+    chip: "with its booklet"
     short: "No permit is recorded without the bearer's Identity Booklet."
     text: Every permit is presented with the bearer's Identity Booklet. Without it, CONTESTED — thread this page to the permit.
     requires: { RP: [id_booklet], WP: [id_booklet], VP: [id_booklet], PP: [id_booklet] }
@@ -26,6 +27,7 @@ rules:
     from: 1
     section: Papers
     title: Residence Permit (green)
+    chip: "Residence"
     permit: RP
     short: "FROM must be the district on the booklet."
     text: |
@@ -37,6 +39,7 @@ rules:
     from: 2
     section: Papers
     title: Work Permit (ochre)
+    chip: "Work"
     permit: WP
     short: "The bearer must be 16 or over today."
     text: |
@@ -49,6 +52,7 @@ rules:
     from: 3
     section: Papers
     title: Visitation Permit (rose)
+    chip: "Visitation"
     permit: VP
     short: "A visit runs 14 days at most, FROM to UNTIL."
     text: |
@@ -61,6 +65,7 @@ rules:
     from: 4
     section: Papers
     title: Provision Permit (blue)
+    chip: "Provision"
     permit: PP
     short: "DISTRICT must be the district on the booklet."
     text: |

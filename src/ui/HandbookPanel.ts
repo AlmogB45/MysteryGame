@@ -8,11 +8,15 @@ import Phaser from 'phaser';
 import type { BaseScene } from '../scenes/BaseScene';
 import type { District, Rule } from '../content/schemas';
 import { PAL, mix } from './palette';
+
+const COLOUR_WORD: Record<string, string> = { permit_residence: 'green', permit_work: 'ochre', permit_visit: 'rose', permit_provision: 'blue', permit_property: 'brown' };
+const EMBLEM_WORD: Record<string, string> = { house: 'a house', hammer: 'a hammer', door: 'a door', loaf: 'a loaf', duck: 'a duck' };
 import { PERMIT_DOC } from '../sim/cases/permits';
 import { services } from '../app/services';
 
 export { CHAPTERS, chapterOf, type Chapter } from '../sim/rules/chapters';
-import { CHAPTERS, chapterOf, type Chapter } from '../sim/rules/chapters';
+import { CHAPTERS, chapterOf, lawRole, type Chapter } from '../sim/rules/chapters';
+import { drawEmblem, EMBLEM_OF } from './forgery';
 
 // The open book, in screen coordinates.
 const BOOK = { x: 92, y: 42, w: 456, h: 292 };
@@ -135,6 +139,7 @@ export class HandbookPanel {
     this.layer.removeAll(true);
     this.buttons.clear();
     if (this.chapter === 'Map') return this.renderAnselbury();
+    if (this.chapter === 'Laws') return this.renderLawbook();
     // Facts flow down the left page, then the right; further pages behind ‹ ›.
     const rules = this.rulesIn(this.chapter);
     const sides: Rule[][] = [];
@@ -183,7 +188,7 @@ export class HandbookPanel {
 
   private measure(r: Rule, w: number): number {
     const objs = this.factTexts(r, 0, 0, w);
-    const h = objs.reduce((m, o) => Math.max(m, o.y + o.height), 0) + 20;
+    const h = objs.reduce((m, o) => Math.max(m, o.y + o.height), 0) + 20 + this.specimenH(r);
     for (const o of objs) o.destroy();
     return h;
   }
@@ -214,7 +219,7 @@ export class HandbookPanel {
   private renderFact(r: Rule, x: number, y: number, w: number, body = true, extraH = 0): number {
     const s = this.scene;
     const texts = this.factTexts(r, x + 4, y + 3, w - 8, body);
-    const textBottom = texts.reduce((m, o) => Math.max(m, o.y + o.height), y) + extraH;
+    const textBottom = texts.reduce((m, o) => Math.max(m, o.y + o.height), y) + extraH + this.specimenH(r);
     // A lore page is read, not cross-referenced: no button, so no room kept for one.
     const h = textBottom - y + (r.lore ? (r.memo ? 16 : 6) : 19);
     const bg = s.add.graphics();
@@ -236,6 +241,7 @@ export class HandbookPanel {
     }
     this.layer.add(bg);
     this.layer.add(texts);
+    if (r.permit) this.drawSpecimen(r, x + 4, textBottom - this.specimenH(r) + 2, w - 8);
     if (r.memo) {
       const m = s.txt(x + 4, y + h - 13, `${r.memo.author} · ${r.memo.date}`, { face: 'label', size: 5, color: PAL.stampRed });
       m.setAlpha(0.85);
@@ -257,6 +263,124 @@ export class HandbookPanel {
     this.layer.add(btn.container);
     this.buttons.set(r.id, { x: x + w - 47, y: y + h - 9 });
     return h;
+  }
+
+  // ------------------------------------------------------------------ Round 17: the Lawbook on one spread (D-087)
+
+  /**
+   * The eight laws, four a page: each its red heading, one plain sentence, the exceptions that are not faults, and
+   * a ⇄ button for each clause in force a thread can be tied to. No paging: smaller type if it must, never a page two.
+   */
+  private renderLawbook(): void {
+    const heads = this.rules.filter((r) => lawRole(r) === 'heading').sort((a, b) => (a.law ?? 0) - (b.law ?? 0));
+    const sides = [heads.filter((r) => (r.law ?? 0) <= 4), heads.filter((r) => (r.law ?? 0) > 4)];
+    for (const k of [1, 0.92, 0.85, 0.8]) {
+      this.layer.removeAll(true);
+      this.buttons.clear();
+      let fits = true;
+      [LEFT, RIGHT].forEach((p, i) => {
+        let y = p.y;
+        for (const law of sides[i] ?? []) y += this.renderLaw(law, p.x, y, p.w, k) + 5 * k;
+        if (y - p.y > p.h + 6) fits = false;
+      });
+      if (fits) return;
+    }
+  }
+
+  /** One law: heading, sentence, not-a-fault lines, ⇄ buttons. Returns its height. */
+  private renderLaw(law: Rule, x: number, y: number, w: number, k: number): number {
+    const s = this.scene;
+    const n = law.law ?? 0;
+    const clauses = this.rules.filter((r) => r.law === n && r !== law);
+    const fresh = clauses.some((r) => r.from === this.day && this.day > 1);
+    const objs: Phaser.GameObjects.GameObject[] = [];
+    const title = s.txt(x + 4, y + 3, law.title.toUpperCase(), { face: 'label', size: 6 * k, color: PAL.stampRed, wrap: w - 8 });
+    objs.push(title);
+    let yy = title.y + title.height + 1;
+    const sentence = s.txt(x + 4, yy, law.short ?? '', { face: 'ui', size: 6.6 * k, color: PAL.ink, wrap: w - 8, lineSpacing: 0 });
+    objs.push(sentence);
+    yy += sentence.height + 1;
+    for (const ex of clauses.filter((r) => lawRole(r) === 'exception')) {
+      const said = (ex.short ?? ex.title).replace(/\s*Not a fault\.?\s*(?:[—–-]\s*)?/gi, ' ').trim();
+      const t = s.txt(x + 4, yy, `Not a fault: ${said}`, { face: 'type', size: 5.3 * k, color: PAL.inkSoft, wrap: w - 8, lineSpacing: 0, italic: true });
+      objs.push(t);
+      yy += t.height + 1;
+    }
+    // ⇄ buttons, flowed in rows; the law's own clauses, and for Laws 3 and 4 the Map's pages.
+    const chips = clauses.filter((r) => lawRole(r) === 'chip').sort((a, b) => a.from - b.from || a.id.localeCompare(b.id));
+    let cx = x + 4;
+    const ch = Math.round(11 * Math.max(k, 0.85));
+    if (chips.length) yy += 1;
+    for (const r of chips) {
+      const label = s.txt(0, 0, `⇄ ${r.chip}`, { face: 'label', size: 5 * k, color: this.opts.canCrossRef ? PAL.paperLight : PAL.inkFaded });
+      const cw = Math.ceil(label.width) + 8;
+      if (cx + cw > x + w - 2 && cx > x + 4) {
+        cx = x + 4;
+        yy += ch + 2;
+      }
+      const isNew = r.from === this.day && this.day > 1;
+      const g = s.add.graphics();
+      const bg = this.opts.canCrossRef ? (isNew ? 0xb04a40 : PAL.stampRed) : PAL.paperShadow;
+      g.fillStyle(bg, 1).fillRoundedRect(cx, yy, cw, ch, 2);
+      g.lineStyle(1, this.opts.canCrossRef ? 0x6a2a22 : PAL.inkFaded, 1).strokeRoundedRect(cx + 0.5, yy + 0.5, cw - 1, ch - 1, 2);
+      label.setPosition(cx + cw / 2, yy + ch / 2).setOrigin(0.5);
+      const z = s.add.zone(cx, yy, cw, ch).setOrigin(0, 0).setInteractive({ useHandCursor: this.opts.canCrossRef });
+      z.on('pointerover', () => this.opts.canCrossRef && g.setAlpha(0.8));
+      z.on('pointerout', () => g.setAlpha(1));
+      z.on('pointerup', () => this.crossRef(r.id));
+      objs.push(g, label, z);
+      this.buttons.set(r.id, { x: cx + cw / 2, y: yy + ch / 2 });
+      cx += cw + 3;
+    }
+    if (chips.length) yy += ch;
+    const h = yy - y + 4;
+    const box = s.add.graphics();
+    box.fillStyle(0xffffff, 0.35).fillRect(x, y, w, h);
+    box.lineStyle(1, PAL.paperShadow, 1).strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    if (fresh) box.fillStyle(PAL.stampRed, 1).fillRect(x - 4, y + 2, 2, h - 4);
+    this.layer.add(box);
+    this.layer.add(objs);
+    return h;
+  }
+
+  // ------------------------------------------------------------------ Round 17: each permit's specimen (D-086)
+
+  private specimenH(r: Rule): number {
+    return r.permit ? 62 : 0;
+  }
+
+  /**
+   * The specimen card on a permit's page in Forms: the card as the Hall prints it (its band in its colour, its
+   * emblem, its heading, a typed entry, the seal's two rings) and, beside it, the same in words.
+   */
+  private drawSpecimen(r: Rule, x: number, y: number, w: number): void {
+    const s = this.scene;
+    const type = services.content.docTypeById.get(PERMIT_DOC[r.permit as keyof typeof PERMIT_DOC]);
+    if (!type?.tint) return;
+    const tint = parseInt(type.tint.slice(1), 16);
+    const cw = 92,
+      chh = 58;
+    const g = s.add.graphics();
+    g.fillStyle(0x000000, 0.25).fillRect(x + 2, y + 2, cw, chh);
+    g.fillStyle(mix(PAL.cream, tint, 0.2), 1).fillRect(x, y, cw, chh);
+    g.fillStyle(mix(tint, PAL.cream, 0.55), 1).fillRect(x + 2, y + 2, cw - 4, 11);
+    g.fillStyle(tint, 1).fillRect(x + 2, y + 13, cw - 4, 1).fillRect(x, y, 2, chh);
+    drawEmblem(g, EMBLEM_OF[type.id] ?? 'house', x + 5, y + 3, mix(tint, PAL.black, 0.35), mix(tint, PAL.cream, 0.55), 0.8);
+    g.lineStyle(1, PAL.stampRed, 0.7).strokeCircle(x + cw - 12, y + chh - 14, 8);
+    g.lineStyle(1, PAL.stampRed, 0.5).strokeCircle(x + cw - 12, y + chh - 14, 5.5);
+    g.lineStyle(1, mix(tint, PAL.black, 0.2), 0.6).lineBetween(x + 5, y + chh - 6, x + cw - 24, y + chh - 6);
+    this.layer.add(g);
+    const head = s.txt(x + cw / 2 + 5, y + 4, (type.header ?? type.title).toUpperCase(), { face: 'label', size: 4.2, color: mix(tint, 0x000000, 0.45), align: 'center' }).setOrigin(0.5, 0);
+    if (head.width > cw - 22) head.setScale((cw - 22) / head.width);
+    const label = s.txt(x + 5, y + 17, 'NAME', { face: 'label', size: 3.6, color: mix(tint, PAL.ink, 0.6) });
+    const entry = s.txt(x + 5, y + 22, 'A. Specimen', { face: 'type', size: 6, color: PAL.ink });
+    const seal = s.txt(x + cw - 12, y + chh - 14, 'SEAL', { face: 'label', size: 3.2, color: PAL.stampRed, align: 'center' }).setOrigin(0.5);
+    const stamp = s.txt(x + 6, y + chh - 16, 'SPECIMEN', { face: 'label', size: 5, color: PAL.stampRed, bold: true }).setAlpha(0.55).setAngle(-8);
+    this.layer.add([head, label, entry, seal, stamp]);
+    const words = [`Heading: ${type.header ?? type.title}`, `Band: ${COLOUR_WORD[type.id] ?? 'its colour'}`, `Emblem: ${EMBLEM_WORD[EMBLEM_OF[type.id] ?? 'house']}`, 'Entries typewritten', 'Seal: two red rings, SEAL'];
+    const t = s.txt(x + cw + 6, y, words.join('\n'), { face: 'type', size: 5.2, color: PAL.inkSoft, wrap: w - cw - 6, lineSpacing: 1 });
+    if (t.height > chh) t.setScale(Math.max(0.8, chh / t.height));
+    this.layer.add(t);
   }
 
   private crossRef(ruleId: string): void {
@@ -300,7 +424,7 @@ export class HandbookPanel {
     const s = this.scene;
     const g = s.add.graphics();
     const cols = [x, x + w * 0.5, x + w * 0.68];
-    const head = ['DISTRICT', 'LETTERS', 'POSTAL'];
+    const head = ['THE DISTRICTS', 'LETTERS', 'POSTAL'];
     head.forEach((h, i) => this.layer.add(s.txt(cols[i]!, y, h, { face: 'label', size: 4.5, color: PAL.inkFaded })));
     g.lineStyle(1, PAL.inkFaded, 0.6).lineBetween(x, y + 8.5, x + w, y + 8.5);
     this.districts().forEach((d, i) => {

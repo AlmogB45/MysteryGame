@@ -7,6 +7,7 @@ import { Rng } from '../rng/rng';
 import type { Content } from '../../content/loader';
 import type { AuthoredCase, AuthoredDoc, DayScript, GameEvent, Headline, Poster, Vignette } from '../../content/schemas';
 import { evalCondition, type ConditionEnv } from '../conditions';
+import { activeRules } from '../rules/rules';
 import { render, type TemplateContext } from '../../content/template';
 import { dayToDate, formatOfficial, isSunday, type GameDate } from '../calendar/calendar';
 import type { Population } from '../population/types';
@@ -215,6 +216,8 @@ export class StoryDirector {
         ...this.trayLetterDocs(day, env),
         // The day's circular (Round 14), where the day has no memo of its own.
         ...(!script?.deskDocs?.length && this.content.circulars.get(day) ? [this.circular(day, date)] : []),
+        // Round 17: each notice in force, as a slip to read and pin on the office wall.
+        ...this.noticeDocs(day),
       ],
     };
   }
@@ -249,6 +252,27 @@ export class StoryDirector {
   private trayLetterDocs(day: number, env: ConditionEnv | null): Doc[] {
     const l = this.content.trayLetters.find((x) => day >= x.days[0] && day <= x.days[1] && !env?.state.flags[`tray:${x.id}`]);
     return l ? [{ id: `tray-${l.id}`, type: 'tray_letter', title: 'Deputy Registrar', roles: {}, values: {}, body: 'H. Oske. By hand.', stamps: [], reference: true, persistent: true }] : [];
+  }
+
+  /** The notices in force today, each a slip (Round 17, D-087): its card's words, what it means, who sent it. */
+  private noticeDocs(day: number): Doc[] {
+    return activeRules(this.content, day)
+      .filter((r) => r.pin)
+      .map((r) => ({
+        id: `notice-${r.id}`,
+        type: 'notice',
+        title: r.pin,
+        roles: {},
+        values: {},
+        body: `NOTICE — ${r.title}
+
+${r.short ?? ''}${r.memo ? `
+
+— ${r.memo.author}, ${r.memo.date}` : ''}`,
+        stamps: [],
+        reference: true,
+        persistent: true,
+      }));
   }
 
   /** The day's circular, a slip of the Office's business on the desk (Round 14). */
