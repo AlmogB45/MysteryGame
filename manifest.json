@@ -1,0 +1,2148 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "key": "ambience.archive",
+      "kind": "audio",
+      "file": "audio/amb_archive.wav",
+      "audio": {
+        "category": "ambience",
+        "loop": true
+      },
+      "notes": "Archive hum.",
+      "status": "placeholder"
+    },
+    {
+      "key": "ambience.canal_night",
+      "kind": "audio",
+      "file": "audio/amb_canal_night.wav",
+      "audio": {
+        "category": "ambience",
+        "loop": true
+      },
+      "notes": "Canal at night.",
+      "status": "placeholder"
+    },
+    {
+      "key": "ambience.garden",
+      "kind": "audio",
+      "file": "audio/amb_garden.wav",
+      "audio": {
+        "category": "ambience",
+        "loop": true
+      },
+      "notes": "Upper Ostrel: breeze, birds.",
+      "status": "placeholder"
+    },
+    {
+      "key": "ambience.office",
+      "kind": "audio",
+      "file": "audio/amb_office.wav",
+      "audio": {
+        "category": "ambience",
+        "loop": true
+      },
+      "notes": "Office room tone, distant typewriters.",
+      "status": "placeholder"
+    },
+    {
+      "key": "ambience.rain",
+      "kind": "audio",
+      "file": "audio/amb_rain.wav",
+      "audio": {
+        "category": "ambience",
+        "loop": true
+      },
+      "notes": "Rain.",
+      "status": "placeholder"
+    },
+    {
+      "key": "ambience.rain_heavy",
+      "kind": "audio",
+      "file": "audio/amb_rain_heavy.wav",
+      "audio": {
+        "category": "ambience",
+        "loop": true
+      },
+      "notes": "Heavy rain (cemetery).",
+      "status": "placeholder"
+    },
+    {
+      "key": "ambience.street",
+      "kind": "audio",
+      "file": "audio/amb_street.wav",
+      "audio": {
+        "category": "ambience",
+        "loop": true
+      },
+      "notes": "Street: wind, footsteps.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.archive",
+      "kind": "image",
+      "file": "img/bg_archive.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Basement archive: card catalogue cabinets for Grey/Amber/Crimson/Heron.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.canal_lock",
+      "kind": "image",
+      "file": "img/bg_canal_lock.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Prologue (371): the Old Weir lock on a Sunday, sepia and warm; the heron standing by the second gate.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.cart_yard",
+      "kind": "image",
+      "file": "img/bg_cart_yard.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Ostrel depot yard at night with the dawn carts.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.cemetery",
+      "kind": "image",
+      "file": "img/bg_cemetery.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Ostrel cemetery in grey rain. Centre left clear for the headstone.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.epilogue_wall",
+      "kind": "image",
+      "file": "img/bg_epilogue_wall.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The Memorial Wall by day a year later, masons amending names, the Rise open.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.fiche_reader",
+      "kind": "image",
+      "file": "img/bg_fiche_reader.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Microfiche reader housing; viewport (52,26)-(588,302).",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.gate_nine",
+      "kind": "image",
+      "file": "img/bg_gate_nine.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Gate Nine at dawn: nine steps up, the green gate, depot sheds.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.home_morning",
+      "kind": "image",
+      "file": "img/bg_home_morning.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The flat at 14 Cinder Lane, morning: window, stove, table, letter box, radio, door, mat.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.home_night",
+      "kind": "image",
+      "file": "img/bg_home_night.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The flat at night, lamp-lit.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.kiosk",
+      "kind": "image",
+      "file": "img/bg_kiosk.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Murmur kiosk screen housing; screen area (30,26)-(610,334).",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.map_table",
+      "kind": "image",
+      "file": "img/bg_map_table.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Map cabinet drawer / table.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.orchard_square",
+      "kind": "image",
+      "file": "img/bg_orchard_square.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Upper Ostrel, Orchard Square with the heron fountain, quince rows, St. Wendel bell tower. FULL COLOUR.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.pinboard",
+      "kind": "image",
+      "file": "img/bg_pinboard.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The Private Ledger: cork board in the flat at night.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.portrait_table",
+      "kind": "image",
+      "file": "img/bg_portrait_table.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Family Portrait screen: warm wooden table, lace runner, flowers. Sepia, hopeful.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.rise_road_dawn",
+      "kind": "image",
+      "file": "img/bg_rise_road_dawn.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The Rise Road at dawn with the supply cart and lantern.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.seed_room",
+      "kind": "image",
+      "file": "img/bg_seed_room.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The Seed Room interior, warm, window onto the orchard.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.st_ides",
+      "kind": "image",
+      "file": "img/bg_st_ides.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Prologue (372): St. Ide's Hospital on Mercy Street at night; railings in front, Ward C's blinds down.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.street",
+      "kind": "image",
+      "file": "img/bg_street.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Commute street: terraces, poster wall (posters at runtime), Murmur kiosk, the Rise with the chained road.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.title",
+      "kind": "image",
+      "file": "img/bg_title.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Title: Ostrel rooftops at dusk under the Rise, faint lights on the ridge, canal.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.typewriter_desk",
+      "kind": "image",
+      "file": "img/bg_typewriter_desk.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Desk at night under the lamp, for the forgery mini-game.",
+      "status": "placeholder"
+    },
+    {
+      "key": "bg.wall_night",
+      "kind": "image",
+      "file": "img/bg_wall_night.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The Memorial Wall on Remembrance night: panels, ribbons, lanterns on the canal.",
+      "status": "placeholder"
+    },
+    {
+      "key": "desk.binder_closed",
+      "kind": "image",
+      "file": "img/desk_binder_closed.png",
+      "width": 70,
+      "height": 86,
+      "notes": "Rulebook binder, closed.",
+      "status": "placeholder"
+    },
+    {
+      "key": "desk.binder_open",
+      "kind": "image",
+      "file": "img/desk_binder_open.png",
+      "width": 420,
+      "height": 270,
+      "notes": "Rulebook binder, open two-page spread.",
+      "status": "placeholder"
+    },
+    {
+      "key": "desk.booth",
+      "kind": "image",
+      "file": "img/desk_booth.png",
+      "width": 640,
+      "height": 144,
+      "notes": "Top band: public hall through the window (x12-332), clock (392,42), calendar (434,14), notice board, tube outlet + basket (596,100).",
+      "status": "placeholder"
+    },
+    {
+      "key": "desk.capsule",
+      "kind": "image",
+      "file": "img/desk_capsule.png",
+      "width": 24,
+      "height": 12,
+      "notes": "Pneumatic tube capsule.",
+      "status": "placeholder"
+    },
+    {
+      "key": "desk.phone",
+      "kind": "image",
+      "file": "img/desk_phone.png",
+      "width": 56,
+      "height": 40,
+      "notes": "Desk telephone.",
+      "status": "placeholder"
+    },
+    {
+      "key": "desk.stamp_rack",
+      "kind": "image",
+      "file": "img/desk_stamp_rack.png",
+      "width": 180,
+      "height": 40,
+      "notes": "Wooden stamp rack.",
+      "status": "placeholder"
+    },
+    {
+      "key": "desk.stamps",
+      "kind": "spritesheet",
+      "file": "img/desk_stamps.png",
+      "width": 204,
+      "height": 40,
+      "frameWidth": 34,
+      "frameHeight": 40,
+      "notes": "Stamps (side view): approve, amend, reject/CONTESTED, refer/SO RECORDED, seal, heron. Lacquered knob, turned neck, brass ferrule, walnut mount with a plate for the key, inked die.",
+      "status": "placeholder"
+    },
+    {
+      "key": "desk.surface",
+      "kind": "image",
+      "file": "img/desk_surface.png",
+      "width": 640,
+      "height": 216,
+      "notes": "Desk surface below the booth, with leather blotter.",
+      "status": "placeholder"
+    },
+    {
+      "key": "desk.terminal",
+      "kind": "image",
+      "file": "img/desk_terminal.png",
+      "width": 132,
+      "height": 100,
+      "notes": "Ledger terminal (Tellmark CRT); screen (16,10) size 100×52.",
+      "status": "placeholder"
+    },
+    {
+      "key": "desk.tools",
+      "kind": "spritesheet",
+      "file": "img/desk_tools.png",
+      "width": 256,
+      "height": 32,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "notes": "Tool icons: magnifier, UV lamp, carbon, handwriting, map, typewriter, notebook, tube form.",
+      "status": "placeholder"
+    },
+    {
+      "key": "desk.tray",
+      "kind": "image",
+      "file": "img/desk_tray.png",
+      "width": 96,
+      "height": 40,
+      "notes": "Wire in-tray.",
+      "status": "placeholder"
+    },
+    {
+      "key": "desk.typewriter",
+      "kind": "image",
+      "file": "img/desk_typewriter.png",
+      "width": 160,
+      "height": 90,
+      "notes": "The office Tellmark typewriter (Act 5).",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.carbon",
+      "kind": "image",
+      "file": "img/doc_carbon.png",
+      "width": 176,
+      "height": 216,
+      "notes": "Carbon copy onion-skin.",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.card",
+      "kind": "image",
+      "file": "img/doc_card.png",
+      "width": 150,
+      "height": 92,
+      "notes": "Archive catalogue index card.",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.certificate",
+      "kind": "image",
+      "file": "img/doc_certificate.png",
+      "width": 190,
+      "height": 130,
+      "notes": "Certificate paper with border and seal ring.",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.deed",
+      "kind": "image",
+      "file": "img/doc_deed.png",
+      "width": 196,
+      "height": 128,
+      "notes": "Round 16: Deed of Sale (cream card).",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.envelope",
+      "kind": "image",
+      "file": "img/doc_envelope.png",
+      "width": 84,
+      "height": 52,
+      "notes": "Round 16: an envelope for the Deputy Registrar, a shade greener than the Hall's paper, red wax.",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.form",
+      "kind": "image",
+      "file": "img/doc_form.png",
+      "width": 176,
+      "height": 216,
+      "notes": "Generic government form paper.",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.heron",
+      "kind": "image",
+      "file": "img/doc_heron.png",
+      "width": 176,
+      "height": 216,
+      "notes": "Heronmark Bond (Upper Ostrel paper), pale green, deckled.",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.heron_watermark",
+      "kind": "image",
+      "file": "img/doc_heron_watermark.png",
+      "width": 80,
+      "height": 80,
+      "notes": "Heron watermark (visible under UV only).",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.id",
+      "kind": "image",
+      "file": "img/doc_id.png",
+      "width": 160,
+      "height": 100,
+      "notes": "Identity booklet, open; photo box at (10,18) 40×50 (portrait drawn at half scale).",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.letter",
+      "kind": "image",
+      "file": "img/doc_letter.png",
+      "width": 176,
+      "height": 216,
+      "notes": "Personal letter paper, aged.",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.manifest",
+      "kind": "image",
+      "file": "img/doc_manifest.png",
+      "width": 190,
+      "height": 216,
+      "notes": "Ruled ledger/manifest sheet with columns.",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.memo",
+      "kind": "image",
+      "file": "img/doc_memo.png",
+      "width": 170,
+      "height": 210,
+      "notes": "Office memorandum paper with red margin.",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.newspaper",
+      "kind": "image",
+      "file": "img/doc_newspaper.png",
+      "width": 300,
+      "height": 220,
+      "notes": "Newsprint (headline at runtime).",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.permit_deed",
+      "kind": "image",
+      "file": "img/doc_permit_deed.png",
+      "width": 196,
+      "height": 128,
+      "notes": "Round 16: Property Registration card (brown, house emblem).",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.permit_dog",
+      "kind": "image",
+      "file": "img/doc_permit_dog.png",
+      "width": 196,
+      "height": 128,
+      "notes": "Dog Licence card (olive, paw emblem).",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.permit_prov",
+      "kind": "image",
+      "file": "img/doc_permit_prov.png",
+      "width": 196,
+      "height": 128,
+      "notes": "Provision Permit card (blue, loaf emblem).",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.permit_res",
+      "kind": "image",
+      "file": "img/doc_permit_res.png",
+      "width": 196,
+      "height": 128,
+      "notes": "Residence Permit card (green, house emblem).",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.permit_visit",
+      "kind": "image",
+      "file": "img/doc_permit_visit.png",
+      "width": 196,
+      "height": 128,
+      "notes": "Visitation Permit card (rose, door emblem).",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.permit_work",
+      "kind": "image",
+      "file": "img/doc_permit_work.png",
+      "width": 196,
+      "height": 128,
+      "notes": "Work Permit card (ochre, hammer emblem).",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.photo",
+      "kind": "image",
+      "file": "img/doc_photo.png",
+      "width": 150,
+      "height": 120,
+      "notes": "Photograph print border.",
+      "status": "placeholder"
+    },
+    {
+      "key": "doc.slip",
+      "kind": "image",
+      "file": "img/doc_slip.png",
+      "width": 170,
+      "height": 100,
+      "notes": "Ledger extract slip from the terminal printer (greenbar, tractor holes).",
+      "status": "placeholder"
+    },
+    {
+      "key": "fig.family",
+      "kind": "spritesheet",
+      "file": "img/fig_family.png",
+      "width": 240,
+      "height": 96,
+      "frameWidth": 48,
+      "frameHeight": 96,
+      "notes": "Sepia family figures: man, woman, tall child, mid child, small child.",
+      "status": "placeholder"
+    },
+    {
+      "key": "fig.mourner",
+      "kind": "image",
+      "file": "img/fig_mourner.png",
+      "width": 40,
+      "height": 100,
+      "notes": "The protagonist from behind, coat and hat, holding daffodils.",
+      "status": "placeholder"
+    },
+    {
+      "key": "fx.heron_emblem",
+      "kind": "image",
+      "file": "img/fx_heron_emblem.png",
+      "width": 48,
+      "height": 48,
+      "notes": "Heron emblem (Heron stamp mark, insignia).",
+      "status": "placeholder"
+    },
+    {
+      "key": "fx.ink_wear",
+      "kind": "image",
+      "file": "img/fx_ink_wear.png",
+      "width": 128,
+      "height": 64,
+      "notes": "Paper-coloured specks laid over stamp marks for worn ink.",
+      "status": "placeholder"
+    },
+    {
+      "key": "fx.lantern",
+      "kind": "image",
+      "file": "img/fx_lantern.png",
+      "width": 16,
+      "height": 16,
+      "notes": "Lantern glow particle.",
+      "status": "placeholder"
+    },
+    {
+      "key": "fx.lens",
+      "kind": "image",
+      "file": "img/fx_lens.png",
+      "width": 96,
+      "height": 96,
+      "notes": "Magnifier lens rim.",
+      "status": "placeholder"
+    },
+    {
+      "key": "fx.rain",
+      "kind": "image",
+      "file": "img/fx_rain.png",
+      "width": 1,
+      "height": 7,
+      "notes": "Rain streak particle.",
+      "status": "placeholder"
+    },
+    {
+      "key": "fx.uv_glow",
+      "kind": "image",
+      "file": "img/fx_uv_glow.png",
+      "width": 128,
+      "height": 128,
+      "notes": "UV lamp spotlight.",
+      "status": "placeholder"
+    },
+    {
+      "key": "fx.vignette",
+      "kind": "image",
+      "file": "img/fx_vignette.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Screen vignette overlay.",
+      "status": "placeholder"
+    },
+    {
+      "key": "img.headstone",
+      "kind": "image",
+      "file": "img/headstone.png",
+      "width": 250,
+      "height": 200,
+      "notes": "Granite headstone; blank face (names engraved at runtime).",
+      "status": "placeholder"
+    },
+    {
+      "key": "img.map_paper",
+      "kind": "image",
+      "file": "img/map_paper.png",
+      "width": 520,
+      "height": 300,
+      "notes": "Map sheet paper; districts are drawn at runtime from content/maps.",
+      "status": "placeholder"
+    },
+    {
+      "key": "img.photo_frame",
+      "kind": "image",
+      "file": "img/photo_frame.png",
+      "width": 324,
+      "height": 224,
+      "notes": "Ornate frame around the portrait photo; transparent centre 300×200 at (12,12).",
+      "status": "placeholder"
+    },
+    {
+      "key": "img.portrait_photo",
+      "kind": "image",
+      "file": "img/portrait_photo.png",
+      "width": 300,
+      "height": 200,
+      "notes": "The sunny-day photograph inside the frame (sepia). Family figures are composited on top.",
+      "status": "placeholder"
+    },
+    {
+      "key": "img.wall_panel",
+      "kind": "image",
+      "file": "img/wall_panel.png",
+      "width": 300,
+      "height": 200,
+      "notes": "Close-up stone panel of the Wall (names at runtime).",
+      "status": "placeholder"
+    },
+    {
+      "key": "music.credits",
+      "kind": "audio",
+      "file": "audio/credits.wav",
+      "audio": {
+        "category": "music",
+        "loop": false
+      },
+      "notes": "Credits.",
+      "status": "placeholder"
+    },
+    {
+      "key": "music.garden_broken",
+      "kind": "audio",
+      "file": "audio/garden_broken.wav",
+      "audio": {
+        "category": "music",
+        "loop": false
+      },
+      "notes": "A broken fragment of the motif (radio, Act 3).",
+      "status": "placeholder"
+    },
+    {
+      "key": "music.garden_motif",
+      "kind": "audio",
+      "file": "audio/garden_motif.wav",
+      "audio": {
+        "category": "music",
+        "loop": true
+      },
+      "notes": "The Garden motif: music-box waltz in D (Family Portrait screen).",
+      "status": "placeholder"
+    },
+    {
+      "key": "music.garden_winddown",
+      "kind": "audio",
+      "file": "audio/garden_winddown.wav",
+      "audio": {
+        "category": "music",
+        "loop": false
+      },
+      "notes": "The motif slowing and detuning to a stop (cemetery cut).",
+      "status": "placeholder"
+    },
+    {
+      "key": "music.radio_dance",
+      "kind": "audio",
+      "file": "audio/radio_dance.wav",
+      "audio": {
+        "category": "radio",
+        "loop": true
+      },
+      "notes": "Dance-band tune heard on the wireless.",
+      "status": "placeholder"
+    },
+    {
+      "key": "music.reunion",
+      "kind": "audio",
+      "file": "audio/reunion.wav",
+      "audio": {
+        "category": "music",
+        "loop": false
+      },
+      "notes": "The motif whole and warm (reunion).",
+      "status": "placeholder"
+    },
+    {
+      "key": "music.strings_low",
+      "kind": "audio",
+      "file": "audio/strings_low.wav",
+      "audio": {
+        "category": "music",
+        "loop": true
+      },
+      "notes": "Sparse low strings ambience.",
+      "status": "placeholder"
+    },
+    {
+      "key": "music.strings_tense",
+      "kind": "audio",
+      "file": "audio/strings_tense.wav",
+      "audio": {
+        "category": "music",
+        "loop": true
+      },
+      "notes": "Uneasy low strings (Act 2+).",
+      "status": "placeholder"
+    },
+    {
+      "key": "night.boiler",
+      "kind": "image",
+      "file": "img/night_boiler.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Round 15: the boiler room: a riveted drum with its fire, three valve wheels, a chalk chart, the coal bunker and its chute hatch, the stoker's book.",
+      "status": "placeholder"
+    },
+    {
+      "key": "night.cellar",
+      "kind": "image",
+      "file": "img/night_cellar.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The cellar passage: the Archive door, the coal recess, the stairs, the strongroom door with four bell dials.",
+      "status": "placeholder"
+    },
+    {
+      "key": "night.clerks",
+      "kind": "image",
+      "file": "img/night_clerks.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The clerks' room at night: his desk and pen tray, Pim's desk with its blotter and drawer lock, the hatch.",
+      "status": "placeholder"
+    },
+    {
+      "key": "night.clock",
+      "kind": "image",
+      "file": "img/night_clock.png",
+      "width": 640,
+      "height": 360,
+      "notes": "Round 15: the clock room behind the great dial over the quay: the milky dial from behind, the movement and weights, the winder's book, a cutting on a beam, the chime levers and their card.",
+      "status": "placeholder"
+    },
+    {
+      "key": "night.cutaway",
+      "kind": "image",
+      "file": "img/night_cutaway.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The Customs House in cutaway by night: three floors, rooms at the rects night.yaml gives.",
+      "status": "placeholder"
+    },
+    {
+      "key": "night.hall",
+      "kind": "image",
+      "file": "img/night_hall.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The Public Hall at night: tall window, porter's notice, window two from behind, the quay door, cellar door, stairs up.",
+      "status": "placeholder"
+    },
+    {
+      "key": "night.landing",
+      "kind": "image",
+      "file": "img/night_landing.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The upper landing: Oske's door with its plate, the Map Room door, the stairwell, a gas jet turned low.",
+      "status": "placeholder"
+    },
+    {
+      "key": "night.lodge",
+      "kind": "image",
+      "file": "img/night_lodge.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The Porter's Lodge: the key board, a photograph of Dilys, the tea table and caddy.",
+      "status": "placeholder"
+    },
+    {
+      "key": "night.maps",
+      "kind": "image",
+      "file": "img/night_maps.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The Map Room: Revision 11 framed, the plan chest (drawer 7 stuck), the light table.",
+      "status": "placeholder"
+    },
+    {
+      "key": "night.oske",
+      "kind": "image",
+      "file": "img/night_oske.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The Deputy Registrar's office at night: bookcase, desk with photograph and calendar, a lettered drawer lock, the curtain.",
+      "status": "placeholder"
+    },
+    {
+      "key": "night.strong",
+      "kind": "image",
+      "file": "img/night_strong.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The Strongroom: seal presses under dust sheets, shelves of dies, the case on the table.",
+      "status": "placeholder"
+    },
+    {
+      "key": "night.tube",
+      "kind": "image",
+      "file": "img/night_tube.png",
+      "width": 640,
+      "height": 360,
+      "notes": "The Tube Room: brass manifold, the diverter dials, the routing chart, Mrs Wendle's desk and book, the sorting rack.",
+      "status": "placeholder"
+    },
+    {
+      "key": "photo.plaque",
+      "kind": "image",
+      "file": "img/photo_plaque.png",
+      "width": 300,
+      "height": 200,
+      "notes": "Colour photograph: memorial plaque in Orchard Square with fresh flowers (names at runtime).",
+      "status": "placeholder"
+    },
+    {
+      "key": "photo.seed_packet",
+      "kind": "image",
+      "file": "img/photo_seed_packet.png",
+      "width": 80,
+      "height": 100,
+      "notes": "Colour seed packet from the Seed Room (first real colour).",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.ashe",
+      "kind": "image",
+      "file": "img/portrait_ashe.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: ashe.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.babb",
+      "kind": "image",
+      "file": "img/portrait_babb.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: babb.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.brannock",
+      "kind": "image",
+      "file": "img/portrait_brannock.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: brannock.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.coyle",
+      "kind": "image",
+      "file": "img/portrait_coyle.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: coyle.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.fisk",
+      "kind": "image",
+      "file": "img/portrait_fisk.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: fisk.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.garrity",
+      "kind": "image",
+      "file": "img/portrait_garrity.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: garrity.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.harrow",
+      "kind": "image",
+      "file": "img/portrait_harrow.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: harrow.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.marrow",
+      "kind": "image",
+      "file": "img/portrait_marrow.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: marrow.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.oske",
+      "kind": "image",
+      "file": "img/portrait_oske.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: oske.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.parts",
+      "kind": "spritesheet",
+      "file": "img/portrait_parts.png",
+      "width": 768,
+      "height": 400,
+      "frameWidth": 64,
+      "frameHeight": 80,
+      "notes": "Petitioner face parts (grayscale hair/clothes, tinted at runtime). Layout: src/ui/portraitLayout.ts.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.penhallow",
+      "kind": "image",
+      "file": "img/portrait_penhallow.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: penhallow.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.pim",
+      "kind": "image",
+      "file": "img/portrait_pim.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: pim.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.quill",
+      "kind": "image",
+      "file": "img/portrait_quill.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: quill.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.rook",
+      "kind": "image",
+      "file": "img/portrait_rook.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: rook.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.tale",
+      "kind": "image",
+      "file": "img/portrait_tale.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: tale.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.teo",
+      "kind": "image",
+      "file": "img/portrait_teo.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: teo.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.toll",
+      "kind": "image",
+      "file": "img/portrait_toll.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: toll.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.vane",
+      "kind": "image",
+      "file": "img/portrait_vane.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: vane.",
+      "status": "placeholder"
+    },
+    {
+      "key": "portrait.wynn",
+      "kind": "image",
+      "file": "img/portrait_wynn.png",
+      "width": 64,
+      "height": 80,
+      "notes": "Named character portrait: wynn.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.alarm_bell",
+      "kind": "audio",
+      "file": "audio/alarm_bell.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "The bell to the porter's lodge: an electric bell ringing.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.bell_shift",
+      "kind": "audio",
+      "file": "audio/bell_shift.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "End-of-shift bell.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.booklet_drop",
+      "kind": "audio",
+      "file": "audio/booklet_drop.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "An identity booklet laid down on the counter.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.calendar_tear",
+      "kind": "audio",
+      "file": "audio/calendar_tear.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A leaf torn off the day calendar (a new day).",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.cart",
+      "kind": "audio",
+      "file": "audio/cart.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Cart wheels.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.clock_tick",
+      "kind": "audio",
+      "file": "audio/clock_tick.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Clock tick.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.coin",
+      "kind": "audio",
+      "file": "audio/coin.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Coins.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.confirm",
+      "kind": "audio",
+      "file": "audio/confirm.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Three music-box notes: assertions confirmed.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.doc_arrive",
+      "kind": "audio",
+      "file": "audio/doc_arrive.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Papers pushed under the grille and squared on the counter.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.door",
+      "kind": "audio",
+      "file": "audio/door.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Door.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.drawer_close",
+      "kind": "audio",
+      "file": "audio/drawer_close.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Drawer close.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.drawer_open",
+      "kind": "audio",
+      "file": "audio/drawer_open.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Drawer open.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.dropper",
+      "kind": "audio",
+      "file": "audio/dropper.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A drop of reagent from the dropper.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.footsteps",
+      "kind": "audio",
+      "file": "audio/footsteps.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Footsteps.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.gate",
+      "kind": "audio",
+      "file": "audio/gate.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Iron gate.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.glass_thud",
+      "kind": "audio",
+      "file": "audio/glass_thud.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A fist on the glass of the window.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.ink_splash",
+      "kind": "audio",
+      "file": "audio/ink_splash.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "An inkpot thrown at the glass.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.keypad",
+      "kind": "audio",
+      "file": "audio/keypad.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Archive keypad.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.kiosk_beep",
+      "kind": "audio",
+      "file": "audio/kiosk_beep.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Kiosk key beep.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.loupe",
+      "kind": "audio",
+      "file": "audio/loupe.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "The loupe set down on a paper.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.match",
+      "kind": "audio",
+      "file": "audio/match.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Match struck.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.music_box_wind",
+      "kind": "audio",
+      "file": "audio/music_box_wind.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Music box winding.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.note_pin",
+      "kind": "audio",
+      "file": "audio/note_pin.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A note pinned to the evening board.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.page_turn",
+      "kind": "audio",
+      "file": "audio/page_turn.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Binder page turn.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.paper",
+      "kind": "audio",
+      "file": "audio/paper.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Paper rustle (pick up).",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.paper_slide",
+      "kind": "audio",
+      "file": "audio/paper_slide.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Paper slide (drop/hand back).",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.paper_tear",
+      "kind": "audio",
+      "file": "audio/paper_tear.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Paper torn in two.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.pen_put",
+      "kind": "audio",
+      "file": "audio/pen_put.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "The red pencil laid down.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.pen_take",
+      "kind": "audio",
+      "file": "audio/pen_take.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "The red pencil picked up.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.pencil",
+      "kind": "audio",
+      "file": "audio/pencil.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "The red pencil drawn round an entry: graphite on paper, one loop and a tap.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.phone_pickup",
+      "kind": "audio",
+      "file": "audio/phone_pickup.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Receiver lifted.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.phone_ring",
+      "kind": "audio",
+      "file": "audio/phone_ring.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Telephone ring.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.pin",
+      "kind": "audio",
+      "file": "audio/pin.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Push pin into cork.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.pin_tap",
+      "kind": "audio",
+      "file": "audio/pin_tap.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A brass pin pressed into a paper (each end of a thread).",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.realize",
+      "kind": "audio",
+      "file": "audio/realize.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "The evening board: it adds up (low swell, music-box phrase, held bell).",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.reveal",
+      "kind": "audio",
+      "file": "audio/reveal.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "The twist lands: sub hit, bowed minor cluster, a far bell.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.revolver_cock",
+      "kind": "audio",
+      "file": "audio/revolver_cock.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A revolver's hammer drawn back.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.shutter_down",
+      "kind": "audio",
+      "file": "audio/shutter_down.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "The steel shutter of the window pulled down hard: slats, then the bang at the sill.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.spool_put",
+      "kind": "audio",
+      "file": "audio/spool_put.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "COMPARE put away: the spool set back in its box.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.spool_take",
+      "kind": "audio",
+      "file": "audio/spool_take.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "COMPARE: the spool of red thread lifted from its box, thread running off it.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.stamp",
+      "kind": "audio",
+      "file": "audio/stamp.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Stamp thunk.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.stamp_contest",
+      "kind": "audio",
+      "file": "audio/stamp_contest.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "CONTESTED: as SO RECORDED but harsher, with a hard edge.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.stamp_desk",
+      "kind": "audio",
+      "file": "audio/stamp_desk.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A stamp brought down on the bare desk: all wood.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.stamp_heron",
+      "kind": "audio",
+      "file": "audio/stamp_heron.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "The Heron Seal: heavier, wet, a faint lingering ring; must sound unlike the other two.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.stamp_lift",
+      "kind": "audio",
+      "file": "audio/stamp_lift.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A stamp lifted out of the rack: wood knock, rubber leaving its socket.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.stamp_peel",
+      "kind": "audio",
+      "file": "audio/stamp_peel.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "The rubber peeling off the paper.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.stamp_rattle",
+      "kind": "audio",
+      "file": "audio/stamp_rattle.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A stamp nudged in its rack.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.stamp_record",
+      "kind": "audio",
+      "file": "audio/stamp_record.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "SO RECORDED: deep layered thunk, wooden desk resonance, paper crunch.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.stamp_set",
+      "kind": "audio",
+      "file": "audio/stamp_set.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A stamp set back in the rack: two knocks of wood.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.stamp_swish",
+      "kind": "audio",
+      "file": "audio/stamp_swish.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "The arm coming down: a short rush of air.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.string",
+      "kind": "audio",
+      "file": "audio/string.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "String drawn between pins.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.terminal_key",
+      "kind": "audio",
+      "file": "audio/terminal_key.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Terminal key click.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.terminal_print",
+      "kind": "audio",
+      "file": "audio/terminal_print.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Terminal slip printer.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.thread_match",
+      "kind": "audio",
+      "file": "audio/thread_match.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "The thread says MATCH: two soft consonant plucks.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.thread_mismatch",
+      "kind": "audio",
+      "file": "audio/thread_mismatch.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "The thread says MISMATCH: a low hit, two strings a semitone apart, a cold bell.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.thread_slack",
+      "kind": "audio",
+      "file": "audio/thread_slack.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A loose end let go.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.thread_taut",
+      "kind": "audio",
+      "file": "audio/thread_taut.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "The thread drawn taut between two pins: a plucked string.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.tube_whoosh",
+      "kind": "audio",
+      "file": "audio/tube_whoosh.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Pneumatic tube arrival.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.typewriter_bell",
+      "kind": "audio",
+      "file": "audio/typewriter_bell.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Typewriter carriage bell.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.typewriter_key",
+      "kind": "audio",
+      "file": "audio/typewriter_key.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Typewriter key.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.uv_hum",
+      "kind": "audio",
+      "file": "audio/uv_hum.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": true
+      },
+      "notes": "UV lamp hum.",
+      "status": "placeholder"
+    },
+    {
+      "key": "sfx.wrong",
+      "kind": "audio",
+      "file": "audio/wrong.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "Wrong assertion / citation.",
+      "status": "placeholder"
+    },
+    {
+      "key": "ui.card",
+      "kind": "image",
+      "file": "img/ui_card.png",
+      "width": 120,
+      "height": 72,
+      "notes": "Index card for pinboard items.",
+      "status": "placeholder"
+    },
+    {
+      "key": "ui.logo",
+      "kind": "image",
+      "file": "img/ui_logo.png",
+      "width": 48,
+      "height": 48,
+      "notes": "Small heron mark for menus.",
+      "status": "placeholder"
+    },
+    {
+      "key": "ui.pin",
+      "kind": "image",
+      "file": "img/ui_pin.png",
+      "width": 8,
+      "height": 8,
+      "notes": "Push pin.",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.child.0",
+      "kind": "audio",
+      "file": "audio/voice_child_0.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (child voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.child.1",
+      "kind": "audio",
+      "file": "audio/voice_child_1.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (child voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.child.2",
+      "kind": "audio",
+      "file": "audio/voice_child_2.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (child voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.child.3",
+      "kind": "audio",
+      "file": "audio/voice_child_3.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (child voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.child.4",
+      "kind": "audio",
+      "file": "audio/voice_child_4.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (child voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.child.5",
+      "kind": "audio",
+      "file": "audio/voice_child_5.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (child voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.child.6",
+      "kind": "audio",
+      "file": "audio/voice_child_6.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (child voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.child.7",
+      "kind": "audio",
+      "file": "audio/voice_child_7.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (child voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.high.0",
+      "kind": "audio",
+      "file": "audio/voice_high_0.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (high voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.high.1",
+      "kind": "audio",
+      "file": "audio/voice_high_1.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (high voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.high.2",
+      "kind": "audio",
+      "file": "audio/voice_high_2.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (high voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.high.3",
+      "kind": "audio",
+      "file": "audio/voice_high_3.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (high voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.high.4",
+      "kind": "audio",
+      "file": "audio/voice_high_4.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (high voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.high.5",
+      "kind": "audio",
+      "file": "audio/voice_high_5.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (high voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.high.6",
+      "kind": "audio",
+      "file": "audio/voice_high_6.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (high voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.high.7",
+      "kind": "audio",
+      "file": "audio/voice_high_7.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (high voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.low.0",
+      "kind": "audio",
+      "file": "audio/voice_low_0.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (low voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.low.1",
+      "kind": "audio",
+      "file": "audio/voice_low_1.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (low voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.low.2",
+      "kind": "audio",
+      "file": "audio/voice_low_2.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (low voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.low.3",
+      "kind": "audio",
+      "file": "audio/voice_low_3.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (low voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.low.4",
+      "kind": "audio",
+      "file": "audio/voice_low_4.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (low voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.low.5",
+      "kind": "audio",
+      "file": "audio/voice_low_5.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (low voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.low.6",
+      "kind": "audio",
+      "file": "audio/voice_low_6.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (low voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.low.7",
+      "kind": "audio",
+      "file": "audio/voice_low_7.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (low voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.mid.0",
+      "kind": "audio",
+      "file": "audio/voice_mid_0.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (mid voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.mid.1",
+      "kind": "audio",
+      "file": "audio/voice_mid_1.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (mid voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.mid.2",
+      "kind": "audio",
+      "file": "audio/voice_mid_2.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (mid voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.mid.3",
+      "kind": "audio",
+      "file": "audio/voice_mid_3.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (mid voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.mid.4",
+      "kind": "audio",
+      "file": "audio/voice_mid_4.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (mid voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.mid.5",
+      "kind": "audio",
+      "file": "audio/voice_mid_5.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (mid voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.mid.6",
+      "kind": "audio",
+      "file": "audio/voice_mid_6.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (mid voice).",
+      "status": "placeholder"
+    },
+    {
+      "key": "voice.mid.7",
+      "kind": "audio",
+      "file": "audio/voice_mid_7.wav",
+      "audio": {
+        "category": "sfx",
+        "loop": false
+      },
+      "notes": "A mumbled syllable (mid voice).",
+      "status": "placeholder"
+    }
+  ]
+}
