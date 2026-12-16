@@ -4856,7 +4856,8 @@ ${h.more ?? ''}`;
   }
   /** The current case's papers: id, type and the request's id. */
   testDocs(): { id: string; type: string; values: Record<string, string> }[] {
-    return (this.shift.current?.docs ?? []).map((d) => ({ id: d.id, type: d.type, values: d.values }));
+    // (What is on the desk: a paper still in the bearer's pocket is not, Round 18.)
+    return (this.shift.current?.docs ?? []).filter((d) => !d.held).map((d) => ({ id: d.id, type: d.type, values: d.values }));
   }
   /** Every paper lying on the desk now (the case's, the day's, what came up the tube). */
   testDeskDocs(): { id: string; type: string; body?: string }[] {

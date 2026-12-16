@@ -498,7 +498,20 @@ export function paintNightCellar(w: number, h: number, rng: Rng): Raster {
   r.rect(178, 198, 76, 102, N(PAL.sootDark, 0.1));
   for (let i = 0; i < 10; i++) r.circle(190 + i * 6, 292 - (i % 3) * 4, 5, N(PAL.soot, 0.15));
   // the stairs up (door to hall [274, 116, 92, 204])
-  for (let s = 0; s < 10; s++) r.rect(278 + s * 2, 300 - s * 18, 84 - s * 4, 7, N(PAL.stone, 0.45));
+  // (Round 18: treads with a lit nosing, dark risers under them, a stringer each side and an iron handrail.)
+  r.poly([[274, 304], [282, 304], [302, 122], [296, 122]], N(PAL.stoneDark, 0.35));
+  r.poly([[362, 304], [370, 304], [352, 122], [346, 122]], N(PAL.stoneDark, 0.35));
+  for (let s = 0; s < 10; s++) {
+    const x = 278 + s * 2,
+      y = 300 - s * 18,
+      w2 = 84 - s * 4;
+    r.rect(x, y + 7, w2, 11, N(mix(PAL.stoneDark, PAL.black, 0.3), 0.4)); // the riser
+    r.rect(x, y, w2, 7, N(PAL.stone, 0.45)); // the tread
+    r.rect(x, y, w2, 1, N(mix(PAL.stone, 0xffffff, 0.3), 0.4)); // its worn nosing
+    r.rect(x + w2 / 2 - 10, y + 2, 20, 2, N(mix(PAL.stone, PAL.black, 0.15), 0.4)); // worn in the middle
+  }
+  for (let s = 0; s < 9; s++) r.rect(372 - s * 2, 268 - s * 18, 2, 24, N(PAL.steelDark, 0.3)); // balusters
+  r.poly([[372, 262], [376, 262], [356, 104], [352, 104]], N(PAL.steel, 0.35)); // the rail
   // the strongroom door: steel, studded, four bell dials (door to strong [436, 126, 126, 194]; cellar.bells [462, 164, 72, 28])
   r.rect(440, 130, 118, 170, N(PAL.steelDark, 0.3));
   bevelEdges(r, 440, 130, 118, 170, N(PAL.steel, 0.3), N(PAL.black, 0.2));
@@ -527,10 +540,27 @@ export function paintNightStrong(w: number, h: number, rng: Rng): Raster {
   for (let y = 0; y < 270; y += 30) r.rect(0, y, w, 1, N(PAL.black, 0.3));
   for (let x = 0; x < w; x += 60) r.rect(x, 0, 1, 270, N(PAL.black, 0.3));
   // the seal presses under dust sheets (strong.presses [60, 70, 180, 150])
+  // (Round 18: draped cloth — folds falling from the press's shoulders, a lever poking up under it, a hem that
+  // pools on the floor, the sheet's own shadow — not three flat cut-outs.)
   for (let i = 0; i < 3; i++) {
     const px = 64 + i * 58;
-    r.poly([[px, 214], [px + 52, 214], [px + 46, 110], [px + 6, 110]], N(i === 2 ? PAL.paperLight : PAL.paperShadow, 0.45));
-    r.ellipse(px + 26, 108, 22, 8, N(i === 2 ? PAL.paperLight : PAL.paperShadow, 0.45));
+    const cloth = i === 2 ? PAL.paperLight : PAL.paperShadow;
+    r.ellipse(px + 26, 216, 34, 6, N(PAL.black, 0.25)); // its shadow on the floor
+    r.poly([[px - 4, 216], [px + 56, 216], [px + 47, 112], [px + 5, 112]], N(cloth, 0.45));
+    r.ellipse(px + 26, 110, 22, 8, N(cloth, 0.45));
+    // the lever under the sheet
+    r.poly([[px + 30, 104], [px + 40, 84], [px + 44, 86], [px + 36, 106]], N(cloth, 0.4));
+    // folds: shadowed valleys from the shoulders down, lit ridges beside them
+    for (let f = 0; f < 5; f++) {
+      const top = px + 9 + f * 8,
+        bot = px + 1 + f * 13;
+      r.poly([[top, 116], [top + 2, 116], [bot + 4, 214], [bot, 214]], N(mix(cloth, PAL.black, 0.35), 0.4));
+      r.poly([[top + 3, 118], [top + 4, 118], [bot + 7, 212], [bot + 5, 212]], N(mix(cloth, 0xffffff, 0.25), 0.4));
+    }
+    // the hem, pooled and scalloped on the floor
+    for (let k = 0; k < 6; k++) r.ellipse(px + 2 + k * 10, 215, 6, 3, N(mix(cloth, PAL.black, 0.15), 0.4));
+    // dust along the top
+    r.ellipse(px + 24, 106, 14, 3, N(mix(cloth, 0xffffff, 0.35), 0.35));
   }
   // shelves of dies, numbered
   r.rect(300, 60, 300, 120, N(PAL.steel, 0.5));

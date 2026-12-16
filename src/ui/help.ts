@@ -18,6 +18,8 @@ const QUIET = new Set(['Prologue', 'Cemetery', 'FamilyPortrait', 'Ending', 'Cred
 
 export function addHelpButton(scene: BaseScene, sim: Game, x = 8, y = 8): void {
   if (!sim?.state || QUIET.has(scene.scene.key)) return;
+  // (After Hours the top right holds the night's own controls: the help sits under the room's name instead.)
+  if (scene.scene.key === 'AfterHours') [x, y] = [10, 24];
   let shown = false;
   const known = () => sim.state.knowledge.length + Object.values(sim.state.assertions).filter((a) => a.confirmed).length;
   const start = known();
